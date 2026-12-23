@@ -237,7 +237,7 @@ ilustrado (cores chapadas e contorno).
 - `src/components/scene/effects/` — fluxo TCP, sinal no cabo e tráfego bloqueado.
 - `src/components/journey/` — ligação com o scroll e navegação entre lições.
 
-**Lições completas:** Transporte (`/licoes/transporte`), Rede (`/licoes/rede`) e Enlace (`/licoes/enlace`).
+**Lições completas:** Aplicação (`/licoes/aplicacao`), Transporte (`/licoes/transporte`), Rede (`/licoes/rede`) e Enlace (`/licoes/enlace`).
 
 Peças comuns, em `src/components/lesson/`:
 - `LessonPage` — barra de título e volta à jornada.
@@ -259,10 +259,15 @@ Enlace:
 - `src/lib/link/crc.ts` — divisão módulo 2 passo a passo. `switched-lan.ts` — switch que aprende endereços.
 - `src/components/link/` — palco, painel de bits (`CrcPanel`) e tabela do switch.
 
+Aplicação:
+- `src/lib/web/visit.ts` — calcula todas as mensagens de uma visita (DNS, TCP, HTTP) e o que fica na memória.
+  `playback.ts` — posição na lista, para assistir ou andar passo a passo.
+- `src/components/application/` — palco, mensagem atual, tempos e memória. Os nomes e IPs são os reservados para exemplos.
+
 Regras gerais:
 - Cada lição tem um motor puro em `src/lib/`, testado, e a interface só o exibe.
 - `src/lib/progress.ts` guarda as missões cumpridas no navegador.
 - Para uma lição nova: preencher `explore` (rota e missões) em `lessons.ts`; o botão, o visto e a
   contagem na jornada saem daí. Uma lição conta como concluída quando todas as missões são feitas.
 
-**Fases:** 0 infra (feita) · 1 motor da cena (feita) · 2 lição piloto Transporte (feita) · 3 demais lições (Rede e Enlace feitas; faltam Aplicação, Física, Segurança e Destino) · 4 polimento · 5 deploy na Vercel com testes e2e.
+**Fases:** 0 infra (feita) · 1 motor da cena (feita) · 2 lição piloto Transporte (feita) · 3 demais lições (Aplicação, Rede e Enlace feitas; faltam Física, Segurança e Destino) · 4 polimento · 5 deploy na Vercel com testes e2e.

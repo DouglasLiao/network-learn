@@ -29,7 +29,7 @@ export type Stop = {
   headers: readonly HeaderId[];
   color: string;
   /** Full lesson page, for the lessons that already have one. */
-  explore?: { href: "/licoes/transporte" | "/licoes/rede" | "/licoes/enlace"; missions: readonly Mission[] };
+  explore?: { href: "/licoes/aplicacao" | "/licoes/transporte" | "/licoes/rede" | "/licoes/enlace"; missions: readonly Mission[] };
 };
 
 export const INTRO: Stop = {
@@ -50,6 +50,26 @@ export const LESSONS: readonly Stop[] = [
     body: "Primeiro o DNS traduz o nome do site em um endereço IP. Depois o navegador monta uma requisição HTTP: um texto que diz qual recurso quer e de qual servidor. Ainda não há nada sobre como chegar lá.",
     headers: [],
     color: "#ffb834",
+    explore: {
+      href: "/licoes/aplicacao",
+      missions: [
+        {
+          id: "aplicacao-atalho",
+          goal: "Abra uma página sem consultar a raiz",
+          hint: "O resolvedor guarda o que aprende. Visite dois endereços parecidos.",
+        },
+        {
+          id: "aplicacao-copia",
+          goal: "Receba uma resposta 304",
+          hint: "O navegador guarda o que já baixou. Abra o mesmo endereço outra vez.",
+        },
+        {
+          id: "aplicacao-vencido",
+          goal: "Faça o resolvedor renovar um endereço vencido",
+          hint: "Endereços valem 5 minutos. Deixe o tempo passar e volte ao mesmo site.",
+        },
+      ],
+    },
   },
   {
     id: "transporte",
