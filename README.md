@@ -11,10 +11,10 @@ e consertar.
 | 1 | Aplicação | Abrir páginas e acompanhar cada mensagem de DNS, TCP e HTTP |
 | 2 | Transporte | Perder segmentos e ver o TCP Reno reagir |
 | 3 | Rede | Comparar Dijkstra e vetor de distâncias, prender pacotes num laço e rodar um traceroute |
-| 4 | Enlace | Ver um switch aprender endereços e tentar enganar o CRC |
-| 5 | Física | Transformar bits em sinal e lutar contra ruído e distância |
-| 6 | Segurança | Escrever as regras de um firewall e ver o que um espião lê |
-| 7 | Destino | Fazer o papel do servidor e conferir os bytes de cada pacote |
+| 4 | Enlace | Ver um switch aprender endereços, estragar bits e causar colisões num cabo compartilhado |
+| 5 | Física | Levar bits por cabo e por rádio, contra ruído, distância e falta de amostras |
+| 6 | Segurança | Escrever as regras de um firewall, quebrar uma cifra e usar chave pública |
+| 7 | Destino | Conferir os bytes de cada pacote e montar a linha do tempo do clique à página |
 
 Feito com Next.js, React Three Fiber e Tailwind CSS. Não há servidor de dados nem cadastro: o
 progresso fica no navegador de quem usa.
@@ -35,7 +35,7 @@ navegador sem recarregar a página.
 | Documento | Responde a |
 |---|---|
 | [Lições](docs/licoes.md) | O que cada simulador faz, quais são as missões e o que foi simplificado? |
-| [Roteiro](docs/roteiro.md) | O que falta aprofundar em cada lição, e as próximas jornadas |
+| [Roteiro](docs/roteiro.md) | Quais são as próximas jornadas? |
 | [Literatura](docs/literatura.md) | Quais capítulos de Kurose e Forouzan são abordados, e quais ficaram de fora? |
 | [Arquitetura](docs/arquitetura.md) | Como o código se divide e o que acontece quando a página roda? |
 | [Desenvolvimento](docs/desenvolvimento.md) | Como testar, publicar e criar uma lição? |

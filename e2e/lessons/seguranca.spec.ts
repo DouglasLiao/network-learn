@@ -3,24 +3,48 @@ import { button, expect, expectMissions, region, test } from "../fixtures"
 test("Segurança: as três missões podem ser cumpridas", async ({ page }) => {
   await page.goto("/licoes/seguranca")
   const rules = region(page, "Regras do firewall")
-  const addRule = async (...choices: string[]) => {
-    for (const [i, choice] of choices.entries()) await page.getByRole("combobox").nth(i).selectOption(choice)
-    await button(page, "Acrescentar regra").click()
-  }
-
-  await addRule("deny", "any", "server", "22")
+  const choices = page.getByRole("group", { name: "Nova regra" }).getByRole("combobox")
+  for (const [i, choice] of ["deny", "any", "server", "22"].entries()) await choices.nth(i).selectOption(choice)
+  await button(page, "Acrescentar regra").click()
   await expect(rules).toContainText("Nunca é usada: a regra 1 decide antes")
+  await button(page, "Subir regra 2").click()
   await expectMissions(page, 1)
 
-  await button(page, "Apagar regra 2").click()
+  await button(page, "Cifras").click()
+  const eve = region(page, "O que Eva vê")
+  await button(page, "Cifrar").click()
+  await button(page, "Interceptar").click()
+  await page.getByRole("button", { name: /^Chave 3 / }).click()
+  await expect(eve).toContainText("Essa linha não faz sentido")
+  await page.getByRole("button", { name: "Chave 7 Encontro na ponte as 22h" }).click()
+  await expect(eve).toContainText("Quebrada: a chave era 7")
+  await expectMissions(page, 2)
+
+  await page.getByRole("textbox", { name: "Mensagem de Alice" }).fill("O cofre é o 9")
+  await page.getByRole("combobox", { name: "Cifrar com" }).selectOption("public")
+  await button(page, "Cifrar").click()
+  await button(page, "Interceptar").click()
+  await expect(eve).toContainText("fecha, mas não abre")
+  await expect(eve).not.toContainText("O cofre")
+  await button(page, "Decifrar").click()
+  await expect(region(page, "Mensagem").getByRole("listitem").last()).toContainText("O cofre é o 9")
+  await expectMissions(page, 3)
+})
+
+test("Segurança: a política completa acerta tudo, e o HTTPS esconde a senha", async ({ page }) => {
+  await page.goto("/licoes/seguranca")
+  const choices = page.getByRole("group", { name: "Nova regra" }).getByRole("combobox")
+  const addRule = async (...rule: string[]) => {
+    for (const [i, choice] of rule.entries()) await choices.nth(i).selectOption(choice)
+    await button(page, "Acrescentar regra").click()
+  }
   await button(page, "Apagar regra 1").click()
   await expect(page.getByText("senha=girassol")).toBeVisible()
   await page.getByRole("checkbox", { name: "Site com HTTPS" }).check()
   await expect(page.getByText("senha=girassol")).toBeHidden()
-
   await addRule("allow", "any", "server", "443")
   await addRule("allow", "admin", "server", "22")
   await addRule("allow", "company", "any", "443")
   await page.getByRole("checkbox", { name: "Firewall lembra conexões" }).check()
-  await expectMissions(page, 3)
+  await expect(region(page, "Resultado").getByRole("definition").nth(2)).toHaveText("7", { timeout: 45_000 })
 })

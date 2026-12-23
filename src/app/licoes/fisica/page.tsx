@@ -6,7 +6,7 @@ import { SIGNAL_TABS } from "@/content/signal/tabs"
 
 export const metadata: Metadata = {
   title: "Física: simulador de sinais",
-  description: "Estique o cabo, aumente o ruído e descubra até onde um sinal ainda pode ser lido.",
+  description: "Estique o cabo, amostre um sinal, module uma onda e descubra os limites de Nyquist e Shannon.",
 }
 
 export default function PhysicalPage() {

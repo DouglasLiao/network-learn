@@ -7,6 +7,7 @@ import { ArrowRight, Cable, ChevronLeft, ChevronRight, RotateCcw, Route, StepFor
 import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
+import ModeSwitch from "@/components/lesson/ModeSwitch"
 import PlayButton from "@/components/lesson/PlayButton"
 import type { Tab } from "@/components/lesson/Tabs"
 import { INITIAL_SELECTION, MAX_COST, ROUTERS, ROUTING_LEGEND, type RouterId } from "@/constants/routing"
@@ -78,19 +79,13 @@ export default function RoutingLab({ missions, tabs }: { missions: readonly Miss
       tabs={tabs}
       details={
         <Panel label="Algoritmo de roteamento" className="p-4">
-          <div role="group" aria-label="Algoritmo" className="mb-3 grid grid-cols-2 gap-1.5">
-            {ALGORITHMS.map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={id === algorithm}
-                className={`button ${id === algorithm ? "button-primary" : ""}`}
-                onClick={() => id !== algorithm && act((current) => current.chooseAlgorithm(id))}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <ModeSwitch
+            label="Algoritmo"
+            options={ALGORITHMS}
+            value={algorithm}
+            onChange={(id) => act((current) => current.chooseAlgorithm(id))}
+            className="mb-3 grid grid-cols-2 gap-1.5"
+          />
           <dl className="mb-3 grid grid-cols-3 gap-x-4 gap-y-2 sm:flex sm:justify-between">
             <Figure label="Saltos" value={arrives ? String(route.path.length - 1) : "–"} />
             <Figure label="Custo" value={arrives ? String(cost) : "∞"} />

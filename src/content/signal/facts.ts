@@ -5,6 +5,22 @@ export const MEDIA = [
   ["Rádio", "Dispensa cabos, mas divide o ar com todos e sofre com paredes e distância."],
 ] as const
 
+export const MODULATIONS = [
+  ["ASK", "Muda a amplitude. Simples, mas o ruído também muda a amplitude"],
+  ["FSK", "Muda a frequência. Resiste bem, e gasta mais banda"],
+  ["PSK", "Muda a fase. Com quatro fases, são dois bits por símbolo"],
+  ["QAM", "Muda fase e amplitude. É a do Wi-Fi, do 4G, do 5G e da TV a cabo"],
+] as const
+
+export const FORMULAS = [
+  ["Amostragem", "Mais de 2 × a maior frequência do sinal"],
+  ["Nyquist, sem ruído", "Taxa = 2 × B × log₂ L"],
+  ["Shannon, com ruído", "Taxa = B × log₂(1 + S/N)"],
+  ["Decibéis", "10 × log₁₀(S/N)"],
+  ["Voz no telefone", "8 mil amostras/s × 8 bits = 64 kb/s"],
+  ["Áudio de CD", "44,1 mil amostras/s, para sons de até 20 kHz"],
+] as const
+
 export const SPECS = [
   ["Perda de 3 dB", "Metade da potência"],
   ["Perda de 10 dB", "Um décimo da potência"],

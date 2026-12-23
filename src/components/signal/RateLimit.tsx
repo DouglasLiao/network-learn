@@ -1,16 +1,13 @@
-import { RATE_SCALE } from "@/constants/signal"
-import { bitRate, capacity, type LineConfig } from "@/engines/signal/channel"
 import { cssColor } from "@/lib/colors"
 
-const toMega = (bitsPerSecond: number) => bitsPerSecond / 1e6
+const formatRate = (value: number) =>
+  value.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
-const formatMega = (value: number) =>
-  toMega(value).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+/** Both in megabits per second, with the value at the end of the scale. */
+type RateLimitProps = { rate: number, limit: number, scale: number }
 
-/** Rate in use against the most that the cable could ever carry. */
-export default function RateLimit({ config }: { config: LineConfig }) {
-  const rate = bitRate(config)
-  const limit = capacity(config)
+/** Rate in use against the most that the medium could ever carry. */
+export default function RateLimit({ rate, limit, scale }: RateLimitProps) {
   const bars = [
     { label: "Taxa usada", value: rate, color: cssColor("chart-amber") },
     { label: "Limite de Shannon", value: limit, color: cssColor("chart-violet") },
@@ -21,15 +18,15 @@ export default function RateLimit({ config }: { config: LineConfig }) {
       <h2 className="mb-2 font-display text-lg font-semibold">Taxa e limite, em Mb/s</h2>
       <dl className="space-y-1.5 text-sm">
         {bars.map(({ label, value, color }) => (
-          <div key={label} className="grid grid-cols-[8rem_minmax(0,1fr)_2rem] items-center gap-2">
+          <div key={label} className="grid grid-cols-[8rem_minmax(0,1fr)_2.75rem] items-center gap-2">
             <dt>{label}</dt>
             <dd aria-hidden="true">
               <span
                 className="block h-3 rounded-r-sm"
-                style={{ width: `${Math.min(100, (toMega(value) / RATE_SCALE) * 100)}%`, backgroundColor: color }}
+                style={{ width: `${Math.min(100, (value / scale) * 100)}%`, backgroundColor: color }}
               />
             </dd>
-            <dd className="text-right font-semibold tabular-nums">{formatMega(value)}</dd>
+            <dd className="text-right font-semibold tabular-nums">{formatRate(value)}</dd>
           </div>
         ))}
       </dl>

@@ -55,44 +55,52 @@ pacote leva seu TTL à vista. O traceroute envia pacotes com TTL 1, 2, 3 e lista
 
 ## 4. Enlace
 
-Quatro computadores ligados a um switch. A cada quadro, o switch anota de onde ele veio e decide por onde
-enviar. Dá para trocar bits do quadro e ver a divisão do CRC feita como no papel.
+São dois experimentos. No **switch**, quatro computadores trocam quadros, e a tabela MAC se preenche com a origem de
+cada um. Dá para trocar bits do quadro e ver a divisão do CRC feita como no papel. No **cabo compartilhado**, os mesmos
+computadores disputam um só meio: escutam, colidem, reforçam a colisão e sorteiam quanto esperar.
 
-- **Missões:** fazer um quadro sair por uma só porta; fazer o switch descartar um quadro; enganar o CRC com
-  um quadro estragado.
-- **Simplificações:** o quadro tem 8 bits de dados e 4 de CRC. O ruído só atinge o primeiro cabo, e os
-  endereços aprendidos não expiram.
+- **Missões:** fazer o switch aprender onde está cada MAC; trocar um bit e ver o CRC denunciar; causar uma colisão e
+  esperar os dois quadros chegarem.
+- **Simplificações:** o quadro tem 8 bits de dados e 4 de CRC. O ruído só atinge o primeiro cabo, e os endereços
+  aprendidos não expiram. No cabo compartilhado, o sinal anda devagar, mas nas proporções da norma.
 - **Motor:** [`src/engines/link`](../src/engines/link)
 
 ## 5. Física
 
-Dezesseis bits viram tensão num cabo. Dá para escolher entre os códigos NRZ, Manchester e PAM-4, mudar a
-distância e o ruído, e instalar um repetidor. O osciloscópio mostra o sinal que sai e o que chega.
+São três experimentos. No **cabo**, dezesseis bits viram tensão em NRZ, Manchester ou PAM-4, com controle da
+distância, da banda e do ruído, e um repetidor. Na **amostragem**, a quantidade de medidas por ciclo decide se a onda
+pode ser refeita. Na **modulação**, os bits viram ASK, FSK, PSK ou QAM, e a constelação mostra os erros.
 
-- **Missões:** passar do limite de Shannon; acertar três envios com quatro níveis; acertar três envios a
-  200 m.
-- **Simplificações:** a perda por metro é exagerada para o efeito caber em 200 m. Não há distorção, e o
-  destinatário sabe exatamente quando medir.
+- **Missões:** estragar um sinal com poucas amostras e recuperá-lo; passar do limite de Shannon no cabo; achar um cabo
+  em que o NRZ erra e o Manchester acerta.
+- **Simplificações:** a perda por metro é exagerada para o efeito caber em 200 m. O sinal do cabo tem cantos retos, e o
+  destinatário sabe exatamente quando medir. Na modulação, o canal só soma ruído.
 - **Motor:** [`src/engines/signal`](../src/engines/signal)
 
 ## 6. Segurança
 
-Tráfego legítimo e ataques chegam misturados a um firewall. Dá para escrever regras, mudar a ordem delas e
-ligar a memória de conexões. Um painel mostra o que um espião lê do login, com HTTP e com HTTPS.
+São dois experimentos. No **firewall**, tráfego legítimo e ataques chegam misturados. Dá para escrever regras, mudar a
+ordem delas, ligar a memória de conexões e ver o que um espião lê do login, com HTTP e com HTTPS. Nas **cifras**, Alice
+escreve a Bob, e Eva copia o que passa: com César, com a chave pública de Bob ou com a chave privada de Alice, que
+assina sem esconder.
 
-- **Missões:** fazer a ordem anular uma regra; esconder do espião a senha do login; acertar sete decisões
-  seguidas.
-- **Simplificações:** cada conversa aparece como um só pacote, e as respostas do servidor da empresa não são
-  mostradas. A visão do espião com HTTPS é um registro TLS gravado, não uma cifra feita na hora.
+- **Missões:** barrar um ataque com uma regra de porta; quebrar a cifra de César por força bruta; mandar um segredo que
+  só Bob consegue ler.
+- **Simplificações:** cada conversa aparece como um só pacote, e as respostas do servidor da empresa não são mostradas.
+  A visão do espião com HTTPS é um registro TLS gravado. As chaves RSA têm 12 e 13 bits, e cada byte é cifrado sozinho.
+- **Por que o custo é contado em operações:** com chaves tão pequenas, o tempo medido no navegador não diria nada
+  sobre o custo de uma cifra real.
 - **Motor:** [`src/engines/security`](../src/engines/security)
 
 ## 7. Destino
 
-O leitor faz o papel do servidor. Para cada pacote, compara o que chegou com o que era esperado e decide se
-abre a camada seguinte ou recusa o pacote por um campo. O painel mostra os bytes em hexadecimal.
+São dois experimentos. Em **abrir o pacote**, o leitor faz o papel do servidor: compara o que chegou com o que era
+esperado e abre a camada seguinte ou recusa o pacote por um campo. O painel mostra os bytes em hexadecimal. Na **linha
+do tempo**, ele põe em ordem DHCP, ARP, DNS, TCP, TLS e HTTP, e a peça errada explica o que falta antes dela. Com a
+linha montada, muda a distância do servidor e o que já estava pronto, e vê onde o tempo vai.
 
-- **Missões:** abrir um pacote bom até o pedido; achar um defeito em cada uma das quatro camadas; acertar
-  cinco pacotes seguidos.
-- **Simplificações:** o pedido cabe em um só pacote e chega sem TLS. Os bytes seguem o formato real, com FCS
-  e checksums calculados.
+- **Missões:** abrir um pacote bom até o HTTP; montar a linha do tempo do clique; cortar o tempo total pela metade.
+- **Simplificações:** o pedido cabe em um só pacote e chega sem TLS. Os bytes seguem o formato real, com FCS e
+  checksums calculados. Na linha do tempo, uma etapa só começa quando a outra termina, a página é um arquivo só, e os
+  tempos são típicos, não medidos.
 - **Motor:** [`src/engines/arrival`](../src/engines/arrival)

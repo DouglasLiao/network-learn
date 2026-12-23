@@ -45,8 +45,6 @@ export const IP_SIZE = 20
 export const TCP_SIZE = 20
 export const FCS_SIZE = 4
 
-/** Right answers in a row that complete the mission. */
-export const STREAK_GOAL = 5
 /** Bytes in each line of the dump. */
 export const BYTES_PER_ROW = 16
 

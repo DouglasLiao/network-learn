@@ -1,9 +1,10 @@
 import CodeBlock from "@/components/lesson/CodeBlock"
 import FactTable from "@/components/lesson/FactTable"
 import type { Tab } from "@/components/lesson/Tabs"
+import CodeComparison from "@/components/signal/CodeComparison"
 
 import pythonExample from "./examples/limite_de_shannon.py"
-import { MEDIA, SPECS } from "./facts"
+import { FORMULAS, MEDIA, MODULATIONS, SPECS } from "./facts"
 
 export const SIGNAL_TABS: readonly Tab[] = [
   {
@@ -36,6 +37,12 @@ export const SIGNAL_TABS: readonly Tab[] = [
           Com quatro níveis de tensão, cada um vale dois bits, e a taxa dobra. O preço é que os níveis ficam mais próximos, e
           um ruído menor já confunde.
         </p>
+        <h3>Do som aos números</h3>
+        <p>
+          Voz e música são contínuas. Para virarem bits, alguém mede o sinal muitas vezes por segundo. O teorema de Nyquist
+          diz quantas: mais de duas medidas por ciclo da maior frequência. Com menos, outra onda, mais lenta, passa pelos
+          mesmos pontos, e ninguém percebe a troca.
+        </p>
         <h3>Dois atrasos diferentes</h3>
         <p>
           O atraso de <strong>transmissão</strong> é o tempo para pôr todos os bits no cabo, e depende da taxa. O de{" "}
@@ -45,7 +52,8 @@ export const SIGNAL_TABS: readonly Tab[] = [
         <h3>O que o simulador simplifica</h3>
         <p>
           A perda por metro é exagerada, para o efeito caber em 200 m. O sinal tem cantos retos, sem a distorção de um cabo
-          real, e o destinatário sabe exatamente quando medir cada símbolo.
+          real, e o destinatário sabe exatamente quando medir cada símbolo. Na modulação, o canal só soma ruído, e cada hertz leva
+          um símbolo por segundo.
         </p>
       </>
     ),
@@ -70,6 +78,19 @@ export const SIGNAL_TABS: readonly Tab[] = [
             engano mais comum estrague apenas um.
           </li>
         </ul>
+        <h3>Codificação de blocos</h3>
+        <p>
+          Outra saída para as sequências longas é trocar cada bloco de bits por um maior, escolhido para ter mudanças. No
+          4B/5B, <code>0000</code> vira <code>11110</code>. Custa 25% a mais de símbolos, contra 100% do Manchester. A
+          Ethernet de 1 Gb/s em fibra usa 8B/10B.
+        </p>
+        <h3>Modulação: bits numa onda</h3>
+        <p>Rádio e TV a cabo não aceitam níveis de tensão parados. Os bits mudam uma onda que já está no ar:</p>
+        <FactTable rows={MODULATIONS} />
+        <p>
+          Cada combinação de fase e amplitude é um ponto da <strong>constelação</strong>. Mais pontos levam mais bits, e ficam
+          mais perto uns dos outros. Por isso o Wi-Fi troca de modulação quando você se afasta do roteador.
+        </p>
         <h3>Dois limites de velocidade</h3>
         <ol>
           <li>
@@ -82,7 +103,7 @@ export const SIGNAL_TABS: readonly Tab[] = [
           </li>
         </ol>
         <p>
-          No simulador, B vale 1 MHz. Por isso o NRZ leva 2 Mb/s, o PAM-4 leva 4 Mb/s e o Manchester, 1 Mb/s.
+          No experimento do cabo, B vale 1 MHz. Por isso o NRZ leva 2 Mb/s, o PAM-4 leva 4 Mb/s e o Manchester, 1 Mb/s.
         </p>
         <h3>Por onde o sinal passa</h3>
         <FactTable rows={MEDIA} />
@@ -94,6 +115,13 @@ export const SIGNAL_TABS: readonly Tab[] = [
     label: "Exemplo",
     content: (
       <>
+        <h3>Um byte, dois códigos</h3>
+        <p>
+          O mesmo byte, <code>01001011</code>. No NRZ, os dois 1 do fim formam um nível só. No Manchester, todo bit tem uma
+          mudança no meio, e o sinal muda o dobro de vezes:
+        </p>
+        <CodeComparison />
+        <h3>O limite em Python</h3>
         <p>O limite de Shannon para uma linha telefônica e para um canal de Wi-Fi com bom sinal:</p>
         <CodeBlock code={pythonExample} />
         <p>
@@ -112,11 +140,14 @@ export const SIGNAL_TABS: readonly Tab[] = [
     label: "Dados",
     content: (
       <>
+        <h3>Fórmulas</h3>
+        <FactTable rows={FORMULAS} />
+        <h3>Números para guardar</h3>
         <FactTable rows={SPECS} />
         <h3>Para aprofundar</h3>
         <ul>
           <li>Kurose e Ross, 6ª ed.: seções 1.2.2 e 1.4</li>
-          <li>Forouzan, 4ª ed.: capítulos 3 a 7</li>
+          <li>Forouzan, 4ª ed.: capítulos 3, 4 e 5, e o 7 para os meios</li>
         </ul>
       </>
     ),

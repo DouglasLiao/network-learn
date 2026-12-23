@@ -20,7 +20,7 @@ export const OUTLINE_WIDTH = 1.3
 export const SHADOW_AREA = 26
 
 /** Most moving cubes drawn at once in a lesson. */
-export const MAX_CUBES = 256
+export const MAX_CUBES = 640
 /** Three.js cannot invert a matrix with zero scale, so what is hidden keeps this size. */
 export const HIDDEN_SCALE = 0.001
 

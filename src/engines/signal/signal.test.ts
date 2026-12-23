@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest"
 import { attenuation, bitRate, capacity, createNoise, signalToNoise, toDecibels, transmit, type LineConfig } from "./channel"
 import { RepeatingLine } from "./line"
 import { CODECS, type LineCode } from "./line-codes"
+import { modulate, radioCapacity, radioRate, receive, SCHEMES, type Radio, type SchemeId } from "./modulation"
+import { isFaithful, rebuiltFrequency, sampleTimes, waveAt } from "./sampling"
 
 const BITS = "0100011101101111"
 const CONFIG: LineConfig = { code: "nrz", distance: 50, noise: 0.1, repeater: false }
@@ -82,5 +84,66 @@ describe("repeating line", () => {
     expect(line.state).toMatchObject({ bitsSent: 0, cleanStreak: 0 })
     for (let i = 0; i < 10; i++) line.finish()
     expect(line.state.bitErrors).toBeGreaterThan(0)
+  })
+})
+
+it("notices when Manchester gets through where NRZ fails", () => {
+  const hard: LineConfig = { ...CONFIG, distance: 140 }
+  const line = new RepeatingLine(BITS, { ...hard, code: "manchester" })
+  for (let i = 0; i < 40; i++) line.finish()
+  expect(line.state.manchesterWon).toBe(false)
+  line.configure({ code: "nrz" })
+  for (let i = 0; i < 40; i++) line.finish()
+  expect(line.state.bitErrors).toBeGreaterThan(0)
+  line.configure({ code: "manchester" })
+  for (let i = 0; i < 40; i++) line.finish()
+  expect(line.state.manchesterWon).toBe(true)
+})
+
+describe("sampling", () => {
+  it("rebuilds the signal only above twice its frequency", () => {
+    for (let signal = 1; signal <= 10; signal++) {
+      for (let rate = 2; rate <= 24; rate++) {
+        const rebuilt = rebuiltFrequency({ signal, rate })
+        if (isFaithful({ signal, rate })) expect(rebuilt).toBe(signal)
+        else expect(rebuilt).not.toBe(signal)
+        // Both waves pass through every sample: that is why nobody can tell them apart.
+        for (const time of sampleTimes({ signal, rate }, 1)) {
+          expect(waveAt(rebuilt, time)).toBeCloseTo(waveAt(signal, time), 6)
+        }
+      }
+    }
+  })
+})
+
+describe("modulation", () => {
+  const IDS = Object.keys(SCHEMES) as SchemeId[]
+  const errorsIn = (radio: Radio) => receive(radio, 20_000).filter(({ wrong }) => wrong).length / 20_000
+
+  it.each(IDS)("%s has one point per group of bits and an average power of 1", (id) => {
+    const { points, bitsPerSymbol } = SCHEMES[id]
+    expect(new Set(points.map(String)).size).toBe(2 ** bitsPerSymbol)
+    expect(points.reduce((sum, [x, y]) => sum + x ** 2 + y ** 2, 0) / points.length).toBeCloseTo(1)
+    for (let i = 0; i <= 50; i++) expect(Math.abs(modulate(id, "010010110110", i / 50))).toBeLessThan(1.6)
+  })
+
+  it("makes as many mistakes as theory predicts", () => {
+    // At 7 dB each half of QPSK fails with Q(√5) = 1.27%, so the symbol fails with 2.5%.
+    expect(Math.abs(errorsIn({ scheme: "psk", bandwidth: 1, snr: 7 }) - 0.0252)).toBeLessThan(0.004)
+  })
+
+  it("needs a cleaner channel for denser constellations", () => {
+    const at = (scheme: SchemeId) => errorsIn({ scheme, bandwidth: 20, snr: 15 })
+    expect(at("psk")).toBeLessThan(at("qam16"))
+    expect(at("qam16")).toBeLessThan(at("qam64"))
+  })
+
+  it("cannot be reliable above Shannon's limit", () => {
+    for (const scheme of IDS) {
+      for (let snr = 0; snr <= 30; snr++) {
+        const radio: Radio = { scheme, bandwidth: 20, snr }
+        if (radioRate(radio) > radioCapacity(radio)) expect(errorsIn(radio)).toBeGreaterThan(0.05)
+      }
+    }
   })
 })

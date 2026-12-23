@@ -59,8 +59,6 @@ export type PerimeterState = Readonly<{
   attacksAllowed: number
   wantedDenied: number
   correctStreak: number
-  /** Whether a login got to the server encrypted. */
-  privateLogin: boolean
 }>
 
 const routeOf = ({ source, destination }: Packet): readonly NodeId[] =>
@@ -72,7 +70,6 @@ const startWith = (settings: Settings): PerimeterState => ({
   attacksAllowed: 0,
   wantedDenied: 0,
   correctStreak: 0,
-  privateLogin: false,
 })
 
 /** Endless mix of wanted and unwanted traffic going through one firewall. */
@@ -129,7 +126,6 @@ export class Perimeter {
     traveler.progress = 0
     if (node !== packet.destination) return
     if (flow === "browsing") this.launch("reply")
-    if (flow === "login" && packet.destinationPort === 443) this.state = { ...this.state, privateLogin: true }
   }
 
   /** Applies the policy to a packet and keeps the score. */

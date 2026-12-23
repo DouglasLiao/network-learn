@@ -63,18 +63,18 @@ describe("perimeter", () => {
   it("lets every attack in when everything is allowed", () => {
     const { state } = run({ rules: [rule("allow")], stateful: false, webPort: 80 })
     expect(state.attacksAllowed).toBeGreaterThan(6)
-    expect(state).toMatchObject({ wantedDenied: 0, privateLogin: false })
+    expect(state).toMatchObject({ wantedDenied: 0 })
   })
 
   it("blocks everyone when nothing is allowed", () => {
     const { state } = run({ rules: [], stateful: true, webPort: 443 })
     expect(state.wantedDenied).toBeGreaterThan(6)
-    expect(state).toMatchObject({ attacksAllowed: 0, privateLogin: false })
+    expect(state).toMatchObject({ attacksAllowed: 0 })
   })
 
   it("gets everything right with the needed rules and memory of connections", () => {
     const { state } = run({ rules: NEEDED, stateful: true, webPort: 443 })
-    expect(state).toMatchObject({ attacksAllowed: 0, wantedDenied: 0, privateLogin: true })
+    expect(state).toMatchObject({ attacksAllowed: 0, wantedDenied: 0 })
     expect(state.correctStreak).toBeGreaterThan(2 * FULL_ROUND)
   })
 

@@ -11,6 +11,16 @@ export const CHECKS = [
   ["Checksum do TCP", "Cabeçalho, dados e endereços", "Vai de ponta a ponta"],
 ] as const
 
+/** What each step of the timeline costs on a first visit. */
+export const STEP_COSTS = [
+  ["DHCP", "2 idas e voltas na rede local"],
+  ["ARP", "1 ida e volta na rede local"],
+  ["DNS", "De 1 ida e volta a várias, conforme a memória"],
+  ["TCP", "1 ida e volta até o servidor"],
+  ["TLS 1.3", "1 ida e volta. No 1.2, eram 2"],
+  ["HTTP", "1 ida e volta, mais o trabalho do servidor"],
+] as const
+
 export const SPECS = [
   ["Ethernet", "14 bytes na frente e 4 no fim"],
   ["IPv4 sem opções", "20 bytes"],

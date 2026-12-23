@@ -1,6 +1,35 @@
 import type { LegendItem } from "@/constants/colors"
+import type { CipherId } from "@/engines/security/ciphers"
 import type { FlowId, Settings } from "@/engines/security/perimeter"
 import type { Action, DestinationFilter, PortFilter, Rule, SourceFilter } from "@/engines/security/policy"
+
+/** The two experiments of the lesson. */
+export const SECURITY_MODES = [
+  { id: "firewall", label: "Firewall" },
+  { id: "ciphers", label: "Cifras" },
+] as const
+export type SecurityMode = (typeof SECURITY_MODES)[number]["id"]
+
+/** Primes behind each pair of keys. Tiny, so that the numbers fit on the screen and anyone can break them. */
+export const BOB_PRIMES = { p: 61, q: 53, e: 17 }
+export const ALICE_PRIMES = { p: 67, q: 71, e: 13 }
+
+export const CIPHERS: Record<CipherId, string> = {
+  caesar: "César (chave combinada)",
+  public: "Chave pública de Bob",
+  signature: "Chave privada de Alice",
+}
+export const INITIAL_MESSAGE = "Encontro na ponte as 22h"
+export const MAX_MESSAGE_LENGTH = 32
+export const CAESAR_RANGE = { min: 1, max: 25 }
+export const INITIAL_CAESAR_KEY = 7
+/** Seconds that a message takes to cross each of the two cables. */
+export const COURIER_LEG_TIME = 1.1
+
+export const CIPHER_LEGEND: readonly LegendItem[] = [
+  { color: "layer-network", label: "Mensagem cifrada" },
+  { color: "danger", label: "Cópia de Eva" },
+]
 
 /** Hosts of the scenario. The company owns the server and the employee's computer. */
 export const ADDRESSES = {

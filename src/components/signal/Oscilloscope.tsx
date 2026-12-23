@@ -18,7 +18,8 @@ type TraceProps = {
   bits: number
 }
 
-function Trace({ samples, className, thresholds = [], bits }: TraceProps) {
+/** Steps of voltage, one per sample. */
+export function Trace({ samples, className, thresholds = [], bits }: TraceProps) {
   const x = (i: number) => (i / samples.length) * width
   const path = samples.map((value, i) => `${i === 0 ? "M" : "V"}${i === 0 ? `0 ${heightOf(value)}` : heightOf(value)}H${x(i + 1)}`).join("")
   const symbols = thresholds.length === 0 ? 0 : samples.length / SAMPLES_PER_SYMBOL
@@ -45,7 +46,8 @@ function Trace({ samples, className, thresholds = [], bits }: TraceProps) {
   )
 }
 
-function BitRow({ bits, errors = [] }: { bits: string, errors?: readonly number[] }) {
+/** Bits spread evenly over the drawing below or above them. */
+export function BitRow({ bits, errors = [] }: { bits: string, errors?: readonly number[] }) {
   return (
     <div aria-hidden="true" className="flex font-mono text-sm leading-5">
       {Array.from(bits, (bit, i) => (

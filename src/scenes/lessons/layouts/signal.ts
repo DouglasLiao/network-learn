@@ -9,6 +9,8 @@ export const MIDDLE = onScreen(0, 0)
 
 /** The signal drawn over the cable. */
 export const WAVE = { start: -6.2, end: 6.9, points: 200, height: 3.6, amplitude: 2, cubeSize: 0.16 }
+/** What changes for the continuous waves: seconds to cross, height, cubes in each wave, and size of the samples. */
+export const WAVE_TRAVEL = { time: 9, amplitude: 1.5, points: 280, sampleSize: 0.42 }
 /** Noise values drawn once and reused. A prime number, so that the pattern does not show. */
 export const NOISE_SAMPLES = 997
 

@@ -2,9 +2,11 @@ import CodeBlock from "@/components/lesson/CodeBlock"
 import FactTable from "@/components/lesson/FactTable"
 import type { Tab } from "@/components/lesson/Tabs"
 
-import pythonExample from "./examples/conexao_tls.py"
+import caesarExample from "./examples/cesar.py"
+import tlsExample from "./examples/conexao_tls.py"
 import rulesExample from "./examples/regras.sh"
-import { FIREWALL_KINDS, SPECS } from "./facts"
+import rsaExample from "./examples/rsa_pequeno.py"
+import { FIREWALL_KINDS, KEY_CHOICES, SPECS } from "./facts"
 
 export const SECURITY_TABS: readonly Tab[] = [
   {
@@ -28,6 +30,22 @@ export const SECURITY_TABS: readonly Tab[] = [
           também libera os ataques. Um firewall com estado resolve isso: anota a conexão que saiu e aceita só a resposta
           dela.
         </p>
+        <h3>Com a mesma chave ou com duas</h3>
+        <ul>
+          <li>
+            <strong>Simétrica:</strong> a mesma chave fecha e abre. É rápida, mas Alice e Bob precisam combiná-la sem que Eva
+            ouça.
+          </li>
+          <li>
+            <strong>Assimétrica:</strong> cada um tem um par. A pública pode ser espalhada, e só a privada abre o que ela
+            fechou. Resolve a combinação, mas exige milhares de vezes mais contas.
+          </li>
+        </ul>
+        <h3>A assinatura digital</h3>
+        <p>
+          Alice aplica a chave privada, que só ela tem. Quem conferir com a chave pública dela sabe duas coisas: foi Alice, e
+          nada mudou. Isso não esconde a mensagem.
+        </p>
         <h3>O que o HTTPS garante</h3>
         <ul>
           <li>
@@ -50,6 +68,10 @@ export const SECURITY_TABS: readonly Tab[] = [
           empresa não são mostradas. As cores separam ataque de tráfego legítimo para você; o firewall não tem essa
           informação.
         </p>
+        <p>
+          As chaves RSA daqui têm 12 e 13 bits, e cada byte é cifrado sozinho. Dá para ver a conta, mas também para
+          quebrá-la num instante. Sistemas reais usam chaves de 2048 bits e misturam valores aleatórios a cada mensagem.
+        </p>
       </>
     ),
   },
@@ -58,17 +80,28 @@ export const SECURITY_TABS: readonly Tab[] = [
     label: "Protocolo",
     content: (
       <>
-        <h3>Dois tipos de chave</h3>
-        <ul>
+        <h3>Que chave usar</h3>
+        <p>Alice quer escrever para Bob. A escolha da chave muda o que ela consegue:</p>
+        <FactTable rows={KEY_CHOICES} />
+        <h3>O RSA em quatro passos</h3>
+        <ol>
+          <li>Bob escolhe dois primos, p e q, e publica n = p × q junto com um número e.</li>
+          <li>Com p e q ele calcula d, a parte privada. Só com n, seria preciso descobrir os primos.</li>
           <li>
-            <strong>Simétrica:</strong> a mesma chave cifra e decifra. É rápida, mas os dois lados precisam combiná-la antes.
+            Alice cifra cada número m com <code>c = mᵉ mod n</code>.
           </li>
           <li>
-            <strong>Pública e privada:</strong> um par em que uma chave confere o que a outra fez. É lenta, mas dispensa um
-            segredo combinado.
+            Bob volta com <code>m = cᵈ mod n</code>.
           </li>
-        </ul>
-        <p>O TLS usa as duas: o segundo tipo para começar a conversa, o primeiro para os dados.</p>
+        </ol>
+        <h3>Hash: a impressão digital dos dados</h3>
+        <p>
+          Uma função de hash, como o SHA-256, resume qualquer arquivo em 256 bits. Mudar uma letra muda o resumo inteiro, e
+          ninguém sabe montar outro arquivo com o mesmo resumo. Por isso assina-se o hash, e não a mensagem toda.
+        </p>
+        <p>
+          O TLS junta tudo: chave pública para começar a conversa e provar quem é o servidor, e chave simétrica para os dados.
+        </p>
         <h3>A abertura do TLS 1.3</h3>
         <ol>
           <li>O cliente envia as cifras que aceita e a sua parte de um cálculo de chave.</li>
@@ -87,8 +120,15 @@ export const SECURITY_TABS: readonly Tab[] = [
     label: "Exemplo",
     content: (
       <>
+        <h3>Quebrar César</h3>
+        <p>São só 25 chaves. Um programa testa todas e procura uma palavra conhecida:</p>
+        <CodeBlock code={caesarExample} />
+        <p>Uma chave de 128 bits tem 3 × 10³⁸ possibilidades. A mesma ideia levaria mais que a idade do universo.</p>
+        <h3>O RSA do simulador</h3>
+        <CodeBlock code={rsaExample} />
+        <h3>TLS de verdade</h3>
         <p>Uma conexão TLS em Python, com a versão, a cifra e a validade do certificado:</p>
-        <CodeBlock code={pythonExample} />
+        <CodeBlock code={tlsExample} />
         <p>
           O contexto padrão confere o certificado e o nome, e recusa a conexão se algo estiver errado. Desligar essa
           verificação para fazer um erro sumir devolve ao espião a chance de se passar pelo servidor.
@@ -108,7 +148,7 @@ export const SECURITY_TABS: readonly Tab[] = [
         <FactTable rows={SPECS} />
         <h3>Para aprofundar</h3>
         <ul>
-          <li>Kurose e Ross, 6ª ed.: capítulo 8</li>
+          <li>Kurose e Ross, 6ª ed.: capítulo 8, seções 8.2, 8.3, 8.6 e 8.9</li>
           <li>Forouzan, 4ª ed.: capítulos 30 a 32</li>
           <li>
             <a href="https://www.rfc-editor.org/rfc/rfc8446">RFC 8446</a>, o TLS 1.3

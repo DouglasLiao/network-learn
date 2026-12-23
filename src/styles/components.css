@@ -194,6 +194,12 @@
     color: var(--color-night);
   }
 
+  .mode-button[aria-pressed="true"] {
+    border-color: var(--color-packet);
+    background: var(--color-packet);
+    color: var(--color-night);
+  }
+
   /* What the button controls is down. Keeps its color under the pointer, which is still there right after the click. */
   .button-danger,
   .button-danger:hover {
@@ -226,6 +232,10 @@
     min-width: 7rem;
     height: 1.5rem;
     accent-color: var(--color-packet);
+  }
+
+  .control input[type="text"] {
+    height: 2.25rem;
   }
 
   .control select {

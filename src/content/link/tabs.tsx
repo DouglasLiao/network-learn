@@ -3,8 +3,9 @@ import FactTable from "@/components/lesson/FactTable"
 import type { Tab } from "@/components/lesson/Tabs"
 
 import commandsExample from "./examples/comandos.sh"
-import pythonExample from "./examples/crc_do_quadro.py"
-import { FRAME_PARTS, SPECS } from "./facts"
+import crcExample from "./examples/crc_do_quadro.py"
+import backoffExample from "./examples/recuo_exponencial.py"
+import { CSMA_CD, FRAME_PARTS, SPECS } from "./facts"
 
 export const LINK_TABS: readonly Tab[] = [
   {
@@ -35,14 +36,18 @@ export const LINK_TABS: readonly Tab[] = [
         </p>
         <h3>Quando o meio é compartilhado</h3>
         <p>
-          Com switch, cada computador tem seu próprio cabo. No Wi-Fi, todos dividem o mesmo ar, e duas transmissões juntas
-          se estragam. Por isso cada aparelho escuta antes de falar e espera um tempo sorteado (CSMA/CA). A Ethernet antiga,
-          de cabo compartilhado, detectava a colisão e tentava de novo (CSMA/CD).
+          Com switch, cada computador tem seu próprio cabo, e não há colisões. Na Ethernet antiga, todos dividiam um cabo só.
+          Dois sinais juntos se estragam, e escutar antes não basta: o sinal do outro pode ainda estar a caminho.
+        </p>
+        <p>
+          A saída era o CSMA/CD: perceber a colisão, parar, avisar e tentar de novo depois de um tempo sorteado. No Wi-Fi, o
+          aparelho não consegue ouvir uma colisão enquanto transmite. Por isso ele sorteia a espera antes de falar (CSMA/CA).
         </p>
         <h3>O que o simulador simplifica</h3>
         <p>
           O quadro daqui tem 8 bits de dados e 4 de CRC, e o ruído só atinge o primeiro cabo. Numa rede real, o computador
-          de destino também confere o CRC, e o switch esquece endereços que ficam muito tempo sem aparecer.
+          de destino também confere o CRC, e o switch esquece endereços que ficam muito tempo sem aparecer. No cabo
+          compartilhado, o sinal anda devagar para dar tempo de ver, mas as proporções são as da norma.
         </p>
       </>
     ),
@@ -77,6 +82,18 @@ export const LINK_TABS: readonly Tab[] = [
           quando os bits trocados formam um múltiplo do gerador.
         </p>
         <p>O CRC detecta, mas não corrige. Na Ethernet, o quadro ruim some em silêncio, e quem reenvia é o TCP.</p>
+        <h3>CSMA/CD em cinco passos</h3>
+        <ol>
+          <li>Escute. Se o cabo está ocupado, espere ficar livre.</li>
+          <li>Envie e continue escutando.</li>
+          <li>Se ouvir outro sinal, pare e envie um reforço de 32 bits, para que todos percebam a colisão.</li>
+          <li>Na colisão de número n, sorteie de 0 a 2ⁿ − 1 e espere esse tanto de unidades.</li>
+          <li>Volte ao começo. Após 16 tentativas, desista.</li>
+        </ol>
+        <p>
+          O sorteio dobra porque muitas colisões seguidas indicam muita gente querendo falar. É também por isso que um quadro
+          tem no mínimo 64 bytes: ele precisa durar uma ida e volta no cabo, ou o remetente terminaria sem saber da colisão.
+        </p>
         <h3>ARP: do IP ao MAC</h3>
         <ol>
           <li>O computador pergunta a todos, em broadcast: quem tem este IP?</li>
@@ -92,10 +109,17 @@ export const LINK_TABS: readonly Tab[] = [
     label: "Exemplo",
     content: (
       <>
+        <h3>Uma colisão e seus recuos</h3>
+        <p>
+          A e D começam juntos. Os dois ouvem o choque, enviam o sinal de reforço e sorteiam. Se tirarem o mesmo número,
+          colidem outra vez, agora com o dobro de opções:
+        </p>
+        <CodeBlock code={backoffExample} />
+        <h3>O CRC em Python</h3>
         <p>
           O módulo <code>zlib</code> do Python calcula o mesmo CRC-32 da Ethernet. Um bit trocado basta para o valor mudar:
         </p>
-        <CodeBlock code={pythonExample} />
+        <CodeBlock code={crcExample} />
         <p>
           O CRC protege contra ruído, não contra ataques. Quem altera o quadro de propósito pode recalcular o CRC. Para isso
           existem os códigos de autenticação, como os usados no TLS.
@@ -111,6 +135,8 @@ export const LINK_TABS: readonly Tab[] = [
     content: (
       <>
         <FactTable rows={SPECS} />
+        <h3>CSMA/CD a 10 Mb/s</h3>
+        <FactTable rows={CSMA_CD} />
         <h3>Para aprofundar</h3>
         <ul>
           <li>Kurose e Ross, 6ª ed.: seções 5.2 a 5.4 e 6.3</li>
@@ -121,6 +147,7 @@ export const LINK_TABS: readonly Tab[] = [
           <li>
             <a href="https://www.rfc-editor.org/rfc/rfc894">RFC 894</a>, o IP sobre Ethernet
           </li>
+          <li>IEEE 802.3, a norma da Ethernet</li>
         </ul>
       </>
     ),

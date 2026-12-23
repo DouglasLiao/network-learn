@@ -7,7 +7,8 @@ Dois livros sustentam o conteúdo:
 - **Forouzan**, *Comunicação de Dados e Redes de Computadores*, 4ª ed., McGraw-Hill, 2010. Dá o detalhe de
   cada camada, sobretudo da física, que o Kurose quase não trata.
 
-A seção 5.7 do Kurose, "Um dia na vida de uma solicitação de página Web", inspirou o fio da jornada.
+A seção 5.7 do Kurose, "Um dia na vida de uma solicitação de página Web", inspirou o fio da jornada e a linha do tempo
+da última lição.
 
 Os textos, desenhos e simuladores são próprios. Nada foi copiado dos livros, e os PDFs não entram no
 repositório nem nas imagens Docker.
@@ -22,10 +23,10 @@ A última coluna traz a indicação de leitura mostrada na própria lição, que
 | 1. Aplicação | 2.2 A Web e o HTTP: mensagens, cookies e GET condicional. 2.5 DNS | 25 DNS: hierarquia, resolução e registros. 27.3 HTTP | Kurose 2.1, 2.2 e 2.5. Forouzan 25 e 27 |
 | 2. Transporte | 3.3 UDP, nas abas. 3.5 TCP: segmento, entrega confiável, controle de fluxo e conexão. 3.7 Congestionamento no TCP | 23.2 UDP, nas abas. 23.3 TCP. 24.3 e 24.4 Controle de congestionamento | Kurose 3.3 a 3.7. Forouzan 23 e 24 |
 | 3. Rede | 4.1.1 Repasse e roteamento. 4.4.1 Formato do datagrama e fragmentação. 4.4.3 ICMP e traceroute. 4.5.1 Estado de enlace. 4.5.2 Vetor de distâncias. 4.6 RIP, OSPF e BGP, só comparados | 20.2 IPv4. 21.2 ICMP. 22.2 Encaminhamento. 22.3 Roteamento unicast | Kurose 4.3 a 4.6. Forouzan 19 a 22 |
-| 4. Enlace | 5.2.3 CRC. 5.3.2 Acesso aleatório. 5.4.1 a 5.4.3 ARP, Ethernet e comutadores. 6.3.2 Acesso ao meio no Wi-Fi | 10.4 Códigos cíclicos. 12.1 Acesso randômico. 13.2 Ethernet-padrão. 15.1 Dispositivos de conexão. 21.1 Mapeamento de endereços | Kurose 5.2 a 5.4 e 6.3. Forouzan 10 a 15 e 21 |
-| 5. Física | 1.2.2 Meios físicos. 1.4.1 Atrasos | 3.3 a 3.6 Sinais digitais, perda, limites e desempenho. 4.1 Conversão digital-digital. 7.1 e 7.2 Meios de transmissão | Kurose 1.2.2 e 1.4. Forouzan 3 a 7 |
+| 4. Enlace | 5.2.3 CRC. 5.3.2 Acesso aleatório, com CSMA/CD simulado. 5.4.1 a 5.4.3 ARP, Ethernet e comutadores. 6.3.2 Acesso ao meio no Wi-Fi | 10.4 Códigos cíclicos. 12.1 Acesso randômico. 13.2 Ethernet-padrão. 15.1 Dispositivos de conexão. 21.1 Mapeamento de endereços | Kurose 5.2 a 5.4 e 6.3. Forouzan 10 a 15 e 21 |
+| 5. Física | 1.2.2 Meios físicos. 1.4.1 Atrasos | 3.3 a 3.6 Sinais digitais, perda, limites e desempenho. 4.1 Conversão digital-digital. 4.2 Amostragem. 5.1 Conversão digital-analógica. 7.1 e 7.2 Meios de transmissão | Kurose 1.2.2 e 1.4. Forouzan 3, 4, 5 e 7 |
 | 6. Segurança | 8.2 Criptografia. 8.3 Integridade e assinaturas. 8.6 SSL. 8.9.1 Firewalls | 30.2 e 30.3 Chaves simétrica e assimétrica. 31.1 Serviços de segurança. 32.2 SSL/TLS. 32.4 Firewalls | Kurose 8. Forouzan 30 a 32 |
-| 7. Destino | 1.5 Camadas e encapsulamento. 3.3.2 Soma de verificação | 2.4 Conjunto TCP/IP. 10.5 Checksum | Kurose 1.5 e 3.3. Forouzan 2 e 10 |
+| 7. Destino | 1.5 Camadas e encapsulamento. 3.3.2 Soma de verificação. 5.7 Um dia na vida de uma solicitação de página Web | 2.4 Conjunto TCP/IP. 10.5 Checksum | Kurose 1.5, 3.3 e 5.7. Forouzan 2 e 10 |
 
 ## O que ficou de fora
 
@@ -37,7 +38,7 @@ Estes assuntos dos livros não têm conteúdo próprio, ou são só citados de p
 | Transporte | 3.4 Go-Back-N e repetição seletiva | 23.4 SCTP, 24.5 a 24.9 (qualidade de serviço) |
 | Rede | 4.2 Circuitos virtuais, 4.3 Interior de um roteador, 4.4.2 Sub-redes, 4.7 Multicast | 19 (cálculo de endereços), 20.3 e 20.4 (IPv6 e transição), 21.3 e 21.4 (IGMP e ICMPv6) |
 | Enlace | 5.4.4 VLANs, 5.5 MPLS, 5.6 Datacenter, 6.4 a 6.8 (celular e mobilidade) | 11 (controle do enlace), 14.2 Bluetooth, 15.3 VLANs, 16 a 18 (celular, satélite, SONET, Frame Relay e ATM) |
-| Física | Não trata além de 1.2.2 | 5 (transmissão analógica), 6 (multiplexação), 8 (comutação) e 9 (redes telefônicas e a cabo) |
+| Física | Não trata além de 1.2.2 | 5.2 (modulação de sinais analógicos), 6 (multiplexação), 8 (comutação) e 9 (redes telefônicas e a cabo) |
 | Segurança | 8.5 E-mail seguro, 8.7 IPsec e VPN, 8.8 Redes sem fio, 8.9.2 Detecção de invasão | 32.1 IPSec e 32.3 PGP |
 
 ## O que os livros ainda não traziam
@@ -53,5 +54,5 @@ quando há uma:
 | HTTP/2, HTTP/3, CUBIC e PAM-4 na Ethernet | Só citados, sem simulação |
 
 As lições também indicam as RFCs 768 (UDP), 791 (IPv4), 826 (ARP), 894 (IP sobre Ethernet), 1034 (DNS),
-1071 (checksum), 1122 (requisitos de um computador na Internet), 2328 (OSPF), 5681 (congestionamento) e 6928 (janela
+1071 (checksum), 1122 (requisitos de um computador na Internet), 2131 (DHCP), 2328 (OSPF), 5681 (congestionamento) e 6928 (janela
 inicial).
