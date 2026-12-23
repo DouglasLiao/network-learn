@@ -41,6 +41,25 @@ services:
       - /app/node_modules
       - /app/.next
 
+  # Browser tests against the production image: `docker compose --profile e2e up --build --exit-code-from e2e e2e`.
+  e2e:
+    build:
+      context: .
+      target: e2e
+    image: network-learn-e2e
+    init: true
+    profiles: [e2e]
+    working_dir: /app
+    command: npm run test:e2e
+    environment:
+      BASE_URL: ${BASE_URL:-http://site.test:3000}
+    volumes:
+      - .:/app
+      - /app/node_modules
+    depends_on:
+      web:
+        condition: service_healthy
+
   # Production image on http://localhost:${WEB_PORT:-8080}.
   web:
     build:
@@ -48,6 +67,10 @@ services:
       target: runtime
     image: network-learn-web
     init: true
-    profiles: [web]
+    profiles: [web, e2e]
+    networks:
+      default:
+        # Chromium forces HTTPS on a host called just `web`.
+        aliases: [site.test]
     ports:
       - '${WEB_PORT:-8080}:3000'

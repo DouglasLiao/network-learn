@@ -10,7 +10,7 @@ RUN := $(COMPOSE) run --rm tools
 export DEV_PORT ?= 3000
 export WEB_PORT ?= 8080
 
-.PHONY: help dev down lint typecheck test build web check
+.PHONY: help dev down lint typecheck test e2e build web check
 
 help: ## List the available targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z][a-z0-9-]*:.*## / {printf "  \033[1m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -19,7 +19,7 @@ dev: ## Start the dev server and sync source changes (http://localhost:$DEV_PORT
 	$(COMPOSE) up --build --watch dev
 
 down: ## Stop and remove the containers
-	$(COMPOSE) --profile tools --profile web down --remove-orphans
+	$(COMPOSE) --profile tools --profile web --profile e2e down --remove-orphans
 
 lint: ## ESLint with zero warnings allowed
 	$(RUN) npm run lint -- --max-warnings 0
@@ -30,10 +30,13 @@ typecheck: ## Generate route types and run the TypeScript check
 test: ## Unit tests (Vitest)
 	$(RUN) npm test
 
+e2e: ## Browser tests against the production image (Playwright)
+	$(COMPOSE) --profile e2e up --build --attach e2e --exit-code-from e2e e2e
+
 build: ## Production image build
 	$(COMPOSE) --profile web build web
 
 web: ## Serve the production image (http://localhost:$WEB_PORT)
 	$(COMPOSE) --profile web up --build web
 
-check: lint typecheck test build ## Everything to run before finishing a change
+check: lint typecheck test e2e ## Everything to run before finishing a change

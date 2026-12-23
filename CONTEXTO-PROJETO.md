@@ -245,6 +245,7 @@ Peças comuns, em `src/components/lesson/`:
 - `LessonPage` — barra de título, volta à jornada e próxima lição.
 - `LabLayout` e `Panel` — grade do laboratório: simulação à esquerda, abas e detalhes à direita.
 - `LessonStage` — moldura do palco, missões e legenda. `FreeCameraStage` — canvas com câmera livre.
+- `useHydrated` — o `LabLayout` deixa os controles inertes até o React responder.
 - `Tabs`, `HeaderDiagram`, `Figure`, `useAnimationLoop`.
 - Em `src/components/scene/`: `Cubes` (pacotes em movimento), `Cable` e `onScreen` (posições pensadas para a tela).
 
@@ -291,4 +292,7 @@ Regras gerais:
 - Acessibilidade: axe sem violações (WCAG 2.2 AA) em todas as páginas; áreas de toque com pelo menos 24 px.
 - Falta para a publicação: `metadataBase` e imagem de compartilhamento, que dependem do domínio.
 
-**Fases:** 0 infra (feita) · 1 motor da cena (feita) · 2 lição piloto Transporte (feita) · 3 demais lições (feita) · 4 polimento (feita) · 5 deploy na Vercel com testes e2e.
+- Testes no navegador em `e2e/` (Playwright, `make e2e`): missões das sete lições, jornada, 404, falta de WebGL e
+  acessibilidade, contra a imagem de produção ou contra `BASE_URL`.
+
+**Fases:** 0 infra (feita) · 1 motor da cena (feita) · 2 lição piloto Transporte (feita) · 3 demais lições (feita) · 4 polimento (feita) · 5 deploy na Vercel (testes e2e feitos).

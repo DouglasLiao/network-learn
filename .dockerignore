@@ -4,6 +4,7 @@ out
 .git
 .vercel
 .playwright-mcp
+test-results
 docs
 *.md
 .env*

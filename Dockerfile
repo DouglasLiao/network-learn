@@ -2,6 +2,7 @@
 #
 # Stages (see compose.yaml and the Makefile, which are the supported entry points):
 #   deps     installed dependencies; base for tooling (lint, typecheck)
+#   e2e      deps plus the Chromium that matches the installed Playwright
 #   dev      Next.js dev server; sources arrive through `docker compose watch`
 #   build    production build (standalone output)
 #   runtime  minimal unprivileged Node image, to check production locally (Vercel builds on its own)
@@ -15,6 +16,9 @@ ENV NEXT_TELEMETRY_DISABLED=1 \
     npm_config_audit=false
 COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci
+
+FROM deps AS e2e
+RUN npx playwright install --with-deps --only-shell chromium
 
 FROM deps AS dev
 COPY . .
@@ -37,6 +41,6 @@ COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
 USER node
 EXPOSE 3000
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=3s --start-period=15s --start-interval=1s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
 CMD ["node", "server.js"]

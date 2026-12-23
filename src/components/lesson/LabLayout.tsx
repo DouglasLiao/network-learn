@@ -1,9 +1,12 @@
+"use client"
+
 import type { ReactNode } from "react"
 
 import type { Mission } from "@/content/lessons"
 
 import Missions from "./Missions"
 import Tabs, { type Tab } from "./Tabs"
+import { useHydrated } from "./useHydrated"
 
 /** Bordered box of a lab. */
 export function Panel({ label, className = "p-3", children }: { label: string, className?: string, children: ReactNode }) {
@@ -25,14 +28,21 @@ type LabLayoutProps = {
 
 /** Screen shared by every lab: the simulation on the left, reading material on the right. */
 export default function LabLayout({ missions, tabs, details, children }: LabLayoutProps) {
+  // On a slow connection, a control changed before hydration would show one value and simulate another.
+  const waiting = !useHydrated()
+
   return (
     <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-3 p-3 lg:grid-cols-[minmax(0,1fr)_27rem]">
-      <div className="flex min-h-0 flex-col gap-3">{children}</div>
+      <div inert={waiting} className="flex min-h-0 flex-col gap-3">
+        {children}
+      </div>
       <div className="flex min-h-0 flex-col gap-3">
         <Panel label="Missões" className="p-4 lg:hidden">
           <Missions missions={missions} />
         </Panel>
-        <div className="lg:order-last">{details}</div>
+        <div inert={waiting} className="lg:order-last">
+          {details}
+        </div>
         <Panel label="Conteúdo da lição" className="flex min-h-0 flex-1 flex-col">
           <Tabs label="Conteúdo da lição" tabs={tabs} />
         </Panel>
