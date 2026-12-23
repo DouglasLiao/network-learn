@@ -1,0 +1,53 @@
+# Local development environment; the Makefile wraps these commands (`make help`).
+#
+# Sources are synced into the container by `docker compose watch` rather than bind-mounted:
+# on Windows, bind mounts drop file events and would force polling for Fast Refresh.
+name: network-learn
+
+services:
+  # Next.js dev server with Fast Refresh on http://localhost:${DEV_PORT:-3000}.
+  dev:
+    build:
+      context: .
+      target: dev
+    image: network-learn-dev
+    init: true
+    ports:
+      - '${DEV_PORT:-3000}:3000'
+    develop:
+      watch:
+        - action: sync
+          path: ./src
+          target: /app/src
+        - action: sync
+          path: ./public
+          target: /app/public
+        - action: sync+restart
+          path: ./next.config.ts
+          target: /app/next.config.ts
+        - action: rebuild
+          path: ./package-lock.json
+
+  # One-off commands on the host sources: `docker compose run --rm tools npm run lint`.
+  tools:
+    build:
+      context: .
+      target: deps
+    image: network-learn-tools
+    profiles: [tools]
+    working_dir: /app
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+
+  # Production image on http://localhost:${WEB_PORT:-8080}.
+  web:
+    build:
+      context: .
+      target: runtime
+    image: network-learn-web
+    init: true
+    profiles: [web]
+    ports:
+      - '${WEB_PORT:-8080}:3000'

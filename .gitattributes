@@ -1,0 +1,7 @@
+# Normalise line endings so Docker (Linux) and Windows checkouts see the same files.
+* text=auto eol=lf
+*.ico binary
+*.png binary
+*.glb binary
+*.hdr binary
+*.woff2 binary

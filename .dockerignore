@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+.git
+.vercel
+.playwright-mcp
+docs
+*.md
+.env*
+*.log
+*.tsbuildinfo
+Dockerfile
+compose.yaml
+Makefile
