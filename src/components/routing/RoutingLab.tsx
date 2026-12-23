@@ -1,75 +1,75 @@
-"use client";
+"use client"
 
-import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
-import { ArrowRight, Cable, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Unplug } from "lucide-react";
+import { useEffect, useState } from "react"
+import dynamic from "next/dynamic"
+import { ArrowRight, Cable, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Unplug } from "lucide-react"
 
-import { useReducedMotion } from "@/components/journey/useReducedMotion";
-import Figure from "@/components/lesson/Figure";
-import LabLayout, { Panel } from "@/components/lesson/LabLayout";
-import LessonStage from "@/components/lesson/LessonStage";
-import type { Tab } from "@/components/lesson/Tabs";
-import type { Mission } from "@/content/lessons";
-import { completeMission } from "@/lib/progress";
-import { nextHopsTo, routeBetween } from "@/lib/routing/dijkstra";
+import { useReducedMotion } from "@/components/journey/useReducedMotion"
+import Figure from "@/components/lesson/Figure"
+import LabLayout, { Panel } from "@/components/lesson/LabLayout"
+import LessonStage from "@/components/lesson/LessonStage"
+import type { Tab } from "@/components/lesson/Tabs"
+import type { Mission } from "@/content/lessons"
+import { completeMission } from "@/lib/progress"
+import { nextHopsTo, routeBetween } from "@/lib/routing/dijkstra"
 
-import DijkstraTable from "./DijkstraTable";
-import { DESTINATION, HOST, INITIAL_LINKS, ROUTERS, SERVER, SOURCE } from "./network";
-import { useRouting } from "./useRouting";
+import DijkstraTable from "./DijkstraTable"
+import { DESTINATION, HOST, INITIAL_LINKS, ROUTERS, SERVER, SOURCE } from "./network"
+import { useRouting } from "./useRouting"
 
-const RoutingStage = dynamic(() => import("./RoutingStage"), { ssr: false });
+const RoutingStage = dynamic(() => import("./RoutingStage"), { ssr: false })
 
 const LEGEND = [
   { color: "#ffb834", label: "Rota atual" },
   { color: "#7f98a8", label: "Enlace" },
   { color: "#ff4d5a", label: "Fora do ar" },
-];
+]
 
-const MAX_COST = 15;
+const MAX_COST = 15
 
-const INITIAL_ROUTE = routeBetween(nextHopsTo(ROUTERS, INITIAL_LINKS, DESTINATION), SOURCE, DESTINATION).join();
+const INITIAL_ROUTE = routeBetween(nextHopsTo(ROUTERS, INITIAL_LINKS, DESTINATION), SOURCE, DESTINATION).join()
 
-export default function RoutingLab({ missions, tabs }: { missions: readonly Mission[]; tabs: readonly Tab[] }) {
-  const reducedMotion = useReducedMotion();
-  const [playChoice, setPlayChoice] = useState<boolean | null>(null);
-  const playing = playChoice ?? !reducedMotion;
-  const { links, steps, nextHops, route, traffic, counts, updateLink, reset } = useRouting(playing);
+export default function RoutingLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const reducedMotion = useReducedMotion()
+  const [playChoice, setPlayChoice] = useState<boolean | null>(null)
+  const playing = playChoice ?? !reducedMotion
+  const { links, steps, nextHops, route, traffic, counts, updateLink, reset } = useRouting(playing)
 
-  const [selectedId, setSelectedId] = useState("D-E");
-  const selected = links.find(({ id }) => id === selectedId) ?? links[0];
+  const [selectedId, setSelectedId] = useState("D-E")
+  const selected = links.find(({ id }) => id === selectedId) ?? links[0]
   /** Step chosen by the reader, or null to follow the finished algorithm. */
-  const [stepChoice, setStepChoice] = useState<number | null>(null);
-  const stepIndex = Math.min(stepChoice ?? Infinity, steps.length - 1);
+  const [stepChoice, setStepChoice] = useState<number | null>(null)
+  const stepIndex = Math.min(stepChoice ?? Infinity, steps.length - 1)
   /** Whether a link was cut while the route was using it. */
-  const [cutOnRoute, setCutOnRoute] = useState(false);
+  const [cutOnRoute, setCutOnRoute] = useState(false)
 
-  const linksDown = links.filter(({ up }) => !up).length;
-  const cost = steps.at(-1)?.distance[DESTINATION] ?? Infinity;
-  const reachable = route.length > 0;
+  const linksDown = links.filter(({ up }) => !up).length
+  const cost = steps.at(-1)?.distance[DESTINATION] ?? Infinity
+  const reachable = route.length > 0
 
   useEffect(() => {
-    const deliveredOnNewRoute = counts.lastTrail.join() === [HOST, ...route, SERVER].join();
-    if (linksDown === 0 && route.join() !== INITIAL_ROUTE) completeMission("rede-desvio");
-    if (cutOnRoute && linksDown > 0 && reachable && deliveredOnNewRoute) completeMission("rede-falha");
-    if (!reachable && linksDown === 2) completeMission("rede-isolar");
-  }, [counts, cutOnRoute, linksDown, reachable, route]);
+    const deliveredOnNewRoute = counts.lastTrail.join() === [HOST, ...route, SERVER].join()
+    if (linksDown === 0 && route.join() !== INITIAL_ROUTE) completeMission("rede-desvio")
+    if (cutOnRoute && linksDown > 0 && reachable && deliveredOnNewRoute) completeMission("rede-falha")
+    if (!reachable && linksDown === 2) completeMission("rede-isolar")
+  }, [counts, cutOnRoute, linksDown, reachable, route])
 
   const toggleSelected = () => {
-    const { a, b, id, up } = selected;
-    const used = route.some((router, i) => [a, b].includes(router) && [a, b].includes(route[i + 1]));
-    if (up && used) setCutOnRoute(true);
-    updateLink(id, { up: !up });
-  };
+    const { a, b, id, up } = selected
+    const used = route.some((router, i) => [a, b].includes(router) && [a, b].includes(route[i + 1]))
+    if (up && used) setCutOnRoute(true)
+    updateLink(id, { up: !up })
+  }
 
   const restart = () => {
-    reset();
-    setCutOnRoute(false);
-    setStepChoice(null);
-  };
+    reset()
+    setCutOnRoute(false)
+    setStepChoice(null)
+  }
 
   const summary = reachable
     ? `Rota: ${route.join(" → ")}, custo ${cost}`
-    : "Sem rota: o roteador A descarta os pacotes";
+    : "Sem rota: o roteador A descarta os pacotes"
 
   return (
     <LabLayout
@@ -194,5 +194,5 @@ export default function RoutingLab({ missions, tabs }: { missions: readonly Miss
         </p>
       </Panel>
     </LabLayout>
-  );
+  )
 }

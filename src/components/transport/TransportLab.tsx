@@ -1,67 +1,67 @@
-"use client";
+"use client"
 
-import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
-import { CloudOff, PackageX, Pause, Play, RotateCcw } from "lucide-react";
+import { useEffect, useState } from "react"
+import dynamic from "next/dynamic"
+import { CloudOff, PackageX, Pause, Play, RotateCcw } from "lucide-react"
 
-import { useReducedMotion } from "@/components/journey/useReducedMotion";
-import Figure from "@/components/lesson/Figure";
-import LabLayout, { Panel } from "@/components/lesson/LabLayout";
-import LessonStage from "@/components/lesson/LessonStage";
-import type { Tab } from "@/components/lesson/Tabs";
-import type { Mission } from "@/content/lessons";
-import { completeMission } from "@/lib/progress";
-import type { TcpEvent, TcpSnapshot } from "@/lib/tcp/simulation";
+import { useReducedMotion } from "@/components/journey/useReducedMotion"
+import Figure from "@/components/lesson/Figure"
+import LabLayout, { Panel } from "@/components/lesson/LabLayout"
+import LessonStage from "@/components/lesson/LessonStage"
+import type { Tab } from "@/components/lesson/Tabs"
+import type { Mission } from "@/content/lessons"
+import { completeMission } from "@/lib/progress"
+import type { TcpEvent, TcpSnapshot } from "@/lib/tcp/simulation"
 
-import { describeEvent, formatNumber } from "./events";
-import { useTcpSimulation } from "./useTcpSimulation";
-import WindowChart from "./WindowChart";
-import WindowStrip from "./WindowStrip";
+import { describeEvent, formatNumber } from "./events"
+import { useTcpSimulation } from "./useTcpSimulation"
+import WindowChart from "./WindowChart"
+import WindowStrip from "./WindowStrip"
 
-const TcpStage = dynamic(() => import("./TcpStage"), { ssr: false });
+const TcpStage = dynamic(() => import("./TcpStage"), { ssr: false })
 
-const SPEEDS = [0.25, 0.5, 1, 2];
+const SPEEDS = [0.25, 0.5, 1, 2]
 
 const LEGEND = [
   { color: "#ff8462", label: "Segmento" },
   { color: "#ffb834", label: "Reenvio" },
   { color: "#45c4b5", label: "ACK" },
   { color: "#ff4d5a", label: "Perdido" },
-];
+]
 
 const MISSION_CHECKS: Record<string, (event: TcpEvent) => boolean> = {
   "tcp-retransmissao-rapida": ({ kind }) => kind === "fast-retransmit",
   "tcp-timeout": ({ kind, outage }) => kind === "timeout" && outage,
   "tcp-janela-pequena": ({ kind, outage, inFlight }) => kind === "timeout" && !outage && inFlight <= 3,
-};
+}
 
 function describePhase({ phase, base, cwnd, receiverWindow }: TcpSnapshot) {
   if (phase === "fast-recovery") {
-    return { name: "Recuperação rápida", detail: `O segmento ${base} foi reenviado. Falta o ACK dele.` };
+    return { name: "Recuperação rápida", detail: `O segmento ${base} foi reenviado. Falta o ACK dele.` }
   }
-  const limited = cwnd >= receiverWindow ? " Agora quem limita o envio é o destinatário." : "";
+  const limited = cwnd >= receiverWindow ? " Agora quem limita o envio é o destinatário." : ""
   return phase === "slow-start"
     ? { name: "Partida lenta", detail: `Cada ACK soma 1 à janela, que dobra a cada RTT.${limited}` }
-    : { name: "Prevenção de congestionamento", detail: `A janela cresce cerca de 1 segmento por RTT.${limited}` };
+    : { name: "Prevenção de congestionamento", detail: `A janela cresce cerca de 1 segmento por RTT.${limited}` }
 }
 
-export default function TransportLab({ missions, tabs }: { missions: readonly Mission[]; tabs: readonly Tab[] }) {
-  const reducedMotion = useReducedMotion();
-  const [playChoice, setPlayChoice] = useState<boolean | null>(null);
-  const playing = playChoice ?? !reducedMotion;
-  const [speed, setSpeed] = useState(1);
-  const [lossPercent, setLossPercent] = useState(0);
-  const { simulation, snapshot, configure, restart } = useTcpSimulation({ playing, speed });
+export default function TransportLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const reducedMotion = useReducedMotion()
+  const [playChoice, setPlayChoice] = useState<boolean | null>(null)
+  const playing = playChoice ?? !reducedMotion
+  const [speed, setSpeed] = useState(1)
+  const [lossPercent, setLossPercent] = useState(0)
+  const { simulation, snapshot, configure, restart } = useTcpSimulation({ playing, speed })
 
-  const { events } = snapshot;
+  const { events } = snapshot
   useEffect(() => {
     for (const [id, check] of Object.entries(MISSION_CHECKS)) {
-      if (events.some(check)) completeMission(id);
+      if (events.some(check)) completeMission(id)
     }
-  }, [events]);
+  }, [events])
 
-  const phase = describePhase(snapshot);
-  const lastEvent = events.at(-1);
+  const phase = describePhase(snapshot)
+  const lastEvent = events.at(-1)
 
   return (
     <LabLayout
@@ -123,8 +123,8 @@ export default function TransportLab({ missions, tabs }: { missions: readonly Mi
             max={20}
             value={lossPercent}
             onChange={({ target }) => {
-              setLossPercent(target.valueAsNumber);
-              configure({ lossRate: target.valueAsNumber / 100 });
+              setLossPercent(target.valueAsNumber)
+              configure({ lossRate: target.valueAsNumber / 100 })
             }}
           />
         </label>
@@ -151,5 +151,5 @@ export default function TransportLab({ missions, tabs }: { missions: readonly Mi
         </p>
       </Panel>
     </LabLayout>
-  );
+  )
 }

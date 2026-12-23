@@ -4,8 +4,8 @@
  */
 export type Journey = {
   /** Set by scrolling. */
-  target: number;
+  target: number
   /** Eased towards the target on every frame; everything in the scene reads this one. */
-  position: number;
-  reducedMotion: boolean;
-};
+  position: number
+  reducedMotion: boolean
+}

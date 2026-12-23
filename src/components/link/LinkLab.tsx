@@ -1,93 +1,93 @@
-"use client";
+"use client"
 
-import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
-import { RotateCcw, Send } from "lucide-react";
+import { useEffect, useState } from "react"
+import dynamic from "next/dynamic"
+import { RotateCcw, Send } from "lucide-react"
 
-import { useReducedMotion } from "@/components/journey/useReducedMotion";
-import Figure from "@/components/lesson/Figure";
-import LabLayout, { Panel } from "@/components/lesson/LabLayout";
-import LessonStage from "@/components/lesson/LessonStage";
-import type { Tab } from "@/components/lesson/Tabs";
-import { useAnimationLoop } from "@/components/lesson/useAnimationLoop";
-import type { Mission } from "@/content/lessons";
-import { corrupt } from "@/lib/link/crc";
-import { BROADCAST, SwitchedLan, type LanEvent } from "@/lib/link/switched-lan";
-import { completeMission } from "@/lib/progress";
+import { useReducedMotion } from "@/components/journey/useReducedMotion"
+import Figure from "@/components/lesson/Figure"
+import LabLayout, { Panel } from "@/components/lesson/LabLayout"
+import LessonStage from "@/components/lesson/LessonStage"
+import type { Tab } from "@/components/lesson/Tabs"
+import { useAnimationLoop } from "@/components/lesson/useAnimationLoop"
+import type { Mission } from "@/content/lessons"
+import { corrupt } from "@/lib/link/crc"
+import { BROADCAST, SwitchedLan, type LanEvent } from "@/lib/link/switched-lan"
+import { completeMission } from "@/lib/progress"
 
-import CrcPanel from "./CrcPanel";
-import { addressOf, GENERATOR, HOSTS, NO_ERROR, portOf, SENT, type HostId } from "./lan";
+import CrcPanel from "./CrcPanel"
+import { addressOf, GENERATOR, HOSTS, NO_ERROR, portOf, SENT, type HostId } from "./lan"
 
-const LinkStage = dynamic(() => import("./LinkStage"), { ssr: false });
+const LinkStage = dynamic(() => import("./LinkStage"), { ssr: false })
 
 const LEGEND = [
   { color: "#a996f5", label: "Quadro" },
   { color: "#ff4d5a", label: "Com erro" },
   { color: "#9fb0b8", label: "Ignorado" },
-];
+]
 
 /** With reduced motion, frames arrive almost at once. */
-const REDUCED_MOTION_SPEED = 20;
+const REDUCED_MOTION_SPEED = 20
 
 function describeEvent(event: LanEvent | null) {
-  if (!event) return { name: "Tabela vazia", detail: "O switch ainda não sabe quem está em cada porta." };
-  const { kind, source, destination } = event;
+  if (!event) return { name: "Tabela vazia", detail: "O switch ainda não sabe quem está em cada porta." }
+  const { kind, source, destination } = event
   if (kind === "rejected") {
-    return { name: "Quadro descartado", detail: "O CRC acusou erro. O switch nem aproveitou o endereço de origem." };
+    return { name: "Quadro descartado", detail: "O CRC acusou erro. O switch nem aproveitou o endereço de origem." }
   }
   if (kind === "forwarded") {
-    const port = portOf(destination as HostId);
-    return { name: "Saiu por uma só porta", detail: `A tabela diz que ${destination} está na porta ${port}.` };
+    const port = portOf(destination as HostId)
+    return { name: "Saiu por uma só porta", detail: `A tabela diz que ${destination} está na porta ${port}.` }
   }
   return destination === BROADCAST
     ? { name: "Quadro para todos", detail: `Saiu por todas as portas, menos a de ${source}.` }
     : {
         name: "Destino desconhecido",
         detail: `${destination} não está na tabela. O quadro saiu por todas as portas, menos a de ${source}.`,
-      };
+      }
 }
 
-export default function LinkLab({ missions, tabs }: { missions: readonly Mission[]; tabs: readonly Tab[] }) {
-  const reducedMotion = useReducedMotion();
-  const [lan] = useState(() => new SwitchedLan(HOSTS, GENERATOR));
-  const [state, setState] = useState(lan.state);
-  const [busy, setBusy] = useState(false);
-  const [source, setSource] = useState<HostId>("A");
-  const [destination, setDestination] = useState<HostId | typeof BROADCAST>("C");
-  const [error, setError] = useState(NO_ERROR);
+export default function LinkLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const reducedMotion = useReducedMotion()
+  const [lan] = useState(() => new SwitchedLan(HOSTS, GENERATOR))
+  const [state, setState] = useState(lan.state)
+  const [busy, setBusy] = useState(false)
+  const [source, setSource] = useState<HostId>("A")
+  const [destination, setDestination] = useState<HostId | typeof BROADCAST>("C")
+  const [error, setError] = useState(NO_ERROR)
 
   const refresh = () => {
-    setState(lan.state);
-    setBusy(lan.frames.length > 0);
-  };
-  useAnimationLoop(true, (elapsed) => lan.advance(elapsed * (reducedMotion ? REDUCED_MOTION_SPEED : 1)), refresh);
+    setState(lan.state)
+    setBusy(lan.frames.length > 0)
+  }
+  useAnimationLoop(true, (elapsed) => lan.advance(elapsed * (reducedMotion ? REDUCED_MOTION_SPEED : 1)), refresh)
 
-  const { table, outcomes, lastEvent, forwarded, flooded, rejected, delivered, undetected } = state;
+  const { table, outcomes, lastEvent, forwarded, flooded, rejected, delivered, undetected } = state
   useEffect(() => {
-    if (forwarded > 0) completeMission("enlace-porta-unica");
-    if (rejected > 0) completeMission("enlace-corrompido");
-    if (undetected > 0) completeMission("enlace-despercebido");
-  }, [forwarded, rejected, undetected]);
+    if (forwarded > 0) completeMission("enlace-porta-unica")
+    if (rejected > 0) completeMission("enlace-corrompido")
+    if (undetected > 0) completeMission("enlace-despercebido")
+  }, [forwarded, rejected, undetected])
 
   const chooseSource = (next: HostId) => {
     // Choosing the destination as the source turns the conversation around.
-    if (next === destination) setDestination(source);
-    setSource(next);
-  };
+    if (next === destination) setDestination(source)
+    setSource(next)
+  }
 
   const send = () => {
     // One frame at a time, so that the labels always speak of the same one.
-    if (busy) return;
-    lan.send({ source, destination, bits: corrupt(SENT, error), corrupted: error !== NO_ERROR });
-    refresh();
-  };
+    if (busy) return
+    lan.send({ source, destination, bits: corrupt(SENT, error), corrupted: error !== NO_ERROR })
+    refresh()
+  }
 
   const restartSwitch = () => {
-    lan.forgetAddresses();
-    refresh();
-  };
+    lan.forgetAddresses()
+    refresh()
+  }
 
-  const event = describeEvent(lastEvent);
+  const event = describeEvent(lastEvent)
 
   return (
     <LabLayout
@@ -154,5 +154,5 @@ export default function LinkLab({ missions, tabs }: { missions: readonly Mission
         </ul>
       </Panel>
     </LabLayout>
-  );
+  )
 }

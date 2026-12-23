@@ -1,4 +1,4 @@
-import type { Tab } from "@/components/lesson/Tabs";
+import type { Tab } from "@/components/lesson/Tabs"
 
 const FRAME_PARTS = [
   ["Destino", "6 bytes", "MAC de quem deve ficar com o quadro. Vem primeiro para o switch decidir cedo."],
@@ -6,7 +6,7 @@ const FRAME_PARTS = [
   ["Tipo", "2 bytes", "O que vem dentro: 0x0800 é IPv4, 0x86DD é IPv6, 0x0806 é ARP."],
   ["Dados", "46 a 1500 bytes", "O datagrama. Se for curto demais, recebe um enchimento até 46 bytes."],
   ["FCS", "4 bytes", "O CRC-32 calculado sobre todos os campos anteriores."],
-];
+]
 
 const PYTHON_EXAMPLE = `from zlib import crc32
 
@@ -18,11 +18,11 @@ recebido[4] ^= 0b00000001  # troca um bit
 
 print(crc32(enviado) == fcs)   # True
 print(crc32(recebido) == fcs)  # False
-print(recebido.decode())       # GET . HTTP/1.1`;
+print(recebido.decode())       # GET . HTTP/1.1`
 
 const COMMANDS_EXAMPLE = `ip neigh          # Linux: vizinhos e seus MACs
 arp -a            # Windows e macOS
-bridge fdb show   # tabela de um switch Linux`;
+bridge fdb show   # tabela de um switch Linux`
 
 const SPECS = [
   ["Endereço MAC", "48 bits, em hexadecimal"],
@@ -31,7 +31,7 @@ const SPECS = [
   ["MTU", "1500 bytes de dados"],
   ["CRC da Ethernet", "32 bits"],
   ["Tabela do switch", "Costuma esquecer em 300 s"],
-];
+]
 
 export const LINK_TABS: readonly Tab[] = [
   {
@@ -165,4 +165,4 @@ export const LINK_TABS: readonly Tab[] = [
       </>
     ),
   },
-];
+]

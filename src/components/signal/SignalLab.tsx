@@ -1,73 +1,73 @@
-"use client";
+"use client"
 
-import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
-import { Pause, Play, Send, Unplug, Waypoints } from "lucide-react";
+import { useEffect, useState } from "react"
+import dynamic from "next/dynamic"
+import { Pause, Play, Send, Unplug, Waypoints } from "lucide-react"
 
-import { useReducedMotion } from "@/components/journey/useReducedMotion";
-import Figure from "@/components/lesson/Figure";
-import LabLayout, { Panel } from "@/components/lesson/LabLayout";
-import LessonStage from "@/components/lesson/LessonStage";
-import type { Tab } from "@/components/lesson/Tabs";
-import { useAnimationLoop } from "@/components/lesson/useAnimationLoop";
-import type { Mission } from "@/content/lessons";
-import { completeMission } from "@/lib/progress";
-import { bitRate, capacity, signalToNoise, toDecibels, type LineConfig } from "@/lib/signal/channel";
-import { RepeatingLine } from "@/lib/signal/line";
-import type { LineCode } from "@/lib/signal/line-codes";
+import { useReducedMotion } from "@/components/journey/useReducedMotion"
+import Figure from "@/components/lesson/Figure"
+import LabLayout, { Panel } from "@/components/lesson/LabLayout"
+import LessonStage from "@/components/lesson/LessonStage"
+import type { Tab } from "@/components/lesson/Tabs"
+import { useAnimationLoop } from "@/components/lesson/useAnimationLoop"
+import type { Mission } from "@/content/lessons"
+import { completeMission } from "@/lib/progress"
+import { bitRate, capacity, signalToNoise, toDecibels, type LineConfig } from "@/lib/signal/channel"
+import { RepeatingLine } from "@/lib/signal/line"
+import type { LineCode } from "@/lib/signal/line-codes"
 
-import Oscilloscope from "./Oscilloscope";
-import RateLimit from "./RateLimit";
+import Oscilloscope from "./Oscilloscope"
+import RateLimit from "./RateLimit"
 
-const SignalStage = dynamic(() => import("./SignalStage"), { ssr: false });
+const SignalStage = dynamic(() => import("./SignalStage"), { ssr: false })
 
 /** "Go" in ASCII. */
-const BITS = "0100011101101111";
-const INITIAL: LineConfig = { code: "nrz", distance: 50, noise: 0.1, repeater: false };
-const MAX_DISTANCE = 200;
+const BITS = "0100011101101111"
+const INITIAL: LineConfig = { code: "nrz", distance: 50, noise: 0.1, repeater: false }
+const MAX_DISTANCE = 200
 
 const LEGEND = [
   { color: "#ecd66a", label: "Tensão alta" },
   { color: "#45c4b5", label: "Tensão baixa" },
-];
+]
 
-const CODES: Record<LineCode, { name: string; detail: string }> = {
+const CODES: Record<LineCode, { name: string, detail: string }> = {
   nrz: { name: "Dois níveis (NRZ)", detail: "1 é tensão alta e 0 é tensão baixa." },
   manchester: { name: "Manchester", detail: "Todo bit tem uma mudança no meio: subir é 1, descer é 0." },
   pam4: { name: "Quatro níveis (PAM-4)", detail: "Cada nível de tensão vale dois bits de uma vez." },
-};
+}
 
 /** Transmissions in a row that count as a reliable line. */
-const RELIABLE = 3;
+const RELIABLE = 3
 
-export default function SignalLab({ missions, tabs }: { missions: readonly Mission[]; tabs: readonly Tab[] }) {
-  const reducedMotion = useReducedMotion();
-  const [playChoice, setPlayChoice] = useState<boolean | null>(null);
-  const playing = playChoice ?? !reducedMotion;
-  const [line] = useState(() => new RepeatingLine(BITS, INITIAL));
-  const [state, setState] = useState(line.state);
-  const { config, transmission, bitsSent, bitErrors, cleanStreak } = state;
+export default function SignalLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const reducedMotion = useReducedMotion()
+  const [playChoice, setPlayChoice] = useState<boolean | null>(null)
+  const playing = playChoice ?? !reducedMotion
+  const [line] = useState(() => new RepeatingLine(BITS, INITIAL))
+  const [state, setState] = useState(line.state)
+  const { config, transmission, bitsSent, bitErrors, cleanStreak } = state
 
-  const refresh = () => setState(line.state);
-  useAnimationLoop(playing, (elapsed) => line.advance(elapsed), refresh);
+  const refresh = () => setState(line.state)
+  useAnimationLoop(playing, (elapsed) => line.advance(elapsed), refresh)
 
   useEffect(() => {
-    const { code, distance, noise } = config;
-    if (bitErrors > 0 && bitRate(config) > capacity(config)) completeMission("fisica-limite");
-    if (cleanStreak < RELIABLE) return;
-    if (code === "pam4") completeMission("fisica-niveis");
-    if (distance === MAX_DISTANCE && noise >= INITIAL.noise) completeMission("fisica-distancia");
-  }, [config, bitErrors, cleanStreak]);
+    const { code, distance, noise } = config
+    if (bitErrors > 0 && bitRate(config) > capacity(config)) completeMission("fisica-limite")
+    if (cleanStreak < RELIABLE) return
+    if (code === "pam4") completeMission("fisica-niveis")
+    if (distance === MAX_DISTANCE && noise >= INITIAL.noise) completeMission("fisica-distancia")
+  }, [config, bitErrors, cleanStreak])
 
   const configure = (change: Partial<LineConfig>) => {
-    line.configure(change);
-    refresh();
-  };
+    line.configure(change)
+    refresh()
+  }
 
   const sendAgain = () => {
-    line.finish();
-    refresh();
-  };
+    line.finish()
+    refresh()
+  }
 
   return (
     <LabLayout
@@ -158,5 +158,5 @@ export default function SignalLab({ missions, tabs }: { missions: readonly Missi
         <p className="sr-only">{`Nesta transmissão, ${transmission.errors.length} de ${BITS.length} bits chegaram errados.`}</p>
       </Panel>
     </LabLayout>
-  );
+  )
 }

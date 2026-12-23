@@ -1,58 +1,58 @@
-import { transmit, type LineConfig, type Transmission } from "./channel";
+import { transmit, type LineConfig, type Transmission } from "./channel"
 
 export type LineState = Readonly<{
-  config: LineConfig;
-  transmission: Transmission;
+  config: LineConfig
+  transmission: Transmission
   /** Totals since the configuration last changed. */
-  bitsSent: number;
-  bitErrors: number;
+  bitsSent: number
+  bitErrors: number
   /** Transmissions without errors in a row. */
-  cleanStreak: number;
-}>;
+  cleanStreak: number
+}>
 
-const TIME_ON_CABLE = 2.5;
+const TIME_ON_CABLE = 2.5
 
 /** Sends the same bits over and over, each time with new noise. */
 export class RepeatingLine {
   /** Fraction of the current transmission already sent. */
-  progress = 0;
+  progress = 0
   /** Replaced, never mutated, so the interface can compare references. */
-  state: LineState;
+  state: LineState
 
-  private readonly bits: string;
-  private seed = 1;
+  private readonly bits: string
+  private seed = 1
 
   constructor(bits: string, config: LineConfig) {
-    this.bits = bits;
-    this.state = this.startWith(config);
+    this.bits = bits
+    this.state = this.startWith(config)
   }
 
   configure(change: Partial<LineConfig>) {
-    this.state = this.startWith({ ...this.state.config, ...change });
+    this.state = this.startWith({ ...this.state.config, ...change })
   }
 
   advance(elapsed: number) {
-    this.progress += elapsed / TIME_ON_CABLE;
-    if (this.progress < 1) return;
-    this.progress %= 1;
-    this.finish();
+    this.progress += elapsed / TIME_ON_CABLE
+    if (this.progress < 1) return
+    this.progress %= 1
+    this.finish()
   }
 
   /** Counts the current transmission and prepares another one. */
   finish() {
-    const { config, transmission, bitsSent, bitErrors, cleanStreak } = this.state;
-    const errors = transmission.errors.length;
-    this.seed++;
+    const { config, transmission, bitsSent, bitErrors, cleanStreak } = this.state
+    const errors = transmission.errors.length
+    this.seed++
     this.state = {
       config,
       transmission: transmit(this.bits, config, this.seed),
       bitsSent: bitsSent + this.bits.length,
       bitErrors: bitErrors + errors,
       cleanStreak: errors === 0 ? cleanStreak + 1 : 0,
-    };
+    }
   }
 
   private startWith(config: LineConfig): LineState {
-    return { config, transmission: transmit(this.bits, config, this.seed), bitsSent: 0, bitErrors: 0, cleanStreak: 0 };
+    return { config, transmission: transmit(this.bits, config, this.seed), bitsSent: 0, bitErrors: 0, cleanStreak: 0 }
   }
 }

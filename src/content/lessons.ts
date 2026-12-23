@@ -3,9 +3,9 @@ export const HEADERS = [
   { id: "eth", label: "Ethernet", color: "#a996f5" },
   { id: "ip", label: "IP", color: "#45c4b5" },
   { id: "tcp", label: "TCP", color: "#ff8462" },
-] as const;
+] as const
 
-export type HeaderId = (typeof HEADERS)[number]["id"];
+export type HeaderId = (typeof HEADERS)[number]["id"]
 
 export type StopId =
   | "inicio"
@@ -15,25 +15,25 @@ export type StopId =
   | "enlace"
   | "fisica"
   | "seguranca"
-  | "destino";
+  | "destino"
 
-export type Mission = { id: string; goal: string; hint: string };
+export type Mission = { id: string, goal: string, hint: string }
 
 export type Stop = {
-  id: StopId;
+  id: StopId
   /** Short name used in navigation. */
-  name: string;
-  title: string;
-  body: string;
+  name: string
+  title: string
+  body: string
   /** Headers wrapped around the application data at this point. */
-  headers: readonly HeaderId[];
-  color: string;
+  headers: readonly HeaderId[]
+  color: string
   /** Full lesson page, for the lessons that already have one. */
   explore?: {
-    href: `/licoes/${"aplicacao" | "transporte" | "rede" | "enlace" | "fisica" | "seguranca"}`;
-    missions: readonly Mission[];
-  };
-};
+    href: `/licoes/${"aplicacao" | "transporte" | "rede" | "enlace" | "fisica" | "seguranca"}`
+    missions: readonly Mission[]
+  }
+}
 
 export const INTRO: Stop = {
   id: "inicio",
@@ -42,7 +42,7 @@ export const INTRO: Stop = {
   body: "Você abre uma página e ela aparece. Nesse intervalo, seus dados foram embrulhados, roteados, convertidos em sinal e desembrulhados do outro lado. Role para acompanhar o pacote.",
   headers: [],
   color: "#ffb834",
-};
+}
 
 /** Lesson order follows Kurose & Ross (top-down); depth follows Forouzan. */
 export const LESSONS: readonly Stop[] = [
@@ -222,6 +222,6 @@ export const LESSONS: readonly Stop[] = [
     headers: [],
     color: "#86d694",
   },
-];
+]
 
-export const STOPS: readonly Stop[] = [INTRO, ...LESSONS];
+export const STOPS: readonly Stop[] = [INTRO, ...LESSONS]

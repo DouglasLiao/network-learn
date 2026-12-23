@@ -1,19 +1,19 @@
-import type { ReactNode } from "react";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import type { ReactNode } from "react"
+import Link from "next/link"
+import { ArrowLeft } from "lucide-react"
 
-import { LESSONS, type Mission, type StopId } from "@/content/lessons";
+import { LESSONS, type Mission, type StopId } from "@/content/lessons"
 
 type LessonPageProps = {
-  id: StopId;
-  tagline: string;
-  children: (missions: readonly Mission[]) => ReactNode;
-};
+  id: StopId
+  tagline: string
+  children: (missions: readonly Mission[]) => ReactNode
+}
 
 /** Full-screen lesson: title bar with the way back, then the lab. */
 export default function LessonPage({ id, tagline, children }: LessonPageProps) {
-  const index = LESSONS.findIndex((lesson) => lesson.id === id);
-  const { name, color, explore } = LESSONS[index];
+  const index = LESSONS.findIndex((lesson) => lesson.id === id)
+  const { name, color, explore } = LESSONS[index]
 
   return (
     <main className="flex min-h-svh flex-col lg:h-svh">
@@ -32,5 +32,5 @@ export default function LessonPage({ id, tagline, children }: LessonPageProps) {
       </header>
       {children(explore?.missions ?? [])}
     </main>
-  );
+  )
 }

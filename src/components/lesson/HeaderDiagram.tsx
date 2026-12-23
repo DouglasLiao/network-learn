@@ -1,15 +1,15 @@
-"use client";
+"use client"
 
-import { useState } from "react";
+import { useState } from "react"
 
-export type HeaderField = { name: string; bits: number; text: string };
+export type HeaderField = { name: string, bits: number, text: string }
 
-type HeaderDiagramProps = { label: string; fields: readonly HeaderField[]; initial: number };
+type HeaderDiagramProps = { label: string, fields: readonly HeaderField[], initial: number }
 
 /** Protocol header drawn to scale, 32 bits per row. Each field explains itself when chosen. */
 export default function HeaderDiagram({ label, fields, initial }: HeaderDiagramProps) {
-  const [selected, setSelected] = useState(initial);
-  const field = fields[selected];
+  const [selected, setSelected] = useState(initial)
+  const field = fields[selected]
 
   return (
     <div>
@@ -34,5 +34,5 @@ export default function HeaderDiagram({ label, fields, initial }: HeaderDiagramP
         {field.text}
       </p>
     </div>
-  );
+  )
 }

@@ -1,10 +1,10 @@
-import type { Tab } from "@/components/lesson/Tabs";
+import type { Tab } from "@/components/lesson/Tabs"
 
 const FIREWALL_KINDS = [
   ["Filtro de pacotes", "Olha cada pacote sozinho: endereços, portas e protocolo."],
   ["Com estado", "Também lembra as conexões abertas, e reconhece o que é resposta."],
   ["De aplicação", "Abre o conteúdo e entende o protocolo. É mais lento e, com TLS, precisa ter a chave."],
-];
+]
 
 const PYTHON_EXAMPLE = `import socket
 import ssl
@@ -16,12 +16,12 @@ with socket.create_connection((nome, 443)) as s:
     with contexto.wrap_socket(s, server_hostname=nome) as tls:
         print(tls.version())      # TLSv1.3
         print(tls.cipher()[0])    # TLS_AES_128_GCM_SHA256
-        print(tls.getpeercert()["notAfter"])  # validade`;
+        print(tls.getpeercert()["notAfter"])  # validade`
 
 const RULES_EXAMPLE = `ufw default deny incoming
 ufw allow 443/tcp
 ufw allow from 198.51.100.7 to any port 22 proto tcp
-ufw enable`;
+ufw enable`
 
 const SPECS = [
   ["TLS atual", "Versão 1.3, de 2018"],
@@ -30,7 +30,7 @@ const SPECS = [
   ["Chave do AES", "128, 192 ou 256 bits"],
   ["SHA-256", "Resumo de 256 bits"],
   ["Portas comuns", "22 SSH, 80 HTTP, 443 HTTPS"],
-];
+]
 
 export const SECURITY_TABS: readonly Tab[] = [
   {
@@ -164,4 +164,4 @@ export const SECURITY_TABS: readonly Tab[] = [
       </>
     ),
   },
-];
+]

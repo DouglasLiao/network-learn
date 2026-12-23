@@ -1,21 +1,21 @@
 /** Ways of turning bits into voltage levels, from -1 to 1. */
-export type LineCode = "nrz" | "manchester" | "pam4";
+export type LineCode = "nrz" | "manchester" | "pam4"
 
 type Codec = {
-  symbolsPerBit: number;
-  encode: (bits: string) => number[];
+  symbolsPerBit: number
+  encode: (bits: string) => number[]
   /** Reads one value per symbol, already amplified back to the original levels. */
-  decode: (symbols: readonly number[]) => string;
+  decode: (symbols: readonly number[]) => string
   /** Levels that separate one symbol from the next. */
-  thresholds: readonly number[];
-};
+  thresholds: readonly number[]
+}
 
 /** Neighboring levels differ in a single bit, so the most common mistake costs only one. */
-const PAIRS = ["00", "01", "11", "10"];
-const PAIR_LEVELS = [-1, -1 / 3, 1 / 3, 1];
+const PAIRS = ["00", "01", "11", "10"]
+const PAIR_LEVELS = [-1, -1 / 3, 1 / 3, 1]
 
 const chunk = <T>(values: ArrayLike<T>, size: number): T[][] =>
-  Array.from({ length: values.length / size }, (_, i) => Array.from({ length: size }, (_, j) => values[i * size + j]));
+  Array.from({ length: values.length / size }, (_, i) => Array.from({ length: size }, (_, j) => values[i * size + j]))
 
 export const CODECS: Readonly<Record<LineCode, Codec>> = {
   nrz: {
@@ -40,4 +40,4 @@ export const CODECS: Readonly<Record<LineCode, Codec>> = {
     decode: (symbols) => symbols.map((value) => PAIRS[value < -2 / 3 ? 0 : value < 0 ? 1 : value < 2 / 3 ? 2 : 3]).join(""),
     thresholds: [-2 / 3, 0, 2 / 3],
   },
-};
+}

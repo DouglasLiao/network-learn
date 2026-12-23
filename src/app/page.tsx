@@ -1,9 +1,9 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import Link from "next/link"
+import { ArrowRight } from "lucide-react"
 
-import HeaderStrip from "@/components/journey/HeaderStrip";
-import JourneyStage from "@/components/journey/JourneyStage";
-import { STOPS } from "@/content/lessons";
+import HeaderStrip from "@/components/journey/HeaderStrip"
+import JourneyStage from "@/components/journey/JourneyStage"
+import { STOPS } from "@/content/lessons"
 
 export default function Home() {
   return (
@@ -13,7 +13,7 @@ export default function Home() {
       {/* Clicks and drags outside the panels belong to the scene behind. */}
       <main className="pointer-events-none relative z-10">
         {STOPS.map(({ id, name, title, body, headers, color, explore }, i) => {
-          const Heading = i === 0 ? "h1" : "h2";
+          const Heading = i === 0 ? "h1" : "h2"
           return (
             <section key={id} id={id} aria-labelledby={`${id}-titulo`} className="h-[170svh]">
               <div className="sticky top-0 flex h-svh items-end p-3 lg:items-center lg:p-12">
@@ -43,9 +43,9 @@ export default function Home() {
                 </div>
               </div>
             </section>
-          );
+          )
         })}
       </main>
     </>
-  );
+  )
 }

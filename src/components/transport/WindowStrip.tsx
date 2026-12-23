@@ -1,38 +1,38 @@
-import type { TcpSnapshot } from "@/lib/tcp/simulation";
+import type { TcpSnapshot } from "@/lib/tcp/simulation"
 
-const CELLS = 26;
-const PAST_CELLS = 3;
+const CELLS = 26
+const PAST_CELLS = 3
 
-type CellState = "confirmed" | "in-flight" | "available" | "buffered" | "missing" | "outside";
+type CellState = "confirmed" | "in-flight" | "available" | "buffered" | "missing" | "outside"
 
-const LEGEND: { state: CellState; label: string }[] = [
+const LEGEND: { state: CellState, label: string }[] = [
   { state: "confirmed", label: "Confirmado ou entregue" },
   { state: "in-flight", label: "Enviado, sem confirmação" },
   { state: "available", label: "Janela livre" },
   { state: "buffered", label: "Guardado fora de ordem" },
   { state: "missing", label: "Faltando" },
-];
+]
 
 function senderState(seq: number, { base, nextSeq, window }: TcpSnapshot): CellState {
-  if (seq < base) return "confirmed";
-  if (seq < nextSeq) return "in-flight";
-  return seq < base + window ? "available" : "outside";
+  if (seq < base) return "confirmed"
+  if (seq < nextSeq) return "in-flight"
+  return seq < base + window ? "available" : "outside"
 }
 
 function receiverState(seq: number, { expected, buffered }: TcpSnapshot): CellState {
-  if (seq < expected) return "confirmed";
-  if (buffered.includes(seq)) return "buffered";
-  return buffered.some((held) => held > seq) ? "missing" : "outside";
+  if (seq < expected) return "confirmed"
+  if (buffered.includes(seq)) return "buffered"
+  return buffered.some((held) => held > seq) ? "missing" : "outside"
 }
 
 /** Sequence space seen from both ends. The sender's window slides as ACKs arrive. */
 export default function WindowStrip({ snapshot }: { snapshot: TcpSnapshot }) {
-  const first = Math.max(0, snapshot.base - PAST_CELLS);
-  const segments = Array.from({ length: CELLS }, (_, i) => first + i);
+  const first = Math.max(0, snapshot.base - PAST_CELLS)
+  const segments = Array.from({ length: CELLS }, (_, i) => first + i)
   const rows = [
     { label: "Remetente", stateOf: senderState },
     { label: "Destinatário", stateOf: receiverState },
-  ];
+  ]
 
   return (
     <figure>
@@ -62,5 +62,5 @@ export default function WindowStrip({ snapshot }: { snapshot: TcpSnapshot }) {
         ))}
       </figcaption>
     </figure>
-  );
+  )
 }

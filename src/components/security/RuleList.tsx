@@ -1,15 +1,15 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
+import { useState } from "react"
+import { ArrowDown, ArrowUp, Plus, X } from "lucide-react"
 
-import { shadowOf, type Action, type DestinationFilter, type Rule, type SourceFilter } from "@/lib/firewall/policy";
+import { shadowOf, type Action, type DestinationFilter, type Rule, type SourceFilter } from "@/lib/firewall/policy"
 
-import { ACTIONS, describeRule, DESTINATIONS, PORTS, SOURCES } from "./labels";
+import { ACTIONS, describeRule, DESTINATIONS, PORTS, SOURCES } from "./labels"
 
-const MAX_RULES = 8;
+const MAX_RULES = 8
 
-type Draft = Omit<Rule, "id">;
+type Draft = Omit<Rule, "id">
 
 function Choice<T extends string>({
   label,
@@ -17,10 +17,10 @@ function Choice<T extends string>({
   options,
   onChange,
 }: {
-  label: string;
-  value: T;
-  options: Record<T, string>;
-  onChange: (value: T) => void;
+  label: string
+  value: T
+  options: Record<T, string>
+  onChange: (value: T) => void
 }) {
   return (
     <label className="control">
@@ -33,32 +33,32 @@ function Choice<T extends string>({
         ))}
       </select>
     </label>
-  );
+  )
 }
 
 type RuleListProps = {
-  rules: readonly Rule[];
+  rules: readonly Rule[]
   /** Rule that decided the latest packet, if any. */
-  activeId: number | null;
-  onChange: (rules: readonly Rule[]) => void;
-};
+  activeId: number | null
+  onChange: (rules: readonly Rule[]) => void
+}
 
 /** The firewall policy, in the order it is checked, and a form to extend it. */
 export default function RuleList({ rules, activeId, onChange }: RuleListProps) {
-  const [draft, setDraft] = useState<Draft>({ action: "allow", source: "any", destination: "server", port: 443 });
-  const full = rules.length === MAX_RULES;
+  const [draft, setDraft] = useState<Draft>({ action: "allow", source: "any", destination: "server", port: 443 })
+  const full = rules.length === MAX_RULES
 
-  const swapWithNext = (i: number) => onChange([...rules.slice(0, i), rules[i + 1], rules[i], ...rules.slice(i + 2)]);
+  const swapWithNext = (i: number) => onChange([...rules.slice(0, i), rules[i + 1], rules[i], ...rules.slice(i + 2)])
   const add = () => {
-    if (!full) onChange([...rules, { ...draft, id: Math.max(0, ...rules.map(({ id }) => id)) + 1 }]);
-  };
+    if (!full) onChange([...rules, { ...draft, id: Math.max(0, ...rules.map(({ id }) => id)) + 1 }])
+  }
 
   return (
     <div className="grid gap-x-5 gap-y-3 xl:grid-cols-[minmax(0,1fr)_auto]">
       <ol className="space-y-1 text-sm lg:h-36 lg:overflow-y-auto">
         {rules.map((rule, i) => {
-          const shadow = shadowOf(rules, i);
-          const name = `regra ${i + 1}`;
+          const shadow = shadowOf(rules, i)
+          const name = `regra ${i + 1}`
           return (
             <li
               key={rule.id}
@@ -100,7 +100,7 @@ export default function RuleList({ rules, activeId, onChange }: RuleListProps) {
                 </button>
               </span>
             </li>
-          );
+          )
         })}
         <li className="list-none px-2 text-ink-soft">O que nenhuma regra citar é bloqueado.</li>
       </ol>
@@ -143,5 +143,5 @@ export default function RuleList({ rules, activeId, onChange }: RuleListProps) {
         </button>
       </div>
     </div>
-  );
+  )
 }

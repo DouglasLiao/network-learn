@@ -1,14 +1,14 @@
-"use client";
+"use client"
 
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react"
 
-export type Tab = { id: string; label: string; content: ReactNode };
+export type Tab = { id: string, label: string, content: ReactNode }
 
 /** Tabs following the ARIA pattern: arrows move between tabs, only the active one is tabbable. */
-export default function Tabs({ label, tabs }: { label: string; tabs: readonly Tab[] }) {
-  const baseId = useId();
-  const [active, setActive] = useState(0);
-  const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
+export default function Tabs({ label, tabs }: { label: string, tabs: readonly Tab[] }) {
+  const baseId = useId()
+  const [active, setActive] = useState(0)
+  const buttonsRef = useRef<(HTMLButtonElement | null)[]>([])
 
   const onKeyDown = (event: KeyboardEvent) => {
     const next = {
@@ -16,12 +16,12 @@ export default function Tabs({ label, tabs }: { label: string; tabs: readonly Ta
       ArrowLeft: (active - 1 + tabs.length) % tabs.length,
       Home: 0,
       End: tabs.length - 1,
-    }[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    setActive(next);
-    buttonsRef.current[next]?.focus();
-  };
+    }[event.key]
+    if (next === undefined) return
+    event.preventDefault()
+    setActive(next)
+    buttonsRef.current[next]?.focus()
+  }
 
   return (
     <div className="flex min-h-0 flex-col">
@@ -30,7 +30,7 @@ export default function Tabs({ label, tabs }: { label: string; tabs: readonly Ta
           <button
             key={tab.id}
             ref={(element) => {
-              buttonsRef.current[i] = element;
+              buttonsRef.current[i] = element
             }}
             type="button"
             role="tab"
@@ -59,5 +59,5 @@ export default function Tabs({ label, tabs }: { label: string; tabs: readonly Ta
         </div>
       ))}
     </div>
-  );
+  )
 }

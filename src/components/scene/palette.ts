@@ -16,4 +16,4 @@ export const PALETTE = {
   led: "#a8f0b4",
   packet: "#ffb834",
   threat: "#ff4d5a",
-} as const;
+} as const

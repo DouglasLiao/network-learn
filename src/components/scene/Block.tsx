@@ -1,17 +1,17 @@
-import { Edges } from "@react-three/drei";
+import { Edges } from "@react-three/drei"
 
-import { PALETTE } from "./palette";
-import type { Vec3 } from "./topology";
+import { PALETTE } from "./palette"
+import type { Vec3 } from "./topology"
 
 type BlockProps = {
-  size: Vec3;
-  position?: Vec3;
-  rotation?: Vec3;
-  color: string;
-  outlined?: boolean;
+  size: Vec3
+  position?: Vec3
+  rotation?: Vec3
+  color: string
+  outlined?: boolean
   /** Unlit surfaces, for screens and LEDs. */
-  glowing?: boolean;
-};
+  glowing?: boolean
+}
 
 /** Flat-shaded box with an ink outline: the building brick of every device. */
 export default function Block({
@@ -28,5 +28,5 @@ export default function Block({
       {glowing ? <meshBasicMaterial color={color} /> : <meshLambertMaterial color={color} />}
       {outlined && <Edges color={PALETTE.outline} lineWidth={1.3} />}
     </mesh>
-  );
+  )
 }

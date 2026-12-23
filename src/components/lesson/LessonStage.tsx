@@ -1,27 +1,27 @@
-"use client";
+"use client"
 
-import type { ReactNode } from "react";
+import type { ReactNode } from "react"
 
-import SceneBoundary from "@/components/journey/SceneBoundary";
-import type { Mission } from "@/content/lessons";
+import SceneBoundary from "@/components/journey/SceneBoundary"
+import type { Mission } from "@/content/lessons"
 
-import Missions from "./Missions";
-import { useIsDesktop } from "./useIsDesktop";
+import Missions from "./Missions"
+import { useIsDesktop } from "./useIsDesktop"
 
 /** Space taken by the missions panel over the stage, margins included. */
-const MISSIONS_WIDTH = 300;
+const MISSIONS_WIDTH = 300
 
-export type StageProps = { draggable: boolean; reservedRight: number };
+export type StageProps = { draggable: boolean, reservedRight: number }
 
 type LessonStageProps = {
-  missions: readonly Mission[];
-  legend: readonly { color: string; label: string }[];
-  children: (stage: StageProps) => ReactNode;
-};
+  missions: readonly Mission[]
+  legend: readonly { color: string, label: string }[]
+  children: (stage: StageProps) => ReactNode
+}
 
 /** Frame of the 3D stage, with the missions and the color legend over it. */
 export default function LessonStage({ missions, legend, children }: LessonStageProps) {
-  const isDesktop = useIsDesktop();
+  const isDesktop = useIsDesktop()
 
   return (
     <section aria-label="Simulação" className="relative h-[46svh] border-2 border-ink/25 lg:h-auto lg:min-h-52 lg:flex-1">
@@ -40,5 +40,5 @@ export default function LessonStage({ missions, legend, children }: LessonStageP
         ))}
       </ul>
     </section>
-  );
+  )
 }

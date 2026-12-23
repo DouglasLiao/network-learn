@@ -1,11 +1,11 @@
-import type { Tab } from "@/components/lesson/Tabs";
+import type { Tab } from "@/components/lesson/Tabs"
 
 const MEDIA = [
   ["Par trançado", "Barato e fácil de instalar. É o cabo de rede comum, com até 100 m por trecho."],
   ["Cabo coaxial", "Mais protegido contra interferência. Comum em TV a cabo."],
   ["Fibra óptica", "Leva luz. Perde muito pouco e ignora interferência elétrica. Liga cidades e continentes."],
   ["Rádio", "Dispensa cabos, mas divide o ar com todos e sofre com paredes e distância."],
-];
+]
 
 const PYTHON_EXAMPLE = `from math import log2
 
@@ -17,7 +17,7 @@ telefone = limite(3_100, 35)
 wifi = limite(20e6, 25)
 
 print(f"{telefone / 1e3:.0f} kb/s")  # 36 kb/s
-print(f"{wifi / 1e6:.0f} Mb/s")      # 166 Mb/s`;
+print(f"{wifi / 1e6:.0f} Mb/s")      # 166 Mb/s`
 
 const SPECS = [
   ["Perda de 3 dB", "Metade da potência"],
@@ -28,7 +28,7 @@ const SPECS = [
   ["Faixas do Wi-Fi", "2,4, 5 e 6 GHz"],
   ["Ethernet a 10 Mb/s", "Código Manchester"],
   ["Ethernet a 400 Gb/s", "PAM-4 em várias versões"],
-];
+]
 
 export const PHYSICAL_TABS: readonly Tab[] = [
   {
@@ -166,4 +166,4 @@ export const PHYSICAL_TABS: readonly Tab[] = [
       </>
     ),
   },
-];
+]

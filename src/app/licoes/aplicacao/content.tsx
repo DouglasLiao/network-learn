@@ -1,11 +1,11 @@
-import type { Tab } from "@/components/lesson/Tabs";
+import type { Tab } from "@/components/lesson/Tabs"
 
 const STATUS_CLASSES = [
   ["2xx", "Deu certo. O 200 traz o conteúdo pedido."],
   ["3xx", "Falta um passo. O 301 indica outro endereço; o 304 manda usar a cópia guardada."],
   ["4xx", "O pedido tem um problema. O 404 diz que o recurso não existe."],
   ["5xx", "O servidor falhou ao atender um pedido válido."],
-];
+]
 
 const RECORD_TYPES = [
   ["A", "Endereço IPv4 do nome"],
@@ -13,7 +13,7 @@ const RECORD_TYPES = [
   ["NS", "Servidores que cuidam da zona"],
   ["CNAME", "Apelido que aponta para outro nome"],
   ["MX", "Servidores que recebem o e-mail do domínio"],
-];
+]
 
 const PYTHON_EXAMPLE = `from http.client import HTTPConnection
 
@@ -28,11 +28,11 @@ data = primeira.getheader("Last-Modified")
 print(primeira.status, len(pagina) > 0)  # 200 True
 
 segunda, vazio = pedir({"If-Modified-Since": data})
-print(segunda.status, len(vazio))        # 304 0`;
+print(segunda.status, len(vazio))        # 304 0`
 
 const COMMANDS_EXAMPLE = `nslookup example.com     # pergunta ao resolvedor
 dig +trace example.com   # segue desde a raiz
-curl -v http://example.com`;
+curl -v http://example.com`
 
 const SPECS = [
   ["DNS", "Porta 53, em geral sobre UDP"],
@@ -42,7 +42,7 @@ const SPECS = [
   ["Nome completo", "Até 253 caracteres"],
   ["HTTP/2", "Vários pedidos juntos numa conexão TCP"],
   ["HTTP/3", "Usa QUIC, sobre UDP"],
-];
+]
 
 export const APPLICATION_TABS: readonly Tab[] = [
   {
@@ -188,4 +188,4 @@ export const APPLICATION_TABS: readonly Tab[] = [
       </>
     ),
   },
-];
+]

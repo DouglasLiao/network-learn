@@ -1,21 +1,21 @@
-import { bitRate, capacity, type LineConfig } from "@/lib/signal/channel";
+import { bitRate, capacity, type LineConfig } from "@/lib/signal/channel"
 
 /** Mb/s at the end of the scale, just above what the best cable here allows. */
-const SCALE = 12;
+const SCALE = 12
 
-const toMega = (bitsPerSecond: number) => bitsPerSecond / 1e6;
+const toMega = (bitsPerSecond: number) => bitsPerSecond / 1e6
 
 const formatMega = (value: number) =>
-  toMega(value).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  toMega(value).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
 /** Rate in use against the most that the cable could ever carry. */
 export default function RateLimit({ config }: { config: LineConfig }) {
-  const rate = bitRate(config);
-  const limit = capacity(config);
+  const rate = bitRate(config)
+  const limit = capacity(config)
   const bars = [
     { label: "Taxa usada", value: rate, color: "#c98a1c" },
     { label: "Limite de Shannon", value: limit, color: "#8f79e6" },
-  ];
+  ]
 
   return (
     <>
@@ -40,5 +40,5 @@ export default function RateLimit({ config }: { config: LineConfig }) {
           : "A taxa cabe no limite. Se ainda houver erros, um código corretor pode resolver."}
       </p>
     </>
-  );
+  )
 }

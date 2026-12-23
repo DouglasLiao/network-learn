@@ -1,50 +1,50 @@
-"use client";
+"use client"
 
-import { useState, type PointerEvent } from "react";
+import { useState, type PointerEvent } from "react"
 
-import type { Sample, TcpSnapshot } from "@/lib/tcp/simulation";
+import type { Sample, TcpSnapshot } from "@/lib/tcp/simulation"
 
-import { describeEvent, formatNumber } from "./events";
+import { describeEvent, formatNumber } from "./events"
 
-const WIDTH = 400;
-const HEIGHT = 170;
-const PLOT = { left: 26, right: 392, top: 12, bottom: 146 };
+const WIDTH = 400
+const HEIGHT = 170
+const PLOT = { left: 26, right: 392, top: 12, bottom: 146 }
 /** Round trips visible at once. */
-const SPAN = 30;
+const SPAN = 30
 
 /** Last sample at or before a moment; the window is constant between events. */
 const sampleAt = (history: readonly Sample[], time: number) =>
-  history.findLast((sample) => sample.time <= time) ?? history[0];
+  history.findLast((sample) => sample.time <= time) ?? history[0]
 
 export default function WindowChart({ snapshot }: { snapshot: TcpSnapshot }) {
-  const { now, history, events } = snapshot;
-  const [hoverRatio, setHoverRatio] = useState<number | null>(null);
+  const { now, history, events } = snapshot
+  const [hoverRatio, setHoverRatio] = useState<number | null>(null)
 
-  const start = Math.max(0, now - SPAN);
-  const visible = [{ ...sampleAt(history, start), time: start }, ...history.filter(({ time }) => time > start)];
-  const highest = Math.max(...visible.map(({ cwnd, ssthresh }) => Math.max(cwnd, ssthresh)));
-  const top = Math.max(16, Math.ceil(highest / 8) * 8);
+  const start = Math.max(0, now - SPAN)
+  const visible = [{ ...sampleAt(history, start), time: start }, ...history.filter(({ time }) => time > start)]
+  const highest = Math.max(...visible.map(({ cwnd, ssthresh }) => Math.max(cwnd, ssthresh)))
+  const top = Math.max(16, Math.ceil(highest / 8) * 8)
 
-  const x = (time: number) => PLOT.left + ((time - start) / SPAN) * (PLOT.right - PLOT.left);
-  const y = (value: number) => PLOT.bottom - (value / top) * (PLOT.bottom - PLOT.top);
+  const x = (time: number) => PLOT.left + ((time - start) / SPAN) * (PLOT.right - PLOT.left)
+  const y = (value: number) => PLOT.bottom - (value / top) * (PLOT.bottom - PLOT.top)
   const stepLine = (key: "cwnd" | "ssthresh") =>
     `M${x(start)} ${y(visible[0][key])}` +
     visible.slice(1).map((sample) => `H${x(sample.time)}V${y(sample[key])}`).join("") +
-    `H${x(now)}`;
+    `H${x(now)}`
 
-  const losses = events.filter(({ kind, time }) => time > start && (kind === "timeout" || kind === "fast-retransmit"));
+  const losses = events.filter(({ kind, time }) => time > start && (kind === "timeout" || kind === "fast-retransmit"))
   const ticks = Array.from({ length: Math.floor(SPAN / 10) + 1 }, (_, i) => (Math.ceil(start / 10) + i) * 10).filter(
     (time) => time <= start + SPAN,
-  );
+  )
 
-  const hoverTime = hoverRatio === null ? null : Math.min(now, start + hoverRatio * SPAN);
-  const hovered = hoverTime === null ? null : sampleAt(history, hoverTime);
+  const hoverTime = hoverRatio === null ? null : Math.min(now, start + hoverRatio * SPAN)
+  const hovered = hoverTime === null ? null : sampleAt(history, hoverTime)
 
   const onPointerMove = (event: PointerEvent<SVGSVGElement>) => {
-    const { left, width } = event.currentTarget.getBoundingClientRect();
-    const position = ((event.clientX - left) / width) * WIDTH;
-    setHoverRatio(Math.min(1, Math.max(0, (position - PLOT.left) / (PLOT.right - PLOT.left))));
-  };
+    const { left, width } = event.currentTarget.getBoundingClientRect()
+    const position = ((event.clientX - left) / width) * WIDTH
+    setHoverRatio(Math.min(1, Math.max(0, (position - PLOT.left) / (PLOT.right - PLOT.left))))
+  }
 
   return (
     <figure>
@@ -148,5 +148,5 @@ export default function WindowChart({ snapshot }: { snapshot: TcpSnapshot }) {
         </div>
       </details>
     </figure>
-  );
+  )
 }

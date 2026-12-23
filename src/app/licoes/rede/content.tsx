@@ -1,5 +1,5 @@
-import HeaderDiagram, { type HeaderField } from "@/components/lesson/HeaderDiagram";
-import type { Tab } from "@/components/lesson/Tabs";
+import HeaderDiagram, { type HeaderField } from "@/components/lesson/HeaderDiagram"
+import type { Tab } from "@/components/lesson/Tabs"
 
 /** The fixed 20 bytes of the header. */
 const IPV4_FIELDS: readonly HeaderField[] = [
@@ -15,7 +15,7 @@ const IPV4_FIELDS: readonly HeaderField[] = [
   { name: "Checksum", bits: 16, text: "Protege só o cabeçalho. É recalculado a cada salto, porque o TTL muda. O IPv6 o eliminou." },
   { name: "Endereço de origem", bits: 32, text: "Quem enviou. Um NAT no caminho pode trocá-lo pelo endereço público da rede." },
   { name: "Endereço de destino", bits: 32, text: "Para onde vai. É com ele que cada roteador consulta sua tabela." },
-];
+]
 
 const PYTHON_EXAMPLE = `from ipaddress import ip_address, ip_network
 
@@ -32,7 +32,7 @@ def proximo_salto(destino):
 
 print(proximo_salto("10.20.3.4"))  # filial
 print(proximo_salto("10.99.0.1"))  # matriz
-print(proximo_salto("8.8.8.8"))    # provedor`;
+print(proximo_salto("8.8.8.8"))    # provedor`
 
 const SPECS = [
   ["Endereço IPv4", "32 bits"],
@@ -42,7 +42,7 @@ const SPECS = [
   ["OSPF", "Estado de enlace, usa Dijkstra"],
   ["RIP", "Vetor de distâncias, até 15 saltos"],
   ["BGP", "Entre provedores, segue políticas"],
-];
+]
 
 export const NETWORK_TABS: readonly Tab[] = [
   {
@@ -149,4 +149,4 @@ export const NETWORK_TABS: readonly Tab[] = [
       </>
     ),
   },
-];
+]

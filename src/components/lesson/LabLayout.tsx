@@ -1,27 +1,27 @@
-import type { ReactNode } from "react";
+import type { ReactNode } from "react"
 
-import type { Mission } from "@/content/lessons";
+import type { Mission } from "@/content/lessons"
 
-import Missions from "./Missions";
-import Tabs, { type Tab } from "./Tabs";
+import Missions from "./Missions"
+import Tabs, { type Tab } from "./Tabs"
 
 /** Bordered box of a lab. */
-export function Panel({ label, className = "p-3", children }: { label: string; className?: string; children: ReactNode }) {
+export function Panel({ label, className = "p-3", children }: { label: string, className?: string, children: ReactNode }) {
   return (
     <section aria-label={label} className={`border-2 border-ink/25 bg-panel ${className}`}>
       {children}
     </section>
-  );
+  )
 }
 
 type LabLayoutProps = {
-  missions: readonly Mission[];
-  tabs: readonly Tab[];
+  missions: readonly Mission[]
+  tabs: readonly Tab[]
   /** Details of the simulation, under the lesson text on wide screens and above it on small ones. */
-  details: ReactNode;
+  details: ReactNode
   /** Stage, controls and state, from top to bottom. */
-  children: ReactNode;
-};
+  children: ReactNode
+}
 
 /** Screen shared by every lab: the simulation on the left, reading material on the right. */
 export default function LabLayout({ missions, tabs, details, children }: LabLayoutProps) {
@@ -38,5 +38,5 @@ export default function LabLayout({ missions, tabs, details, children }: LabLayo
         </Panel>
       </div>
     </div>
-  );
+  )
 }

@@ -16,5 +16,5 @@ export default function Lights() {
         shadow-normalBias={0.04}
       />
     </>
-  );
+  )
 }

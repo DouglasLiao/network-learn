@@ -1,14 +1,14 @@
-export type Vec3 = readonly [number, number, number];
+export type Vec3 = readonly [number, number, number]
 
-export type DeviceKind = "laptop" | "home-router" | "core-router" | "switch" | "firewall" | "server";
+export type DeviceKind = "laptop" | "home-router" | "core-router" | "switch" | "firewall" | "server"
 
 type NetworkNode = {
-  label: string;
-  kind: DeviceKind;
-  position: Vec3;
+  label: string
+  kind: DeviceKind
+  position: Vec3
   /** Height at which the label floats; negative places it below the device. */
-  labelHeight: number;
-};
+  labelHeight: number
+}
 
 export const NODES = {
   host: { label: "Seu computador", kind: "laptop", position: [-12, 0, 9], labelHeight: -1.6 },
@@ -20,11 +20,11 @@ export const NODES = {
   switch: { label: "Switch", kind: "switch", position: [5, 0, -7], labelHeight: 1.5 },
   firewall: { label: "Firewall", kind: "firewall", position: [14, 0, -7], labelHeight: 3.7 },
   server: { label: "Servidor", kind: "server", position: [19, 0, -7], labelHeight: 5 },
-} as const satisfies Record<string, NetworkNode>;
+} as const satisfies Record<string, NetworkNode>
 
-export type NodeId = keyof typeof NODES;
+export type NodeId = keyof typeof NODES
 
-export const NODE_IDS = Object.keys(NODES) as NodeId[];
+export const NODE_IDS = Object.keys(NODES) as NodeId[]
 
 export const LINKS: readonly (readonly [NodeId, NodeId])[] = [
   ["host", "home"],
@@ -36,11 +36,11 @@ export const LINKS: readonly (readonly [NodeId, NodeId])[] = [
   ["border", "switch"],
   ["switch", "firewall"],
   ["firewall", "server"],
-];
+]
 
 /** Ground plates that group devices by who runs that part of the network. */
-export const PLATES: readonly { id: string; center: Vec3; size: readonly [number, number] }[] = [
+export const PLATES: readonly { id: string, center: Vec3, size: readonly [number, number] }[] = [
   { id: "casa", center: [-9.5, 0, 9], size: [9.5, 6] },
   { id: "provedores", center: [-3.2, 0, 0.8], size: [10, 9] },
   { id: "datacenter", center: [12.25, 0, -4.5], size: [18.5, 10] },
-];
+]

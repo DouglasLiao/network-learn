@@ -1,8 +1,8 @@
-import { MathUtils, Vector3 } from "three";
+import { MathUtils, Vector3 } from "three"
 
-import { STOPS, type HeaderId, type StopId } from "@/content/lessons";
+import { STOPS, type HeaderId, type StopId } from "@/content/lessons"
 
-import { NODES, type NodeId, type Vec3 } from "./topology";
+import { NODES, type NodeId, type Vec3 } from "./topology"
 
 /**
  * A shot is how one stop of the journey is staged. Layers are not places (application,
@@ -11,28 +11,28 @@ import { NODES, type NodeId, type Vec3 } from "./topology";
  */
 type Shot = {
   /** World point the camera looks at. */
-  target: Vec3;
+  target: Vec3
   /** World-space area that must stay visible, whatever the screen shape. */
-  view: { width: number; height: number };
+  view: { width: number, height: number }
   /** Waypoints of the packet. Each path starts where the previous one ends. */
-  path: readonly Vec3[];
+  path: readonly Vec3[]
   /** Height of the hop between waypoints. */
-  hop?: number;
-  focus: readonly NodeId[];
-  effect?: "tcp-stream" | "signal" | "blocked-traffic";
-};
+  hop?: number
+  focus: readonly NodeId[]
+  effect?: "tcp-stream" | "signal" | "blocked-traffic"
+}
 
 const above = (id: NodeId, height: number): Vec3 => {
-  const [x, , z] = NODES[id].position;
-  return [x, height, z];
-};
+  const [x, , z] = NODES[id].position
+  return [x, height, z]
+}
 
-const AT_HOST = above("host", 3.4);
-const AT_HOME = above("home", 2.9);
-const AT_BORDER = above("border", 2.5);
-const AT_SWITCH = above("switch", 2.3);
-const BEFORE_FIREWALL: Vec3 = [11, 0.95, -7];
-const AFTER_FIREWALL: Vec3 = [16.4, 0.95, -7];
+const AT_HOST = above("host", 3.4)
+const AT_HOME = above("home", 2.9)
+const AT_BORDER = above("border", 2.5)
+const AT_SWITCH = above("switch", 2.3)
+const BEFORE_FIREWALL: Vec3 = [11, 0.95, -7]
+const AFTER_FIREWALL: Vec3 = [16.4, 0.95, -7]
 
 const SHOTS: Record<StopId, Shot> = {
   inicio: {
@@ -88,48 +88,48 @@ const SHOTS: Record<StopId, Shot> = {
     path: [AFTER_FIREWALL, [16.4, 5.6, -7], above("server", 5.9)],
     focus: ["server"],
   },
-};
+}
 
 /** Section progress during which the packet travels, then the camera moves on. */
-const TRAVEL = [0.28, 0.62] as const;
-const CAMERA_MOVE = [0.7, 1] as const;
+const TRAVEL = [0.28, 0.62] as const
+const CAMERA_MOVE = [0.7, 1] as const
 
-const LAST = STOPS.length - 1;
+const LAST = STOPS.length - 1
 
-export const stopIndexAt = (progress: number) => MathUtils.clamp(Math.floor(progress), 0, LAST);
-export const shotAt = (index: number) => SHOTS[STOPS[index].id];
-export const headersAt = (index: number): readonly HeaderId[] => STOPS[index].headers;
+export const stopIndexAt = (progress: number) => MathUtils.clamp(Math.floor(progress), 0, LAST)
+export const shotAt = (index: number) => SHOTS[STOPS[index].id]
+export const headersAt = (index: number): readonly HeaderId[] => STOPS[index].headers
 
-export type Framing = { target: Vector3; width: number; height: number };
+export type Framing = { target: Vector3, width: number, height: number }
 
-const nextTarget = new Vector3();
+const nextTarget = new Vector3()
 
 /** Writes the camera framing for a journey position (0 = first stop, 1 = second...). */
 export function frameAt(progress: number, out: Framing) {
-  const index = stopIndexAt(progress);
-  const from = shotAt(index);
-  const to = shotAt(Math.min(index + 1, LAST));
-  const blend = MathUtils.smootherstep(progress - index, ...CAMERA_MOVE);
+  const index = stopIndexAt(progress)
+  const from = shotAt(index)
+  const to = shotAt(Math.min(index + 1, LAST))
+  const blend = MathUtils.smootherstep(progress - index, ...CAMERA_MOVE)
 
-  out.target.set(...from.target).lerp(nextTarget.set(...to.target), blend);
-  out.width = MathUtils.lerp(from.view.width, to.view.width, blend);
-  out.height = MathUtils.lerp(from.view.height, to.view.height, blend);
+  out.target.set(...from.target).lerp(nextTarget.set(...to.target), blend)
+  out.width = MathUtils.lerp(from.view.width, to.view.width, blend)
+  out.height = MathUtils.lerp(from.view.height, to.view.height, blend)
 }
 
-const segmentEnd = new Vector3();
+const segmentEnd = new Vector3()
 
 /** Writes the packet position for a journey position. */
 export function packetAt(progress: number, out: Vector3) {
-  const index = stopIndexAt(progress);
-  const { path, hop = 0 } = shotAt(index);
-  const segments = path.length - 1;
-  if (segments === 0) return out.set(...path[0]);
+  const index = stopIndexAt(progress)
+  const { path, hop = 0 } = shotAt(index)
+  const segments = path.length - 1
+  if (segments === 0) return out.set(...path[0])
 
-  const travelled = MathUtils.smoothstep(progress - index, ...TRAVEL) * segments;
-  const segment = Math.min(Math.floor(travelled), segments - 1);
-  const t = travelled - segment;
+  const travelled = MathUtils.smoothstep(progress - index, ...TRAVEL) * segments
+  const segment = Math.min(Math.floor(travelled), segments - 1)
+  const t = travelled - segment
 
-  out.set(...path[segment]).lerp(segmentEnd.set(...path[segment + 1]), t);
-  out.y += Math.sin(t * Math.PI) * hop;
-  return out;
+  out.set(...path[segment]).lerp(segmentEnd.set(...path[segment + 1]), t)
+  out.y += Math.sin(t * Math.PI) * hop
+  return out
 }

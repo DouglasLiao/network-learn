@@ -1,8 +1,8 @@
-import Block from "./Block";
-import Cable from "./Cable";
-import { DEVICES } from "./devices";
-import { PALETTE } from "./palette";
-import { LINKS, NODE_IDS, NODES, PLATES } from "./topology";
+import Block from "./Block"
+import Cable from "./Cable"
+import { DEVICES } from "./devices"
+import { PALETTE } from "./palette"
+import { LINKS, NODE_IDS, NODES, PLATES } from "./topology"
 
 /** The static network: ground plates, cables and devices. */
 export default function NetworkMap() {
@@ -17,14 +17,14 @@ export default function NetworkMap() {
       ))}
 
       {NODE_IDS.map((id) => {
-        const { kind, position } = NODES[id];
-        const Device = DEVICES[kind];
+        const { kind, position } = NODES[id]
+        const Device = DEVICES[kind]
         return (
           <group key={id} position={position}>
             <Device />
           </group>
-        );
+        )
       })}
     </>
-  );
+  )
 }

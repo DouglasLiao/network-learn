@@ -1,51 +1,51 @@
-"use client";
+"use client"
 
-import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
-import { ChevronLeft, ChevronRight, ChevronsRight, Clock, Globe, Pause, Play, RotateCcw } from "lucide-react";
+import { useEffect, useState } from "react"
+import dynamic from "next/dynamic"
+import { ChevronLeft, ChevronRight, ChevronsRight, Clock, Globe, Pause, Play, RotateCcw } from "lucide-react"
 
-import LabLayout, { Panel } from "@/components/lesson/LabLayout";
-import LessonStage from "@/components/lesson/LessonStage";
-import type { Tab } from "@/components/lesson/Tabs";
-import type { Mission } from "@/content/lessons";
-import { completeMission } from "@/lib/progress";
-import { ADDRESS_TTL, type Path } from "@/lib/web/visit";
+import LabLayout, { Panel } from "@/components/lesson/LabLayout"
+import LessonStage from "@/components/lesson/LessonStage"
+import type { Tab } from "@/components/lesson/Tabs"
+import type { Mission } from "@/content/lessons"
+import { completeMission } from "@/lib/progress"
+import { ADDRESS_TTL, type Path } from "@/lib/web/visit"
 
-import MemoryList from "./MemoryList";
-import { PHASES } from "./phases";
-import { useBrowser } from "./useBrowser";
-import VisitTimes from "./VisitTimes";
+import MemoryList from "./MemoryList"
+import { PHASES } from "./phases"
+import { useBrowser } from "./useBrowser"
+import VisitTimes from "./VisitTimes"
 
-const ApplicationStage = dynamic(() => import("./ApplicationStage"), { ssr: false });
+const ApplicationStage = dynamic(() => import("./ApplicationStage"), { ssr: false })
 
-const HOSTS = ["www.example.com", "blog.example.com", "www.example.org"];
-const PATHS: readonly Path[] = ["/", "/foto.jpg", "/antiga", "/sumiu"];
+const HOSTS = ["www.example.com", "blog.example.com", "www.example.org"]
+const PATHS: readonly Path[] = ["/", "/foto.jpg", "/antiga", "/sumiu"]
 
-export default function ApplicationLab({ missions, tabs }: { missions: readonly Mission[]; tabs: readonly Tab[] }) {
-  const browser = useBrowser();
-  const { memory, now, visits, playback, messages, index, loading, playing } = browser;
-  const [host, setHost] = useState(HOSTS[0]);
-  const [path, setPath] = useState<Path>("/");
+export default function ApplicationLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const browser = useBrowser()
+  const { memory, now, visits, playback, messages, index, loading, playing } = browser
+  const [host, setHost] = useState(HOSTS[0])
+  const [path, setPath] = useState<Path>("/")
 
   useEffect(() => {
-    const last = visits.at(-1);
-    if (!last) return;
-    if (!last.askedRoot) completeMission("aplicacao-atalho");
-    if (last.renewed) completeMission("aplicacao-vencido");
-    if (last.statuses.includes(304)) completeMission("aplicacao-copia");
-  }, [visits]);
+    const last = visits.at(-1)
+    if (!last) return
+    if (!last.askedRoot) completeMission("aplicacao-atalho")
+    if (last.renewed) completeMission("aplicacao-vencido")
+    if (last.statuses.includes(304)) completeMission("aplicacao-copia")
+  }, [visits])
 
-  const current = messages[index];
-  const finished = messages.length > 0 && !current;
-  const shown = current ?? messages.at(-1);
+  const current = messages[index]
+  const finished = messages.length > 0 && !current
+  const shown = current ?? messages.at(-1)
   const title = finished
     ? `Visita concluída com a resposta ${visits.at(-1)?.statuses.at(-1)}`
-    : (current?.title ?? "Escolha um endereço e abra a página");
+    : (current?.title ?? "Escolha um endereço e abra a página")
 
   const open = () => {
     // The memory only changes at the end of a visit, so another one cannot start before that.
-    if (!loading) browser.open(host, path);
-  };
+    if (!loading) browser.open(host, path)
+  }
 
   return (
     <LabLayout
@@ -154,5 +154,5 @@ export default function ApplicationLab({ missions, tabs }: { missions: readonly 
         </pre>
       </Panel>
     </LabLayout>
-  );
+  )
 }

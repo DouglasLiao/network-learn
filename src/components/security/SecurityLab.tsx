@@ -1,64 +1,64 @@
-"use client";
+"use client"
 
-import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
-import { Check, Pause, Play, RotateCcw, TriangleAlert } from "lucide-react";
+import { useEffect, useState } from "react"
+import dynamic from "next/dynamic"
+import { Check, Pause, Play, RotateCcw, TriangleAlert } from "lucide-react"
 
-import { useReducedMotion } from "@/components/journey/useReducedMotion";
-import Figure from "@/components/lesson/Figure";
-import LabLayout, { Panel } from "@/components/lesson/LabLayout";
-import LessonStage from "@/components/lesson/LessonStage";
-import type { Tab } from "@/components/lesson/Tabs";
-import { useAnimationLoop } from "@/components/lesson/useAnimationLoop";
-import type { Mission } from "@/content/lessons";
-import { FULL_ROUND, Perimeter, type Settings } from "@/lib/firewall/perimeter";
-import { shadowOf } from "@/lib/firewall/policy";
-import { completeMission } from "@/lib/progress";
+import { useReducedMotion } from "@/components/journey/useReducedMotion"
+import Figure from "@/components/lesson/Figure"
+import LabLayout, { Panel } from "@/components/lesson/LabLayout"
+import LessonStage from "@/components/lesson/LessonStage"
+import type { Tab } from "@/components/lesson/Tabs"
+import { useAnimationLoop } from "@/components/lesson/useAnimationLoop"
+import type { Mission } from "@/content/lessons"
+import { FULL_ROUND, Perimeter, type Settings } from "@/lib/firewall/perimeter"
+import { shadowOf } from "@/lib/firewall/policy"
+import { completeMission } from "@/lib/progress"
 
-import { describeDecision } from "./labels";
-import RuleList from "./RuleList";
-import SpyView from "./SpyView";
+import { describeDecision } from "./labels"
+import RuleList from "./RuleList"
+import SpyView from "./SpyView"
 
-const SecurityStage = dynamic(() => import("./SecurityStage"), { ssr: false });
+const SecurityStage = dynamic(() => import("./SecurityStage"), { ssr: false })
 
 const INITIAL: Settings = {
   rules: [{ id: 1, action: "allow", source: "any", destination: "any", port: "any" }],
   stateful: false,
   webPort: 80,
-};
+}
 
 const LEGEND = [
   { color: "#45c4b5", label: "Legítimo" },
   { color: "#ff4d5a", label: "Ataque" },
-];
+]
 
-export default function SecurityLab({ missions, tabs }: { missions: readonly Mission[]; tabs: readonly Tab[] }) {
-  const reducedMotion = useReducedMotion();
-  const [playChoice, setPlayChoice] = useState<boolean | null>(null);
-  const playing = playChoice ?? !reducedMotion;
-  const [perimeter] = useState(() => new Perimeter(INITIAL));
-  const [state, setState] = useState(perimeter.state);
-  const { settings, lastDecision, attacksAllowed, wantedDenied, correctStreak, privateLogin } = state;
-  const { rules, stateful, webPort } = settings;
+export default function SecurityLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const reducedMotion = useReducedMotion()
+  const [playChoice, setPlayChoice] = useState<boolean | null>(null)
+  const playing = playChoice ?? !reducedMotion
+  const [perimeter] = useState(() => new Perimeter(INITIAL))
+  const [state, setState] = useState(perimeter.state)
+  const { settings, lastDecision, attacksAllowed, wantedDenied, correctStreak, privateLogin } = state
+  const { rules, stateful, webPort } = settings
 
-  const refresh = () => setState(perimeter.state);
-  useAnimationLoop(playing, (elapsed) => perimeter.advance(elapsed), refresh);
+  const refresh = () => setState(perimeter.state)
+  useAnimationLoop(playing, (elapsed) => perimeter.advance(elapsed), refresh)
 
   const configure = (change: Partial<Settings>) => {
-    perimeter.configure(change);
-    refresh();
-  };
+    perimeter.configure(change)
+    refresh()
+  }
 
   useEffect(() => {
-    if (correctStreak >= FULL_ROUND) completeMission("seguranca-politica");
-    if (privateLogin) completeMission("seguranca-espiao");
+    if (correctStreak >= FULL_ROUND) completeMission("seguranca-politica")
+    if (privateLogin) completeMission("seguranca-espiao")
     if (rules.some(({ action }, i) => (shadowOf(rules, i)?.action ?? action) !== action)) {
-      completeMission("seguranca-ordem");
+      completeMission("seguranca-ordem")
     }
-  }, [correctStreak, privateLogin, rules]);
+  }, [correctStreak, privateLogin, rules])
 
-  const decision = describeDecision(state);
-  const activeId = lastDecision && typeof lastDecision.by === "object" ? lastDecision.by.id : null;
+  const decision = describeDecision(state)
+  const activeId = lastDecision && typeof lastDecision.by === "object" ? lastDecision.by.id : null
 
   return (
     <LabLayout
@@ -127,5 +127,5 @@ export default function SecurityLab({ missions, tabs }: { missions: readonly Mis
         <RuleList rules={rules} activeId={activeId} onChange={(next) => configure({ rules: next })} />
       </Panel>
     </LabLayout>
-  );
+  )
 }

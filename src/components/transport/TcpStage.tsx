@@ -1,40 +1,40 @@
-"use client";
+"use client"
 
-import { Color, MathUtils } from "three";
+import { Color, MathUtils } from "three"
 
-import FreeCameraStage from "@/components/lesson/FreeCameraStage";
-import type { StageProps } from "@/components/lesson/LessonStage";
-import Block from "@/components/scene/Block";
-import Cubes, { type PlaceCube } from "@/components/scene/Cubes";
-import { DEVICES } from "@/components/scene/devices";
-import { PALETTE } from "@/components/scene/palette";
-import type { TcpSimulation } from "@/lib/tcp/simulation";
+import FreeCameraStage from "@/components/lesson/FreeCameraStage"
+import type { StageProps } from "@/components/lesson/LessonStage"
+import Block from "@/components/scene/Block"
+import Cubes, { type PlaceCube } from "@/components/scene/Cubes"
+import { DEVICES } from "@/components/scene/devices"
+import { PALETTE } from "@/components/scene/palette"
+import type { TcpSimulation } from "@/lib/tcp/simulation"
 
-const Laptop = DEVICES.laptop;
-const Server = DEVICES.server;
+const Laptop = DEVICES.laptop
+const Server = DEVICES.server
 
-const HOST_X = -8.5;
-const SERVER_X = 8.5;
-const LANE_START = -6.6;
-const LANE_END = 7;
-const DATA_LANE = 0.75;
-const ACK_LANE = -0.75;
-const VIEW = { width: 18.5, height: 12.5 };
+const HOST_X = -8.5
+const SERVER_X = 8.5
+const LANE_START = -6.6
+const LANE_END = 7
+const DATA_LANE = 0.75
+const ACK_LANE = -0.75
+const VIEW = { width: 18.5, height: 12.5 }
 
 const COLORS = {
   data: new Color("#ff8462"),
   retransmission: new Color(PALETTE.packet),
   ack: new Color("#45c4b5"),
   lost: new Color(PALETTE.threat),
-};
+}
 
 function drawPackets({ now, packets }: TcpSimulation, place: PlaceCube) {
   for (const { kind, sentAt, arrivesAt, lostAt, retransmission } of packets) {
-    if (now < sentAt) continue;
-    const lost = lostAt !== null && now >= lostAt;
-    const travelled = ((lost ? Math.max(lostAt, sentAt) : now) - sentAt) / (arrivesAt - sentAt);
-    const falling = lost ? (now - lostAt) * 6 : 0;
-    const data = kind === "data";
+    if (now < sentAt) continue
+    const lost = lostAt !== null && now >= lostAt
+    const travelled = ((lost ? Math.max(lostAt, sentAt) : now) - sentAt) / (arrivesAt - sentAt)
+    const falling = lost ? (now - lostAt) * 6 : 0
+    const data = kind === "data"
 
     place(
       [
@@ -44,7 +44,7 @@ function drawPackets({ now, packets }: TcpSimulation, place: PlaceCube) {
       ],
       (data ? 0.62 : 0.32) * (1 - falling / 1.5),
       lost ? COLORS.lost : !data ? COLORS.ack : retransmission ? COLORS.retransmission : COLORS.data,
-    );
+    )
   }
 }
 
@@ -64,5 +64,5 @@ export default function TcpStage({ simulation, ...stage }: StageProps & { simula
       </group>
       <Cubes draw={(place) => drawPackets(simulation, place)} />
     </FreeCameraStage>
-  );
+  )
 }

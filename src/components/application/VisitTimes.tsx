@@ -1,14 +1,14 @@
-import { PHASES } from "./phases";
-import type { FinishedVisit } from "./useBrowser";
+import { PHASES } from "./phases"
+import type { FinishedVisit } from "./useBrowser"
 
-const SHOWN = 3;
+const SHOWN = 3
 
-const total = ({ time }: FinishedVisit) => time.dns + time.tcp + time.http;
+const total = ({ time }: FinishedVisit) => time.dns + time.tcp + time.http
 
 /** Where the time of the latest visits went. Bars share one scale. */
 export default function VisitTimes({ visits }: { visits: readonly FinishedVisit[] }) {
-  const latest = visits.slice(-SHOWN).reverse();
-  const longest = Math.max(...latest.map(total));
+  const latest = visits.slice(-SHOWN).reverse()
+  const longest = Math.max(...latest.map(total))
 
   return (
     <table className="w-full text-sm tabular-nums">
@@ -63,5 +63,5 @@ export default function VisitTimes({ visits }: { visits: readonly FinishedVisit[
         </tbody>
       ))}
     </table>
-  );
+  )
 }

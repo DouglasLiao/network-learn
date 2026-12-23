@@ -1,33 +1,33 @@
-"use client";
+"use client"
 
-import { corrupt, divide, isIntact, remainder, type Bits } from "@/lib/link/crc";
+import { corrupt, divide, isIntact, remainder, type Bits } from "@/lib/link/crc"
 
-import { DATA, GENERATOR, NO_ERROR, SENT } from "./lan";
+import { DATA, GENERATOR, NO_ERROR, SENT } from "./lan"
 
 function describeCheck(received: Bits, damaged: boolean) {
-  if (!isIntact(received, GENERATOR)) return "Sobrou resto, então o switch descarta o quadro.";
+  if (!isIntact(received, GENERATOR)) return "Sobrou resto, então o switch descarta o quadro."
   return damaged
     ? "O resto é zero mesmo com bits trocados. O erro passa despercebido."
-    : "O resto é zero, então o quadro é aceito.";
+    : "O resto é zero, então o quadro é aceito."
 }
 
 /** Each subtraction of the long division, aligned the way it is done on paper. */
 function writeDivision(received: Bits) {
-  const lines = divide(received, GENERATOR).flatMap(({ offset, result }) => [" ".repeat(offset) + GENERATOR, result]);
-  return [received, ...lines].join("\n");
+  const lines = divide(received, GENERATOR).flatMap(({ offset, result }) => [" ".repeat(offset) + GENERATOR, result])
+  return [received, ...lines].join("\n")
 }
 
 type CrcPanelProps = {
   /** Bits that noise will flip, marked with 1. */
-  error: Bits;
-  onChange: (error: Bits) => void;
-};
+  error: Bits
+  onChange: (error: Bits) => void
+}
 
 /** The bits that go through the cable. Choosing one flips it, as noise would. */
 export default function CrcPanel({ error, onChange }: CrcPanelProps) {
-  const received = corrupt(SENT, error);
-  const damaged = error !== NO_ERROR;
-  const flip = (i: number) => onChange(error.slice(0, i) + (error[i] === "1" ? "0" : "1") + error.slice(i + 1));
+  const received = corrupt(SENT, error)
+  const damaged = error !== NO_ERROR
+  const flip = (i: number) => onChange(error.slice(0, i) + (error[i] === "1" ? "0" : "1") + error.slice(i + 1))
 
   return (
     <>
@@ -44,7 +44,7 @@ export default function CrcPanel({ error, onChange }: CrcPanelProps) {
       </div>
       <div role="group" aria-label="Bits do quadro. Escolha um para trocar o valor dele" className="flex gap-0.5">
         {Array.from(received, (bit, i) => {
-          const isData = i < DATA.length;
+          const isData = i < DATA.length
           return (
             <button
               key={i}
@@ -57,7 +57,7 @@ export default function CrcPanel({ error, onChange }: CrcPanelProps) {
             >
               {bit}
             </button>
-          );
+          )
         })}
       </div>
       <div aria-hidden="true" className="mt-1 flex gap-0.5 text-xs text-ink-soft">
@@ -81,5 +81,5 @@ export default function CrcPanel({ error, onChange }: CrcPanelProps) {
         </pre>
       </details>
     </>
-  );
+  )
 }

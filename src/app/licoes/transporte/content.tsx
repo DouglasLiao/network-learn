@@ -1,5 +1,5 @@
-import HeaderDiagram, { type HeaderField } from "@/components/lesson/HeaderDiagram";
-import type { Tab } from "@/components/lesson/Tabs";
+import HeaderDiagram, { type HeaderField } from "@/components/lesson/HeaderDiagram"
+import type { Tab } from "@/components/lesson/Tabs"
 
 /** The fixed 20 bytes of the header. */
 const TCP_FIELDS: readonly HeaderField[] = [
@@ -13,7 +13,7 @@ const TCP_FIELDS: readonly HeaderField[] = [
   { name: "Janela", bits: 16, text: "Quanto o destinatário ainda consegue guardar. É o controle de fluxo: a janela do destinatário no simulador." },
   { name: "Checksum", bits: 16, text: "Soma de verificação do cabeçalho, dos dados e de parte do cabeçalho IP. Detecta corrupção." },
   { name: "Ponteiro urgente", bits: 16, text: "Só vale com a flag URG. Quase não é usado hoje." },
-];
+]
 
 const PYTHON_EXAMPLE = `import socket
 
@@ -29,7 +29,7 @@ with socket.create_connection(("example.com", 80)) as s:
     while parte := s.recv(4096):
         resposta += parte
 
-print(resposta.split(b"\\r\\n")[0].decode())`;
+print(resposta.split(b"\\r\\n")[0].decode())`
 
 const SPECS = [
   ["Cabeçalho", "20 a 60 bytes"],
@@ -39,7 +39,7 @@ const SPECS = [
   ["Retransmissão rápida", "3 ACKs duplicados"],
   ["Protocolo no IP", "6 (o UDP é 17)"],
   ["Cabeçalho do UDP", "8 bytes, sem janela nem confirmação"],
-];
+]
 
 export const TRANSPORT_TABS: readonly Tab[] = [
   {
@@ -152,4 +152,4 @@ export const TRANSPORT_TABS: readonly Tab[] = [
       </>
     ),
   },
-];
+]

@@ -1,14 +1,14 @@
-import type { Step } from "@/lib/routing/dijkstra";
+import type { Step } from "@/lib/routing/dijkstra"
 
-import { ROUTERS, SOURCE, type RouterId } from "./network";
+import { ROUTERS, SOURCE, type RouterId } from "./network"
 
-const TARGETS = ROUTERS.filter((id) => id !== SOURCE);
+const TARGETS = ROUTERS.filter((id) => id !== SOURCE)
 
 type DijkstraTableProps = {
-  steps: readonly Step<RouterId>[];
-  current: number;
-  onSelect: (step: number) => void;
-};
+  steps: readonly Step<RouterId>[]
+  current: number
+  onSelect: (step: number) => void
+}
 
 /** One row per step: which router was settled and the best known distances after it. */
 export default function DijkstraTable({ steps, current, onSelect }: DijkstraTableProps) {
@@ -28,7 +28,7 @@ export default function DijkstraTable({ steps, current, onSelect }: DijkstraTabl
       </thead>
       <tbody>
         {steps.map(({ settled, distance, previous }, i) => {
-          const before = steps[i - 1];
+          const before = steps[i - 1]
           return (
             <tr key={i} data-state={i === current ? "current" : i > current ? "future" : "past"} className="dijkstra-row">
               <th scope="row" className="text-left font-normal">
@@ -43,18 +43,18 @@ export default function DijkstraTable({ steps, current, onSelect }: DijkstraTabl
                 </button>
               </th>
               {TARGETS.map((id) => {
-                const alreadySettled = before?.settled.includes(id);
-                const improved = distance[id] !== (before?.distance[id] ?? Infinity);
+                const alreadySettled = before?.settled.includes(id)
+                const improved = distance[id] !== (before?.distance[id] ?? Infinity)
                 return (
                   <td key={id} className={improved ? "font-bold" : undefined}>
                     {alreadySettled ? "" : distance[id] === Infinity ? "∞" : `${distance[id]},${previous[id]}`}
                   </td>
-                );
+                )
               })}
             </tr>
-          );
+          )
         })}
       </tbody>
     </table>
-  );
+  )
 }

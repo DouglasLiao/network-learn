@@ -1,11 +1,11 @@
-import type { ComponentType } from "react";
-import { Edges } from "@react-three/drei";
+import type { ComponentType } from "react"
+import { Edges } from "@react-three/drei"
 
-import Block from "../Block";
-import { PALETTE } from "../palette";
-import type { DeviceKind } from "../topology";
+import Block from "../Block"
+import { PALETTE } from "../palette"
+import type { DeviceKind } from "../topology"
 
-const range = (count: number) => Array.from({ length: count }, (_, i) => i);
+const range = (count: number) => Array.from({ length: count }, (_, i) => i)
 
 function Laptop() {
   return (
@@ -29,7 +29,7 @@ function Laptop() {
         ))}
       </group>
     </group>
-  );
+  )
 }
 
 function HomeRouter() {
@@ -50,7 +50,7 @@ function HomeRouter() {
         />
       ))}
     </group>
-  );
+  )
 }
 
 /** Follows the conventional router symbol: a disc with four arrows. */
@@ -72,7 +72,7 @@ function CoreRouter() {
         </group>
       ))}
     </group>
-  );
+  )
 }
 
 function Switch() {
@@ -80,8 +80,8 @@ function Switch() {
     <group>
       <Block size={[3.4, 0.8, 1.6]} position={[0, 0.4, 0]} color={PALETTE.switch} />
       {range(16).map((i) => {
-        const x = -1.35 + (i % 8) * 0.34;
-        const y = i < 8 ? 0.55 : 0.25;
+        const x = -1.35 + (i % 8) * 0.34
+        const y = i < 8 ? 0.55 : 0.25
         return (
           <group key={i} position={[x, y, 0.81]}>
             <Block size={[0.24, 0.17, 0.02]} color={PALETTE.dark} outlined={false} />
@@ -95,10 +95,10 @@ function Switch() {
               />
             )}
           </group>
-        );
+        )
       })}
     </group>
-  );
+  )
 }
 
 function BrickColumn({ z }: { z: number }) {
@@ -117,7 +117,7 @@ function BrickColumn({ z }: { z: number }) {
         )),
       )}
     </group>
-  );
+  )
 }
 
 /** A wall with a gate, so allowed packets visibly go through it. */
@@ -128,7 +128,7 @@ function Firewall() {
       <BrickColumn z={1.5} />
       <Block size={[0.9, 0.6, 4.5]} position={[0, 2.5, 0]} color={PALETTE.firewall} />
     </group>
-  );
+  )
 }
 
 function Server() {
@@ -144,7 +144,7 @@ function Server() {
         </group>
       ))}
     </group>
-  );
+  )
 }
 
 export const DEVICES: Record<DeviceKind, ComponentType> = {
@@ -154,4 +154,4 @@ export const DEVICES: Record<DeviceKind, ComponentType> = {
   switch: Switch,
   firewall: Firewall,
   server: Server,
-};
+}

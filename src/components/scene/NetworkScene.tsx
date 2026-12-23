@@ -1,31 +1,31 @@
-"use client";
+"use client"
 
-import { useRef, type RefObject } from "react";
-import { Canvas } from "@react-three/fiber";
+import { useRef, type RefObject } from "react"
+import { Canvas } from "@react-three/fiber"
 
-import AnchorProjector, { type AnchoredElements } from "./AnchorProjector";
-import BlockedTraffic from "./effects/BlockedTraffic";
-import Signal from "./effects/Signal";
-import TcpStream from "./effects/TcpStream";
-import Director from "./Director";
-import type { Journey } from "./journey";
-import Lights from "./Lights";
-import NetworkMap from "./NetworkMap";
-import NodeLabels, { LABEL_ANCHORS } from "./NodeLabels";
-import Packet from "./Packet";
-import { PALETTE } from "./palette";
-import { shotAt } from "./shots";
+import AnchorProjector, { type AnchoredElements } from "./AnchorProjector"
+import BlockedTraffic from "./effects/BlockedTraffic"
+import Signal from "./effects/Signal"
+import TcpStream from "./effects/TcpStream"
+import Director from "./Director"
+import type { Journey } from "./journey"
+import Lights from "./Lights"
+import NetworkMap from "./NetworkMap"
+import NodeLabels, { LABEL_ANCHORS } from "./NodeLabels"
+import Packet from "./Packet"
+import { PALETTE } from "./palette"
+import { shotAt } from "./shots"
 
 
 type NetworkSceneProps = {
-  journeyRef: RefObject<Journey>;
-  activeIndex: number;
-  reducedMotion: boolean;
-};
+  journeyRef: RefObject<Journey>
+  activeIndex: number
+  reducedMotion: boolean
+}
 
 export default function NetworkScene({ journeyRef, activeIndex, reducedMotion }: NetworkSceneProps) {
-  const { focus, effect } = shotAt(activeIndex);
-  const labelsRef = useRef<AnchoredElements>({});
+  const { focus, effect } = shotAt(activeIndex)
+  const labelsRef = useRef<AnchoredElements>({})
 
   return (
     <>
@@ -44,5 +44,5 @@ export default function NetworkScene({ journeyRef, activeIndex, reducedMotion }:
       </Canvas>
       <NodeLabels elementsRef={labelsRef} focus={focus} />
     </>
-  );
+  )
 }

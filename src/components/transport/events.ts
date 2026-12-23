@@ -1,4 +1,4 @@
-import type { TcpEvent } from "@/lib/tcp/simulation";
+import type { TcpEvent } from "@/lib/tcp/simulation"
 
 export const describeEvent = ({ kind, seq }: Pick<TcpEvent, "kind" | "seq">) =>
   ({
@@ -6,6 +6,6 @@ export const describeEvent = ({ kind, seq }: Pick<TcpEvent, "kind" | "seq">) =>
     "fast-retransmit": `Três ACKs duplicados: reenvia o segmento ${seq}`,
     recovered: "Lacuna preenchida: recuperação concluída",
     timeout: `Timeout do segmento ${seq}: janela volta a 1`,
-  })[kind];
+  })[kind]
 
-export const formatNumber = (value: number) => value.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+export const formatNumber = (value: number) => value.toLocaleString("pt-BR", { maximumFractionDigits: 1 })
