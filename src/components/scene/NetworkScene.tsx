@@ -8,6 +8,7 @@ import Signal from "./effects/Signal";
 import TcpStream from "./effects/TcpStream";
 import Director from "./Director";
 import type { Journey } from "./journey";
+import Lights from "./Lights";
 import NetworkMap from "./NetworkMap";
 import NodeLabels, { LabelProjector, type LabelElements } from "./NodeLabels";
 import Packet from "./Packet";
@@ -29,19 +30,7 @@ export default function NetworkScene({ journeyRef, activeIndex, reducedMotion }:
     <>
       <Canvas orthographic flat shadows="percentage" dpr={[1, 2]} camera={{ near: 0.1, far: 200 }}>
         <color attach="background" args={[PALETTE.background]} />
-        <hemisphereLight args={["#ffffff", "#5b7488", 1.7]} />
-        <directionalLight
-          position={[-6, 24, 14]}
-          intensity={2.1}
-          castShadow
-          shadow-mapSize={[2048, 2048]}
-          shadow-camera-left={-26}
-          shadow-camera-right={26}
-          shadow-camera-top={26}
-          shadow-camera-bottom={-26}
-          shadow-camera-far={80}
-          shadow-normalBias={0.04}
-        />
+        <Lights />
 
         <Director journeyRef={journeyRef} />
         <LabelProjector labelsRef={labelsRef} />

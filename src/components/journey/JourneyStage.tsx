@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { Check } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import type { Journey } from "@/components/scene/journey";
 import { LESSONS, STOPS } from "@/content/lessons";
+import { isLessonComplete, useCompletedMissions } from "@/lib/progress";
 
 import SceneBoundary from "./SceneBoundary";
 import { useReducedMotion } from "./useReducedMotion";
@@ -18,6 +20,8 @@ export default function JourneyStage() {
   const reducedMotion = useReducedMotion();
   const journeyRef = useRef<Journey>({ target: 0, position: 0, reducedMotion: false });
   const [activeIndex, setActiveIndex] = useState(0);
+  const completed = useCompletedMissions();
+  const completedLessons = LESSONS.filter((lesson) => isLessonComplete(lesson, completed)).length;
 
   useEffect(() => {
     journeyRef.current.reducedMotion = reducedMotion;
@@ -58,7 +62,8 @@ export default function JourneyStage() {
         className="fixed z-20 max-lg:inset-x-0 max-lg:top-0 lg:top-1/2 lg:right-5 lg:-translate-y-1/2"
       >
         <ol className="flex max-lg:gap-1 max-lg:px-4 max-lg:pt-3 lg:flex-col lg:gap-1.5">
-          {LESSONS.map(({ id, name, color }, i) => {
+          {LESSONS.map((lesson, i) => {
+            const { id, name, color } = lesson;
             const current = activeIndex === i + 1;
             return (
               <li key={id} className="max-lg:flex-1">
@@ -69,11 +74,18 @@ export default function JourneyStage() {
                   className="lesson-link"
                 >
                   <span className="max-lg:sr-only">{name}</span>
+                  {isLessonComplete(lesson, completed) && (
+                    <>
+                      <Check aria-hidden="true" className="ml-1.5 inline size-4 max-lg:hidden" strokeWidth={3} />
+                      <span className="sr-only"> (concluída)</span>
+                    </>
+                  )}
                 </a>
               </li>
             );
           })}
         </ol>
+        <p className="mt-2 text-right text-sm text-ink-muted max-lg:hidden">{`${completedLessons} de ${LESSONS.length} concluídas`}</p>
       </nav>
     </>
   );

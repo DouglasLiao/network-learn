@@ -4,11 +4,11 @@ import { useRef, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
 import { MathUtils, OrthographicCamera, Vector3 } from "three";
 
+import { ISOMETRIC_OFFSET } from "./isometric";
 import type { Journey } from "./journey";
 import { frameAt, stopIndexAt, type Framing } from "./shots";
 
-/** Isometric viewing direction. */
-const DIRECTION = new Vector3(1, 0.82, 1).normalize().multiplyScalar(60);
+const DIRECTION = ISOMETRIC_OFFSET;
 const RIGHT = new Vector3(1, 0, -1).normalize();
 const UP = new Vector3().crossVectors(DIRECTION, RIGHT).normalize();
 

@@ -10,7 +10,7 @@ RUN := $(COMPOSE) run --rm tools
 export DEV_PORT ?= 3000
 export WEB_PORT ?= 8080
 
-.PHONY: help dev down lint typecheck build web check
+.PHONY: help dev down lint typecheck test build web check
 
 help: ## List the available targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z][a-z0-9-]*:.*## / {printf "  \033[1m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -27,10 +27,13 @@ lint: ## ESLint with zero warnings allowed
 typecheck: ## Generate route types and run the TypeScript check
 	$(RUN) npm run typecheck
 
+test: ## Unit tests (Vitest)
+	$(RUN) npm test
+
 build: ## Production image build
 	$(COMPOSE) --profile web build web
 
 web: ## Serve the production image (http://localhost:$WEB_PORT)
 	$(COMPOSE) --profile web up --build web
 
-check: lint typecheck build ## Everything to run before finishing a change
+check: lint typecheck test build ## Everything to run before finishing a change

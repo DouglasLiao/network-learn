@@ -7,6 +7,12 @@
   --color-ink-soft: #d3d3c8;
   --color-ink-muted: #9fb0b8;
   --color-packet: #ffb834;
+  --color-done: #86d694;
+
+  /* Data colors, checked for contrast and color blindness against the panel. */
+  --color-segment: #e8643f;
+  --color-confirmed: #1fa899;
+  --color-buffered: #8f79e6;
 
   --font-sans: "Barlow", system-ui, sans-serif;
   --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
@@ -64,6 +70,211 @@
   .lesson-link[aria-current] {
     background: var(--layer);
     color: var(--color-night);
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 2px solid var(--color-ink);
+    padding: 0.4rem 0.55rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+  }
+
+  /* Touch screens keep :hover after a tap, which would look like a pressed button. */
+  @media (hover: hover) {
+    .button:hover {
+      background: var(--color-ink);
+      color: var(--color-night);
+    }
+  }
+
+  .button-primary {
+    border-color: var(--color-packet);
+    background: var(--color-packet);
+    color: var(--color-night);
+  }
+
+  .button:active {
+    transform: translateY(1px);
+  }
+
+  .control {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.875rem;
+  }
+
+  .control input {
+    width: 100%;
+    min-width: 7rem;
+    accent-color: var(--color-packet);
+  }
+
+  .control select {
+    border: 2px solid var(--color-ink-muted);
+    background: var(--color-night);
+    padding: 0.2rem 0.4rem;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 0.7rem 0.5rem;
+    border-bottom: 4px solid transparent;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--color-ink-muted);
+    cursor: pointer;
+  }
+
+  .tab:hover {
+    color: var(--color-ink);
+  }
+
+  .tab[aria-selected="true"] {
+    border-color: var(--color-packet);
+    color: var(--color-ink);
+  }
+
+  /* One numbered segment in the sliding window. */
+  .segment {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    height: 1.6rem;
+    border: 1px solid transparent;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--color-ink-muted);
+  }
+
+  .segment[data-state="confirmed"] {
+    background: var(--color-confirmed);
+    color: var(--color-night);
+  }
+
+  .segment[data-state="in-flight"] {
+    background: var(--color-segment);
+    color: var(--color-night);
+  }
+
+  .segment[data-state="available"] {
+    border-color: var(--color-segment);
+    color: var(--color-ink);
+  }
+
+  .segment[data-state="buffered"] {
+    background: var(--color-buffered);
+    color: var(--color-night);
+  }
+
+  .segment[data-state="missing"] {
+    border: 2px dashed var(--color-ink);
+    color: var(--color-ink);
+  }
+
+  .segment.size-3 {
+    height: 0.75rem;
+  }
+
+  .chart-text {
+    fill: var(--color-ink-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .header-field {
+    overflow: hidden;
+    padding: 0.5rem 0.1rem;
+    border: 2px solid var(--color-ink-muted);
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+
+  .header-field:hover {
+    border-color: var(--color-ink);
+  }
+
+  .header-field[aria-pressed="true"] {
+    border-color: var(--color-packet);
+    background: var(--color-packet);
+    color: var(--color-night);
+    font-weight: 600;
+  }
+
+  .lesson-prose {
+    line-height: 1.6;
+
+    & > * + * {
+      margin-top: 0.75rem;
+    }
+
+    & h3 {
+      margin-top: 1.5rem;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    & ul,
+    & ol {
+      display: grid;
+      gap: 0.4rem;
+      padding-left: 1.25rem;
+    }
+
+    & ul {
+      list-style: square;
+    }
+
+    & ol {
+      list-style: decimal;
+    }
+
+    & a {
+      color: var(--color-packet);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    & code {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+    }
+
+    & pre {
+      overflow-x: auto;
+      border: 1px solid color-mix(in srgb, var(--color-ink) 25%, transparent);
+      background: var(--color-night);
+      padding: 0.9rem;
+      line-height: 1.5;
+    }
+
+    & table {
+      width: 100%;
+    }
+
+    & th,
+    & td {
+      border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 15%, transparent);
+      padding: 0.5rem 0;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    & th {
+      padding-right: 1rem;
+      font-weight: 400;
+      color: var(--color-ink-muted);
+    }
   }
 
   /* On small screens the stack becomes a segmented progress bar. */

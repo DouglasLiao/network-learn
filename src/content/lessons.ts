@@ -17,6 +17,8 @@ export type StopId =
   | "seguranca"
   | "destino";
 
+export type Mission = { id: string; goal: string; hint: string };
+
 export type Stop = {
   id: StopId;
   /** Short name used in navigation. */
@@ -26,6 +28,8 @@ export type Stop = {
   /** Headers wrapped around the application data at this point. */
   headers: readonly HeaderId[];
   color: string;
+  /** Full lesson page, for the lessons that already have one. */
+  explore?: { href: "/licoes/transporte"; missions: readonly Mission[] };
 };
 
 export const INTRO: Stop = {
@@ -54,6 +58,26 @@ export const LESSONS: readonly Stop[] = [
     body: "O TCP numera os bytes, espera confirmações e reenvia o que se perder. A conversa é de ponta a ponta: os roteadores do caminho apenas repassam. As portas dizem a qual programa os dados pertencem.",
     headers: ["tcp"],
     color: "#ff8462",
+    explore: {
+      href: "/licoes/transporte",
+      missions: [
+        {
+          id: "tcp-retransmissao-rapida",
+          goal: "Provoque uma retransmissão rápida",
+          hint: "Perca um segmento quando houver pelo menos quatro em trânsito.",
+        },
+        {
+          id: "tcp-timeout",
+          goal: "Force um timeout derrubando a rede",
+          hint: "Derrube a rede e veja o que acontece com a janela.",
+        },
+        {
+          id: "tcp-janela-pequena",
+          goal: "Force um timeout perdendo um só segmento",
+          hint: "Com uma janela muito pequena, não há como chegarem três ACKs duplicados.",
+        },
+      ],
+    },
   },
   {
     id: "rede",

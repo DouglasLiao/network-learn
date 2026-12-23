@@ -12,6 +12,7 @@ Requer Docker com Compose v2. Com GNU Make, `make help` lista os atalhos.
 | Dev com Fast Refresh, `localhost:3000` | `make dev` | `docker compose up --build --watch dev` |
 | Lint | `make lint` | `docker compose run --rm tools npm run lint` |
 | Checagem de tipos | `make typecheck` | `docker compose run --rm tools npm run typecheck` |
+| Testes | `make test` | `docker compose run --rm tools npm test` |
 | Produção local, `localhost:8080` | `make web` | `docker compose --profile web up --build web` |
 | Derrubar tudo | `make down` | `docker compose --profile tools --profile web down` |
 
