@@ -43,6 +43,19 @@ test("o progresso guardado aparece na jornada", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Aplicação (concluída)" })).toBeVisible()
 })
 
+test("um link compartilhado mostra o título da página e a imagem do site", async ({ page, request }) => {
+  await page.goto("/licoes/rede")
+  const property = (name: string) => page.locator(`meta[property="${name}"]`)
+  await expect(property("og:title")).toHaveAttribute("content", /^Rede: /)
+  await expect(property("og:url")).toHaveAttribute("content", /^https?:\/\/.+\/licoes\/rede$/)
+  await expect(property("og:image:alt")).toHaveAttribute("content", /Redes Interativas/)
+
+  // The tag carries the public address, which may differ from the one under test.
+  const image = new URL((await property("og:image").getAttribute("content")) ?? "")
+  const response = await request.get(image.pathname + image.search)
+  expect(response.headers()["content-type"]).toBe("image/png")
+})
+
 // A missing page and a missing WebGL both log errors by nature, so these skip the console check.
 plainTest("um endereço inexistente responde 404 e oferece a volta", async ({ page }) => {
   const response = await page.goto("/nada")
