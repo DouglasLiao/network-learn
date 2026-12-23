@@ -20,6 +20,7 @@ foram tomadas.
 | [0012](0012-camadas-do-codigo.md) | Código em camadas, com dependências num só sentido |
 | [0013](0013-cores-no-css.md) | Cores só no CSS, cada uma com seu motivo |
 | [0014](0014-exemplos-em-arquivos.md) | Exemplos das lições em arquivos próprios |
+| [0015](0015-recarga-sem-watch.md) | Recarga automática sem `--watch` |
 
 ## Registrar uma nova
 

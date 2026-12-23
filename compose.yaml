@@ -1,7 +1,7 @@
 # Local development environment; the Makefile wraps these commands (`make help`).
 #
-# Sources are synced into the container by `docker compose watch` rather than bind-mounted:
-# on Windows, bind mounts drop file events and would force polling for Fast Refresh.
+# The dev server reads the sources from the host. Folders mounted from Windows or macOS send no change
+# events, so it checks the files periodically instead (docs/adr/0015-recarga-sem-watch.md).
 name: network-learn
 
 services:
@@ -14,17 +14,16 @@ services:
     init: true
     ports:
       - '${DEV_PORT:-3000}:3000'
+    environment:
+      # Milliseconds between checks. Read by Next.js for routes and settings, and by next.config.ts for Turbopack.
+      WATCHPACK_POLLING: ${WATCHPACK_POLLING:-500}
+    volumes:
+      - ./src:/app/src:ro
+      - ./public:/app/public:ro
+      - ./next.config.ts:/app/next.config.ts:ro
     develop:
+      # Only with --watch: new dependencies need a new image.
       watch:
-        - action: sync
-          path: ./src
-          target: /app/src
-        - action: sync
-          path: ./public
-          target: /app/public
-        - action: sync+restart
-          path: ./next.config.ts
-          target: /app/next.config.ts
         - action: rebuild
           path: ./package-lock.json
 

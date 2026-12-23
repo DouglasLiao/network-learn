@@ -6,7 +6,7 @@ Tudo roda em Docker com Compose v2. Com GNU Make, `make help` lista os atalhos.
 
 | Tarefa | Make | Docker Compose |
 |---|---|---|
-| Desenvolver, `localhost:3000` | `make dev` | `docker compose up --build --watch dev` |
+| Desenvolver, `localhost:3000` | `make dev` | `docker compose up --build dev` |
 | Lint | `make lint` | `docker compose run --rm tools npm run lint` |
 | Tipos | `make typecheck` | `docker compose run --rm tools npm run typecheck` |
 | Testes dos motores | `make test` | `docker compose run --rm tools npm test` |
@@ -14,6 +14,10 @@ Tudo roda em Docker com Compose v2. Com GNU Make, `make help` lista os atalhos.
 | Produção local, `localhost:8080` | `make web` | `docker compose --profile web up --build web` |
 | Tudo antes de concluir | `make check` | Lint, tipos e os dois tipos de teste, acima |
 | Derrubar | `make down` | `docker compose --profile tools --profile web --profile e2e down` |
+
+Edições em `src`, `public` e `next.config.ts` chegam sozinhas ao servidor de desenvolvimento, em cerca de um
+segundo. O container verifica os arquivos a cada 500 ms; `WATCHPACK_POLLING` muda esse intervalo, em milissegundos.
+O `make dev` também reconstrói a imagem quando o `package-lock.json` muda.
 
 Se as portas estiverem ocupadas, defina `DEV_PORT` ou `WEB_PORT`.
 

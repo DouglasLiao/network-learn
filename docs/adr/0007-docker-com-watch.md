@@ -1,6 +1,6 @@
 # 0007. Ambiente em Docker, com sincronização de arquivos
 
-- **Situação:** aceita
+- **Situação:** aceita; a sincronização por `watch` foi substituída pela [0015](0015-recarga-sem-watch.md)
 - **Data:** 23/12/2026
 
 ## Contexto

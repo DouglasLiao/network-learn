@@ -24,11 +24,11 @@ progresso fica no navegador de quem usa.
 Requer Docker com Compose v2.
 
 ```bash
-docker compose up --build --watch dev
+docker compose up --build dev
 ```
 
-O site abre em `http://localhost:3000`. O `--watch` leva as edições ao container; sem ele, elas não
-aparecem. Os outros comandos estão em [Desenvolvimento](docs/desenvolvimento.md).
+O site abre em `http://localhost:3000`. As edições em `src` aparecem no
+navegador sem recarregar a página.
 
 ## Documentação
 

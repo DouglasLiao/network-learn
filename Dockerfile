@@ -3,7 +3,7 @@
 # Stages (see compose.yaml and the Makefile, which are the supported entry points):
 #   deps     installed dependencies; base for tooling (lint, typecheck)
 #   e2e      deps plus the Chromium that matches the installed Playwright
-#   dev      Next.js dev server; sources arrive through `docker compose watch`
+#   dev      Next.js dev server; compose.yaml mounts the sources over the copied ones
 #   build    production build (standalone output)
 #   runtime  minimal unprivileged Node image, to check production locally (Vercel builds on its own)
 

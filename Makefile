@@ -15,7 +15,7 @@ export WEB_PORT ?= 8080
 help: ## List the available targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z][a-z0-9-]*:.*## / {printf "  \033[1m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-dev: ## Start the dev server and sync source changes (http://localhost:$DEV_PORT)
+dev: ## Start the dev server with hot reload (http://localhost:$DEV_PORT)
 	$(COMPOSE) up --build --watch dev
 
 down: ## Stop and remove the containers
