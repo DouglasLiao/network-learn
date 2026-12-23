@@ -2,37 +2,70 @@
 
 O site é estático. Todas as páginas são geradas no build, e as simulações rodam no navegador de quem usa.
 
-## Visão geral
+## Camadas
 
 ```mermaid
-flowchart LR
-  conteudo["src/content/lessons.ts<br/>textos, ordem e missões"]
-  jornada["Jornada<br/>/"]
-  licao["Simulador<br/>/licoes/..."]
-  cena["src/components/scene<br/>dispositivos, câmera e tomadas"]
-  motor["src/lib/&lt;tema&gt;<br/>motor da simulação"]
-  progresso["src/lib/progress.ts<br/>localStorage"]
+flowchart BT
+  constants["constants<br/>valores fixos, por tema"]
+  engines["engines<br/>regras dos protocolos"]
+  lib["lib<br/>progresso e cores"]
+  hooks["hooks<br/>estado e tempo"]
+  scenes["scenes<br/>tudo que é 3D"]
+  components["components<br/>controles e painéis"]
+  content["content<br/>textos, missões e exemplos"]
+  app["app<br/>rotas e metadados"]
 
-  conteudo --> jornada
-  conteudo --> licao
-  cena --> jornada
-  cena --> licao
-  motor --> licao
-  licao -- missão cumprida --> progresso
-  progresso --> jornada
-  progresso --> licao
+  engines --> constants
+  lib --> constants
+  hooks --> engines
+  hooks --> lib
+  scenes --> engines
+  scenes --> lib
+  components --> hooks
+  components --> scenes
+  components --> content
+  content --> components
+  app --> components
+  app --> content
 ```
 
-| Pasta | Responsabilidade |
-|---|---|
-| `src/app` | Rotas, metadados e o texto das abas de cada lição (`content.tsx`) |
-| `src/content` | Dados da jornada: ordem, resumos, cabeçalhos presentes e missões |
-| `src/lib` | Motores das simulações, com testes ao lado. Não usam React nem three.js |
-| `src/components/scene` | Peças 3D comuns: dispositivos, cabos, pacotes, luz e paleta |
-| `src/components/journey` | Ligação entre a rolagem e a cena, e a navegação entre lições |
-| `src/components/lesson` | Peças comuns dos simuladores: página, grade, palco, abas e missões |
-| `src/components/<tema>` | Palco, controles e painéis de cada lição |
-| `e2e` | Testes no navegador |
+As setas dizem quem usa quem. O ESLint recusa imports que contrariem as regras da tabela. Tipos são livres, porque
+somem no build. As abas em `content` usam as peças de `components/lesson`, e os componentes leem a lista de lições.
+
+| Pasta de `src` | O que guarda | O que não pode usar |
+|---|---|---|
+| `constants` | Valores fixos, um arquivo por tema | Nenhum outro módulo |
+| `engines/<tema>` | Motores das simulações, com testes ao lado | React, three.js e tudo menos `constants` |
+| `lib` | Progresso no `localStorage` e leitura das cores | `hooks`, `scenes`, `components`, `app` |
+| `hooks` | Todos os hooks: laço de animação, preferências e a ligação de cada motor com o React | three.js, `scenes`, `components`, `app` |
+| `scenes/shared` | Peças 3D comuns: dispositivos, cabos, câmera, luz, rótulos | `hooks`, `components`, `app` |
+| `scenes/journey` | Cena da página inicial: topologia, tomadas e efeitos | Idem |
+| `scenes/lessons` | Palco de cada lição. Posições e medidas ficam em `layouts` | Idem |
+| `content` | `lessons.ts` (ordem, resumos e missões) e, por tema, abas, tabelas e exemplos | three.js, `hooks`, `scenes`, `app` |
+| `components/<tema>` | Controles e painéis de cada lição. `lesson` tem as peças comuns | three.js e `app` |
+| `styles` | `colors.css` (a paleta), `components.css` e `globals.css` | |
+| `app` | Rotas e metadados | |
+
+Fora de `src`, as imagens ficam em `public/images` e os testes no navegador, em `e2e`.
+
+Os temas têm o mesmo nome em todas as pastas:
+
+| Lição | Rota | Tema no código |
+|---|---|---|
+| Aplicação | `/licoes/aplicacao` | `application` |
+| Transporte | `/licoes/transporte` | `transport` |
+| Rede | `/licoes/rede` | `routing` |
+| Enlace | `/licoes/enlace` | `link` |
+| Física | `/licoes/fisica` | `signal` |
+| Segurança | `/licoes/seguranca` | `security` |
+| Destino | `/licoes/destino` | `arrival` |
+
+## Cores
+
+`src/styles/colors.css` é o único lugar com valores de cor. O resto do código usa o nome:
+
+- no DOM, por classes do Tailwind (`bg-danger`) ou por `cssColor("danger")`;
+- nas cenas, por `PALETTE`, que lê os valores do CSS quando a cena carrega.
 
 ## Como a jornada se comporta
 

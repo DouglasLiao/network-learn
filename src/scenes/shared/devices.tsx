@@ -1,9 +1,11 @@
 import type { ComponentType } from "react"
 import { Edges } from "@react-three/drei"
 
-import Block from "../Block"
-import { PALETTE } from "../palette"
-import type { DeviceKind } from "../topology"
+import { OUTLINE_WIDTH } from "@/constants/scene"
+
+import Block from "./Block"
+import { PALETTE } from "./palette"
+import type { DeviceKind } from "./types"
 
 const range = (count: number) => Array.from({ length: count }, (_, i) => i)
 
@@ -60,7 +62,7 @@ function CoreRouter() {
       <mesh position={[0, 0.4, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[1.15, 1.15, 0.8, 48]} />
         <meshLambertMaterial color={PALETTE.coreRouter} />
-        <Edges color={PALETTE.outline} lineWidth={1.3} />
+        <Edges color={PALETTE.outline} lineWidth={OUTLINE_WIDTH} />
       </mesh>
       {range(4).map((i) => (
         <group key={i} position={[0, 0.82, 0]} rotation={[0, (i * Math.PI) / 2, 0]}>

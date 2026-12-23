@@ -11,7 +11,7 @@ camadas: Aplicação, Transporte e Rede acontecem todas dentro do computador, an
 ## Decisão
 
 Cada parada define uma tomada: para onde a câmera olha, o trajeto do pacote, os dispositivos em destaque e o efeito
-em cena. As tomadas são dados, em `src/components/scene/shots.ts`. Os cabeçalhos em volta do pacote mostram o
+em cena. As tomadas são dados, em `src/scenes/journey/shots.ts`. Os cabeçalhos em volta do pacote mostram o
 encapsulamento.
 
 ## Consequências

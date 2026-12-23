@@ -1,9 +1,11 @@
 import { useState } from "react"
 
-import { useReducedMotion } from "@/components/journey/useReducedMotion"
-import { useAnimationLoop } from "@/components/lesson/useAnimationLoop"
-import { Playback } from "@/lib/web/playback"
-import { EMPTY_MEMORY, visit, type Path, type Visit } from "@/lib/web/visit"
+import { EMPTY_MEMORY } from "@/constants/application"
+import { Playback } from "@/engines/application/playback"
+import { visit, type Path, type Visit } from "@/engines/application/visit"
+
+import { useAnimationLoop } from "./useAnimationLoop"
+import { useReducedMotion } from "./useReducedMotion"
 
 export type FinishedVisit = Visit & { id: number }
 

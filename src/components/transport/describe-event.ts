@@ -1,4 +1,4 @@
-import type { TcpEvent } from "@/lib/tcp/simulation"
+import type { TcpEvent } from "@/engines/transport/simulation"
 
 export const describeEvent = ({ kind, seq }: Pick<TcpEvent, "kind" | "seq">) =>
   ({

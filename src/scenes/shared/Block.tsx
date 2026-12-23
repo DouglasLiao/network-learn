@@ -1,7 +1,9 @@
 import { Edges } from "@react-three/drei"
 
+import { OUTLINE_WIDTH } from "@/constants/scene"
+
 import { PALETTE } from "./palette"
-import type { Vec3 } from "./topology"
+import type { Vec3 } from "./types"
 
 type BlockProps = {
   size: Vec3
@@ -26,7 +28,7 @@ export default function Block({
     <mesh position={position} rotation={rotation} castShadow={!glowing} receiveShadow={!glowing}>
       <boxGeometry args={[...size]} />
       {glowing ? <meshBasicMaterial color={color} /> : <meshLambertMaterial color={color} />}
-      {outlined && <Edges color={PALETTE.outline} lineWidth={1.3} />}
+      {outlined && <Edges color={PALETTE.outline} lineWidth={OUTLINE_WIDTH} />}
     </mesh>
   )
 }

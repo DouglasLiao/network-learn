@@ -6,14 +6,16 @@ import { Check } from "lucide-react"
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 
-import type { Journey } from "@/components/scene/journey"
 import { LESSONS, STOPS } from "@/content/lessons"
-import { isLessonComplete, useCompletedMissions } from "@/lib/progress"
+import { useCompletedMissions } from "@/hooks/useCompletedMissions"
+import { useReducedMotion } from "@/hooks/useReducedMotion"
+import { cssColor } from "@/lib/colors"
+import { isLessonComplete } from "@/lib/progress"
+import type { Journey } from "@/scenes/journey/journey"
 
 import SceneBoundary from "./SceneBoundary"
-import { useReducedMotion } from "./useReducedMotion"
 
-const NetworkScene = dynamic(() => import("@/components/scene/NetworkScene"), { ssr: false })
+const NetworkScene = dynamic(() => import("@/scenes/journey/NetworkScene"), { ssr: false })
 
 /** Fixed 3D backdrop plus lesson navigation, both driven by the scroll of the page sections. */
 export default function JourneyStage() {
@@ -70,7 +72,7 @@ export default function JourneyStage() {
                 <a
                   href={`#${id}`}
                   aria-current={current ? "step" : undefined}
-                  style={{ "--layer": color } as React.CSSProperties}
+                  style={{ "--layer": cssColor(color) } as React.CSSProperties}
                   className="lesson-link"
                 >
                   <span className="max-lg:sr-only">{name}</span>

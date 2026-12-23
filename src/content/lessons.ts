@@ -1,9 +1,11 @@
+import type { ColorToken } from "@/constants/colors"
+
 /** Protocol headers in the order they appear on the wire, outermost first. */
 export const HEADERS = [
-  { id: "eth", label: "Ethernet", color: "#a996f5" },
-  { id: "ip", label: "IP", color: "#45c4b5" },
-  { id: "tcp", label: "TCP", color: "#ff8462" },
-] as const
+  { id: "eth", label: "Ethernet", color: "layer-link" },
+  { id: "ip", label: "IP", color: "layer-network" },
+  { id: "tcp", label: "TCP", color: "layer-transport" },
+] as const satisfies readonly { id: string, label: string, color: ColorToken }[]
 
 export type HeaderId = (typeof HEADERS)[number]["id"]
 
@@ -27,7 +29,7 @@ export type Stop = {
   body: string
   /** Headers wrapped around the application data at this point. */
   headers: readonly HeaderId[]
-  color: string
+  color: ColorToken
   /** Full lesson page, for the lessons that already have one. */
   explore?: {
     href: `/licoes/${"aplicacao" | "transporte" | "rede" | "enlace" | "fisica" | "seguranca" | "destino"}`
@@ -41,7 +43,7 @@ export const INTRO: Stop = {
   title: "O que acontece depois do clique",
   body: "Você abre uma página e ela aparece. Nesse intervalo, seus dados foram embrulhados, roteados, convertidos em sinal e desembrulhados do outro lado. Role para acompanhar o pacote.",
   headers: [],
-  color: "#ffb834",
+  color: "packet",
 }
 
 /** Lesson order follows Kurose & Ross (top-down); depth follows Forouzan. */
@@ -52,7 +54,7 @@ export const LESSONS: readonly Stop[] = [
     title: "O navegador escreve um pedido",
     body: "Primeiro o DNS traduz o nome do site em um endereço IP. Depois o navegador monta uma requisição HTTP: um texto que diz qual recurso quer e de qual servidor. Ainda não há nada sobre como chegar lá.",
     headers: [],
-    color: "#ffb834",
+    color: "layer-application",
     explore: {
       href: "/licoes/aplicacao",
       missions: [
@@ -80,7 +82,7 @@ export const LESSONS: readonly Stop[] = [
     title: "O TCP promete entregar tudo, em ordem",
     body: "O TCP numera os bytes, espera confirmações e reenvia o que se perder. A conversa é de ponta a ponta: os roteadores do caminho apenas repassam. As portas dizem a qual programa os dados pertencem.",
     headers: ["tcp"],
-    color: "#ff8462",
+    color: "layer-transport",
     explore: {
       href: "/licoes/transporte",
       missions: [
@@ -108,7 +110,7 @@ export const LESSONS: readonly Stop[] = [
     title: "Cada roteador escolhe só o próximo salto",
     body: "O cabeçalho IP leva os endereços de origem e destino. Cada roteador consulta sua tabela e decide para qual vizinho repassar. Nenhum deles precisa conhecer o caminho inteiro.",
     headers: ["ip", "tcp"],
-    color: "#45c4b5",
+    color: "layer-network",
     explore: {
       href: "/licoes/rede",
       missions: [
@@ -136,7 +138,7 @@ export const LESSONS: readonly Stop[] = [
     title: "O quadro só vale até o próximo vizinho",
     body: "Para cruzar cada enlace, o datagrama viaja dentro de um quadro novo. Aqui o switch lê o endereço MAC de destino e envia o quadro só pela porta certa. O CRC no final denuncia bits corrompidos.",
     headers: ["eth", "ip", "tcp"],
-    color: "#a996f5",
+    color: "layer-link",
     explore: {
       href: "/licoes/enlace",
       missions: [
@@ -164,7 +166,7 @@ export const LESSONS: readonly Stop[] = [
     title: "No cabo, tudo vira sinal",
     body: "O meio não entende endereços nem protocolos. Ele carrega variações de tensão, luz ou ondas de rádio que representam bits. Ruído e atenuação limitam a distância e a velocidade.",
     headers: ["eth", "ip", "tcp"],
-    color: "#ecd66a",
+    color: "layer-physical",
     explore: {
       href: "/licoes/fisica",
       missions: [
@@ -192,7 +194,7 @@ export const LESSONS: readonly Stop[] = [
     title: "Nem todo pacote pode passar",
     body: "O firewall compara cada pacote com suas regras e descarta o que não foi permitido. Já o TLS cifra os dados da aplicação: quem está no caminho vê os endereços, mas não lê o conteúdo.",
     headers: ["eth", "ip", "tcp"],
-    color: "#ff6b74",
+    color: "layer-security",
     explore: {
       href: "/licoes/seguranca",
       missions: [
@@ -220,7 +222,7 @@ export const LESSONS: readonly Stop[] = [
     title: "O servidor desembrulha e responde",
     body: "Cada camada remove o cabeçalho que lhe cabe, até sobrar o pedido original. O servidor processa, monta a resposta e tudo recomeça no sentido contrário.",
     headers: [],
-    color: "#86d694",
+    color: "layer-destination",
     explore: {
       href: "/licoes/destino",
       missions: [

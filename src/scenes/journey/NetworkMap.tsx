@@ -1,7 +1,8 @@
-import Block from "./Block"
-import Cable from "./Cable"
-import { DEVICES } from "./devices"
-import { PALETTE } from "./palette"
+import Block from "@/scenes/shared/Block"
+import Cable from "@/scenes/shared/Cable"
+import { DEVICES } from "@/scenes/shared/devices"
+import { PALETTE } from "@/scenes/shared/palette"
+
 import { LINKS, NODE_IDS, NODES, PLATES } from "./topology"
 
 /** The static network: ground plates, cables and devices. */

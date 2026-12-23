@@ -2,15 +2,12 @@
 
 import { useState, type PointerEvent } from "react"
 
-import type { Sample, TcpSnapshot } from "@/lib/tcp/simulation"
+import { CHART, CHART_MIN_TOP, CHART_SPAN } from "@/constants/transport"
+import type { Sample, TcpSnapshot } from "@/engines/transport/simulation"
 
-import { describeEvent, formatNumber } from "./events"
+import { describeEvent, formatNumber } from "./describe-event"
 
-const WIDTH = 400
-const HEIGHT = 170
-const PLOT = { left: 26, right: 392, top: 12, bottom: 146 }
-/** Round trips visible at once. */
-const SPAN = 30
+const { width, height, plot } = CHART
 
 /** Last sample at or before a moment; the window is constant between events. */
 const sampleAt = (history: readonly Sample[], time: number) =>
@@ -20,30 +17,30 @@ export default function WindowChart({ snapshot }: { snapshot: TcpSnapshot }) {
   const { now, history, events } = snapshot
   const [hoverRatio, setHoverRatio] = useState<number | null>(null)
 
-  const start = Math.max(0, now - SPAN)
+  const start = Math.max(0, now - CHART_SPAN)
   const visible = [{ ...sampleAt(history, start), time: start }, ...history.filter(({ time }) => time > start)]
   const highest = Math.max(...visible.map(({ cwnd, ssthresh }) => Math.max(cwnd, ssthresh)))
-  const top = Math.max(16, Math.ceil(highest / 8) * 8)
+  const top = Math.max(CHART_MIN_TOP, Math.ceil(highest / 8) * 8)
 
-  const x = (time: number) => PLOT.left + ((time - start) / SPAN) * (PLOT.right - PLOT.left)
-  const y = (value: number) => PLOT.bottom - (value / top) * (PLOT.bottom - PLOT.top)
+  const x = (time: number) => plot.left + ((time - start) / CHART_SPAN) * (plot.right - plot.left)
+  const y = (value: number) => plot.bottom - (value / top) * (plot.bottom - plot.top)
   const stepLine = (key: "cwnd" | "ssthresh") =>
     `M${x(start)} ${y(visible[0][key])}` +
     visible.slice(1).map((sample) => `H${x(sample.time)}V${y(sample[key])}`).join("") +
     `H${x(now)}`
 
   const losses = events.filter(({ kind, time }) => time > start && (kind === "timeout" || kind === "fast-retransmit"))
-  const ticks = Array.from({ length: Math.floor(SPAN / 10) + 1 }, (_, i) => (Math.ceil(start / 10) + i) * 10).filter(
-    (time) => time <= start + SPAN,
+  const ticks = Array.from({ length: Math.floor(CHART_SPAN / 10) + 1 }, (_, i) => (Math.ceil(start / 10) + i) * 10).filter(
+    (time) => time <= start + CHART_SPAN,
   )
 
-  const hoverTime = hoverRatio === null ? null : Math.min(now, start + hoverRatio * SPAN)
+  const hoverTime = hoverRatio === null ? null : Math.min(now, start + hoverRatio * CHART_SPAN)
   const hovered = hoverTime === null ? null : sampleAt(history, hoverTime)
 
   const onPointerMove = (event: PointerEvent<SVGSVGElement>) => {
-    const { left, width } = event.currentTarget.getBoundingClientRect()
-    const position = ((event.clientX - left) / width) * WIDTH
-    setHoverRatio(Math.min(1, Math.max(0, (position - PLOT.left) / (PLOT.right - PLOT.left))))
+    const box = event.currentTarget.getBoundingClientRect()
+    const position = ((event.clientX - box.left) / box.width) * width
+    setHoverRatio(Math.min(1, Math.max(0, (position - plot.left) / (plot.right - plot.left))))
   }
 
   return (
@@ -53,7 +50,7 @@ export default function WindowChart({ snapshot }: { snapshot: TcpSnapshot }) {
         <span className="flex gap-3 text-xs text-ink-soft">
           <span className="flex items-center gap-1.5">
             <svg width="16" height="4" aria-hidden="true">
-              <path d="M0 2H16" className="stroke-segment" strokeWidth="2" />
+              <path d="M0 2H16" className="stroke-chart-orange" strokeWidth="2" />
             </svg>
             Janela (cwnd)
           </span>
@@ -68,7 +65,7 @@ export default function WindowChart({ snapshot }: { snapshot: TcpSnapshot }) {
 
       <div className="relative">
         <svg
-          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          viewBox={`0 0 ${width} ${height}`}
           role="img"
           aria-label={`Janela de congestionamento em ${formatNumber(snapshot.cwnd)} segmentos e limiar em ${formatNumber(snapshot.ssthresh)}. Os acontecimentos estão na tabela a seguir.`}
           className="w-full touch-pan-y"
@@ -77,19 +74,19 @@ export default function WindowChart({ snapshot }: { snapshot: TcpSnapshot }) {
         >
           {[0, top / 2, top].map((value) => (
             <g key={value}>
-              <path d={`M${PLOT.left} ${y(value)}H${PLOT.right}`} className="stroke-ink/15" />
-              <text x={PLOT.left - 6} y={y(value) + 4} textAnchor="end" className="chart-text">
+              <path d={`M${plot.left} ${y(value)}H${plot.right}`} className="stroke-ink/15" />
+              <text x={plot.left - 6} y={y(value) + 4} textAnchor="end" className="chart-text">
                 {value}
               </text>
             </g>
           ))}
           {ticks.map((time) => (
-            <text key={time} x={x(time)} y={PLOT.bottom + 17} textAnchor="middle" className="chart-text">
+            <text key={time} x={x(time)} y={plot.bottom + 17} textAnchor="middle" className="chart-text">
               {time}
             </text>
           ))}
           <path d={stepLine("ssthresh")} fill="none" className="stroke-ink-muted" strokeWidth="1.5" strokeDasharray="6 4" />
-          <path d={stepLine("cwnd")} fill="none" className="stroke-segment" strokeWidth="2" strokeLinejoin="round" />
+          <path d={stepLine("cwnd")} fill="none" className="stroke-chart-orange" strokeWidth="2" strokeLinejoin="round" />
           {losses.map(({ id, kind, time, cwnd }) => (
             <g key={id} transform={`translate(${x(time)} ${y(cwnd)})`}>
               {kind === "timeout" ? (
@@ -100,7 +97,7 @@ export default function WindowChart({ snapshot }: { snapshot: TcpSnapshot }) {
             </g>
           ))}
           {hoverTime !== null && (
-            <path d={`M${x(hoverTime)} ${PLOT.top}V${PLOT.bottom}`} className="stroke-ink-soft" />
+            <path d={`M${x(hoverTime)} ${plot.top}V${plot.bottom}`} className="stroke-ink-soft" />
           )}
         </svg>
 

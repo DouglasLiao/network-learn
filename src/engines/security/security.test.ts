@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 
-import { FULL_ROUND, Perimeter, type Settings } from "./perimeter"
+import { FULL_ROUND } from "@/constants/security"
+
+import { Perimeter, type Settings } from "./perimeter"
 import { ConnectionTable, decide, shadowOf, type Packet, type Rule } from "./policy"
 
 let nextId = 0

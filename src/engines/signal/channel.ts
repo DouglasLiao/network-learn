@@ -1,3 +1,6 @@
+import { BANDWIDTH, LOSS, SAMPLES_PER_SYMBOL, SYMBOL_RATE } from "@/constants/signal"
+import { createRandom } from "@/engines/random"
+
 import { CODECS, type LineCode } from "./line-codes"
 
 export type LineConfig = Readonly<{
@@ -20,26 +23,12 @@ export type Transmission = Readonly<{
   errors: readonly number[]
 }>
 
-export const SAMPLES_PER_SYMBOL = 8
-/** Hertz. The cable then takes up to 2 million symbols per second (Nyquist). */
-export const BANDWIDTH = 1e6
-export const SYMBOL_RATE = 2 * BANDWIDTH
-/** Decibels per meter. Exaggerated: a real cable loses less at this frequency. */
-const LOSS = 0.1
-
 /** Fraction of the voltage left after some meters of cable. */
 export const attenuation = (meters: number) => 10 ** ((-LOSS * meters) / 20)
 
 /** Independent, normally distributed values that depend only on the seed. */
 export function createNoise(seed: number) {
-  let state = seed
-  const uniform = () => {
-    // Mulberry32.
-    state = (state + 0x6d2b79f5) | 0
-    let t = Math.imul(state ^ (state >>> 15), 1 | state)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32
-  }
+  const uniform = createRandom(seed)
   // Box-Muller; 1 - u avoids the logarithm of zero.
   return () => Math.sqrt(-2 * Math.log(1 - uniform())) * Math.cos(2 * Math.PI * uniform())
 }

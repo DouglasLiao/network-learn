@@ -22,7 +22,7 @@ pedido e resposta HTTP. Dá para pausar, andar mensagem por mensagem e avançar 
   renovar um endereço vencido.
 - **Simplificações:** os tempos são inventados, mas plausíveis. A conexão fecha a cada visita e não há
   criptografia. Só o resolvedor guarda respostas do DNS.
-- **Motor:** [`src/lib/web`](../src/lib/web)
+- **Motor:** [`src/engines/application`](../src/engines/application)
 
 ## 2. Transporte
 
@@ -33,7 +33,7 @@ rede, mudar a janela do destinatário e ligar perda aleatória. O gráfico mostr
   perdendo um só segmento.
 - **Simplificações:** conta segmentos em vez de bytes, envia um ACK por segmento e parte sempre do mesmo
   tempo de espera, sem medir a rede. A aplicação sempre tem dados a enviar.
-- **Motor:** [`src/lib/tcp`](../src/lib/tcp)
+- **Motor:** [`src/engines/transport`](../src/engines/transport)
 
 ## 3. Rede
 
@@ -44,7 +44,7 @@ de Dijkstra refaz as tabelas e os pacotes seguem a nova rota. A tabela mostra o 
   o destino com só dois cortes.
 - **Simplificações:** as tabelas mudam na hora. Numa rede real, a notícia de uma falha leva tempo para se
   espalhar.
-- **Motor:** [`src/lib/routing`](../src/lib/routing)
+- **Motor:** [`src/engines/routing`](../src/engines/routing)
 
 ## 4. Enlace
 
@@ -55,7 +55,7 @@ enviar. Dá para trocar bits do quadro e ver a divisão do CRC feita como no pap
   um quadro estragado.
 - **Simplificações:** o quadro tem 8 bits de dados e 4 de CRC. O ruído só atinge o primeiro cabo, e os
   endereços aprendidos não expiram.
-- **Motor:** [`src/lib/link`](../src/lib/link)
+- **Motor:** [`src/engines/link`](../src/engines/link)
 
 ## 5. Física
 
@@ -66,7 +66,7 @@ distância e o ruído, e instalar um repetidor. O osciloscópio mostra o sinal q
   200 m.
 - **Simplificações:** a perda por metro é exagerada para o efeito caber em 200 m. Não há distorção, e o
   destinatário sabe exatamente quando medir.
-- **Motor:** [`src/lib/signal`](../src/lib/signal)
+- **Motor:** [`src/engines/signal`](../src/engines/signal)
 
 ## 6. Segurança
 
@@ -77,7 +77,7 @@ ligar a memória de conexões. Um painel mostra o que um espião lê do login, c
   seguidas.
 - **Simplificações:** cada conversa aparece como um só pacote, e as respostas do servidor da empresa não são
   mostradas. A visão do espião com HTTPS é um registro TLS gravado, não uma cifra feita na hora.
-- **Motor:** [`src/lib/firewall`](../src/lib/firewall)
+- **Motor:** [`src/engines/security`](../src/engines/security)
 
 ## 7. Destino
 
@@ -88,4 +88,4 @@ abre a camada seguinte ou recusa o pacote por um campo. O painel mostra os bytes
   cinco pacotes seguidos.
 - **Simplificações:** o pedido cabe em um só pacote e chega sem TLS. Os bytes seguem o formato real, com FCS
   e checksums calculados.
-- **Motor:** [`src/lib/arrival`](../src/lib/arrival)
+- **Motor:** [`src/engines/arrival`](../src/engines/arrival)

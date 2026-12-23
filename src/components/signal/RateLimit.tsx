@@ -1,7 +1,6 @@
-import { bitRate, capacity, type LineConfig } from "@/lib/signal/channel"
-
-/** Mb/s at the end of the scale, just above what the best cable here allows. */
-const SCALE = 12
+import { RATE_SCALE } from "@/constants/signal"
+import { bitRate, capacity, type LineConfig } from "@/engines/signal/channel"
+import { cssColor } from "@/lib/colors"
 
 const toMega = (bitsPerSecond: number) => bitsPerSecond / 1e6
 
@@ -13,8 +12,8 @@ export default function RateLimit({ config }: { config: LineConfig }) {
   const rate = bitRate(config)
   const limit = capacity(config)
   const bars = [
-    { label: "Taxa usada", value: rate, color: "#c98a1c" },
-    { label: "Limite de Shannon", value: limit, color: "#8f79e6" },
+    { label: "Taxa usada", value: rate, color: cssColor("chart-amber") },
+    { label: "Limite de Shannon", value: limit, color: cssColor("chart-violet") },
   ]
 
   return (
@@ -27,7 +26,7 @@ export default function RateLimit({ config }: { config: LineConfig }) {
             <dd aria-hidden="true">
               <span
                 className="block h-3 rounded-r-sm"
-                style={{ width: `${Math.min(100, (toMega(value) / SCALE) * 100)}%`, backgroundColor: color }}
+                style={{ width: `${Math.min(100, (toMega(value) / RATE_SCALE) * 100)}%`, backgroundColor: color }}
               />
             </dd>
             <dd className="text-right font-semibold tabular-nums">{formatMega(value)}</dd>

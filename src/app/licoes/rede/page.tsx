@@ -2,8 +2,7 @@ import type { Metadata } from "next"
 
 import LessonPage from "@/components/lesson/LessonPage"
 import RoutingLab from "@/components/routing/RoutingLab"
-
-import { NETWORK_TABS } from "./content"
+import { ROUTING_TABS } from "@/content/routing/tabs"
 
 export const metadata: Metadata = {
   title: "Rede: simulador de roteamento",
@@ -13,7 +12,7 @@ export const metadata: Metadata = {
 export default function NetworkPage() {
   return (
     <LessonPage id="rede" tagline="Mude os enlaces e veja a rota se refazer.">
-      {(missions) => <RoutingLab missions={missions} tabs={NETWORK_TABS} />}
+      {(missions) => <RoutingLab missions={missions} tabs={ROUTING_TABS} />}
     </LessonPage>
   )
 }

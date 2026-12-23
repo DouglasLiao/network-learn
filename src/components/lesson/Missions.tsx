@@ -3,7 +3,7 @@
 import { Check } from "lucide-react"
 
 import type { Mission } from "@/content/lessons"
-import { useCompletedMissions } from "@/lib/progress"
+import { useCompletedMissions } from "@/hooks/useCompletedMissions"
 
 export default function Missions({ missions }: { missions: readonly Mission[] }) {
   const completed = useCompletedMissions()

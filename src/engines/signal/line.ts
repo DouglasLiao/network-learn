@@ -1,3 +1,5 @@
+import { TIME_ON_CABLE } from "@/constants/signal"
+
 import { transmit, type LineConfig, type Transmission } from "./channel"
 
 export type LineState = Readonly<{
@@ -9,8 +11,6 @@ export type LineState = Readonly<{
   /** Transmissions without errors in a row. */
   cleanStreak: number
 }>
-
-const TIME_ON_CABLE = 2.5
 
 /** Sends the same bits over and over, each time with new noise. */
 export class RepeatingLine {

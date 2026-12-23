@@ -1,0 +1,99 @@
+/*
+ * Every color of the site. Nowhere else in `src` may a color be written as a value.
+ *
+ * To add one:
+ *   1. Check that no color below already has the job. If the value exists under another role, alias it with var().
+ *   2. Declare it here, right under a comment that says where it is used and why it is needed.
+ *   3. Add its name to COLOR_TOKENS in src/constants/colors.ts.
+ *
+ * ESLint refuses colors written elsewhere, and src/styles/colors.test.ts checks the three steps.
+ *
+ * `static` keeps the variables that only the 3D scenes read, which Tailwind would remove as unused.
+ */
+@theme static {
+  /* Removes the default palette of Tailwind, so that utilities only exist for the colors below. */
+  --color-*: initial;
+
+  /* ---- Surfaces and text ---- */
+
+  /* Page and scene background: a dark slate, so that lit packets stand out. */
+  --color-night: #13212c;
+  /* Boxes over the background, one step lighter to separate them without a shadow. */
+  --color-panel: #182935;
+  /* Main text and outlines. Warm, like chalk, instead of pure white. */
+  --color-ink: #efe4cb;
+  /* Secondary text, still at reading contrast on both surfaces. */
+  --color-ink-soft: #d3d3c8;
+  /* Hints, idle borders and what a simulation ignores. The weakest color allowed for text. */
+  --color-ink-muted: #9fb0b8;
+
+  /* ---- States ---- */
+
+  /* The packet followed along the journey, and whatever is active or can be acted upon. */
+  --color-packet: #ffb834;
+  /* Success: missions done, frames delivered, right decisions. */
+  --color-done: #86d694;
+  /* Attacks, losses and errors, as a fill or a line. Too dark for small text on the panel. */
+  --color-danger: #ff4d5a;
+  /* Danger as text or icon: lighter than the fill, to keep the contrast on dark surfaces. */
+  --color-danger-soft: #ff8088;
+
+  /* ---- Layers: one identity per lesson, header and signal ---- */
+
+  /* The request itself, so it shares the color of the packet. */
+  --color-layer-application: var(--color-packet);
+  /* TCP header and data segments. */
+  --color-layer-transport: #ff8462;
+  /* IP header, ACKs, legitimate traffic and low voltage. */
+  --color-layer-network: #45c4b5;
+  /* Ethernet header and healthy frames. */
+  --color-layer-link: #a996f5;
+  /* Signals on the cable and high voltage. */
+  --color-layer-physical: #ecd66a;
+  /* Security lesson. Softer than danger, which has to stay the strongest red. */
+  --color-layer-security: #ff6b74;
+  /* Last stop: everything arrived, so it shares the color of success. */
+  --color-layer-destination: var(--color-done);
+
+  /* ---- Charts: checked together for contrast and color blindness on the panel ---- */
+
+  /* Segments in transit, the congestion window and the time spent on TCP. */
+  --color-chart-orange: #e8643f;
+  /* Confirmed data, the received signal and the time spent on HTTP. */
+  --color-chart-teal: #1fa899;
+  /* Data held out of order and the Shannon limit. */
+  --color-chart-violet: #8f79e6;
+  /* The signal as sent, the rate in use and the time spent on DNS. Also the shaded side of the icon. */
+  --color-chart-amber: #c98a1c;
+
+  /* ---- 3D scenes: materials of the illustrated devices ---- */
+
+  /* Ground plates, just above the background. */
+  --color-scene-plate: #21384a;
+  /* Idle cables and lines of text on screens: visible, but never mistaken for traffic. */
+  --color-scene-cable: #7f98a8;
+  /* Keyboards, bays, ports and antennas: the recessed parts of every device. */
+  --color-scene-dark: #17242f;
+  /* Lit bar on the laptop screen. Also the top of the icon. */
+  --color-scene-screen: #ffcf73;
+  /* Body of the laptop. Neutral, because it belongs to no layer. */
+  --color-scene-laptop: #55748c;
+  /* Home router. Lighter than the core ones, to tell the house from the provider. */
+  --color-scene-home-router: #3f8f9c;
+  /* Core routers, a darker relative of the network layer. */
+  --color-scene-core-router: #2f7a80;
+  /* Switch and repeater, a darker relative of the link layer. */
+  --color-scene-switch: #7565b8;
+  /* Bricks of the firewall. */
+  --color-scene-firewall: #c4574a;
+  /* Joints between the bricks, dark enough to draw them. */
+  --color-scene-mortar: #7d3a35;
+  /* Server cabinet, a darker relative of the destination. */
+  --color-scene-server: #47876a;
+  /* LEDs that are on, and the ACKs of the journey. */
+  --color-scene-led: #a8f0b4;
+  /* Light from the sky, and the slight glow of the moving cubes. Neutral, to keep the materials true. */
+  --color-scene-light: #ffffff;
+  /* Light bounced by the ground, bluish so that shadows match the background. */
+  --color-scene-ground-light: #5b7488;
+}

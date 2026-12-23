@@ -1,12 +1,5 @@
-/** Hosts of the scenario. The company owns the server and the employee's computer. */
-export const ADDRESSES = {
-  visitor: "203.0.113.20",
-  admin: "198.51.100.7",
-  attacker: "203.0.113.66",
-  site: "198.51.100.80",
-  server: "192.0.2.10",
-  employee: "192.0.2.25",
-} as const
+import { RULE_FIELDS, type ADDRESSES } from "@/constants/security"
+
 export type HostId = keyof typeof ADDRESSES
 
 export type Packet = {
@@ -66,12 +59,10 @@ export function decide(packet: Packet, rules: readonly Rule[], connections: Conn
   return rule ? { action: rule.action, by: rule } : { action: "deny", by: "default" }
 }
 
-const FIELDS = ["source", "destination", "port"] as const
-
 /** Earlier rule that already catches everything this one would, or undefined. */
 export function shadowOf(rules: readonly Rule[], index: number): Rule | undefined {
   const rule = rules[index]
   return rules.slice(0, index).find((earlier) =>
-    FIELDS.every((field) => earlier[field] === "any" || earlier[field] === rule[field]),
+    RULE_FIELDS.every((field) => earlier[field] === "any" || earlier[field] === rule[field]),
   )
 }

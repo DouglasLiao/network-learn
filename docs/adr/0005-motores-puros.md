@@ -10,7 +10,7 @@ testar.
 
 ## Decisão
 
-Cada lição tem um motor em `src/lib/<tema>`, sem React nem three.js, com testes ao lado. A cena e os painéis apenas
+Cada lição tem um motor em `src/engines/<tema>`, sem React nem three.js, com testes ao lado. A cena e os painéis apenas
 mostram o estado dele. A aleatoriedade usa semente.
 
 ## Consequências

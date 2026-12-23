@@ -1,6 +1,6 @@
-import { isIntact, type Bits } from "./crc"
+import { BROADCAST, CABLE_TIME, DISCARD_VISIBLE_FOR, EMPTY_LAN } from "@/constants/link"
 
-export const BROADCAST = "broadcast"
+import { isIntact, type Bits } from "./crc"
 
 export type LanFrame = {
   id: number
@@ -39,25 +39,11 @@ export type LanState = Readonly<{
   undetected: number
 }>
 
-const EMPTY: LanState = {
-  table: {},
-  outcomes: {},
-  lastEvent: null,
-  flooded: 0,
-  forwarded: 0,
-  rejected: 0,
-  delivered: 0,
-  undetected: 0,
-}
-
-const CABLE_TIME = 1.1
-const DISCARD_VISIBLE_FOR = 0.6
-
 /** Hosts around one store-and-forward switch that learns addresses from the frames it accepts. */
 export class SwitchedLan {
   frames: LanFrame[] = []
   /** Replaced, never mutated, so the interface can compare references. */
-  state = EMPTY
+  state = EMPTY_LAN
 
   /** Hosts by port: the first one is on port 1. */
   private readonly hosts: readonly string[]

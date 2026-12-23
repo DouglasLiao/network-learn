@@ -1,5 +1,7 @@
 /** One page visit, from the name typed in the browser to the last byte of the answer. */
 
+import { ADDRESS_TTL, DELAYS, RESOURCES, WEB_IP, ZONE_TTL } from "@/constants/application"
+
 export type NodeId = "client" | "resolver" | "root" | "tld" | "authoritative" | "web"
 export type Phase = "dns" | "tcp" | "http"
 
@@ -36,26 +38,6 @@ export type Visit = {
   /** Whether an expired address had to be looked up again. */
   renewed: boolean
   time: Readonly<Record<Phase, number>>
-}
-
-export const EMPTY_MEMORY: Memory = { addresses: {}, zones: {}, copies: {} }
-
-/** All the names live in the same machine, which tells them apart by the Host header. */
-export const WEB_IP = "192.0.2.10"
-export const ADDRESS_TTL = 300
-export const ZONE_TTL = 172_800
-
-const DELAYS: Record<Exclude<NodeId, "client">, number> = {
-  resolver: 5,
-  root: 20,
-  tld: 15,
-  authoritative: 40,
-  web: 50,
-}
-
-const RESOURCES: Record<"/" | "/foto.jpg", { type: string, length: number, etag: string, body: string, transfer: number }> = {
-  "/": { type: "text/html", length: 1256, etag: '"p1"', body: "<html>…</html>", transfer: 0 },
-  "/foto.jpg": { type: "image/jpeg", length: 84_000, etag: '"f1"', body: "(bytes da imagem)", transfer: 120 },
 }
 
 const isValid = (expiresAt: number | undefined, now: number) => expiresAt !== undefined && expiresAt > now

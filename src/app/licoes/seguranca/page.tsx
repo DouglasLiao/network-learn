@@ -2,8 +2,7 @@ import type { Metadata } from "next"
 
 import LessonPage from "@/components/lesson/LessonPage"
 import SecurityLab from "@/components/security/SecurityLab"
-
-import { SECURITY_TABS } from "./content"
+import { SECURITY_TABS } from "@/content/security/tabs"
 
 export const metadata: Metadata = {
   title: "Segurança: simulador de firewall e HTTPS",

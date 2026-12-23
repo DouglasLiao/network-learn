@@ -2,8 +2,7 @@ import type { Metadata } from "next"
 
 import ArrivalLab from "@/components/arrival/ArrivalLab"
 import LessonPage from "@/components/lesson/LessonPage"
-
-import { ARRIVAL_TABS } from "./content"
+import { ARRIVAL_TABS } from "@/content/arrival/tabs"
 
 export const metadata: Metadata = {
   title: "Destino: inspeção de pacotes",

@@ -1,21 +1,10 @@
 import { useMemo, useState } from "react"
 
-import { useAnimationLoop } from "@/components/lesson/useAnimationLoop"
-import { dijkstra, nextHopsTo, routeBetween, type Link, type NextHops } from "@/lib/routing/dijkstra"
-import { TrafficSimulation } from "@/lib/routing/traffic"
+import { DESTINATION, HOST, INITIAL_LINKS, ROUTERS, SERVER, SOURCE, type RouterId } from "@/constants/routing"
+import { dijkstra, nextHopsTo, routeBetween, type Link, type NextHops } from "@/engines/routing/dijkstra"
+import { TrafficSimulation } from "@/engines/routing/traffic"
 
-import { DESTINATION, HOST, INITIAL_LINKS, POSITIONS, ROUTERS, SERVER, SOURCE, type RouterId } from "./network"
-
-/** World units per second. */
-const PACKET_SPEED = 8
-
-const position = (id: string) => POSITIONS[id as keyof typeof POSITIONS]
-
-const travelTime = (from: string, to: string) => {
-  const [x1, , z1] = position(from)
-  const [x2, , z2] = position(to)
-  return Math.hypot(x2 - x1, z2 - z1) / PACKET_SPEED
-}
+import { useAnimationLoop } from "./useAnimationLoop"
 
 /** Table lookup for the whole path, including the cables that attach both end hosts. */
 const lookupIn = (nextHops: NextHops<RouterId>) => (at: string) => {
@@ -24,10 +13,17 @@ const lookupIn = (nextHops: NextHops<RouterId>) => (at: string) => {
   return nextHops[at as RouterId]
 }
 
-const createTraffic = (nextHops: NextHops<RouterId>) =>
-  new TrafficSimulation({ source: HOST, destination: SERVER, nextHop: lookupIn(nextHops), travelTime })
+type RoutingOptions = {
+  playing: boolean
+  /** Seconds to cross a link. Comes from the scene, which knows how far apart the routers are. Must be stable. */
+  travelTime: (from: string, to: string) => number
+}
 
-export function useRouting(playing: boolean) {
+/** The network of the routing lesson: its links, the tables computed from them and the traffic that follows them. */
+export function useRouting({ playing, travelTime }: RoutingOptions) {
+  const createTraffic = (nextHops: NextHops<RouterId>) =>
+    new TrafficSimulation({ source: HOST, destination: SERVER, nextHop: lookupIn(nextHops), travelTime })
+
   const [links, setLinks] = useState(INITIAL_LINKS)
   const { steps, nextHops, route } = useMemo(() => {
     const nextHops = nextHopsTo(ROUTERS, links, DESTINATION)

@@ -3,13 +3,10 @@
 import { useState } from "react"
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react"
 
-import { shadowOf, type Action, type DestinationFilter, type Rule, type SourceFilter } from "@/lib/firewall/policy"
+import { ACTIONS, DESTINATIONS, INITIAL_DRAFT, MAX_RULES, PORTS, SOURCES } from "@/constants/security"
+import { shadowOf, type Action, type DestinationFilter, type Rule, type SourceFilter } from "@/engines/security/policy"
 
-import { ACTIONS, describeRule, DESTINATIONS, PORTS, SOURCES } from "./labels"
-
-const MAX_RULES = 8
-
-type Draft = Omit<Rule, "id">
+import { describeRule } from "./describe-decision"
 
 function Choice<T extends string>({
   label,
@@ -45,7 +42,7 @@ type RuleListProps = {
 
 /** The firewall policy, in the order it is checked, and a form to extend it. */
 export default function RuleList({ rules, activeId, onChange }: RuleListProps) {
-  const [draft, setDraft] = useState<Draft>({ action: "allow", source: "any", destination: "server", port: 443 })
+  const [draft, setDraft] = useState(INITIAL_DRAFT)
   const full = rules.length === MAX_RULES
 
   const swapWithNext = (i: number) => onChange([...rules.slice(0, i), rules[i + 1], rules[i], ...rules.slice(i + 2)])

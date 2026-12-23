@@ -1,6 +1,5 @@
-import type { Step } from "@/lib/routing/dijkstra"
-
-import { ROUTERS, SOURCE, type RouterId } from "./network"
+import { ROUTERS, SOURCE, type RouterId } from "@/constants/routing"
+import type { Step } from "@/engines/routing/dijkstra"
 
 const TARGETS = ROUTERS.filter((id) => id !== SOURCE)
 

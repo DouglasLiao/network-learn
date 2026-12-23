@@ -2,40 +2,42 @@
 
 import { useEffect, useState } from "react"
 import dynamic from "next/dynamic"
-import { ArrowRight, Cable, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Unplug } from "lucide-react"
+import { ArrowRight, Cable, ChevronLeft, ChevronRight, RotateCcw, Unplug } from "lucide-react"
 
-import { useReducedMotion } from "@/components/journey/useReducedMotion"
 import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
+import PlayButton from "@/components/lesson/PlayButton"
 import type { Tab } from "@/components/lesson/Tabs"
+import {
+  DESTINATION,
+  HOST,
+  INITIAL_LINKS,
+  INITIAL_SELECTION,
+  MAX_COST,
+  ROUTERS,
+  ROUTING_LEGEND,
+  SERVER,
+  SOURCE,
+} from "@/constants/routing"
 import type { Mission } from "@/content/lessons"
+import { nextHopsTo, routeBetween } from "@/engines/routing/dijkstra"
+import { usePlaying } from "@/hooks/usePlaying"
+import { useRouting } from "@/hooks/useRouting"
 import { completeMission } from "@/lib/progress"
-import { nextHopsTo, routeBetween } from "@/lib/routing/dijkstra"
+import { travelTime } from "@/scenes/lessons/layouts/routing"
 
 import DijkstraTable from "./DijkstraTable"
-import { DESTINATION, HOST, INITIAL_LINKS, ROUTERS, SERVER, SOURCE } from "./network"
-import { useRouting } from "./useRouting"
 
-const RoutingStage = dynamic(() => import("./RoutingStage"), { ssr: false })
-
-const LEGEND = [
-  { color: "#ffb834", label: "Rota atual" },
-  { color: "#7f98a8", label: "Enlace" },
-  { color: "#ff4d5a", label: "Fora do ar" },
-]
-
-const MAX_COST = 15
+const RoutingStage = dynamic(() => import("@/scenes/lessons/RoutingStage"), { ssr: false })
 
 const INITIAL_ROUTE = routeBetween(nextHopsTo(ROUTERS, INITIAL_LINKS, DESTINATION), SOURCE, DESTINATION).join()
 
 export default function RoutingLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
-  const reducedMotion = useReducedMotion()
-  const [playChoice, setPlayChoice] = useState<boolean | null>(null)
-  const playing = playChoice ?? !reducedMotion
-  const { links, steps, nextHops, route, traffic, counts, updateLink, reset } = useRouting(playing)
+  const { playing, togglePlaying } = usePlaying()
+  const { links, steps, nextHops, route, traffic, counts, updateLink, reset } = useRouting({ playing, travelTime })
 
-  const [selectedId, setSelectedId] = useState("D-E")
+  const [selectedId, setSelectedId] = useState(INITIAL_SELECTION)
   const selected = links.find(({ id }) => id === selectedId) ?? links[0]
   /** Step chosen by the reader, or null to follow the finished algorithm. */
   const [stepChoice, setStepChoice] = useState<number | null>(null)
@@ -113,7 +115,7 @@ export default function RoutingLab({ missions, tabs }: { missions: readonly Miss
         </Panel>
       }
     >
-      <LessonStage missions={missions} legend={LEGEND}>
+      <LessonStage missions={missions} legend={ROUTING_LEGEND}>
         {(stage) => (
           <RoutingStage
             traffic={traffic}
@@ -129,10 +131,7 @@ export default function RoutingLab({ missions, tabs }: { missions: readonly Miss
 
       <Panel label="Controles" className="flex flex-wrap items-end gap-3 p-3">
         <div className="flex flex-wrap gap-1.5">
-          <button type="button" className="button" onClick={() => setPlayChoice(!playing)}>
-            {playing ? <Pause aria-hidden="true" className="size-4" /> : <Play aria-hidden="true" className="size-4" />}
-            {playing ? "Pausar" : "Continuar"}
-          </button>
+          <PlayButton playing={playing} onToggle={togglePlaying} />
           <button type="button" className="button" onClick={restart}>
             <RotateCcw aria-hidden="true" className="size-4" />
             Reiniciar

@@ -1,47 +1,10 @@
+import CodeBlock from "@/components/lesson/CodeBlock"
+import FactTable from "@/components/lesson/FactTable"
 import type { Tab } from "@/components/lesson/Tabs"
 
-const NEXT_STEPS = [
-  ["Tipo, na Ethernet", "0x0800 entrega ao IPv4"],
-  ["Protocolo, no IP", "6 entrega ao TCP, 17 ao UDP"],
-  ["Porta, no TCP", "80 entrega ao servidor web"],
-  ["Host, no HTTP", "Escolhe o site dentro do servidor"],
-]
-
-const CHECKS = [
-  ["FCS", "Quadro inteiro", "Refeito a cada enlace"],
-  ["Checksum do IP", "Só o cabeçalho IP", "Refeito a cada roteador"],
-  ["Checksum do TCP", "Cabeçalho, dados e endereços", "Vai de ponta a ponta"],
-]
-
-const PYTHON_EXAMPLE = `def checksum(dados):
-    soma = 0
-    for i in range(0, len(dados), 2):
-        soma += (dados[i] << 8) | dados[i + 1]
-    while soma > 0xFFFF:
-        soma = (soma & 0xFFFF) + (soma >> 16)
-    return ~soma & 0xFFFF
-
-cabecalho = bytes.fromhex(
-    "4500 0073 0000 4000 4011 0000"
-    "c0a8 0001 c0a8 00c7"
-)
-valor = checksum(cabecalho)
-print(hex(valor))  # 0xb861
-
-pronto = cabecalho[:10] + valor.to_bytes(2, "big") + cabecalho[12:]
-print(checksum(pronto))  # 0, está íntegro`
-
-const COMMANDS_EXAMPLE = `sudo tcpdump -X port 80   # bytes de cada pacote
-sudo ss -ltnp             # portas abertas e programas`
-
-const SPECS = [
-  ["Ethernet", "14 bytes na frente e 4 no fim"],
-  ["IPv4 sem opções", "20 bytes"],
-  ["TCP sem opções", "20 bytes"],
-  ["Total por pacote", "58 bytes de cabeçalhos"],
-  ["Maior dado por pacote", "1460 bytes, com MTU de 1500"],
-  ["Aproveitamento", "96% num pacote cheio"],
-]
+import commandsExample from "./examples/comandos.sh"
+import pythonExample from "./examples/checksum_ipv4.py"
+import { CHECKS, NEXT_STEPS, SPECS } from "./facts"
 
 export const ARRIVAL_TABS: readonly Tab[] = [
   {
@@ -55,16 +18,7 @@ export const ARRIVAL_TABS: readonly Tab[] = [
         </p>
         <h3>Como cada camada sabe a quem entregar</h3>
         <p>Todo cabeçalho tem um campo que aponta para o próximo passo:</p>
-        <table>
-          <tbody>
-            {NEXT_STEPS.map(([field, text]) => (
-              <tr key={field}>
-                <th scope="row">{field}</th>
-                <td>{text}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <FactTable rows={NEXT_STEPS} />
         <h3>Recusar também é uma resposta</h3>
         <p>
           As camadas de baixo costumam descartar em silêncio, e quem resolve é o TCP do outro lado, ao reenviar. As de cima
@@ -132,13 +86,9 @@ export const ARRIVAL_TABS: readonly Tab[] = [
     content: (
       <>
         <p>O checksum de um cabeçalho IPv4, calculado e depois conferido:</p>
-        <pre tabIndex={0}>
-          <code>{PYTHON_EXAMPLE}</code>
-        </pre>
+        <CodeBlock code={pythonExample} />
         <h3>Na sua máquina</h3>
-        <pre tabIndex={0}>
-          <code>{COMMANDS_EXAMPLE}</code>
-        </pre>
+        <CodeBlock code={commandsExample} />
         <p>
           O Wireshark mostra a mesma informação com uma interface parecida com a desta lição: cada camada pode ser aberta, e
           os bytes dela ficam em destaque.
@@ -151,16 +101,7 @@ export const ARRIVAL_TABS: readonly Tab[] = [
     label: "Dados",
     content: (
       <>
-        <table>
-          <tbody>
-            {SPECS.map(([name, value]) => (
-              <tr key={name}>
-                <th scope="row">{name}</th>
-                <td>{value}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <FactTable rows={SPECS} />
         <h3>Para aprofundar</h3>
         <ul>
           <li>Kurose e Ross, 6ª ed.: seções 1.5 e 3.3</li>

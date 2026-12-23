@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest"
 
-import { corrupt, encode, isIntact, remainder } from "./crc"
-import { BROADCAST, SwitchedLan } from "./switched-lan"
+import { BROADCAST, GENERATOR } from "@/constants/link"
 
-const GENERATOR = "10011"
+import { corrupt, encode, isIntact, remainder } from "./crc"
+import { SwitchedLan } from "./switched-lan"
+
 const pattern = (value: number, length: number) => value.toString(2).padStart(length, "0")
 
 describe("crc", () => {

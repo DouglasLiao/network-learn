@@ -4,24 +4,20 @@ import { useEffect, useState } from "react"
 import dynamic from "next/dynamic"
 import { ArrowRight, Check, PackageOpen, TriangleAlert } from "lucide-react"
 
-import { useReducedMotion } from "@/components/journey/useReducedMotion"
 import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import type { Tab } from "@/components/lesson/Tabs"
+import { ARRIVAL_LEGEND, DEFECTS, LAYER_ORDER, LAYERS, STREAK_GOAL } from "@/constants/arrival"
 import type { Mission } from "@/content/lessons"
-import { accept, currentLayer, LAYER_ORDER, next, refuse, startDesk } from "@/lib/arrival/desk"
-import { DEFECTS } from "@/lib/arrival/frame"
+import { accept, currentLayer, next, refuse, startDesk } from "@/engines/arrival/desk"
+import { useReducedMotion } from "@/hooks/useReducedMotion"
 import { completeMission } from "@/lib/progress"
 
+import { describeOutcome } from "./describe-outcome"
 import HexDump from "./HexDump"
-import { describeOutcome, LAYERS } from "./layers"
 
-const ArrivalStage = dynamic(() => import("./ArrivalStage"), { ssr: false })
-
-const LEGEND = LAYER_ORDER.map((id) => ({ color: LAYERS[id].color, label: LAYERS[id].name }))
-
-const STREAK_GOAL = 5
+const ArrivalStage = dynamic(() => import("@/scenes/lessons/ArrivalStage"), { ssr: false })
 
 export default function ArrivalLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
   const reducedMotion = useReducedMotion()
@@ -54,7 +50,7 @@ export default function ArrivalLab({ missions, tabs }: { missions: readonly Miss
         </Panel>
       }
     >
-      <LessonStage missions={missions} legend={LEGEND}>
+      <LessonStage missions={missions} legend={ARRIVAL_LEGEND}>
         {(stage) => <ArrivalStage desk={desk} reducedMotion={reducedMotion} {...stage} />}
       </LessonStage>
 
@@ -64,7 +60,7 @@ export default function ArrivalLab({ missions, tabs }: { missions: readonly Miss
             <h2 className="flex items-center gap-2 font-display text-xl font-semibold">
               {verdict?.correct && <Check aria-hidden="true" className="size-5 shrink-0 text-done" />}
               {verdict?.correct === false && (
-                <TriangleAlert aria-hidden="true" className="size-5 shrink-0 text-[#ff8088]" />
+                <TriangleAlert aria-hidden="true" className="size-5 shrink-0 text-danger-soft" />
               )}
               {outcome?.title ?? `Pacote ${number}, camada de ${LAYERS[layer].name}`}
             </h2>
@@ -107,7 +103,7 @@ export default function ArrivalLab({ missions, tabs }: { missions: readonly Miss
             {layers[shown].map(({ id, name, value, reference, ok }) => {
               const revealed = verdict !== null && !ok
               return (
-                <tr key={id} className={`border-t border-ink/15 ${revealed ? "bg-[#ff4d5a] text-night" : ""}`}>
+                <tr key={id} className={`border-t border-ink/15 ${revealed ? "bg-danger text-night" : ""}`}>
                   <th scope="row" className="py-1.5 pr-2 pl-1 text-left font-semibold">
                     {name}
                   </th>

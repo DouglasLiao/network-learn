@@ -1,8 +1,8 @@
 "use client"
 
-import { corrupt, divide, isIntact, remainder, type Bits } from "@/lib/link/crc"
-
-import { DATA, GENERATOR, NO_ERROR, SENT } from "./lan"
+import { DATA, GENERATOR } from "@/constants/link"
+import { corrupt, divide, isIntact, remainder, type Bits } from "@/engines/link/crc"
+import { NO_ERROR, SENT } from "@/engines/link/lesson-frame"
 
 function describeCheck(received: Bits, damaged: boolean) {
   if (!isIntact(received, GENERATOR)) return "Sobrou resto, então o switch descarta o quadro."

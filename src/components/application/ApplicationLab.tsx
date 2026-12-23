@@ -7,24 +7,21 @@ import { ChevronLeft, ChevronRight, ChevronsRight, Clock, Globe, Pause, Play, Ro
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import type { Tab } from "@/components/lesson/Tabs"
+import { ADDRESS_TTL, PATHS, PHASES, SITES } from "@/constants/application"
 import type { Mission } from "@/content/lessons"
+import type { Path } from "@/engines/application/visit"
+import { useBrowser } from "@/hooks/useBrowser"
 import { completeMission } from "@/lib/progress"
-import { ADDRESS_TTL, type Path } from "@/lib/web/visit"
 
 import MemoryList from "./MemoryList"
-import { PHASES } from "./phases"
-import { useBrowser } from "./useBrowser"
 import VisitTimes from "./VisitTimes"
 
-const ApplicationStage = dynamic(() => import("./ApplicationStage"), { ssr: false })
-
-const HOSTS = ["www.example.com", "blog.example.com", "www.example.org"]
-const PATHS: readonly Path[] = ["/", "/foto.jpg", "/antiga", "/sumiu"]
+const ApplicationStage = dynamic(() => import("@/scenes/lessons/ApplicationStage"), { ssr: false })
 
 export default function ApplicationLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
   const browser = useBrowser()
   const { memory, now, visits, playback, messages, index, loading, playing } = browser
-  const [host, setHost] = useState(HOSTS[0])
+  const [host, setHost] = useState(SITES[0])
   const [path, setPath] = useState<Path>("/")
 
   useEffect(() => {
@@ -66,7 +63,7 @@ export default function ApplicationLab({ missions, tabs }: { missions: readonly 
         <label className="control">
           Site
           <select value={host} onChange={({ target }) => setHost(target.value)}>
-            {HOSTS.map((option) => (
+            {SITES.map((option) => (
               <option key={option}>{option}</option>
             ))}
           </select>

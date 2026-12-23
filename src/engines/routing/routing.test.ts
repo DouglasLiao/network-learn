@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { DESTINATION, INITIAL_LINKS, ROUTERS, SOURCE } from "@/components/routing/network"
+import { DESTINATION, INITIAL_LINKS, ROUTERS, SOURCE } from "@/constants/routing"
 
 import { dijkstra, nextHopsTo, routeBetween, type Link } from "./dijkstra"
 import { TrafficSimulation } from "./traffic"

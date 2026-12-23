@@ -1,6 +1,5 @@
-export type Vec3 = readonly [number, number, number]
-
-export type DeviceKind = "laptop" | "home-router" | "core-router" | "switch" | "firewall" | "server"
+import { atHeight } from "@/scenes/shared/isometric"
+import type { DeviceKind, Vec3 } from "@/scenes/shared/types"
 
 type NetworkNode = {
   label: string
@@ -44,3 +43,7 @@ export const PLATES: readonly { id: string, center: Vec3, size: readonly [number
   { id: "provedores", center: [-3.2, 0, 0.8], size: [10, 9] },
   { id: "datacenter", center: [12.25, 0, -4.5], size: [18.5, 10] },
 ]
+
+export const LABEL_ANCHORS: Record<string, Vec3> = Object.fromEntries(
+  NODE_IDS.map((id) => [id, atHeight(NODES[id].position, NODES[id].labelHeight)]),
+)

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 
 import { attenuation, bitRate, capacity, createNoise, signalToNoise, toDecibels, transmit, type LineConfig } from "./channel"
-import { CODECS, type LineCode } from "./line-codes"
 import { RepeatingLine } from "./line"
+import { CODECS, type LineCode } from "./line-codes"
 
 const BITS = "0100011101101111"
 const CONFIG: LineConfig = { code: "nrz", distance: 50, noise: 0.1, repeater: false }

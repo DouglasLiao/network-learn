@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
+      // The lessons show these files, so they are imported as text.
+      "*.{py,sh}": { type: "text" },
     },
   },
 }

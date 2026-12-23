@@ -1,50 +1,12 @@
-import HeaderDiagram, { type HeaderField } from "@/components/lesson/HeaderDiagram"
+import CodeBlock from "@/components/lesson/CodeBlock"
+import FactTable from "@/components/lesson/FactTable"
+import HeaderDiagram from "@/components/lesson/HeaderDiagram"
 import type { Tab } from "@/components/lesson/Tabs"
 
-/** The fixed 20 bytes of the header. */
-const IPV4_FIELDS: readonly HeaderField[] = [
-  { name: "Versão", bits: 4, text: "Vale 4 no IPv4." },
-  { name: "Tam.", bits: 4, text: "Tamanho do cabeçalho em palavras de 32 bits. Sem opções, vale 5 (20 bytes)." },
-  { name: "Serviço", bits: 8, text: "Marca a prioridade do pacote e permite avisar sobre congestionamento (DSCP e ECN)." },
-  { name: "Tamanho total", bits: 16, text: "Cabeçalho mais dados, em bytes. O máximo é 65.535." },
-  { name: "Identificação", bits: 16, text: "Agrupa os fragmentos de um mesmo datagrama." },
-  { name: "Flags", bits: 3, text: "Dizem se o datagrama pode ser fragmentado e se ainda há fragmentos depois deste." },
-  { name: "Deslocamento", bits: 13, text: "Posição deste fragmento no datagrama original, em blocos de 8 bytes." },
-  { name: "TTL", bits: 8, text: "Cada roteador subtrai 1. Ao chegar a zero, o pacote é descartado. Impede que ele circule para sempre." },
-  { name: "Protocolo", bits: 8, text: "Quem recebe o conteúdo no destino: 6 é TCP, 17 é UDP, 1 é ICMP." },
-  { name: "Checksum", bits: 16, text: "Protege só o cabeçalho. É recalculado a cada salto, porque o TTL muda. O IPv6 o eliminou." },
-  { name: "Endereço de origem", bits: 32, text: "Quem enviou. Um NAT no caminho pode trocá-lo pelo endereço público da rede." },
-  { name: "Endereço de destino", bits: 32, text: "Para onde vai. É com ele que cada roteador consulta sua tabela." },
-]
+import pythonExample from "./examples/prefixo_mais_longo.py"
+import { IPV4_FIELDS, SPECS } from "./facts"
 
-const PYTHON_EXAMPLE = `from ipaddress import ip_address, ip_network
-
-tabela = {
-    ip_network("0.0.0.0/0"): "provedor",
-    ip_network("10.0.0.0/8"): "matriz",
-    ip_network("10.20.0.0/16"): "filial",
-}
-
-def proximo_salto(destino):
-    ip = ip_address(destino)
-    redes = [rede for rede in tabela if ip in rede]
-    return tabela[max(redes, key=lambda r: r.prefixlen)]
-
-print(proximo_salto("10.20.3.4"))  # filial
-print(proximo_salto("10.99.0.1"))  # matriz
-print(proximo_salto("8.8.8.8"))    # provedor`
-
-const SPECS = [
-  ["Endereço IPv4", "32 bits"],
-  ["Endereço IPv6", "128 bits"],
-  ["Cabeçalho IPv4", "20 a 60 bytes"],
-  ["Cabeçalho IPv6", "40 bytes, fixo"],
-  ["OSPF", "Estado de enlace, usa Dijkstra"],
-  ["RIP", "Vetor de distâncias, até 15 saltos"],
-  ["BGP", "Entre provedores, segue políticas"],
-]
-
-export const NETWORK_TABS: readonly Tab[] = [
+export const ROUTING_TABS: readonly Tab[] = [
   {
     id: "resumo",
     label: "Resumo",
@@ -107,9 +69,7 @@ export const NETWORK_TABS: readonly Tab[] = [
           Tabelas reais guardam blocos de endereços, não computadores. Quando mais de um bloco serve, vence o{" "}
           <strong>prefixo mais longo</strong>, o mais específico:
         </p>
-        <pre tabIndex={0}>
-          <code>{PYTHON_EXAMPLE}</code>
-        </pre>
+        <CodeBlock code={pythonExample} />
         <p>
           A rede <code>0.0.0.0/0</code> contém todos os endereços. É a rota padrão, usada quando nada mais específico serve.
         </p>
@@ -125,16 +85,7 @@ export const NETWORK_TABS: readonly Tab[] = [
     label: "Dados",
     content: (
       <>
-        <table>
-          <tbody>
-            {SPECS.map(([name, value]) => (
-              <tr key={name}>
-                <th scope="row">{name}</th>
-                <td>{value}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <FactTable rows={SPECS} />
         <h3>Para aprofundar</h3>
         <ul>
           <li>Kurose e Ross, 6ª ed.: seções 4.4 a 4.6</li>

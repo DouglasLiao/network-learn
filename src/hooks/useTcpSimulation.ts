@@ -1,9 +1,9 @@
 import { useState } from "react"
 
-import { useAnimationLoop } from "@/components/lesson/useAnimationLoop"
-import { TcpSimulation } from "@/lib/tcp/simulation"
+import { ROUND_TRIPS_PER_SECOND } from "@/constants/transport"
+import { TcpSimulation } from "@/engines/transport/simulation"
 
-const ROUND_TRIPS_PER_SECOND = 0.5
+import { useAnimationLoop } from "./useAnimationLoop"
 
 export function useTcpSimulation({ playing, speed }: { playing: boolean, speed: number }) {
   const [simulation, setSimulation] = useState(() => new TcpSimulation())

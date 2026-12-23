@@ -1,4 +1,5 @@
 import { HEADERS, type HeaderId } from "@/content/lessons"
+import { cssColor } from "@/lib/colors"
 
 /** The message as it is at this stop: headers present are filled, the others are empty slots. */
 export default function HeaderStrip({ headers }: { headers: readonly HeaderId[] }) {
@@ -11,7 +12,7 @@ export default function HeaderStrip({ headers }: { headers: readonly HeaderId[] 
           return (
             <li
               key={id}
-              style={present ? { backgroundColor: color } : undefined}
+              style={present ? { backgroundColor: cssColor(color) } : undefined}
               className={`flex-1 px-2 py-2 text-center ${
                 present ? "font-bold text-panel" : "border border-dashed border-ink-muted/50 text-ink-muted"
               }`}

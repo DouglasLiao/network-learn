@@ -1,3 +1,5 @@
+import { DROP_VISIBLE_FOR, EPHEMERAL_PORT, FLOW_SEQUENCE, LAUNCH_INTERVAL, LEG_TIME } from "@/constants/security"
+
 import { ConnectionTable, decide, isInside, type Decision, type HostId, type Packet, type Rule } from "./policy"
 
 export type NodeId = HostId | "router" | "firewall"
@@ -5,44 +7,38 @@ export type FlowId = "login" | "brute-force" | "admin" | "database" | "browsing"
 
 type Flow = { packet: Packet, wanted: boolean }
 
-const EPHEMERAL = 50_123
-
 /** Everything that tries to cross the firewall. Only the login depends on the site's settings. */
 const createFlows = (webPort: 80 | 443): Record<FlowId, Flow> => ({
   login: {
-    packet: { source: "visitor", destination: "server", sourcePort: EPHEMERAL, destinationPort: webPort },
+    packet: { source: "visitor", destination: "server", sourcePort: EPHEMERAL_PORT, destinationPort: webPort },
     wanted: true,
   },
   "brute-force": {
-    packet: { source: "attacker", destination: "server", sourcePort: EPHEMERAL, destinationPort: 22 },
+    packet: { source: "attacker", destination: "server", sourcePort: EPHEMERAL_PORT, destinationPort: 22 },
     wanted: false,
   },
   admin: {
-    packet: { source: "admin", destination: "server", sourcePort: EPHEMERAL, destinationPort: 22 },
+    packet: { source: "admin", destination: "server", sourcePort: EPHEMERAL_PORT, destinationPort: 22 },
     wanted: true,
   },
   database: {
-    packet: { source: "attacker", destination: "server", sourcePort: EPHEMERAL, destinationPort: 5432 },
+    packet: { source: "attacker", destination: "server", sourcePort: EPHEMERAL_PORT, destinationPort: 5432 },
     wanted: false,
   },
   browsing: {
-    packet: { source: "employee", destination: "site", sourcePort: EPHEMERAL, destinationPort: 443 },
+    packet: { source: "employee", destination: "site", sourcePort: EPHEMERAL_PORT, destinationPort: 443 },
     wanted: true,
   },
   "forged-reply": {
-    packet: { source: "attacker", destination: "employee", sourcePort: 443, destinationPort: EPHEMERAL },
+    packet: { source: "attacker", destination: "employee", sourcePort: 443, destinationPort: EPHEMERAL_PORT },
     wanted: false,
   },
   /** Sent only when the browsing request gets there. */
   reply: {
-    packet: { source: "site", destination: "employee", sourcePort: 443, destinationPort: EPHEMERAL },
+    packet: { source: "site", destination: "employee", sourcePort: 443, destinationPort: EPHEMERAL_PORT },
     wanted: true,
   },
 })
-
-const SEQUENCE: readonly FlowId[] = ["login", "brute-force", "admin", "database", "browsing", "forged-reply"]
-/** Decisions in a row that cover every kind of packet. */
-export const FULL_ROUND = SEQUENCE.length + 1
 
 export type Traveler = Flow & {
   flow: FlowId
@@ -66,10 +62,6 @@ export type PerimeterState = Readonly<{
   /** Whether a login got to the server encrypted. */
   privateLogin: boolean
 }>
-
-const LAUNCH_INTERVAL = 1.5
-const LEG_TIME = 0.8
-const DROP_VISIBLE_FOR = 0.6
 
 const routeOf = ({ source, destination }: Packet): readonly NodeId[] =>
   isInside(source) ? [source, "firewall", "router", destination] : [source, "router", "firewall", destination]
@@ -104,7 +96,7 @@ export class Perimeter {
   advance(elapsed: number) {
     this.untilNext -= elapsed
     if (this.untilNext <= 0) {
-      this.launch(SEQUENCE[this.launched++ % SEQUENCE.length])
+      this.launch(FLOW_SEQUENCE[this.launched++ % FLOW_SEQUENCE.length])
       this.untilNext += LAUNCH_INTERVAL
     }
     for (const traveler of [...this.travelers]) {

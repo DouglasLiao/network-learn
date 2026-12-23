@@ -1,17 +1,5 @@
-import { useSyncExternalStore } from "react"
+import { DESKTOP_QUERY } from "@/constants/interface"
 
-/** Same breakpoint as Tailwind's `lg`, where lessons become a fixed screen. */
-const QUERY = "(min-width: 64rem)"
+import { useMediaQuery } from "./useMediaQuery"
 
-function subscribe(onChange: () => void) {
-  const media = window.matchMedia(QUERY)
-  media.addEventListener("change", onChange)
-  return () => media.removeEventListener("change", onChange)
-}
-
-export const useIsDesktop = () =>
-  useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(QUERY).matches,
-    () => true,
-  )
+export const useIsDesktop = () => useMediaQuery(DESKTOP_QUERY, true)

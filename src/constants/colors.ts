@@ -1,0 +1,41 @@
+/** Names of the colors declared in src/styles/colors.css, which holds the values and the reason for each one. */
+export const COLOR_TOKENS = [
+  "night",
+  "panel",
+  "ink",
+  "ink-soft",
+  "ink-muted",
+  "packet",
+  "done",
+  "danger",
+  "danger-soft",
+  "layer-application",
+  "layer-transport",
+  "layer-network",
+  "layer-link",
+  "layer-physical",
+  "layer-security",
+  "layer-destination",
+  "chart-orange",
+  "chart-teal",
+  "chart-violet",
+  "chart-amber",
+  "scene-plate",
+  "scene-cable",
+  "scene-dark",
+  "scene-screen",
+  "scene-laptop",
+  "scene-home-router",
+  "scene-core-router",
+  "scene-switch",
+  "scene-firewall",
+  "scene-mortar",
+  "scene-server",
+  "scene-led",
+  "scene-light",
+  "scene-ground-light",
+] as const
+
+export type ColorToken = (typeof COLOR_TOKENS)[number]
+/** Entry of the legend drawn over a 3D stage. */
+export type LegendItem = { color: ColorToken, label: string }

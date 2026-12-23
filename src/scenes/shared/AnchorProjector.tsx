@@ -4,7 +4,7 @@ import type { RefObject } from "react"
 import { useFrame } from "@react-three/fiber"
 import { Vector3 } from "three"
 
-import type { Vec3 } from "./topology"
+import type { Vec3 } from "./types"
 
 export type AnchoredElements = Record<string, HTMLElement | null>
 

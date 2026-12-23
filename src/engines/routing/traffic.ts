@@ -1,3 +1,5 @@
+import { LOST_VISIBLE_FOR, MAX_HOPS, SEND_INTERVAL } from "@/constants/routing"
+
 export type TrafficPacket = {
   id: number
   from: string
@@ -16,11 +18,6 @@ type TrafficOptions = {
   nextHop: (at: string) => string | null
   travelTime: (from: string, to: string) => number
 }
-
-const SEND_INTERVAL = 1.1
-const LOST_VISIBLE_FOR = 0.6
-/** Same purpose as the IP time to live: no packet wanders forever. */
-const MAX_HOPS = 16
 
 /**
  * Packets forwarded hop by hop. No packet carries its route: each node decides with the table

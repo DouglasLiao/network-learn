@@ -1,13 +1,15 @@
 import { expect, test as base, type Page } from "@playwright/test"
 
-/** Every test also fails on an uncaught exception or on an error in the console. */
+/** Every test also fails on an uncaught exception, on an error in the console or on a warning from three.js. */
 export const test = base.extend<{ cleanConsole: void }>({
   cleanConsole: [
     async ({ page }, runTest) => {
       const errors: string[] = []
       page.on("pageerror", (error) => errors.push(String(error)))
       page.on("console", (message) => {
-        if (message.type() === "error") errors.push(message.text())
+        const text = message.text()
+        const fromThree = message.type() === "warning" && text.startsWith("THREE.")
+        if (message.type() === "error" || fromThree) errors.push(text)
       })
       await runTest()
       expect(errors).toEqual([])

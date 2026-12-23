@@ -1,13 +1,12 @@
-import { PHASES } from "./phases"
-import type { FinishedVisit } from "./useBrowser"
-
-const SHOWN = 3
+import { PHASES, VISITS_SHOWN } from "@/constants/application"
+import type { FinishedVisit } from "@/hooks/useBrowser"
+import { cssColor } from "@/lib/colors"
 
 const total = ({ time }: FinishedVisit) => time.dns + time.tcp + time.http
 
 /** Where the time of the latest visits went. Bars share one scale. */
 export default function VisitTimes({ visits }: { visits: readonly FinishedVisit[] }) {
-  const latest = visits.slice(-SHOWN).reverse()
+  const latest = visits.slice(-VISITS_SHOWN).reverse()
   const longest = Math.max(...latest.map(total))
 
   return (
@@ -20,7 +19,7 @@ export default function VisitTimes({ visits }: { visits: readonly FinishedVisit[
           </th>
           {PHASES.map(({ id, label, color }) => (
             <th key={id} scope="col" className="w-13 text-right font-normal">
-              <span aria-hidden="true" className="mr-1 inline-block size-2.5" style={{ backgroundColor: color }} />
+              <span aria-hidden="true" className="mr-1 inline-block size-2.5" style={{ backgroundColor: cssColor(color) }} />
               {label}
             </th>
           ))}
@@ -55,7 +54,7 @@ export default function VisitTimes({ visits }: { visits: readonly FinishedVisit[
             <td colSpan={5} className="pt-1">
               <div className="flex h-2.5 gap-0.5" style={{ width: `${(total(visit) / longest) * 100}%` }}>
                 {PHASES.map(({ id, color }) => (
-                  <span key={id} style={{ flex: visit.time[id], backgroundColor: color }} />
+                  <span key={id} style={{ flex: visit.time[id], backgroundColor: cssColor(color) }} />
                 ))}
               </div>
             </td>

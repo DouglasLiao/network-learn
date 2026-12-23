@@ -3,6 +3,7 @@ import Link from "next/link"
 import { ArrowLeft, ArrowRight } from "lucide-react"
 
 import { LESSONS, type Mission, type StopId } from "@/content/lessons"
+import { cssColor } from "@/lib/colors"
 
 type LessonPageProps = {
   id: StopId
@@ -24,7 +25,7 @@ export default function LessonPage({ id, tagline, children }: LessonPageProps) {
           Jornada
         </Link>
         <h1 className="flex items-center gap-3 font-display text-3xl font-bold">
-          <span className="flex size-9 items-center justify-center border-2 border-current text-xl" style={{ color }}>
+          <span className="flex size-9 items-center justify-center border-2 border-current text-xl" style={{ color: cssColor(color) }}>
             {index + 1}
           </span>
           {name}

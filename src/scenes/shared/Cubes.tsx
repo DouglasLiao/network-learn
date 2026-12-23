@@ -4,9 +4,11 @@ import { useRef } from "react"
 import { useFrame } from "@react-three/fiber"
 import { Object3D, type Color, type InstancedMesh } from "three"
 
-import type { Vec3 } from "./topology"
+import { HIDDEN_SCALE, MAX_CUBES } from "@/constants/scene"
 
-const CAPACITY = 256
+import { PALETTE } from "./palette"
+import type { Vec3 } from "./types"
+
 const dummy = new Object3D()
 
 export type PlaceCube = (position: Vec3, size: number, color: Color) => void
@@ -20,9 +22,9 @@ export default function Cubes({ draw }: { draw: (place: PlaceCube) => void }) {
     if (!mesh) return
     let count = 0
     draw((position, size, color) => {
-      if (count === CAPACITY) return
+      if (count === MAX_CUBES) return
       dummy.position.set(...position)
-      dummy.scale.setScalar(Math.max(0.001, size))
+      dummy.scale.setScalar(Math.max(HIDDEN_SCALE, size))
       dummy.updateMatrix()
       mesh.setMatrixAt(count, dummy.matrix)
       mesh.setColorAt(count, color)
@@ -34,9 +36,9 @@ export default function Cubes({ draw }: { draw: (place: PlaceCube) => void }) {
   })
 
   return (
-    <instancedMesh ref={meshRef} args={[undefined, undefined, CAPACITY]} frustumCulled={false} castShadow>
+    <instancedMesh ref={meshRef} args={[undefined, undefined, MAX_CUBES]} frustumCulled={false} castShadow>
       <boxGeometry args={[1, 1, 1]} />
-      <meshLambertMaterial emissive="#ffffff" emissiveIntensity={0.08} />
+      <meshLambertMaterial emissive={PALETTE.light} emissiveIntensity={0.08} />
     </instancedMesh>
   )
 }

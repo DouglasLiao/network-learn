@@ -1,4 +1,4 @@
-import type { Memory } from "@/lib/web/visit"
+import type { Memory } from "@/engines/application/visit"
 
 function describeTime(seconds: number) {
   if (seconds < 3600) return `${Math.ceil(seconds / 60)} min`

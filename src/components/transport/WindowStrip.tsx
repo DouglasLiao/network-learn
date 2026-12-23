@@ -1,17 +1,7 @@
-import type { TcpSnapshot } from "@/lib/tcp/simulation"
+import { CELL_LEGEND, STRIP_CELLS, STRIP_PAST_CELLS } from "@/constants/transport"
+import type { TcpSnapshot } from "@/engines/transport/simulation"
 
-const CELLS = 26
-const PAST_CELLS = 3
-
-type CellState = "confirmed" | "in-flight" | "available" | "buffered" | "missing" | "outside"
-
-const LEGEND: { state: CellState, label: string }[] = [
-  { state: "confirmed", label: "Confirmado ou entregue" },
-  { state: "in-flight", label: "Enviado, sem confirmação" },
-  { state: "available", label: "Janela livre" },
-  { state: "buffered", label: "Guardado fora de ordem" },
-  { state: "missing", label: "Faltando" },
-]
+type CellState = (typeof CELL_LEGEND)[number]["state"] | "outside"
 
 function senderState(seq: number, { base, nextSeq, window }: TcpSnapshot): CellState {
   if (seq < base) return "confirmed"
@@ -27,8 +17,8 @@ function receiverState(seq: number, { expected, buffered }: TcpSnapshot): CellSt
 
 /** Sequence space seen from both ends. The sender's window slides as ACKs arrive. */
 export default function WindowStrip({ snapshot }: { snapshot: TcpSnapshot }) {
-  const first = Math.max(0, snapshot.base - PAST_CELLS)
-  const segments = Array.from({ length: CELLS }, (_, i) => first + i)
+  const first = Math.max(0, snapshot.base - STRIP_PAST_CELLS)
+  const segments = Array.from({ length: STRIP_CELLS }, (_, i) => first + i)
   const rows = [
     { label: "Remetente", stateOf: senderState },
     { label: "Destinatário", stateOf: receiverState },
@@ -54,7 +44,7 @@ export default function WindowStrip({ snapshot }: { snapshot: TcpSnapshot }) {
         ))}
       </div>
       <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-soft">
-        {LEGEND.map(({ state, label }) => (
+        {CELL_LEGEND.map(({ state, label }) => (
           <span key={state} className="flex items-center gap-1.5">
             <span data-state={state} className="segment size-3 flex-none" aria-hidden="true" />
             {label}

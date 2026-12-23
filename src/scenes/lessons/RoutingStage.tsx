@@ -1,49 +1,38 @@
 "use client"
 
 import { useRef } from "react"
-import { Color, MathUtils } from "three"
+import { Color } from "three"
 
-import FreeCameraStage from "@/components/lesson/FreeCameraStage"
-import type { StageProps } from "@/components/lesson/LessonStage"
-import AnchorProjector, { type AnchoredElements } from "@/components/scene/AnchorProjector"
-import Block from "@/components/scene/Block"
-import Cable from "@/components/scene/Cable"
-import Cubes, { type PlaceCube } from "@/components/scene/Cubes"
-import { DEVICES } from "@/components/scene/devices"
-import { PALETTE } from "@/components/scene/palette"
-import type { Vec3 } from "@/components/scene/topology"
-import type { Link, Step } from "@/lib/routing/dijkstra"
-import type { TrafficSimulation } from "@/lib/routing/traffic"
+import { HOST, LOST_VISIBLE_FOR, ROUTERS, SERVER, type RouterId } from "@/constants/routing"
+import type { Link, Step } from "@/engines/routing/dijkstra"
+import type { TrafficSimulation } from "@/engines/routing/traffic"
+import AnchorProjector, { type AnchoredElements } from "@/scenes/shared/AnchorProjector"
+import Block from "@/scenes/shared/Block"
+import Cable from "@/scenes/shared/Cable"
+import Cubes, { type PlaceCube } from "@/scenes/shared/Cubes"
+import { DEVICES } from "@/scenes/shared/devices"
+import { fallen } from "@/scenes/shared/falling"
+import FreeCameraStage from "@/scenes/shared/FreeCameraStage"
+import { between, FACING_CAMERA } from "@/scenes/shared/isometric"
+import { PALETTE } from "@/scenes/shared/palette"
+import StageLabels from "@/scenes/shared/StageLabels"
+import type { StageProps } from "@/scenes/shared/types"
 
-import { HOST, INITIAL_LINKS, POSITIONS, ROUTERS, SERVER, type RouterId } from "./network"
+import { ANCHORS, PACKET, positionOf, POSITIONS, VIEW } from "./layouts/routing"
 
 const Router = DEVICES["core-router"]
 const Laptop = DEVICES.laptop
 const Server = DEVICES.server
 
-const VIEW = { width: 21.6, height: 14.5 }
 const ALIVE = new Color(PALETTE.packet)
 const LOST = new Color(PALETTE.threat)
 
-const between = (a: Vec3, b: Vec3, t: number, height = 0): Vec3 => [
-  MathUtils.lerp(a[0], b[0], t),
-  height,
-  MathUtils.lerp(a[2], b[2], t),
-]
-
-const ANCHORS: Record<string, Vec3> = Object.fromEntries([
-  ...ROUTERS.map((id) => [id, [POSITIONS[id][0], 1.9, POSITIONS[id][2]]]),
-  ...INITIAL_LINKS.map(({ id, a, b }) => [id, between(POSITIONS[a], POSITIONS[b], 0.5, 0.3)]),
-])
-
 function drawPackets({ packets }: TrafficSimulation, place: PlaceCube) {
   for (const { from, to, progress, lostFor } of packets) {
-    const falling = lostFor ?? 0
-    // High enough to clear the routers at both ends.
-    const height = 1.35 - falling * 2.5
+    const { drop, scale } = fallen(lostFor, LOST_VISIBLE_FOR)
     place(
-      between(POSITIONS[from as keyof typeof POSITIONS], POSITIONS[to as keyof typeof POSITIONS], progress, height),
-      0.6 * (1 - falling / 0.6),
+      between(positionOf(from), positionOf(to), progress, PACKET.height - drop),
+      PACKET.size * scale,
       lostFor === null ? ALIVE : LOST,
     )
   }
@@ -90,29 +79,23 @@ export default function RoutingStage({
   ...stage
 }: RoutingStageProps) {
   const elementsRef = useRef<AnchoredElements>({})
-  const anchor = (id: string) => (element: HTMLElement | null) => {
-    elementsRef.current[id] = element
-  }
   const isOnRoute = ({ a, b }: Link<RouterId>) =>
     route.some((id, i) => (id === a && route[i + 1] === b) || (id === b && route[i + 1] === a))
 
-  const labels = (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      {ROUTERS.map((id) => (
-        <span
-          key={id}
-          ref={anchor(id)}
-          aria-hidden="true"
-          className="node-label font-semibold"
-          data-settled={step.settled.includes(id)}
-        >
-          {`${id}: ${step.distance[id] === Infinity ? "∞" : step.distance[id]}`}
-        </span>
-      ))}
+  const labels = ROUTERS.map((id) => ({
+    id,
+    text: `${id}: ${step.distance[id] === Infinity ? "∞" : step.distance[id]}`,
+    settled: step.settled.includes(id),
+  }))
+
+  const overlay = (
+    <StageLabels elementsRef={elementsRef} labels={labels}>
       {links.map(({ id, a, b, cost, up }) => (
         <button
           key={id}
-          ref={anchor(id)}
+          ref={(element) => {
+            elementsRef.current[id] = element
+          }}
           type="button"
           aria-pressed={id === selectedId}
           aria-label={`Enlace ${a}–${b}, ${up ? `custo ${cost}` : "fora do ar"}`}
@@ -123,15 +106,14 @@ export default function RoutingStage({
           {up ? cost : "×"}
         </button>
       ))}
-    </div>
+    </StageLabels>
   )
 
   return (
-    <FreeCameraStage view={VIEW} overlay={labels} {...stage}>
+    <FreeCameraStage view={VIEW} overlay={overlay} {...stage}>
       <AnchorProjector anchors={ANCHORS} elementsRef={elementsRef} />
 
-      {/* Turned to face the camera, like the graph layout. */}
-      <Block size={[21, 0.3, 24]} position={[0, -0.15, 0]} rotation={[0, Math.PI / 4, 0]} color={PALETTE.plate} />
+      <Block size={[21, 0.3, 24]} position={[0, -0.15, 0]} rotation={FACING_CAMERA} color={PALETTE.plate} />
 
       <Cable from={POSITIONS[HOST]} to={POSITIONS.A} glowing />
       <Cable from={POSITIONS.G} to={POSITIONS[SERVER]} glowing />

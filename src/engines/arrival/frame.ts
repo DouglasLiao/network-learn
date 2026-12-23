@@ -1,35 +1,6 @@
+import { ETH_SIZE, FCS_SIZE, IP_SIZE, SERVER, TCP_SIZE, type Defect, type LayerId } from "@/constants/arrival"
+
 import { crc32, internetChecksum } from "./checksums"
-
-/** What the server knows about itself and about the connection. */
-export const SERVER = {
-  mac: "02:00:00:00:00:50",
-  ip: "192.0.2.10",
-  port: 80,
-  host: "loja.example",
-  paths: ["/", "/foto.jpg"],
-  nextSequence: 1001,
-} as const
-
-export const DEFECTS = [
-  "none",
-  "frame-check",
-  "closed-port",
-  "missing-page",
-  "other-machine",
-  "header-checksum",
-  "duplicate",
-  "other-address",
-  "missing-host",
-  "segment-checksum",
-] as const
-export type Defect = (typeof DEFECTS)[number]
-
-const ETH_SIZE = 14
-const IP_SIZE = 20
-const TCP_SIZE = 20
-const FCS_SIZE = 4
-
-export type LayerId = "eth" | "ip" | "tcp" | "http"
 
 /** Byte ranges that belong to each layer. Ethernet closes the frame as well as opening it. */
 export function layoutOf(frame: Uint8Array): Record<LayerId, readonly (readonly [number, number])[]> {

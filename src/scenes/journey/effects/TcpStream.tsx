@@ -5,16 +5,16 @@ import { QuadraticBezierLine } from "@react-three/drei"
 import { useFrame } from "@react-three/fiber"
 import { Object3D, QuadraticBezierCurve3, Vector3, type InstancedMesh } from "three"
 
-import { PALETTE } from "../palette"
-import { NODES } from "../topology"
+import { HIDDEN_SCALE } from "@/constants/scene"
+import { PALETTE } from "@/scenes/shared/palette"
 
-const START = new Vector3(NODES.host.position[0], 3.4, NODES.host.position[2])
-const END = new Vector3(NODES.server.position[0], 5.2, NODES.server.position[2])
-const MIDDLE = new Vector3(2.5, 14, 1)
+import { STREAM } from "./layout"
+
+const START = new Vector3(...STREAM.start)
+const MIDDLE = new Vector3(...STREAM.middle)
+const END = new Vector3(...STREAM.end)
 const CURVE = new QuadraticBezierCurve3(START, MIDDLE, END)
 
-const SEGMENTS = 5
-const ACKS = 3
 const dummy = new Object3D()
 
 function placeAlongCurve(mesh: InstancedMesh, count: number, time: number, direction: 1 | -1) {
@@ -22,7 +22,7 @@ function placeAlongCurve(mesh: InstancedMesh, count: number, time: number, direc
     const t = (time + i / count) % 1
     CURVE.getPoint(direction === 1 ? t : 1 - t, dummy.position)
     // Shrink at both ends instead of popping in and out.
-    dummy.scale.setScalar(Math.max(0.001, Math.min(1, Math.sin(t * Math.PI) * 4)))
+    dummy.scale.setScalar(Math.max(HIDDEN_SCALE, Math.min(1, Math.sin(t * Math.PI) * 4)))
     dummy.updateMatrix()
     mesh.setMatrixAt(i, dummy.matrix)
   }
@@ -36,8 +36,8 @@ export default function TcpStream({ still }: { still: boolean }) {
 
   useFrame(({ clock }) => {
     const time = still ? 0.1 : clock.elapsedTime * 0.16
-    if (segmentsRef.current) placeAlongCurve(segmentsRef.current, SEGMENTS, time, 1)
-    if (acksRef.current) placeAlongCurve(acksRef.current, ACKS, time, -1)
+    if (segmentsRef.current) placeAlongCurve(segmentsRef.current, STREAM.segments, time, 1)
+    if (acksRef.current) placeAlongCurve(acksRef.current, STREAM.acks, time, -1)
   })
 
   return (
@@ -52,11 +52,11 @@ export default function TcpStream({ still }: { still: boolean }) {
         dashSize={0.4}
         gapSize={0.3}
       />
-      <instancedMesh ref={segmentsRef} args={[undefined, undefined, SEGMENTS]} frustumCulled={false}>
+      <instancedMesh ref={segmentsRef} args={[undefined, undefined, STREAM.segments]} frustumCulled={false}>
         <boxGeometry args={[0.8, 0.8, 0.8]} />
-        <meshBasicMaterial color="#ff8462" />
+        <meshBasicMaterial color={PALETTE.segment} />
       </instancedMesh>
-      <instancedMesh ref={acksRef} args={[undefined, undefined, ACKS]} frustumCulled={false}>
+      <instancedMesh ref={acksRef} args={[undefined, undefined, STREAM.acks]} frustumCulled={false}>
         <boxGeometry args={[0.4, 0.4, 0.4]} />
         <meshBasicMaterial color={PALETTE.led} />
       </instancedMesh>

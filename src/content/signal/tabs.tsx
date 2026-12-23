@@ -1,36 +1,11 @@
+import CodeBlock from "@/components/lesson/CodeBlock"
+import FactTable from "@/components/lesson/FactTable"
 import type { Tab } from "@/components/lesson/Tabs"
 
-const MEDIA = [
-  ["Par trançado", "Barato e fácil de instalar. É o cabo de rede comum, com até 100 m por trecho."],
-  ["Cabo coaxial", "Mais protegido contra interferência. Comum em TV a cabo."],
-  ["Fibra óptica", "Leva luz. Perde muito pouco e ignora interferência elétrica. Liga cidades e continentes."],
-  ["Rádio", "Dispensa cabos, mas divide o ar com todos e sofre com paredes e distância."],
-]
+import pythonExample from "./examples/limite_de_shannon.py"
+import { MEDIA, SPECS } from "./facts"
 
-const PYTHON_EXAMPLE = `from math import log2
-
-def limite(banda_hz, sinal_ruido_db):
-    razao = 10 ** (sinal_ruido_db / 10)
-    return banda_hz * log2(1 + razao)
-
-telefone = limite(3_100, 35)
-wifi = limite(20e6, 25)
-
-print(f"{telefone / 1e3:.0f} kb/s")  # 36 kb/s
-print(f"{wifi / 1e6:.0f} Mb/s")      # 166 Mb/s`
-
-const SPECS = [
-  ["Perda de 3 dB", "Metade da potência"],
-  ["Perda de 10 dB", "Um décimo da potência"],
-  ["Velocidade na fibra", "Cerca de 200.000 km/s"],
-  ["Atraso na fibra", "5 ms a cada 1.000 km"],
-  ["Cabo de par trançado", "Até 100 m por trecho"],
-  ["Faixas do Wi-Fi", "2,4, 5 e 6 GHz"],
-  ["Ethernet a 10 Mb/s", "Código Manchester"],
-  ["Ethernet a 400 Gb/s", "PAM-4 em várias versões"],
-]
-
-export const PHYSICAL_TABS: readonly Tab[] = [
+export const SIGNAL_TABS: readonly Tab[] = [
   {
     id: "resumo",
     label: "Resumo",
@@ -110,16 +85,7 @@ export const PHYSICAL_TABS: readonly Tab[] = [
           No simulador, B vale 1 MHz. Por isso o NRZ leva 2 Mb/s, o PAM-4 leva 4 Mb/s e o Manchester, 1 Mb/s.
         </p>
         <h3>Por onde o sinal passa</h3>
-        <table>
-          <tbody>
-            {MEDIA.map(([name, text]) => (
-              <tr key={name}>
-                <th scope="row">{name}</th>
-                <td>{text}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <FactTable rows={MEDIA} />
       </>
     ),
   },
@@ -129,9 +95,7 @@ export const PHYSICAL_TABS: readonly Tab[] = [
     content: (
       <>
         <p>O limite de Shannon para uma linha telefônica e para um canal de Wi-Fi com bom sinal:</p>
-        <pre tabIndex={0}>
-          <code>{PYTHON_EXAMPLE}</code>
-        </pre>
+        <CodeBlock code={pythonExample} />
         <p>
           O resultado do telefone explica por que os modems discados pararam perto de 33,6 kb/s. Os de 56 kb/s só foram
           possíveis porque um lado da ligação já era digital.
@@ -148,16 +112,7 @@ export const PHYSICAL_TABS: readonly Tab[] = [
     label: "Dados",
     content: (
       <>
-        <table>
-          <tbody>
-            {SPECS.map(([name, value]) => (
-              <tr key={name}>
-                <th scope="row">{name}</th>
-                <td>{value}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <FactTable rows={SPECS} />
         <h3>Para aprofundar</h3>
         <ul>
           <li>Kurose e Ross, 6ª ed.: seções 1.2.2 e 1.4</li>

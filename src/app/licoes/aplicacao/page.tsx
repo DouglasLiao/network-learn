@@ -2,8 +2,7 @@ import type { Metadata } from "next"
 
 import ApplicationLab from "@/components/application/ApplicationLab"
 import LessonPage from "@/components/lesson/LessonPage"
-
-import { APPLICATION_TABS } from "./content"
+import { APPLICATION_TABS } from "@/content/application/tabs"
 
 export const metadata: Metadata = {
   title: "Aplicação: simulador de DNS e HTTP",

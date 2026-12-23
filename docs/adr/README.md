@@ -17,8 +17,11 @@ foram tomadas.
 | [0009](0009-sem-ponto-e-virgula.md) | Código sem ponto e vírgula |
 | [0010](0010-testes-contra-producao.md) | Testes no navegador contra a imagem de produção |
 | [0011](0011-controles-inertes.md) | Controles inertes até a página responder |
+| [0012](0012-camadas-do-codigo.md) | Código em camadas, com dependências num só sentido |
+| [0013](0013-cores-no-css.md) | Cores só no CSS, cada uma com seu motivo |
+| [0014](0014-exemplos-em-arquivos.md) | Exemplos das lições em arquivos próprios |
 
 ## Registrar uma nova
 
 Copie a estrutura de um arquivo existente e use o próximo número. Uma decisão aceita não é reescrita. Se ela
-mudar, crie outra e marque a antiga como "substituída por NNNN".
+mudar, crie outra e marque a antiga como "substituída por NNNN". Só os caminhos de arquivos citados são atualizados.

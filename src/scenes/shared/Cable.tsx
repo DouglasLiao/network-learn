@@ -1,5 +1,5 @@
 import { PALETTE } from "./palette"
-import type { Vec3 } from "./topology"
+import type { Vec3 } from "./types"
 
 type CableProps = {
   from: Vec3

@@ -6,6 +6,19 @@
  * application that always has data to send.
  */
 
+import {
+  BASE_TIMEOUT,
+  DEFAULT_OPTIONS,
+  DUPLICATE_ACK_THRESHOLD,
+  EVENT_LIMIT,
+  HISTORY_LIMIT,
+  INITIAL_SSTHRESH,
+  MAX_TIMEOUT,
+  ONE_WAY_DELAY,
+  TRANSMISSION_TIME,
+} from "@/constants/transport"
+import { createRandom } from "@/engines/random"
+
 export type Phase = "slow-start" | "congestion-avoidance" | "fast-recovery"
 
 export type Packet = {
@@ -59,30 +72,6 @@ export type TcpOptions = {
   /** Probability of dropping each data segment, 0 to 1. */
   lossRate: number
   seed: number
-}
-
-export const DEFAULT_OPTIONS: TcpOptions = { receiverWindow: 16, lossRate: 0, seed: 1 }
-
-const ONE_WAY_DELAY = 0.5
-/** Gap between consecutive segments leaving the sender. */
-const TRANSMISSION_TIME = 0.04
-const BASE_TIMEOUT = 2.5
-const MAX_TIMEOUT = 20
-const INITIAL_SSTHRESH = 8
-const DUPLICATE_ACK_THRESHOLD = 3
-const HISTORY_LIMIT = 600
-const EVENT_LIMIT = 30
-
-/** Small seeded generator, so a run can be reproduced. */
-function createRandom(seed: number) {
-  let state = seed >>> 0
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0
-    let t = state
-    t = Math.imul(t ^ (t >>> 15), t | 1)
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
 }
 
 export class TcpSimulation {

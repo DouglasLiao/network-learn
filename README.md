@@ -1,6 +1,6 @@
 # Redes Interativas
 
-![Redes Interativas](src/app/opengraph-image.png)
+![Redes Interativas](public/images/share.png)
 
 Site para aprender redes de computadores vendo a rede funcionar. Uma cena 3D acompanha uma requisição
 do navegador ao servidor, camada por camada, e cada camada abre um simulador que se pode mexer, quebrar

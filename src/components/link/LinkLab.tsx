@@ -4,63 +4,27 @@ import { useEffect, useState } from "react"
 import dynamic from "next/dynamic"
 import { RotateCcw, Send } from "lucide-react"
 
-import { useReducedMotion } from "@/components/journey/useReducedMotion"
 import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import type { Tab } from "@/components/lesson/Tabs"
-import { useAnimationLoop } from "@/components/lesson/useAnimationLoop"
+import { BROADCAST, HOSTS, LINK_LEGEND, type HostId } from "@/constants/link"
 import type { Mission } from "@/content/lessons"
-import { corrupt } from "@/lib/link/crc"
-import { BROADCAST, SwitchedLan, type LanEvent } from "@/lib/link/switched-lan"
+import { corrupt } from "@/engines/link/crc"
+import { addressOf, NO_ERROR, portOf, SENT } from "@/engines/link/lesson-frame"
+import { useSwitchedLan } from "@/hooks/useSwitchedLan"
 import { completeMission } from "@/lib/progress"
 
 import CrcPanel from "./CrcPanel"
-import { addressOf, GENERATOR, HOSTS, NO_ERROR, portOf, SENT, type HostId } from "./lan"
+import { describeEvent } from "./describe-event"
 
-const LinkStage = dynamic(() => import("./LinkStage"), { ssr: false })
-
-const LEGEND = [
-  { color: "#a996f5", label: "Quadro" },
-  { color: "#ff4d5a", label: "Com erro" },
-  { color: "#9fb0b8", label: "Ignorado" },
-]
-
-/** With reduced motion, frames arrive almost at once. */
-const REDUCED_MOTION_SPEED = 20
-
-function describeEvent(event: LanEvent | null) {
-  if (!event) return { name: "Tabela vazia", detail: "O switch ainda não sabe quem está em cada porta." }
-  const { kind, source, destination } = event
-  if (kind === "rejected") {
-    return { name: "Quadro descartado", detail: "O CRC acusou erro. O switch nem aproveitou o endereço de origem." }
-  }
-  if (kind === "forwarded") {
-    const port = portOf(destination as HostId)
-    return { name: "Saiu por uma só porta", detail: `A tabela diz que ${destination} está na porta ${port}.` }
-  }
-  return destination === BROADCAST
-    ? { name: "Quadro para todos", detail: `Saiu por todas as portas, menos a de ${source}.` }
-    : {
-        name: "Destino desconhecido",
-        detail: `${destination} não está na tabela. O quadro saiu por todas as portas, menos a de ${source}.`,
-      }
-}
+const LinkStage = dynamic(() => import("@/scenes/lessons/LinkStage"), { ssr: false })
 
 export default function LinkLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
-  const reducedMotion = useReducedMotion()
-  const [lan] = useState(() => new SwitchedLan(HOSTS, GENERATOR))
-  const [state, setState] = useState(lan.state)
-  const [busy, setBusy] = useState(false)
+  const { lan, state, busy, send, restartSwitch } = useSwitchedLan()
   const [source, setSource] = useState<HostId>("A")
   const [destination, setDestination] = useState<HostId | typeof BROADCAST>("C")
   const [error, setError] = useState(NO_ERROR)
-
-  const refresh = () => {
-    setState(lan.state)
-    setBusy(lan.frames.length > 0)
-  }
-  useAnimationLoop(true, (elapsed) => lan.advance(elapsed * (reducedMotion ? REDUCED_MOTION_SPEED : 1)), refresh)
 
   const { table, outcomes, lastEvent, forwarded, flooded, rejected, delivered, undetected } = state
   useEffect(() => {
@@ -75,17 +39,7 @@ export default function LinkLab({ missions, tabs }: { missions: readonly Mission
     setSource(next)
   }
 
-  const send = () => {
-    // One frame at a time, so that the labels always speak of the same one.
-    if (busy) return
-    lan.send({ source, destination, bits: corrupt(SENT, error), corrupted: error !== NO_ERROR })
-    refresh()
-  }
-
-  const restartSwitch = () => {
-    lan.forgetAddresses()
-    refresh()
-  }
+  const sendFrame = () => send({ source, destination, bits: corrupt(SENT, error), corrupted: error !== NO_ERROR })
 
   const event = describeEvent(lastEvent)
 
@@ -104,7 +58,7 @@ export default function LinkLab({ missions, tabs }: { missions: readonly Mission
         </Panel>
       }
     >
-      <LessonStage missions={missions} legend={LEGEND}>
+      <LessonStage missions={missions} legend={LINK_LEGEND}>
         {(stage) => <LinkStage lan={lan} outcomes={outcomes} {...stage} />}
       </LessonStage>
 
@@ -126,7 +80,7 @@ export default function LinkLab({ missions, tabs }: { missions: readonly Mission
             <option value={BROADCAST}>Todos (broadcast)</option>
           </select>
         </label>
-        <button type="button" className="button button-primary" aria-disabled={busy} onClick={send}>
+        <button type="button" className="button button-primary" aria-disabled={busy} onClick={sendFrame}>
           <Send aria-hidden="true" className="size-4" />
           Enviar quadro
         </button>

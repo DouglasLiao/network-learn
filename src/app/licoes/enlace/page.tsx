@@ -2,8 +2,7 @@ import type { Metadata } from "next"
 
 import LessonPage from "@/components/lesson/LessonPage"
 import LinkLab from "@/components/link/LinkLab"
-
-import { LINK_TABS } from "./content"
+import { LINK_TABS } from "@/content/link/tabs"
 
 export const metadata: Metadata = {
   title: "Enlace: simulador de switch e CRC",

@@ -2,8 +2,7 @@ import type { Metadata } from "next"
 
 import LessonPage from "@/components/lesson/LessonPage"
 import TransportLab from "@/components/transport/TransportLab"
-
-import { TRANSPORT_TABS } from "./content"
+import { TRANSPORT_TABS } from "@/content/transport/tabs"
 
 export const metadata: Metadata = {
   title: "Transporte: simulador de TCP",

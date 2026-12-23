@@ -5,14 +5,13 @@ import { Edges } from "@react-three/drei"
 import { useFrame } from "@react-three/fiber"
 import { MathUtils, type Group } from "three"
 
+import { HEADER_SHELL_SIZE, HIDDEN_SCALE } from "@/constants/scene"
 import { HEADERS, type HeaderId } from "@/content/lessons"
+import { readColor } from "@/lib/colors"
+import { PALETTE } from "@/scenes/shared/palette"
 
 import type { Journey } from "./journey"
-import { PALETTE } from "./palette"
-import { headersAt, packetAt, shotAt, stopIndexAt } from "./shots"
-
-const SHELL_SIZE: Record<HeaderId, number> = { tcp: 0.74, ip: 0.98, eth: 1.22 }
-const HIDDEN = 0.001
+import { headersAt, packetAt, shotAt, stopIndexAt } from "./timeline"
 
 /** Application data at the core, with one translucent shell per protocol header. */
 export default function Packet({ journeyRef }: { journeyRef: RefObject<Journey> }) {
@@ -31,12 +30,12 @@ export default function Packet({ journeyRef }: { journeyRef: RefObject<Journey> 
     if (!reducedMotion) packet.position.y += Math.sin(clock.elapsedTime * 2) * 0.06
 
     // On the wire the packet is no longer an object: the signal effect takes over.
-    packet.scale.setScalar(settle(packet.scale.x, shotAt(index).effect === "signal" ? HIDDEN : 1))
+    packet.scale.setScalar(settle(packet.scale.x, shotAt(index).effect === "signal" ? HIDDEN_SCALE : 1))
 
     const headers = headersAt(index)
     for (const { id } of HEADERS) {
       const shell = shellRefs.current[id]
-      shell?.scale.setScalar(settle(shell.scale.x, headers.includes(id) ? 1 : HIDDEN))
+      shell?.scale.setScalar(settle(shell.scale.x, headers.includes(id) ? 1 : HIDDEN_SCALE))
     }
   })
 
@@ -50,15 +49,15 @@ export default function Packet({ journeyRef }: { journeyRef: RefObject<Journey> 
       {HEADERS.map(({ id, color }) => (
         <group
           key={id}
-          scale={HIDDEN}
+          scale={HIDDEN_SCALE}
           ref={(shell) => {
             shellRefs.current[id] = shell
           }}
         >
           <mesh>
-            <boxGeometry args={[SHELL_SIZE[id], SHELL_SIZE[id], SHELL_SIZE[id]]} />
-            <meshBasicMaterial color={color} transparent opacity={0.16} depthWrite={false} />
-            <Edges color={color} lineWidth={2.5} />
+            <boxGeometry args={[HEADER_SHELL_SIZE[id], HEADER_SHELL_SIZE[id], HEADER_SHELL_SIZE[id]]} />
+            <meshBasicMaterial color={readColor(color)} transparent opacity={0.16} depthWrite={false} />
+            <Edges color={readColor(color)} lineWidth={2.5} />
           </mesh>
         </group>
       ))}

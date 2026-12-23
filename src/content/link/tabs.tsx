@@ -1,37 +1,10 @@
+import CodeBlock from "@/components/lesson/CodeBlock"
+import FactTable from "@/components/lesson/FactTable"
 import type { Tab } from "@/components/lesson/Tabs"
 
-const FRAME_PARTS = [
-  ["Destino", "6 bytes", "MAC de quem deve ficar com o quadro. Vem primeiro para o switch decidir cedo."],
-  ["Origem", "6 bytes", "MAC de quem enviou. É com ele que o switch aprende."],
-  ["Tipo", "2 bytes", "O que vem dentro: 0x0800 é IPv4, 0x86DD é IPv6, 0x0806 é ARP."],
-  ["Dados", "46 a 1500 bytes", "O datagrama. Se for curto demais, recebe um enchimento até 46 bytes."],
-  ["FCS", "4 bytes", "O CRC-32 calculado sobre todos os campos anteriores."],
-]
-
-const PYTHON_EXAMPLE = `from zlib import crc32
-
-enviado = b"GET / HTTP/1.1"
-fcs = crc32(enviado)
-
-recebido = bytearray(enviado)
-recebido[4] ^= 0b00000001  # troca um bit
-
-print(crc32(enviado) == fcs)   # True
-print(crc32(recebido) == fcs)  # False
-print(recebido.decode())       # GET . HTTP/1.1`
-
-const COMMANDS_EXAMPLE = `ip neigh          # Linux: vizinhos e seus MACs
-arp -a            # Windows e macOS
-bridge fdb show   # tabela de um switch Linux`
-
-const SPECS = [
-  ["Endereço MAC", "48 bits, em hexadecimal"],
-  ["Broadcast", "FF:FF:FF:FF:FF:FF"],
-  ["Quadro Ethernet", "64 a 1518 bytes"],
-  ["MTU", "1500 bytes de dados"],
-  ["CRC da Ethernet", "32 bits"],
-  ["Tabela do switch", "Costuma esquecer em 300 s"],
-]
+import commandsExample from "./examples/comandos.sh"
+import pythonExample from "./examples/crc_do_quadro.py"
+import { FRAME_PARTS, SPECS } from "./facts"
 
 export const LINK_TABS: readonly Tab[] = [
   {
@@ -122,17 +95,13 @@ export const LINK_TABS: readonly Tab[] = [
         <p>
           O módulo <code>zlib</code> do Python calcula o mesmo CRC-32 da Ethernet. Um bit trocado basta para o valor mudar:
         </p>
-        <pre tabIndex={0}>
-          <code>{PYTHON_EXAMPLE}</code>
-        </pre>
+        <CodeBlock code={pythonExample} />
         <p>
           O CRC protege contra ruído, não contra ataques. Quem altera o quadro de propósito pode recalcular o CRC. Para isso
           existem os códigos de autenticação, como os usados no TLS.
         </p>
         <h3>Na sua máquina</h3>
-        <pre tabIndex={0}>
-          <code>{COMMANDS_EXAMPLE}</code>
-        </pre>
+        <CodeBlock code={commandsExample} />
       </>
     ),
   },
@@ -141,16 +110,7 @@ export const LINK_TABS: readonly Tab[] = [
     label: "Dados",
     content: (
       <>
-        <table>
-          <tbody>
-            {SPECS.map(([name, value]) => (
-              <tr key={name}>
-                <th scope="row">{name}</th>
-                <td>{value}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <FactTable rows={SPECS} />
         <h3>Para aprofundar</h3>
         <ul>
           <li>Kurose e Ross, 6ª ed.: seções 5.2 a 5.4 e 6.3</li>

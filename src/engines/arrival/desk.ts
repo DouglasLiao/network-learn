@@ -1,6 +1,6 @@
-import { buildFrame, DEFECTS, inspect, type Defect, type Field, type LayerId } from "./frame"
+import { DEFECTS, LAYER_ORDER, type Defect, type LayerId } from "@/constants/arrival"
 
-export const LAYER_ORDER: readonly LayerId[] = ["eth", "ip", "tcp", "http"]
+import { buildFrame, inspect, type Field } from "./frame"
 
 export type Verdict = {
   correct: boolean

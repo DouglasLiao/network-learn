@@ -1,7 +1,9 @@
+import { PLAYBACK_RATE, TIME_ON_SCREEN } from "@/constants/application"
+
 import type { Message } from "./visit"
 
-/** Seconds on screen: longer trips last longer, but none is instantaneous. */
-const timeOnScreen = ({ duration }: Message) => Math.min(1.4, Math.max(0.7, duration / 50))
+const timeOnScreen = ({ duration }: Message) =>
+  Math.min(TIME_ON_SCREEN.max, Math.max(TIME_ON_SCREEN.min, duration / PLAYBACK_RATE))
 
 /** Position inside a list of messages, which can be watched or stepped through. */
 export class Playback {

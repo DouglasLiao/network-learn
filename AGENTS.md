@@ -15,3 +15,19 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Architecture and code rules
+
+Read `docs/arquitetura.md` before adding a file. ESLint and the tests enforce most of what follows.
+
+- **Colors:** every color value lives in `src/styles/colors.css`, under a comment that says where it is used and why
+  it is needed. To add one: check that no token already has the job, declare it there with the reason, add its name
+  to `src/constants/colors.ts`, and tell the user which color was added and why. The DOM uses `cssColor(token)` or
+  Tailwind classes; the 3D scenes use `PALETTE`. Never write hex, rgb or hsl anywhere else.
+- **Constants:** plain values go to `src/constants/<theme>.ts`, with their unit when it is not obvious. What belongs
+  to the layout of a 3D scene goes to its layout file. Only values derived at run time stay next to their use.
+- **Hooks:** always in `src/hooks`, one per file.
+- **3D:** only in `src/scenes`. Pictures go to `public/images`.
+- **Protocol rules:** only in `src/engines`, without React or three.js, with tests beside them.
+- **Examples shown in lessons:** real files in `src/content/<theme>/examples`, run before publishing.
+- Code and comments in English, everything the reader sees in Portuguese, no semicolons.

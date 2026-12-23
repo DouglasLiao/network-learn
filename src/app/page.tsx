@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react"
 import HeaderStrip from "@/components/journey/HeaderStrip"
 import JourneyStage from "@/components/journey/JourneyStage"
 import { STOPS } from "@/content/lessons"
+import { cssColor } from "@/lib/colors"
 
 export default function Home() {
   return (
@@ -19,7 +20,7 @@ export default function Home() {
               <div className="sticky top-0 flex h-svh items-end p-3 lg:items-center lg:p-12">
                 <div className="pointer-events-auto w-full border-2 border-ink bg-panel p-5 max-lg:max-h-[52svh] max-lg:overflow-y-auto lg:w-[26rem] lg:p-8">
                   {i > 0 && (
-                    <p className="mb-3 flex items-center gap-3 font-display text-lg font-semibold" style={{ color }}>
+                    <p className="mb-3 flex items-center gap-3 font-display text-lg font-semibold" style={{ color: cssColor(color) }}>
                       <span className="flex size-8 items-center justify-center border-2 border-current">{i}</span>
                       {name}
                     </p>

@@ -3,10 +3,10 @@
 import type { ReactNode } from "react"
 
 import type { Mission } from "@/content/lessons"
+import { useHydrated } from "@/hooks/useHydrated"
 
 import Missions from "./Missions"
 import Tabs, { type Tab } from "./Tabs"
-import { useHydrated } from "./useHydrated"
 
 /** Bordered box of a lab. */
 export function Panel({ label, className = "p-3", children }: { label: string, className?: string, children: ReactNode }) {

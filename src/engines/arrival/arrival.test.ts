@@ -1,10 +1,11 @@
 import { crc32 as zlibCrc32 } from "node:zlib"
-
 import { describe, expect, it } from "vitest"
 
+import { DEFECTS, LAYER_ORDER, type Defect } from "@/constants/arrival"
+
 import { crc32, internetChecksum } from "./checksums"
-import { accept, currentLayer, LAYER_ORDER, next, refuse, startDesk, type DeskState } from "./desk"
-import { buildFrame, DEFECTS, inspect, layoutOf, type Defect } from "./frame"
+import { accept, currentLayer, next, refuse, startDesk, type DeskState } from "./desk"
+import { buildFrame, inspect, layoutOf } from "./frame"
 
 /** Field that should be blamed for each defect. */
 const FAULTS: Record<Exclude<Defect, "none">, string> = {

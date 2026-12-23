@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
 
+import { ADDRESS_TTL, EMPTY_MEMORY, ZONE_TTL } from "@/constants/application"
+
 import { Playback } from "./playback"
-import { ADDRESS_TTL, EMPTY_MEMORY, visit, ZONE_TTL, type Memory, type Path, type Visit } from "./visit"
+import { visit, type Memory, type Path, type Visit } from "./visit"
 
 const browse = () => {
   let memory: Memory = EMPTY_MEMORY

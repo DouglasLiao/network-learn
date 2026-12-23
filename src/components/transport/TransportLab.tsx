@@ -2,32 +2,25 @@
 
 import { useEffect, useState } from "react"
 import dynamic from "next/dynamic"
-import { CloudOff, PackageX, Pause, Play, RotateCcw } from "lucide-react"
+import { CloudOff, PackageX, RotateCcw } from "lucide-react"
 
-import { useReducedMotion } from "@/components/journey/useReducedMotion"
 import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
+import PlayButton from "@/components/lesson/PlayButton"
 import type { Tab } from "@/components/lesson/Tabs"
+import { MAX_LOSS_PERCENT, RECEIVER_WINDOW_RANGE, SPEEDS, TRANSPORT_LEGEND } from "@/constants/transport"
 import type { Mission } from "@/content/lessons"
+import type { TcpEvent, TcpSnapshot } from "@/engines/transport/simulation"
+import { usePlaying } from "@/hooks/usePlaying"
+import { useTcpSimulation } from "@/hooks/useTcpSimulation"
 import { completeMission } from "@/lib/progress"
-import type { TcpEvent, TcpSnapshot } from "@/lib/tcp/simulation"
 
-import { describeEvent, formatNumber } from "./events"
-import { useTcpSimulation } from "./useTcpSimulation"
+import { describeEvent, formatNumber } from "./describe-event"
 import WindowChart from "./WindowChart"
 import WindowStrip from "./WindowStrip"
 
-const TcpStage = dynamic(() => import("./TcpStage"), { ssr: false })
-
-const SPEEDS = [0.25, 0.5, 1, 2]
-
-const LEGEND = [
-  { color: "#ff8462", label: "Segmento" },
-  { color: "#ffb834", label: "Reenvio" },
-  { color: "#45c4b5", label: "ACK" },
-  { color: "#ff4d5a", label: "Perdido" },
-]
+const TransportStage = dynamic(() => import("@/scenes/lessons/TransportStage"), { ssr: false })
 
 const MISSION_CHECKS: Record<string, (event: TcpEvent) => boolean> = {
   "tcp-retransmissao-rapida": ({ kind }) => kind === "fast-retransmit",
@@ -46,9 +39,7 @@ function describePhase({ phase, base, cwnd, receiverWindow }: TcpSnapshot) {
 }
 
 export default function TransportLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
-  const reducedMotion = useReducedMotion()
-  const [playChoice, setPlayChoice] = useState<boolean | null>(null)
-  const playing = playChoice ?? !reducedMotion
+  const { playing, togglePlaying } = usePlaying()
   const [speed, setSpeed] = useState(1)
   const [lossPercent, setLossPercent] = useState(0)
   const { simulation, snapshot, configure, restart } = useTcpSimulation({ playing, speed })
@@ -78,16 +69,13 @@ export default function TransportLab({ missions, tabs }: { missions: readonly Mi
         </Panel>
       }
     >
-      <LessonStage missions={missions} legend={LEGEND}>
-        {(stage) => <TcpStage simulation={simulation} {...stage} />}
+      <LessonStage missions={missions} legend={TRANSPORT_LEGEND}>
+        {(stage) => <TransportStage simulation={simulation} {...stage} />}
       </LessonStage>
 
       <Panel label="Controles" className="flex flex-wrap items-end gap-x-3 gap-y-3 p-3">
         <div className="flex flex-wrap gap-1.5">
-          <button type="button" className="button" onClick={() => setPlayChoice(!playing)}>
-            {playing ? <Pause aria-hidden="true" className="size-4" /> : <Play aria-hidden="true" className="size-4" />}
-            {playing ? "Pausar" : "Continuar"}
-          </button>
+          <PlayButton playing={playing} onToggle={togglePlaying} />
           <button type="button" className="button button-primary" onClick={() => simulation.loseNextSegment()}>
             <PackageX aria-hidden="true" className="size-4" />
             Perder um segmento
@@ -107,8 +95,7 @@ export default function TransportLab({ missions, tabs }: { missions: readonly Mi
           </span>
           <input
             type="range"
-            min={2}
-            max={20}
+            {...RECEIVER_WINDOW_RANGE}
             value={snapshot.receiverWindow}
             onChange={({ target }) => configure({ receiverWindow: target.valueAsNumber })}
           />
@@ -120,7 +107,7 @@ export default function TransportLab({ missions, tabs }: { missions: readonly Mi
           <input
             type="range"
             min={0}
-            max={20}
+            max={MAX_LOSS_PERCENT}
             value={lossPercent}
             onChange={({ target }) => {
               setLossPercent(target.valueAsNumber)

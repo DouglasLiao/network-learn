@@ -1,19 +1,35 @@
-/** Illustrated night palette: flat fills with a warm outline, like chalk on slate. */
+import { readColor } from "@/lib/colors"
+
+/**
+ * Colors of the scenes, read once from the CSS. The scenes are only loaded in the browser, after
+ * the style sheet, so the values are always there.
+ */
 export const PALETTE = {
-  background: "#13212c",
-  plate: "#21384a",
-  outline: "#efe4cb",
-  cable: "#7f98a8",
-  dark: "#17242f",
-  screen: "#ffcf73",
-  laptop: "#55748c",
-  homeRouter: "#3f8f9c",
-  coreRouter: "#2f7a80",
-  switch: "#7565b8",
-  firewall: "#c4574a",
-  mortar: "#7d3a35",
-  server: "#47876a",
-  led: "#a8f0b4",
-  packet: "#ffb834",
-  threat: "#ff4d5a",
-} as const
+  background: readColor("night"),
+  outline: readColor("ink"),
+  packet: readColor("packet"),
+  threat: readColor("danger"),
+  ignored: readColor("ink-muted"),
+
+  segment: readColor("layer-transport"),
+  ack: readColor("layer-network"),
+  frame: readColor("layer-link"),
+  signal: readColor("layer-physical"),
+  lowSignal: readColor("layer-network"),
+  legitimate: readColor("layer-network"),
+
+  plate: readColor("scene-plate"),
+  cable: readColor("scene-cable"),
+  dark: readColor("scene-dark"),
+  screen: readColor("scene-screen"),
+  laptop: readColor("scene-laptop"),
+  homeRouter: readColor("scene-home-router"),
+  coreRouter: readColor("scene-core-router"),
+  switch: readColor("scene-switch"),
+  firewall: readColor("scene-firewall"),
+  mortar: readColor("scene-mortar"),
+  server: readColor("scene-server"),
+  led: readColor("scene-led"),
+  light: readColor("scene-light"),
+  groundLight: readColor("scene-ground-light"),
+}

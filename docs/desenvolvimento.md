@@ -21,10 +21,12 @@ Depois de mudar dependências, reconstrua a imagem de ferramentas: `docker compo
 
 ## Testes
 
-- **Motores** (`src/lib/**/*.test.ts`, Vitest): conferem o comportamento dos protocolos. As taxas de erro da
+- **Motores** (`src/engines/**/*.test.ts`, Vitest): conferem o comportamento dos protocolos. As taxas de erro da
   Física, por exemplo, são comparadas com a teoria.
+- **Paleta** (`src/styles/colors.test.ts`, Vitest): confere a regra das cores, abaixo.
 - **Navegador** (`e2e/`, Playwright): cumprem as três missões de cada lição e percorrem a jornada, contra a
-  imagem de produção. Também cobrem a página 404, a falta de WebGL e a acessibilidade.
+  imagem de produção. Também cobrem a página 404, a falta de WebGL e a acessibilidade. Um erro
+  no console ou um aviso do three.js também reprova o teste.
 
 Os testes no navegador não usam esperas fixas: cada passo aguarda algo visível na tela. Se um falhar, o rastro
 da execução fica em `test-results/` e abre com `npx playwright show-trace <arquivo>`.
@@ -39,22 +41,46 @@ docker compose run --rm --no-deps -e BASE_URL=https://endereco e2e
 
 - Código e comentários em inglês. Tudo o que o leitor vê, em português.
 - Sem ponto e vírgula. O ESLint exige, e `npx eslint . --fix` corrige.
-- Regras de protocolo ficam em `src/lib`, com testes. A interface só mostra.
+- Cada tipo de código tem sua pasta, e as dependências seguem um só sentido (ver [Arquitetura](arquitetura.md)).
+- Regras de protocolo ficam em `src/engines`, com testes. A interface só mostra.
+- Valores fixos ficam em `src/constants/<tema>.ts`, com nome e unidade. Medidas de uma cena ficam no layout dela.
+- Hooks ficam em `src/hooks`, um por arquivo.
+- Se dois lugares precisam da mesma coisa, ela vira uma peça comum. Uma só vez, fica onde está.
 - Textos simples e próprios. Quando o simulador se afasta da realidade, a lição avisa em "O que o simulador
   simplifica".
 - Nomes, endereços IP e domínios fictícios usam as faixas reservadas para exemplos.
 - Antes de usar uma API do Next.js, leia o guia em `node_modules/next/dist/docs/`. A versão instalada tem
   diferenças em relação às anteriores (ver [AGENTS.md](../AGENTS.md)).
 
+## Cores
+
+Nenhuma cor é escrita fora de `src/styles/colors.css`. O lint e os testes recusam. Para incluir uma:
+
+1. Veja se alguma já cumpre o papel. Se o valor existir com outro papel, crie um apelido com `var()`.
+2. Declare a cor nesse arquivo, embaixo de um comentário que diga onde é usada e por que é necessária.
+3. Acrescente o nome em `COLOR_TOKENS`, em `src/constants/colors.ts`.
+4. Informe a cor e o motivo na descrição da mudança.
+
+Cores de gráficos precisam ser comparadas com as outras do grupo quanto a contraste e daltonismo.
+
+## Exemplos em Python
+
+Ficam em `src/content/<tema>/examples` e aparecem na lição como estão no arquivo. Use só a biblioteca padrão, funções
+pequenas, constantes no topo e linhas curtas. Os comentários ao lado de cada `print` mostram a saída, então execute
+antes de concluir: `python src/content/routing/examples/prefixo_mais_longo.py`.
+
 ## Criar uma lição
 
-1. Escreva o motor em `src/lib/<tema>`, sem React, com testes.
+1. Escreva o motor em `src/engines/<tema>`, sem React, com testes, e os valores fixos em `src/constants/<tema>.ts`.
 2. Em `src/content/lessons.ts`, acrescente a parada, com texto, cor, cabeçalhos, rota e três missões. Se o
    identificador for novo, inclua-o em `StopId` e no tipo de `href`.
-3. Em `src/components/scene/shots.ts`, defina a tomada: câmera, trajeto do pacote e destaques.
-4. Em `src/components/<tema>`, monte o laboratório com `LabLayout`, `LessonStage` e `FreeCameraStage`.
-5. Em `src/app/licoes/<tema>`, crie `page.tsx`, com os metadados, e `content.tsx`, com as quatro abas.
-6. Em `e2e/lessons`, escreva o teste que cumpre as três missões.
+3. Em `src/scenes/journey/shots.ts`, defina a tomada: câmera, trajeto do pacote e destaques.
+4. Em `src/scenes/lessons`, crie o palco com `FreeCameraStage` e `StageLabels`, e o layout em `layouts`.
+5. Em `src/hooks`, ligue o motor ao React. Em `src/components/<tema>`, monte o laboratório com `LabLayout` e
+   `LessonStage`.
+6. Em `src/content/<tema>`, escreva `tabs.tsx`, com as quatro abas, `facts.ts` e os exemplos.
+7. Em `src/app/licoes/<rota>`, crie `page.tsx`, com os metadados.
+8. Em `e2e/lessons`, escreva o teste que cumpre as três missões.
 
 O botão da jornada, a contagem de lições e o link da próxima lição saem de `lessons.ts`.
 
@@ -66,5 +92,5 @@ As etiquetas de compartilhamento precisam do endereço do site, lido no build:
 - **Com domínio próprio ou em outra hospedagem:** defina `SITE_URL`, que tem prioridade. Exemplo:
   `SITE_URL=https://redes.example`.
 
-A imagem de compartilhamento é `src/app/opengraph-image.png`, uma captura da cena inicial com o título. Refaça
+A imagem de compartilhamento é `public/images/share.png`, uma captura da cena inicial com o título. Refaça
 se a cena mudar.
