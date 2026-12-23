@@ -10,7 +10,7 @@ e consertar.
 |---|---|---|
 | 1 | Aplicação | Abrir páginas e acompanhar cada mensagem de DNS, TCP e HTTP |
 | 2 | Transporte | Perder segmentos e ver o TCP Reno reagir |
-| 3 | Rede | Mudar ou derrubar enlaces e ver o Dijkstra refazer a rota |
+| 3 | Rede | Comparar Dijkstra e vetor de distâncias, prender pacotes num laço e rodar um traceroute |
 | 4 | Enlace | Ver um switch aprender endereços e tentar enganar o CRC |
 | 5 | Física | Transformar bits em sinal e lutar contra ruído e distância |
 | 6 | Segurança | Escrever as regras de um firewall e ver o que um espião lê |

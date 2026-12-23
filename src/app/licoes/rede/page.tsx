@@ -6,7 +6,7 @@ import { ROUTING_TABS } from "@/content/routing/tabs"
 
 export const metadata: Metadata = {
   title: "Rede: simulador de roteamento",
-  description: "Mude o custo dos enlaces, derrube conexões e veja o algoritmo de Dijkstra achar outra rota.",
+  description: "Mude custos, derrube enlaces e compare Dijkstra com vetor de distâncias, laços e traceroute.",
 }
 
 export default function NetworkPage() {

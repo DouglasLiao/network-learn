@@ -99,7 +99,7 @@ export const LESSONS: readonly Stop[] = [
         {
           id: "tcp-timeout",
           goal: "Force um timeout derrubando a rede",
-          hint: "Derrube a rede e veja o que acontece com a janela.",
+          hint: "Derrube a rede, espere o timeout e religue. A janela recomeça em 1.",
         },
       ],
     },
@@ -116,18 +116,18 @@ export const LESSONS: readonly Stop[] = [
       missions: [
         {
           id: "rede-desvio",
-          goal: "Mude a rota sem derrubar enlaces",
-          hint: "Encareça um enlace da rota, ou barateie um caminho alternativo.",
+          goal: "Ache outra rota de menor custo, sem derrubar nada",
+          hint: "Em estado de enlace, encareça um enlace da rota ou barateie um desvio.",
         },
         {
-          id: "rede-falha",
-          goal: "Derrube um enlace da rota e entregue mesmo assim",
-          hint: "Escolha um enlace em amarelo, derrube e espere um pacote chegar.",
+          id: "rede-vetor",
+          goal: "Refaça a rota por vetor de distâncias",
+          hint: "Troque o algoritmo e avance as rodadas até a tabela parar de mudar.",
         },
         {
-          id: "rede-isolar",
-          goal: "Isole o destino com só dois cortes",
-          hint: "Procure os enlaces dos quais o servidor depende.",
+          id: "rede-ttl",
+          goal: "Prenda um pacote num laço até o TTL zerar",
+          hint: "Ainda em vetor de distâncias, derrube os dois enlaces de G e siga um pacote.",
         },
       ],
     },

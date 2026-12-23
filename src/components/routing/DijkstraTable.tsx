@@ -1,16 +1,16 @@
-import { ROUTERS, SOURCE, type RouterId } from "@/constants/routing"
+import { ROUTERS, type RouterId } from "@/constants/routing"
 import type { Step } from "@/engines/routing/dijkstra"
-
-const TARGETS = ROUTERS.filter((id) => id !== SOURCE)
 
 type DijkstraTableProps = {
   steps: readonly Step<RouterId>[]
+  source: RouterId
   current: number
   onSelect: (step: number) => void
 }
 
 /** One row per step: which router was settled and the best known distances after it. */
-export default function DijkstraTable({ steps, current, onSelect }: DijkstraTableProps) {
+export default function DijkstraTable({ steps, source, current, onSelect }: DijkstraTableProps) {
+  const targets = ROUTERS.filter((id) => id !== source)
   return (
     <table className="w-full table-fixed text-center font-mono text-xs">
       <thead>
@@ -18,7 +18,7 @@ export default function DijkstraTable({ steps, current, onSelect }: DijkstraTabl
           <th scope="col" className="w-20 pb-1 text-left font-normal">
             Fixado
           </th>
-          {TARGETS.map((id) => (
+          {targets.map((id) => (
             <th key={id} scope="col" className="pb-1 font-normal">
               {id}
             </th>
@@ -41,7 +41,7 @@ export default function DijkstraTable({ steps, current, onSelect }: DijkstraTabl
                   {i + 1}. {settled[i]}
                 </button>
               </th>
-              {TARGETS.map((id) => {
+              {targets.map((id) => {
                 const alreadySettled = before?.settled.includes(id)
                 const improved = distance[id] !== (before?.distance[id] ?? Infinity)
                 return (

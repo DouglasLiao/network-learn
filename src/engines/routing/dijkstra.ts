@@ -14,7 +14,7 @@ export type Step<Id extends string = string> = {
   previous: Readonly<Record<Id, Id | null>>
 }
 
-const record = <Id extends string, Value>(ids: readonly Id[], valueOf: (id: Id) => Value) =>
+export const record = <Id extends string, Value>(ids: readonly Id[], valueOf: (id: Id) => Value) =>
   Object.fromEntries(ids.map((id) => [id, valueOf(id)])) as Record<Id, Value>
 
 /** Every step of Dijkstra's algorithm. Unreachable nodes are never settled. */
@@ -61,14 +61,22 @@ export function nextHopsTo<Id extends string>(
   })
 }
 
-/** Follows the tables hop by hop. Empty when the destination cannot be reached. */
-export function routeBetween<Id extends string>(nextHops: NextHops<Id>, source: Id, destination: Id): Id[] {
-  const route = [source]
+export type Route<Id extends string = string> = {
+  /** Routers visited. In a loop, it ends at the first one visited twice. */
+  path: readonly Id[]
+  outcome: "arrives" | "loops" | "stops"
+}
+
+/** Follows the tables hop by hop, as a packet would. */
+export function followTables<Id extends string>(nextHops: NextHops<Id>, source: Id, destination: Id): Route<Id> {
+  const path = [source]
   for (let at = source; at !== destination; ) {
     const next = nextHops[at]
-    if (next === null) return []
-    route.push(next)
+    if (next === null) return { path, outcome: "stops" }
+    const visited = path.includes(next)
+    path.push(next)
+    if (visited) return { path, outcome: "loops" }
     at = next
   }
-  return route
+  return { path, outcome: "arrives" }
 }

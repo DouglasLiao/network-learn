@@ -4,8 +4,8 @@ import { useRef } from "react"
 import { Color } from "three"
 
 import { HOST, LOST_VISIBLE_FOR, ROUTERS, SERVER, type RouterId } from "@/constants/routing"
-import type { Link, Step } from "@/engines/routing/dijkstra"
-import type { TrafficSimulation } from "@/engines/routing/traffic"
+import type { Link } from "@/engines/routing/dijkstra"
+import type { RoutedNetwork } from "@/engines/routing/network"
 import AnchorProjector, { type AnchoredElements } from "@/scenes/shared/AnchorProjector"
 import Block from "@/scenes/shared/Block"
 import Cable from "@/scenes/shared/Cable"
@@ -14,26 +14,37 @@ import { DEVICES } from "@/scenes/shared/devices"
 import { fallen } from "@/scenes/shared/falling"
 import FreeCameraStage from "@/scenes/shared/FreeCameraStage"
 import { between, FACING_CAMERA } from "@/scenes/shared/isometric"
+import MovingLabels, { type PlaceLabel } from "@/scenes/shared/MovingLabels"
 import { PALETTE } from "@/scenes/shared/palette"
-import StageLabels from "@/scenes/shared/StageLabels"
+import StageLabels, { type StageLabel } from "@/scenes/shared/StageLabels"
 import type { StageProps } from "@/scenes/shared/types"
 
-import { ANCHORS, PACKET, positionOf, POSITIONS, VIEW } from "./layouts/routing"
+import { ANCHORS, PACKET, PACKET_LABEL_HEIGHT, positionOf, POSITIONS, VIEW } from "./layouts/routing"
 
 const Router = DEVICES["core-router"]
 const Laptop = DEVICES.laptop
 const Server = DEVICES.server
 
-const ALIVE = new Color(PALETTE.packet)
+const DATA = new Color(PALETTE.packet)
+const ICMP = new Color(PALETTE.ack)
 const LOST = new Color(PALETTE.threat)
 
-function drawPackets({ packets }: TrafficSimulation, place: PlaceCube) {
-  for (const { from, to, progress, lostFor } of packets) {
+function drawPackets(network: RoutedNetwork, place: PlaceCube) {
+  for (const { kind, from, to, progress, lostFor } of network.traffic.packets) {
     const { drop, scale } = fallen(lostFor, LOST_VISIBLE_FOR)
     place(
-      between(positionOf(from), positionOf(to), progress, PACKET.height - drop),
+      between(positionOf(from, network), positionOf(to, network), progress, PACKET.height - drop),
       PACKET.size * scale,
-      lostFor === null ? ALIVE : LOST,
+      lostFor !== null ? LOST : kind === "icmp" ? ICMP : DATA,
+    )
+  }
+}
+
+function labelPackets(network: RoutedNetwork, place: PlaceLabel) {
+  for (const { kind, from, to, progress, ttl } of network.traffic.packets) {
+    place(
+      between(positionOf(from, network), positionOf(to, network), progress, PACKET_LABEL_HEIGHT),
+      kind === "icmp" ? "ICMP" : `TTL ${ttl}`,
     )
   }
 }
@@ -60,36 +71,38 @@ function LinkCable({ link: { a, b, up }, onRoute }: { link: Link<RouterId>, onRo
 }
 
 type RoutingStageProps = StageProps & {
-  traffic: TrafficSimulation
+  network: RoutedNetwork
   links: readonly Link<RouterId>[]
+  source: RouterId
+  destination: RouterId
   route: readonly RouterId[]
-  step: Step<RouterId>
+  /** One per router, with the distance that the algorithm gives it. */
+  labels: readonly StageLabel[]
   selectedId: string
   onSelect: (id: string) => void
 }
 
 /** The network being routed. Links are chosen by clicking on their cost. */
 export default function RoutingStage({
-  traffic,
+  network,
   links,
+  source,
+  destination,
   route,
-  step,
+  labels,
   selectedId,
   onSelect,
   ...stage
 }: RoutingStageProps) {
   const elementsRef = useRef<AnchoredElements>({})
+  const packetLabelsRef = useRef<HTMLDivElement>(null)
+  const [host, server] = [HOST, SERVER].map((id) => positionOf(id, { source, destination }))
   const isOnRoute = ({ a, b }: Link<RouterId>) =>
     route.some((id, i) => (id === a && route[i + 1] === b) || (id === b && route[i + 1] === a))
 
-  const labels = ROUTERS.map((id) => ({
-    id,
-    text: `${id}: ${step.distance[id] === Infinity ? "∞" : step.distance[id]}`,
-    settled: step.settled.includes(id),
-  }))
-
   const overlay = (
     <StageLabels elementsRef={elementsRef} labels={labels}>
+      <div ref={packetLabelsRef} aria-hidden="true" />
       {links.map(({ id, a, b, cost, up }) => (
         <button
           key={id}
@@ -115,8 +128,8 @@ export default function RoutingStage({
 
       <Block size={[21, 0.3, 24]} position={[0, -0.15, 0]} rotation={FACING_CAMERA} color={PALETTE.plate} />
 
-      <Cable from={POSITIONS[HOST]} to={POSITIONS.A} glowing />
-      <Cable from={POSITIONS.G} to={POSITIONS[SERVER]} glowing />
+      <Cable from={host} to={POSITIONS[source]} glowing />
+      <Cable from={POSITIONS[destination]} to={server} glowing />
       {links.map((link) => (
         <LinkCable key={link.id} link={link} onRoute={isOnRoute(link)} />
       ))}
@@ -126,13 +139,14 @@ export default function RoutingStage({
           <Router />
         </group>
       ))}
-      <group position={POSITIONS[HOST]}>
+      <group position={host}>
         <Laptop />
       </group>
-      <group position={POSITIONS[SERVER]}>
+      <group position={server}>
         <Server />
       </group>
-      <Cubes draw={(place) => drawPackets(traffic, place)} />
+      <Cubes draw={(place) => drawPackets(network, place)} />
+      <MovingLabels containerRef={packetLabelsRef} draw={(place) => labelPackets(network, place)} />
     </FreeCameraStage>
   )
 }

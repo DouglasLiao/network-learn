@@ -16,6 +16,20 @@ export const IPV4_FIELDS: readonly HeaderField[] = [
   { name: "Endereço de destino", bits: 32, text: "Para onde vai. É com ele que cada roteador consulta sua tabela." },
 ]
 
+export const ALGORITHMS_COMPARED = [
+  ["O que cada um sabe", "Estado de enlace: o mapa inteiro. Vetor: só o que os vizinhos dizem"],
+  ["Mensagens", "Estado de enlace: para todos, quando algo muda. Vetor: só para os vizinhos"],
+  ["Notícia ruim", "Estado de enlace: todos recalculam. Vetor: pode criar laços e contar até o infinito"],
+  ["Usado por", "Estado de enlace: OSPF. Vetor: RIP"],
+] as const
+
+/** A datagram of 4000 bytes over a link that carries 1500: 3980 bytes of data, 1480 at a time. */
+export const FRAGMENTS = [
+  ["1º fragmento", "1.480 bytes de dados, deslocamento 0, há mais"],
+  ["2º fragmento", "1.480 bytes de dados, deslocamento 185, há mais"],
+  ["3º fragmento", "1.020 bytes de dados, deslocamento 370, é o último"],
+] as const
+
 export const SPECS = [
   ["Endereço IPv4", "32 bits"],
   ["Endereço IPv6", "128 bits"],
@@ -24,4 +38,16 @@ export const SPECS = [
   ["OSPF", "Estado de enlace, usa Dijkstra"],
   ["RIP", "Vetor de distâncias, até 15 saltos"],
   ["BGP", "Entre provedores, segue políticas"],
+] as const
+
+export const PRIVATE_RANGES = [
+  ["10.0.0.0/8", "16.777.216 endereços"],
+  ["172.16.0.0/12", "1.048.576 endereços"],
+  ["192.168.0.0/16", "65.536 endereços"],
+] as const
+
+export const INITIAL_TTLS = [
+  ["Linux e macOS", "64"],
+  ["Windows", "128"],
+  ["Máximo", "255, porque o campo tem 8 bits"],
 ] as const

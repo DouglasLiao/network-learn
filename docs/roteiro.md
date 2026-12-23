@@ -11,11 +11,22 @@ São sempre três missões por lição. Quando uma nova entra, ela substitui a q
 | Lição | Já existe | Falta |
 |---|---|---|
 | Transporte | Janelas, perdas, abertura passo a passo, arquivo, encerramento, UDP nas abas | Pronta |
-| Rede | Mapa com custos, Dijkstra passo a passo, falhas de enlace, cabeçalho IPv4 | Vetor de distâncias, com comparação e número de rodadas; laço com TTL esgotado; traceroute e ICMP; fragmentação; faixas privadas e TTL por sistema |
+| Rede | Dijkstra e vetor de distâncias, laço com TTL, traceroute e ICMP, escolha das pontas, fragmentação nas abas | Pronta |
 | Enlace | Switch que aprende, CRC com bits trocados, ARP nas abas | Meio compartilhado com CSMA/CD: colisão, sinal de reforço e recuo exponencial; endereços MAC na tabela; contagem de colisões |
 | Física | NRZ, Manchester e PAM-4, ruído, distância, limites de Nyquist e Shannon | Controles de banda e de relação sinal-ruído; amostragem com distorção; códigos lado a lado; modulação (ASK, FSK, PSK, QAM) |
 | Segurança | Firewall com regras e estado, visão do espião com e sem TLS | Alice, Bob e Eva: chave pública, assinatura, cifra de César por força bruta; hash |
 | Destino | Pacote aberto camada por camada, com bytes reais e defeitos | Linha do tempo do clique à resposta (DHCP, ARP, DNS, TCP, TLS, HTTP), com os tempos de cada etapa |
+
+## Missões
+
+As missões mudam junto com a lição, no mesmo passo. Estas são as previstas para as que faltam:
+
+| Lição | Missões |
+|---|---|
+| Enlace | Causar uma colisão e ver o recuo dobrar; fazer o switch aprender onde está cada MAC; trocar um bit e ver o CRC denunciar |
+| Física | Violar e depois respeitar Nyquist na amostragem; passar do limite de Shannon; comparar NRZ e Manchester com os mesmos bits |
+| Segurança | Mandar um segredo com a chave pública de Bob; quebrar a cifra de César por força bruta; bloquear uma porta no firewall |
+| Destino | Abrir o pacote até o HTTP; montar a linha do tempo do clique à resposta; achar a etapa mais lenta |
 
 ## Outras jornadas
 

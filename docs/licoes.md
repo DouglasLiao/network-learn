@@ -30,7 +30,7 @@ pedido e resposta HTTP. Dá para pausar, andar mensagem por mensagem e avançar 
 ## 2. Transporte
 
 Abra uma conexão TCP, envie um arquivo e veja o encerramento. A abertura pode ser feita uma mensagem por vez. Dá
-para escolher o tamanho do arquivo, perder um segmento, derrubar a rede, mudar a janela do destinatário e ligar
+para escolher o tamanho do arquivo, perder um segmento, derrubar e religar a rede, mudar a janela do destinatário e ligar
 perda aleatória. O gráfico mostra a janela subir e cair, e os números, os reenvios e o tempo total.
 
 - **Missões:** abrir a conexão, uma mensagem por vez; fazer a janela cair pela metade; forçar um timeout
@@ -41,13 +41,16 @@ perda aleatória. O gráfico mostra a janela subir e cair, e os números, os ree
 
 ## 3. Rede
 
-Sete roteadores ligam um computador a um servidor. Ao mudar o custo de um enlace ou derrubá-lo, o algoritmo
-de Dijkstra refaz as tabelas e os pacotes seguem a nova rota. A tabela mostra o algoritmo passo a passo.
+Sete roteadores ligam um computador a um servidor, e dá para escolher em quais deles cada um fica. As tabelas podem
+vir do algoritmo de Dijkstra, mostrado passo a passo, ou do vetor de distâncias, mostrado rodada a rodada. Cada
+pacote leva seu TTL à vista. O traceroute envia pacotes com TTL 1, 2, 3 e lista quem responde.
 
-- **Missões:** mudar a rota sem derrubar enlaces; derrubar um enlace da rota e entregar mesmo assim; isolar
-  o destino com só dois cortes.
-- **Simplificações:** as tabelas mudam na hora. Numa rede real, a notícia de uma falha leva tempo para se
-  espalhar.
+- **Missões:** achar outra rota de menor custo sem derrubar nada; refazer a rota por vetor de distâncias;
+  prender um pacote num laço até o TTL zerar.
+- **Como o laço surge:** não é simulado à parte. Ao perder os dois enlaces do destino, o vetor de distâncias conta
+  até o infinito, e os roteadores apontam uns para os outros.
+- **Simplificações:** em estado de enlace, as tabelas mudam na hora. No vetor de distâncias, todos trocam ao mesmo
+  tempo, e o infinito é 64, não 16 como no RIP. O TTL começa em 8. O aviso ICMP volta pelo caminho do pacote.
 - **Motor:** [`src/engines/routing`](../src/engines/routing)
 
 ## 4. Enlace
