@@ -1,19 +1,46 @@
-import * as THREE from "three";
+export type Vec3 = readonly [number, number, number];
 
-/**
- * Placeholder 3-node topology: Host -> Switch -> Server.
- * Replace/extend with the real OSI-layer stops later
- * (host -> switch -> router -> ISP -> servidor, etc).
- */
-export const NODES = [
-  { id: "host", label: "Host (Aplicação)", color: "#38bdf8", position: [-4, 0, 0] as [number, number, number] },
-  { id: "switch", label: "Switch (Enlace)", color: "#a855f7", position: [0, 0, 0] as [number, number, number] },
-  { id: "server", label: "Servidor (Aplicação)", color: "#22c55e", position: [4, 0, 0] as [number, number, number] },
+export type DeviceKind = "laptop" | "home-router" | "core-router" | "switch" | "firewall" | "server";
+
+type NetworkNode = {
+  label: string;
+  kind: DeviceKind;
+  position: Vec3;
+  /** Height at which the label floats; negative places it below the device. */
+  labelHeight: number;
+};
+
+export const NODES = {
+  host: { label: "Seu computador", kind: "laptop", position: [-12, 0, 9], labelHeight: -1.6 },
+  home: { label: "Roteador de casa", kind: "home-router", position: [-7, 0, 9], labelHeight: 2.1 },
+  ispA: { label: "Provedor A", kind: "core-router", position: [-6.5, 0, 1.5], labelHeight: 1.6 },
+  ispB: { label: "Provedor B", kind: "core-router", position: [-1.5, 0, 3.5], labelHeight: 1.6 },
+  ispC: { label: "Provedor C", kind: "core-router", position: [-2, 0, -2], labelHeight: 1.6 },
+  border: { label: "Roteador de borda", kind: "core-router", position: [5, 0, -2], labelHeight: 1.6 },
+  switch: { label: "Switch", kind: "switch", position: [5, 0, -7], labelHeight: 1.5 },
+  firewall: { label: "Firewall", kind: "firewall", position: [14, 0, -7], labelHeight: 3.7 },
+  server: { label: "Servidor", kind: "server", position: [19, 0, -7], labelHeight: 5 },
+} as const satisfies Record<string, NetworkNode>;
+
+export type NodeId = keyof typeof NODES;
+
+export const NODE_IDS = Object.keys(NODES) as NodeId[];
+
+export const LINKS: readonly (readonly [NodeId, NodeId])[] = [
+  ["host", "home"],
+  ["home", "ispA"],
+  ["ispA", "ispB"],
+  ["ispA", "ispC"],
+  ["ispB", "border"],
+  ["ispC", "border"],
+  ["border", "switch"],
+  ["switch", "firewall"],
+  ["firewall", "server"],
 ];
 
-export const PACKET_PATH = new THREE.CatmullRomCurve3(
-  NODES.map((n) => new THREE.Vector3(...n.position)),
-  false,
-  "catmullrom",
-  0.1
-);
+/** Ground plates that group devices by who runs that part of the network. */
+export const PLATES: readonly { id: string; center: Vec3; size: readonly [number, number] }[] = [
+  { id: "casa", center: [-9.5, 0, 9], size: [9.5, 6] },
+  { id: "provedores", center: [-3.2, 0, 0.8], size: [10, 9] },
+  { id: "datacenter", center: [12.25, 0, -4.5], size: [18.5, 10] },
+];

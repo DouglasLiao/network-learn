@@ -1,0 +1,157 @@
+import type { ComponentType } from "react";
+import { Edges } from "@react-three/drei";
+
+import Block from "../Block";
+import { PALETTE } from "../palette";
+import type { DeviceKind } from "../topology";
+
+const range = (count: number) => Array.from({ length: count }, (_, i) => i);
+
+function Laptop() {
+  return (
+    <group>
+      <Block size={[2.8, 0.18, 1.9]} position={[0, 0.09, 0.2]} color={PALETTE.laptop} />
+      <Block size={[2.3, 0.03, 0.8]} position={[0, 0.2, 0]} color={PALETTE.dark} outlined={false} />
+      <Block size={[0.8, 0.03, 0.45]} position={[0, 0.2, 0.8]} color={PALETTE.dark} outlined={false} />
+      <group position={[0, 0.18, -0.75]} rotation={[-0.22, 0, 0]}>
+        <Block size={[2.8, 1.8, 0.12]} position={[0, 0.9, 0]} color={PALETTE.laptop} />
+        <Block size={[2.5, 1.5, 0.02]} position={[0, 0.92, 0.07]} color={PALETTE.dark} outlined={false} />
+        <Block size={[2.2, 0.18, 0.02]} position={[0, 1.45, 0.09]} color={PALETTE.screen} outlined={false} glowing />
+        {[1.7, 1.2, 1.9, 0.9].map((width, i) => (
+          <Block
+            key={i}
+            size={[width, 0.09, 0.02]}
+            position={[width / 2 - 1.1, 1.12 - i * 0.22, 0.09]}
+            color={PALETTE.cable}
+            outlined={false}
+            glowing
+          />
+        ))}
+      </group>
+    </group>
+  );
+}
+
+function HomeRouter() {
+  return (
+    <group>
+      <Block size={[2.2, 0.5, 1.4]} position={[0, 0.25, 0]} color={PALETTE.homeRouter} />
+      {[-0.8, 0.8].map((x) => (
+        <Block key={x} size={[0.14, 1.3, 0.14]} position={[x, 1.1, -0.55]} color={PALETTE.dark} />
+      ))}
+      {range(4).map((i) => (
+        <Block
+          key={i}
+          size={[0.14, 0.1, 0.02]}
+          position={[-0.75 + i * 0.32, 0.26, 0.71]}
+          color={PALETTE.led}
+          outlined={false}
+          glowing
+        />
+      ))}
+    </group>
+  );
+}
+
+/** Follows the conventional router symbol: a disc with four arrows. */
+function CoreRouter() {
+  return (
+    <group>
+      <mesh position={[0, 0.4, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[1.15, 1.15, 0.8, 48]} />
+        <meshLambertMaterial color={PALETTE.coreRouter} />
+        <Edges color={PALETTE.outline} lineWidth={1.3} />
+      </mesh>
+      {range(4).map((i) => (
+        <group key={i} position={[0, 0.82, 0]} rotation={[0, (i * Math.PI) / 2, 0]}>
+          <Block size={[0.45, 0.03, 0.13]} position={[0.42, 0, 0]} color={PALETTE.outline} outlined={false} />
+          <mesh position={[0.76, 0, 0]} rotation={[0, 0, -Math.PI / 2]} scale={[1, 1, 0.06]}>
+            <coneGeometry args={[0.2, 0.28, 3]} />
+            <meshBasicMaterial color={PALETTE.outline} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+function Switch() {
+  return (
+    <group>
+      <Block size={[3.4, 0.8, 1.6]} position={[0, 0.4, 0]} color={PALETTE.switch} />
+      {range(16).map((i) => {
+        const x = -1.35 + (i % 8) * 0.34;
+        const y = i < 8 ? 0.55 : 0.25;
+        return (
+          <group key={i} position={[x, y, 0.81]}>
+            <Block size={[0.24, 0.17, 0.02]} color={PALETTE.dark} outlined={false} />
+            {i % 3 !== 1 && (
+              <Block
+                size={[0.06, 0.04, 0.02]}
+                position={[0.07, 0.11, 0]}
+                color={PALETTE.led}
+                outlined={false}
+                glowing
+              />
+            )}
+          </group>
+        );
+      })}
+    </group>
+  );
+}
+
+function BrickColumn({ z }: { z: number }) {
+  return (
+    <group position={[0, 0, z]}>
+      <Block size={[0.7, 2.2, 1.3]} position={[0, 1.1, 0]} color={PALETTE.mortar} />
+      {range(5).flatMap((row) =>
+        (row % 2 ? [-0.45, 0, 0.45] : [-0.32, 0.32]).map((offset) => (
+          <Block
+            key={`${row}:${offset}`}
+            size={[0.76, 0.34, row % 2 && offset ? 0.34 : row % 2 ? 0.48 : 0.58]}
+            position={[0, 0.24 + row * 0.43, offset]}
+            color={PALETTE.firewall}
+            outlined={false}
+          />
+        )),
+      )}
+    </group>
+  );
+}
+
+/** A wall with a gate, so allowed packets visibly go through it. */
+function Firewall() {
+  return (
+    <group>
+      <BrickColumn z={-1.5} />
+      <BrickColumn z={1.5} />
+      <Block size={[0.9, 0.6, 4.5]} position={[0, 2.5, 0]} color={PALETTE.firewall} />
+    </group>
+  );
+}
+
+function Server() {
+  return (
+    <group>
+      <Block size={[2, 4.2, 2]} position={[0, 2.1, 0]} color={PALETTE.server} />
+      {range(6).map((i) => (
+        <group key={i} position={[0, 0.5 + i * 0.63, 1.01]}>
+          <Block size={[1.7, 0.46, 0.04]} color={PALETTE.dark} outlined={false} />
+          <Block size={[0.8, 0.06, 0.02]} position={[0.3, 0, 0.03]} color={PALETTE.cable} outlined={false} glowing />
+          <Block size={[0.1, 0.1, 0.02]} position={[-0.65, 0, 0.03]} color={PALETTE.led} outlined={false} glowing />
+          <Block size={[0.1, 0.1, 0.02]} position={[-0.45, 0, 0.03]} color={PALETTE.packet} outlined={false} glowing />
+        </group>
+      ))}
+    </group>
+  );
+}
+
+export const DEVICES: Record<DeviceKind, ComponentType> = {
+  laptop: Laptop,
+  "home-router": HomeRouter,
+  "core-router": CoreRouter,
+  switch: Switch,
+  firewall: Firewall,
+  server: Server,
+};

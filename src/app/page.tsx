@@ -1,51 +1,41 @@
-import ScrollScene from "@/components/scene/ScrollScene";
-
-const SECTIONS = [
-  {
-    tag: "Camada de Aplicação",
-    title: "O host gera os dados",
-    body:
-      "Seu navegador monta uma requisição HTTP. Este é o ponto de partida do pacote — ainda sem nenhum cabeçalho de rede.",
-  },
-  {
-    tag: "Camada de Enlace",
-    title: "O switch encaminha o quadro",
-    body:
-      "O quadro Ethernet carrega o pacote até o próximo salto, usando endereços MAC dentro da rede local.",
-  },
-  {
-    tag: "Camada de Aplicação (destino)",
-    title: "O servidor responde",
-    body:
-      "Do outro lado, o servidor recebe, processa e devolve a resposta — fechando o ciclo de uma requisição.",
-  },
-];
+import HeaderStrip from "@/components/journey/HeaderStrip";
+import JourneyStage from "@/components/journey/JourneyStage";
+import { STOPS } from "@/content/lessons";
 
 export default function Home() {
   return (
     <>
-      <ScrollScene />
+      <JourneyStage />
 
-      <main id="scroll-content" className="relative z-10">
-        {SECTIONS.map((section, i) => (
-          <section
-            key={section.tag}
-            className="flex min-h-screen items-center justify-start px-10 md:px-24"
-          >
-            <div className="max-w-md rounded-2xl border border-white/10 bg-slate-950/60 p-8 backdrop-blur-md">
-              <p className="mb-2 text-sm font-medium uppercase tracking-wide text-sky-400">
-                {section.tag}
-              </p>
-              <h2 className="mb-4 text-3xl font-semibold text-white">
-                {section.title}
-              </h2>
-              <p className="text-slate-300">{section.body}</p>
-              <p className="mt-6 text-xs text-slate-500">
-                Seção {i + 1} de {SECTIONS.length} — role para continuar
-              </p>
-            </div>
-          </section>
-        ))}
+      {/* Clicks and drags outside the panels belong to the scene behind. */}
+      <main className="pointer-events-none relative z-10">
+        {STOPS.map(({ id, name, title, body, headers, color }, i) => {
+          const Heading = i === 0 ? "h1" : "h2";
+          return (
+            <section key={id} id={id} aria-labelledby={`${id}-titulo`} className="h-[170svh]">
+              <div className="sticky top-0 flex h-svh items-end p-3 lg:items-center lg:p-12">
+                <div className="pointer-events-auto w-full border-2 border-ink bg-panel p-5 max-lg:max-h-[52svh] max-lg:overflow-y-auto lg:w-[26rem] lg:p-8">
+                  {i > 0 && (
+                    <p className="mb-3 flex items-center gap-3 font-display text-lg font-semibold" style={{ color }}>
+                      <span className="flex size-8 items-center justify-center border-2 border-current">{i}</span>
+                      {name}
+                    </p>
+                  )}
+                  <Heading
+                    id={`${id}-titulo`}
+                    className={`text-balance font-display leading-[1.05] font-bold ${
+                      i === 0 ? "text-4xl lg:text-6xl" : "text-3xl lg:text-4xl"
+                    }`}
+                  >
+                    {title}
+                  </Heading>
+                  <p className="mt-4 leading-relaxed text-ink-soft lg:text-lg">{body}</p>
+                  {i > 0 && <HeaderStrip headers={headers} />}
+                </div>
+              </div>
+            </section>
+          );
+        })}
       </main>
     </>
   );

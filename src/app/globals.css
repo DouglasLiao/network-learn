@@ -1,26 +1,85 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-night: #13212c;
+  --color-panel: #182935;
+  --color-ink: #efe4cb;
+  --color-ink-soft: #d3d3c8;
+  --color-ink-muted: #9fb0b8;
+  --color-packet: #ffb834;
+
+  --font-sans: "Barlow", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    background: var(--color-night);
+    color: var(--color-ink);
+    color-scheme: dark;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :focus-visible {
+    outline: 3px solid var(--color-packet);
+    outline-offset: 3px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Labels rendered over the canvas by NodeLabels. */
+  .node-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0.1rem 0.5rem;
+    background: var(--color-ink);
+    color: var(--color-night);
+    font-size: 0.875rem;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .node-label[data-visible="false"] {
+    opacity: 0;
+  }
+
+  .lesson-link {
+    display: block;
+    min-width: 7.5rem;
+    padding: 0.4rem 0.75rem;
+    border-right: 5px solid var(--layer);
+    background: var(--color-panel);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-align: right;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+
+  .lesson-link:hover,
+  .lesson-link[aria-current] {
+    background: var(--layer);
+    color: var(--color-night);
+  }
+
+  /* On small screens the stack becomes a segmented progress bar. */
+  @media (width < 64rem) {
+    .node-label {
+      padding-inline: 0.3rem;
+      font-size: 0.75rem;
+    }
+
+    .lesson-link {
+      min-width: 0;
+      height: 1.75rem;
+      padding: 0;
+      border: solid var(--color-night);
+      border-width: 0.6rem 0;
+      background: color-mix(in srgb, var(--layer) 35%, var(--color-night));
+    }
+  }
 }

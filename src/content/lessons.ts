@@ -1,0 +1,100 @@
+/** Protocol headers in the order they appear on the wire, outermost first. */
+export const HEADERS = [
+  { id: "eth", label: "Ethernet", color: "#a996f5" },
+  { id: "ip", label: "IP", color: "#45c4b5" },
+  { id: "tcp", label: "TCP", color: "#ff8462" },
+] as const;
+
+export type HeaderId = (typeof HEADERS)[number]["id"];
+
+export type StopId =
+  | "inicio"
+  | "aplicacao"
+  | "transporte"
+  | "rede"
+  | "enlace"
+  | "fisica"
+  | "seguranca"
+  | "destino";
+
+export type Stop = {
+  id: StopId;
+  /** Short name used in navigation. */
+  name: string;
+  title: string;
+  body: string;
+  /** Headers wrapped around the application data at this point. */
+  headers: readonly HeaderId[];
+  color: string;
+};
+
+export const INTRO: Stop = {
+  id: "inicio",
+  name: "Início",
+  title: "O que acontece depois do clique",
+  body: "Você abre uma página e ela aparece. Nesse intervalo, seus dados foram embrulhados, roteados, convertidos em sinal e desembrulhados do outro lado. Role para acompanhar o pacote.",
+  headers: [],
+  color: "#ffb834",
+};
+
+/** Lesson order follows Kurose & Ross (top-down); depth follows Forouzan. */
+export const LESSONS: readonly Stop[] = [
+  {
+    id: "aplicacao",
+    name: "Aplicação",
+    title: "O navegador escreve um pedido",
+    body: "Primeiro o DNS traduz o nome do site em um endereço IP. Depois o navegador monta uma requisição HTTP: um texto que diz qual recurso quer e de qual servidor. Ainda não há nada sobre como chegar lá.",
+    headers: [],
+    color: "#ffb834",
+  },
+  {
+    id: "transporte",
+    name: "Transporte",
+    title: "O TCP promete entregar tudo, em ordem",
+    body: "O TCP numera os bytes, espera confirmações e reenvia o que se perder. A conversa é de ponta a ponta: os roteadores do caminho apenas repassam. As portas dizem a qual programa os dados pertencem.",
+    headers: ["tcp"],
+    color: "#ff8462",
+  },
+  {
+    id: "rede",
+    name: "Rede",
+    title: "Cada roteador escolhe só o próximo salto",
+    body: "O cabeçalho IP leva os endereços de origem e destino. Cada roteador consulta sua tabela e decide para qual vizinho repassar. Nenhum deles precisa conhecer o caminho inteiro.",
+    headers: ["ip", "tcp"],
+    color: "#45c4b5",
+  },
+  {
+    id: "enlace",
+    name: "Enlace",
+    title: "O quadro só vale até o próximo vizinho",
+    body: "Para cruzar cada enlace, o datagrama viaja dentro de um quadro novo. Aqui o switch lê o endereço MAC de destino e envia o quadro só pela porta certa. O CRC no final denuncia bits corrompidos.",
+    headers: ["eth", "ip", "tcp"],
+    color: "#a996f5",
+  },
+  {
+    id: "fisica",
+    name: "Física",
+    title: "No cabo, tudo vira sinal",
+    body: "O meio não entende endereços nem protocolos. Ele carrega variações de tensão, luz ou ondas de rádio que representam bits. Ruído e atenuação limitam a distância e a velocidade.",
+    headers: ["eth", "ip", "tcp"],
+    color: "#ecd66a",
+  },
+  {
+    id: "seguranca",
+    name: "Segurança",
+    title: "Nem todo pacote pode passar",
+    body: "O firewall compara cada pacote com suas regras e descarta o que não foi permitido. Já o TLS cifra os dados da aplicação: quem está no caminho vê os endereços, mas não lê o conteúdo.",
+    headers: ["eth", "ip", "tcp"],
+    color: "#ff6b74",
+  },
+  {
+    id: "destino",
+    name: "Destino",
+    title: "O servidor desembrulha e responde",
+    body: "Cada camada remove o cabeçalho que lhe cabe, até sobrar o pedido original. O servidor processa, monta a resposta e tudo recomeça no sentido contrário.",
+    headers: [],
+    color: "#86d694",
+  },
+];
+
+export const STOPS: readonly Stop[] = [INTRO, ...LESSONS];

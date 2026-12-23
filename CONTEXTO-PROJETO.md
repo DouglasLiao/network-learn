@@ -216,3 +216,26 @@ dish`, `laptop` / `desktop computer` / `smartphone`, `cloud` (para representar "
   esqueleto são um bom ponto de partida).
 - Sempre validar build (`npm run build`) depois de mudanças estruturais antes de considerar uma
   etapa concluída.
+
+## 10. Estado atual (23/12/2026) — prevalece sobre as seções 2, 5, 6 e 8
+
+**Referência, vista no navegador:** é um app isométrico de tela fixa, sem scroll, em estilo
+ilustrado (cores chapadas e contorno).
+
+**Decisões:**
+- Estilo ilustrado isométrico em paleta escura, com contorno creme.
+- Scroll como jornada resumida; um botão "Explorar" abrirá o modo profundo de cada lição (Fase 2).
+- Dispositivos modelados em código. Modelos `.glb` só se faltar alguma forma orgânica.
+- Tudo roda em Docker (ver README). Os PDFs ficam fora do Git e das imagens.
+
+**Arquitetura da cena:** camadas não são lugares, então cada parada define uma *tomada* própria
+(câmera, trajeto do pacote, rótulos e efeito).
+- `src/content/lessons.ts` — textos, ordem e cabeçalhos presentes em cada lição.
+- `src/components/scene/shots.ts` — tomadas e interpolação de câmera e pacote.
+- `src/components/scene/topology.ts` — dispositivos, enlaces e placas.
+- `src/components/scene/Director.tsx` — única peça que move a câmera; reserva a área do texto.
+- `src/components/scene/effects/` — fluxo TCP, sinal no cabo e tráfego bloqueado.
+- `src/components/journey/` — ligação com o scroll e navegação entre lições.
+
+**Fases:** 0 infra (feita) · 1 motor da cena (feita) · 2 lição piloto Transporte com abas e
+simulador TCP · 3 demais lições · 4 polimento · 5 deploy na Vercel com testes e2e.
