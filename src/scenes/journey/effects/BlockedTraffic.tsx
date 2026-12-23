@@ -12,14 +12,14 @@ import { BLOCKED } from "./layout"
 const dummy = new Object3D()
 
 /** Unwanted packets that hit the wall and are dropped. */
-export default function BlockedTraffic({ still }: { still: boolean }) {
+export default function BlockedTraffic() {
   const threatsRef = useRef<InstancedMesh>(null)
 
   useFrame(({ clock }) => {
     const threats = threatsRef.current
     if (!threats) return
     BLOCKED.lanes.forEach((z, i) => {
-      const t = still ? 0.5 + i * 0.15 : (clock.elapsedTime * 0.35 + i * 0.37) % 1
+      const t = (clock.elapsedTime * 0.35 + i * 0.37) % 1
       const appear = MathUtils.smoothstep(t, 0, 0.12)
       const dropped = MathUtils.smoothstep(t, 0.82, 1)
       dummy.position.set(MathUtils.lerp(BLOCKED.fromX, BLOCKED.wallX, Math.min(1, t / 0.8)), 0.6 + (i % 2) * 0.8, z)

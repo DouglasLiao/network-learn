@@ -33,14 +33,21 @@ const BEFORE_FIREWALL: Vec3 = [11, 0.95, -7]
 const AFTER_FIREWALL: Vec3 = [16.4, 0.95, -7]
 
 const ACROSS_THE_ISPS = [AT_HOST, AT_HOME, above("ispA", 2.5), above("ispB", 2.5), AT_BORDER]
+/** Middle of the packet when it slides over the cables. */
+const ON_THE_CABLE = 0.75
+const ALONG_THE_CABLES: readonly Vec3[] = [
+  ...(["host", "home", "ispA", "ispB", "border", "switch", "firewall"] as const).map((id) => above(id, ON_THE_CABLE)),
+  atHeight(AFTER_FIREWALL, ON_THE_CABLE),
+  above("server", 5.9),
+]
 const INTO_THE_SERVER: readonly Vec3[] = [AFTER_FIREWALL, [16.4, 5.6, -7], above("server", 5.9)]
 
 export const SHOTS: Record<StopId, Shot> = {
   inicio: {
     target: [1.2, 1, -1.2],
     view: { width: 41, height: 18 },
-    path: [...ACROSS_THE_ISPS, AT_SWITCH, BEFORE_FIREWALL, ...INTO_THE_SERVER],
-    packetSize: 1.8,
+    path: ALONG_THE_CABLES,
+    packetSize: 1.5,
     focus: ["host", "server"],
   },
   aplicacao: {

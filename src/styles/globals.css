@@ -13,12 +13,7 @@
     background: var(--color-night);
     color: var(--color-ink);
     color-scheme: dark;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
+    scroll-behavior: smooth;
   }
 
   :focus-visible {

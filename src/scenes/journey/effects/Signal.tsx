@@ -13,13 +13,13 @@ const STEP = (toX - fromX) / bits.length
 const dummy = new Object3D()
 
 /** Bits crossing the cable as two signal levels. */
-export default function Signal({ still }: { still: boolean }) {
+export default function Signal() {
   const barsRef = useRef<InstancedMesh>(null)
 
   useFrame(({ clock }) => {
     const bars = barsRef.current
     if (!bars) return
-    const offset = still ? 0 : (clock.elapsedTime * 2.5) % bits.length
+    const offset = (clock.elapsedTime * 2.5) % bits.length
     for (let i = 0; i < bits.length; i++) {
       const slot = (i + offset) % bits.length
       const height = bits[bits.length - 1 - i] === "1" ? high : low

@@ -59,6 +59,19 @@ test("o botão Voltar do navegador sai do simulador e retoma a parada", async ({
   await expect(page.locator("#enlace").getByRole("heading")).toBeInViewport()
 })
 
+test("a jornada anima mesmo com as animações do sistema desligadas", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/")
+  await expect(page.locator("canvas")).toBeVisible()
+  // Labels follow the camera, so they stay in place while only the packet moves.
+  await expect(page.locator(".node-label", { hasText: "Servidor" })).toBeVisible()
+  const picture = () => page.screenshot({ clip: { x: 500, y: 250, width: 600, height: 250 } })
+  for (let i = 0; i < 3; i++) {
+    const before = await picture()
+    await expect.poll(async () => before.equals(await picture())).toBe(false)
+  }
+})
+
 test("o botão Início volta ao começo da jornada", async ({ page }) => {
   await page.goto("/#rede")
   const stops = page.getByRole("navigation", { name: "Lições" }).getByRole("link")

@@ -48,6 +48,3 @@ export function packetAt(stop: number, seconds: number, out: Vector3) {
   pointAlong(path, hop, MathUtils.smoothstep(time, TRIP.fade, TRIP.fade + travel), out)
   return Math.min(1, time / TRIP.fade, (total - time) / TRIP.fade)
 }
-
-/** Writes the end of the path, for those who prefer no motion. */
-export const arrivalAt = (stop: number, out: Vector3) => out.set(...(shotAt(stop).path.at(-1) ?? [0, 0, 0]))

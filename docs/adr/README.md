@@ -22,6 +22,7 @@ foram tomadas.
 | [0014](0014-exemplos-em-arquivos.md) | Exemplos das lições em arquivos próprios |
 | [0015](0015-recarga-sem-watch.md) | Recarga automática sem `--watch` |
 | [0016](0016-parada-como-estado.md) | Jornada: a parada é um estado, escolhido por clique ou rolagem |
+| [0017](0017-jornada-sempre-animada.md) | Jornada sempre animada |
 
 ## Registrar uma nova
 

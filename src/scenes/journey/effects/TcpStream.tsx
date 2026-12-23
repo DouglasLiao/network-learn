@@ -30,12 +30,12 @@ function placeAlongCurve(mesh: InstancedMesh, count: number, time: number, direc
 }
 
 /** End-to-end conversation: data segments go out, smaller acknowledgements come back. */
-export default function TcpStream({ still }: { still: boolean }) {
+export default function TcpStream() {
   const segmentsRef = useRef<InstancedMesh>(null)
   const acksRef = useRef<InstancedMesh>(null)
 
   useFrame(({ clock }) => {
-    const time = still ? 0.1 : clock.elapsedTime * 0.16
+    const time = clock.elapsedTime * 0.16
     if (segmentsRef.current) placeAlongCurve(segmentsRef.current, STREAM.segments, time, 1)
     if (acksRef.current) placeAlongCurve(acksRef.current, STREAM.acks, time, -1)
   })

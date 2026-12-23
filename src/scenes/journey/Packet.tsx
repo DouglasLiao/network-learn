@@ -10,13 +10,13 @@ import { HEADERS, STOPS, type HeaderId } from "@/content/lessons"
 import { readColor } from "@/lib/colors"
 import { PALETTE } from "@/scenes/shared/palette"
 
-import { arrivalAt, packetAt, shotAt } from "./timeline"
+import { packetAt, shotAt } from "./timeline"
 
 /**
  * Application data at the core, with one translucent shell per protocol header. The trip starts over at every stop,
  * so it looks the same no matter how the reader got there.
  */
-export default function Packet({ stop, still }: { stop: number, still: boolean }) {
+export default function Packet({ stop }: { stop: number }) {
   const packetRef = useRef<Group>(null)
   const tripRef = useRef({ stop, seconds: 0 })
   const shellRefs = useRef<Partial<Record<HeaderId, Group | null>>>({})
@@ -29,18 +29,14 @@ export default function Packet({ stop, still }: { stop: number, still: boolean }
     if (trip.stop !== stop) Object.assign(trip, { stop, seconds: 0 })
     else trip.seconds += delta
 
-    let size = 1
-    if (still) arrivalAt(stop, packet.position)
-    else {
-      size = packetAt(stop, trip.seconds, packet.position)
-      packet.position.y += Math.sin(clock.elapsedTime * 2) * 0.06
-    }
+    const size = packetAt(stop, trip.seconds, packet.position)
+    packet.position.y += Math.sin(clock.elapsedTime * 2) * 0.06
 
     // On the wire the packet is no longer an object: the signal effect takes over.
     const { effect, packetSize = 1 } = shotAt(stop)
     packet.scale.setScalar(effect === "signal" ? HIDDEN_SCALE : Math.max(HIDDEN_SCALE, size * packetSize))
 
-    const settle = (from: number, to: number) => (still ? to : MathUtils.damp(from, to, 7, delta))
+    const settle = (from: number, to: number) => MathUtils.damp(from, to, 7, delta)
     const { headers } = STOPS[stop]
     for (const { id } of HEADERS) {
       const shell = shellRefs.current[id]

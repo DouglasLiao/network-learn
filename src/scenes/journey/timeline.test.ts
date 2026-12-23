@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest"
 import { TRIP } from "@/constants/scene"
 import { STOPS } from "@/content/lessons"
 
-import { arrivalAt, packetAt, shotAt } from "./timeline"
+import { packetAt, shotAt } from "./timeline"
 
 const at = (stop: number, seconds: number) => {
   const point = new Vector3()
@@ -22,7 +22,7 @@ describe("viagem do pacote", () => {
 
   it("na tela inicial, sai do computador, chega ao servidor e recomeça", () => {
     const start = stopOf("inicio")
-    const goal = arrivalAt(start, new Vector3())
+    const goal = new Vector3(...(shotAt(start).path.at(-1) ?? []))
     const samples = Array.from({ length: 600 }, (_, i) => at(start, i / 20))
 
     const arrived = samples.findIndex(({ point }) => point.distanceTo(goal) < 1e-6)

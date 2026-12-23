@@ -37,10 +37,4 @@ describe("câmera da jornada", () => {
     const widths = [...fly(flight, FISICA, 0.5), ...fly(flight, stopOf("destino"), 3)]
     widths.slice(1).forEach((width, i) => expect(Math.abs(width / widths[i] - 1)).toBeLessThan(0.1))
   })
-
-  it("com movimento reduzido, vai direto", () => {
-    const flight = new Flight(ENLACE)
-    flight.jump(FISICA)
-    expect(flight.width).toBeCloseTo(shotAt(FISICA).view.width)
-  })
 })

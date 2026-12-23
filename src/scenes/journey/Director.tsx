@@ -18,15 +18,14 @@ const UP = new Vector3().crossVectors(DIRECTION, RIGHT).normalize()
 const ORIGIN = new Vector3()
 
 /** Flies the camera to the shot of the current stop, framed in the area the text leaves free. */
-export default function Director({ stop, still }: { stop: number, still: boolean }) {
+export default function Director({ stop }: { stop: number }) {
   const flightRef = useRef<Flight | null>(null)
 
   useFrame(({ camera, size }, delta) => {
     if (!(camera instanceof OrthographicCamera)) return
 
     const flight = (flightRef.current ??= new Flight(stop))
-    if (still) flight.jump(stop)
-    else flight.advance(stop, Math.min(delta, MAX_FRAME_TIME))
+    flight.advance(stop, Math.min(delta, MAX_FRAME_TIME))
 
     const desktop = size.width >= desktopMinWidth
     const freeWidth = desktop ? size.width - panelWidth - railWidth : size.width

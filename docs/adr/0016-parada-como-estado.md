@@ -1,6 +1,6 @@
 # 0016. Jornada: a parada é um estado, escolhido por clique ou rolagem
 
-- **Situação:** aceita
+- **Situação:** aceita; o quadro parado com movimento reduzido saiu na [0017](0017-jornada-sempre-animada.md)
 - **Data:** 23/12/2026
 
 ## Contexto

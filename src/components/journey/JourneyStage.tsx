@@ -7,7 +7,6 @@ import { Check, House } from "lucide-react"
 import { LESSONS, STOPS } from "@/content/lessons"
 import { useActiveStop } from "@/hooks/useActiveStop"
 import { useCompletedMissions } from "@/hooks/useCompletedMissions"
-import { useReducedMotion } from "@/hooks/useReducedMotion"
 import { useSettledScroll } from "@/hooks/useSettledScroll"
 import { cssColor } from "@/lib/colors"
 import { isLessonComplete } from "@/lib/progress"
@@ -20,9 +19,8 @@ const STOP_IDS = STOPS.map(({ id }) => id)
 
 /** Fixed 3D backdrop plus lesson navigation. Both show the current stop, whether it was clicked or scrolled to. */
 export default function JourneyStage() {
-  const reducedMotion = useReducedMotion()
   const activeIndex = useActiveStop(STOP_IDS)
-  useSettledScroll(STOP_IDS, !reducedMotion)
+  useSettledScroll(STOP_IDS)
   const completed = useCompletedMissions()
   const completedLessons = LESSONS.filter((lesson) => isLessonComplete(lesson, completed)).length
 
@@ -30,7 +28,7 @@ export default function JourneyStage() {
     <>
       <div className="fixed inset-0 z-0" aria-hidden="true">
         <SceneBoundary>
-          <NetworkScene activeIndex={activeIndex} reducedMotion={reducedMotion} />
+          <NetworkScene activeIndex={activeIndex} />
         </SceneBoundary>
       </div>
 

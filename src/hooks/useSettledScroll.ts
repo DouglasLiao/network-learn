@@ -9,9 +9,8 @@ const TOLERANCE = 2
  * When a scroll ends between two sections, finishes the way to the one the reader was heading to, which is where a
  * click on the menu stops. CSS scroll snapping would not do: it brings each step of a mouse wheel back to the start.
  */
-export function useSettledScroll(ids: readonly string[], enabled: boolean) {
+export function useSettledScroll(ids: readonly string[]) {
   useEffect(() => {
-    if (!enabled) return
     /** Where the page last came to rest at a stop. The next scroll may interrupt the way to another one. */
     let origin = window.scrollY
 
@@ -41,5 +40,5 @@ export function useSettledScroll(ids: readonly string[], enabled: boolean) {
     // Browsers without this event only leave the page where the reader stopped.
     document.addEventListener("scrollend", settle)
     return () => document.removeEventListener("scrollend", settle)
-  }, [enabled, ids])
+  }, [ids])
 }

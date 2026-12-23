@@ -17,10 +17,9 @@ import { LABEL_ANCHORS, NODE_IDS, NODES } from "./topology"
 
 type NetworkSceneProps = {
   activeIndex: number
-  reducedMotion: boolean
 }
 
-export default function NetworkScene({ activeIndex, reducedMotion }: NetworkSceneProps) {
+export default function NetworkScene({ activeIndex }: NetworkSceneProps) {
   const { focus, effect } = shotAt(activeIndex)
   const labelsRef = useRef<AnchoredElements>({})
   const labels = NODE_IDS.map((id) => ({ id, text: NODES[id].label, visible: focus.includes(id) }))
@@ -28,14 +27,14 @@ export default function NetworkScene({ activeIndex, reducedMotion }: NetworkScen
   return (
     <>
       <SceneCanvas>
-        <Director stop={activeIndex} still={reducedMotion} />
+        <Director stop={activeIndex} />
         <AnchorProjector anchors={LABEL_ANCHORS} elementsRef={labelsRef} />
         <NetworkMap />
-        <Packet stop={activeIndex} still={reducedMotion} />
+        <Packet stop={activeIndex} />
 
-        {effect === "tcp-stream" && <TcpStream still={reducedMotion} />}
-        {effect === "signal" && <Signal still={reducedMotion} />}
-        {effect === "blocked-traffic" && <BlockedTraffic still={reducedMotion} />}
+        {effect === "tcp-stream" && <TcpStream />}
+        {effect === "signal" && <Signal />}
+        {effect === "blocked-traffic" && <BlockedTraffic />}
       </SceneCanvas>
       <StageLabels elementsRef={labelsRef} labels={labels} bold={false} />
     </>

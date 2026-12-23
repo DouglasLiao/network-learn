@@ -45,16 +45,6 @@ export class Flight {
     this.lift = MathUtils.damp(this.lift, this.elapsed < hold ? highest : 0, liftEase, delta)
   }
 
-  /** Goes straight to a stop, for those who prefer no motion. */
-  jump(stop: number) {
-    const shot = shotAt(stop)
-    this.stop = stop
-    this.target.set(...shot.target)
-    this.view = { ...shot.view }
-    this.lift = 0
-    this.elapsed = hold
-  }
-
   /** Area that has to fit on the screen. Stops as wide as the map have nowhere to back away to. */
   get width() {
     return zoomBetween(this.view.width, Math.max(this.view.width, MAP.width), this.lift)
