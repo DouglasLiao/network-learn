@@ -1,6 +1,7 @@
 import { readColor } from "@/lib/colors"
 import Equalizer from "@/scenes/shared/Equalizer"
 import RadioWaves from "@/scenes/shared/RadioWaves"
+import Tube from "@/scenes/shared/Tube"
 
 import type { Effect } from "../maps/types"
 import BlockedTraffic from "./BlockedTraffic"
@@ -51,5 +52,9 @@ export default function StopEffect({ effect }: { effect: Effect }) {
       return <VideoParts {...effect} />
     case "reserve":
       return <VideoReserve {...effect} />
+    case "tunnel":
+      return effect.path
+        .slice(1)
+        .map((to, i) => <Tube key={i} from={effect.path[i]} to={to} color={readColor(effect.color)} width={2.2} />)
   }
 }

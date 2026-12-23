@@ -16,7 +16,7 @@ export type Plate = { id: string, center: Vec3 } & ({ size: readonly [number, nu
 export type Wall = { id: string, center: Vec3, size: Vec3 }
 
 /** What the headers carry, drawn at the heart of the packet. */
-export type Core = "cube" | "ball" | "crystal" | "envelope" | "bars" | "screen"
+export type Core = "cube" | "ball" | "crystal" | "envelope" | "bars" | "screen" | "nested"
 
 /** Animations that some stops add to the trip of the packet. */
 export type Effect =
@@ -46,6 +46,8 @@ export type Effect =
   | { kind: "parts", from: Vec3, to: Vec3 }
   /** Parts in store, which run out slowly and come back all at once. */
   | { kind: "reserve", from: Vec3, to: Vec3 }
+  /** Passage that hides what goes through it. All points at the same height. */
+  | { kind: "tunnel", path: readonly Vec3[], color: ColorToken }
 
 /**
  * A shot is how one stop of the journey is staged. Layers are not places (application,

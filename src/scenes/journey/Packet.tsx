@@ -38,6 +38,18 @@ function PacketCore({ kind }: { kind: Core }) {
       </group>
     )
   }
+  if (kind === "nested") {
+    return (
+      <group>
+        <Block size={[0.3, 0.3, 0.3]} color={PALETTE.packet} glowing />
+        <mesh>
+          <boxGeometry args={[0.56, 0.56, 0.56]} />
+          <meshBasicMaterial color={PALETTE.packet} transparent opacity={0.25} depthWrite={false} />
+          <Edges color={PALETTE.packet} lineWidth={2} />
+        </mesh>
+      </group>
+    )
+  }
   if (kind === "screen") {
     return (
       <group rotation={FACING_CAMERA}>

@@ -54,6 +54,10 @@ export const COLOR_TOKENS = [
   "map-video-plate",
   "map-video-cable",
   "map-video-device",
+  "map-vpn-ground",
+  "map-vpn-plate",
+  "map-vpn-cable",
+  "map-vpn-device",
 ] as const
 
 export type ColorToken = (typeof COLOR_TOKENS)[number]

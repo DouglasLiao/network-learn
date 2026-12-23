@@ -3,9 +3,10 @@ import { STOPS, type HeaderId, type Stop, type StopId } from "@/content/lessons"
 import { PING_STOPS } from "@/content/ping/stops"
 import { VIDEO_STOPS } from "@/content/video/stops"
 import { VOICE_STOPS } from "@/content/voice/stops"
+import { VPN_STOPS } from "@/content/vpn/stops"
 import { WIFI_STOPS } from "@/content/wifi/stops"
 
-export type JourneyId = "pagina" | "ping" | "wifi" | "email" | "voz" | "video"
+export type JourneyId = "pagina" | "ping" | "wifi" | "email" | "voz" | "video" | "vpn"
 
 export type Journey = {
   id: JourneyId
@@ -13,7 +14,7 @@ export type Journey = {
   name: string
   /** Completes "Ver ...", on the link from the same layer of another journey. */
   short: string
-  href: "/" | "/ping" | "/wifi" | "/email" | "/voz" | "/video"
+  href: "/" | "/ping" | "/wifi" | "/email" | "/voz" | "/video" | "/vpn"
   /** What the headers carry. */
   payload: string
   /** Headers that never exist in this journey, as opposed to the ones not there yet. */
@@ -79,6 +80,16 @@ export const JOURNEYS: readonly Journey[] = [
     payload: "HTTP",
     skipped: [],
     stops: VIDEO_STOPS,
+  },
+  {
+    id: "vpn",
+    name: "VPN",
+    short: "na VPN",
+    href: "/vpn",
+    payload: "Dados",
+    skipped: [],
+    headerNames: { eth: "IP+ESP" },
+    stops: VPN_STOPS,
   },
 ]
 

@@ -2,9 +2,9 @@
 
 O site tem duas partes:
 
-- **Jornadas** (`/`, `/ping`, `/wifi`, `/email`, `/voz` e `/video`): páginas com rolagem. A cena 3D fica ao fundo e muda a cada parada, da
+- **Jornadas** (`/`, `/ping`, `/wifi`, `/email`, `/voz`, `/video` e `/vpn`): páginas com rolagem. A cena 3D fica ao fundo e muda a cada parada, da
   introdução à última lição. O primeiro cartão permite trocar de jornada, e a câmera viaja até o mapa dela.
-- **Simuladores** (`/licoes/...`, `/ping/...`, `/wifi/...`, `/email/...`, `/voz/...` e `/video/...`): uma tela por lição, aberta pelo botão "Explorar no simulador" ou pelo
+- **Simuladores** (`/licoes/...`, `/ping/...`, `/wifi/...`, `/email/...`, `/voz/...`, `/video/...` e `/vpn/...`): uma tela por lição, aberta pelo botão "Explorar no simulador" ou pelo
   botão da próxima lição.
 
 Todo simulador tem a mesma estrutura: a cena 3D com câmera livre, os controles, o estado da simulação,
@@ -237,3 +237,30 @@ perto, no país ou além do oceano. O gráfico separa o tempo com vídeo chegand
 - **Contas:** duas idas e voltas para abrir (TCP e TLS 1.3), uma por pedido e janela que começa em 10 segmentos e dobra.
 - **Simplificações:** sem perdas nem pausas entre os pedidos, e a mesma taxa de 20 Mb/s em qualquer distância.
 - **Motor:** [`src/engines/video/fetching.ts`](../src/engines/video/fetching.ts)
+
+## Jornada da VPN
+
+Fica em `/vpn`. O mapa vai de um café a uma empresa, com um túnel por cima da internet. Aplicação, Transporte e Destino
+usam os simuladores da jornada padrão.
+
+### Rede: o túnel
+
+Um pacote sai do café para um servidor interno ou para um site público. Quem usa escolhe o que vai pela VPN (nada, só a
+empresa ou tudo) e o tamanho do pacote. A tela desenha o pacote de dentro e o de fora a cada trecho, e mostra o que o café
+e o destino ficaram sabendo.
+
+- **Missões:** alcançar o servidor interno; falar com a empresa pelo túnel e com o site por fora; estourar o limite do
+  enlace e fazer caber.
+- **Contas:** embrulho de ESP em modo túnel, com AES-GCM e UDP. O maior pacote que cabe em 1500 bytes tem 1438.
+- **Simplificações:** o túnel já está montado, e só se vê a ida.
+- **Motor:** [`src/engines/vpn/tunnel.ts`](../src/engines/vpn/tunnel.ts)
+
+### Segurança: ESP sob ataque
+
+Eva está no caminho. Ela olha, altera, segura ou repete pacotes, contra três proteções: só túnel, AH ou ESP. Uma faixa
+mostra os números que o gateway recebeu e a janela dos que ainda aceita.
+
+- **Missões:** ler um pacote que não dá para alterar; ver uma cópia ser barrada; fazer um pacote bom chegar velho demais.
+- **Ordem das conferências:** a da RFC 4303. O número só é anotado depois que a integridade confere.
+- **Simplificações:** janela de 8 números, chaves já combinadas e AH passando pelo NAT, o que na prática não acontece.
+- **Motor:** [`src/engines/vpn/gateway.ts`](../src/engines/vpn/gateway.ts)

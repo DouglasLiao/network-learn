@@ -32,6 +32,7 @@ A última coluna traz a indicação de leitura mostrada na própria lição, que
 | E-mail: Aplicação | 2.4 Correio eletrônico: SMTP, formato das mensagens e acesso à caixa | 26.2 Correio eletrônico | Kurose 2.4 e 8.5. Forouzan 26.2 |
 | Voz: Aplicação e Transporte | 7.3 Voz sobre IP: atraso, variação e perda. 7.4 RTP e SIP | 29.6 RTP. 29.7 RTCP. 29.8 Voz sobre IP | Kurose 7.3 e 7.4. Forouzan 29.6 a 29.8 |
 | Vídeo: Aplicação e Transporte | 2.2.2 Conexões persistentes. 7.2.2 a 7.2.4 Vídeo por HTTP, DASH e CDNs | 29.3 Streaming de áudio e vídeo armazenado | Kurose 7.2. Forouzan 29.3 |
+| VPN: Rede e Segurança | 8.7 IPsec e VPNs: AH, ESP, associações e datagrama | 32.1 IPSec | Kurose 8.7. Forouzan 32.1 |
 
 ## O que ficou de fora
 
@@ -44,7 +45,7 @@ Estes assuntos dos livros não têm conteúdo próprio, ou são só citados de p
 | Rede | 4.2 Circuitos virtuais, 4.3 Interior de um roteador, 4.4.2 Sub-redes, 4.7 Multicast | 19 (cálculo de endereços), 20.3 e 20.4 (IPv6 e transição), 21.3 e 21.4 (IGMP e ICMPv6) |
 | Enlace | 5.4.4 VLANs, 5.5 MPLS, 5.6 Datacenter, 6.4 a 6.8 (celular e mobilidade) | 11 (controle do enlace), 14.2 Bluetooth, 15.3 VLANs, 16 a 18 (celular, satélite, SONET, Frame Relay e ATM) |
 | Física | Não trata além de 1.2.2 | 5.2 (modulação de sinais analógicos), 6 (multiplexação), 8 (comutação) e 9 (redes telefônicas e a cabo) |
-| Segurança | 8.5 E-mail seguro, 8.7 IPsec e VPN, 8.9.2 Detecção de invasão | 32.1 IPSec e 32.3 PGP |
+| Segurança | 8.5 E-mail seguro, 8.9.2 Detecção de invasão | 32.3 PGP |
 
 ## O que os livros ainda não traziam
 
@@ -60,6 +61,7 @@ quando há uma:
 
 As lições também indicam as RFCs 768 (UDP), 791 (IPv4), 792 (ICMP), 826 (ARP), 894 (IP sobre Ethernet), 1034 (DNS),
 1071 (checksum), 1122 (requisitos de um computador na Internet), 1918 (faixas privadas), 2131 (DHCP), 2328 (OSPF),
-3261 (SIP), 3550 (RTP), 3711 (SRTP), 3927 (endereços 169.254), 4443 (ICMPv6), 5321 e 5322 (e-mail),
-5681 (congestionamento), 6716 (Opus), 6928 (janela inicial), 8018 (PBKDF2), 8200 (IPv6), 8216 (HLS), 8866 (SDP), 9051 (IMAP),
+3261 (SIP), 3550 (RTP), 3711 (SRTP), 3927 (endereços 169.254), 3948 e 4106 (ESP com UDP e com AES-GCM),
+4301 a 4303 (IPsec), 4443 (ICMPv6), 5321 e 5322 (e-mail),
+5681 (congestionamento), 6716 (Opus), 6928 (janela inicial), 7296 (IKEv2), 8018 (PBKDF2), 8200 (IPv6), 8216 (HLS), 8866 (SDP), 9051 (IMAP),
 9112 (HTTP/1.1) e 9114 (HTTP/3).

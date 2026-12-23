@@ -139,4 +139,12 @@
   --color-map-video-cable: #93a3dd;
   /* Routers of the video map: copper, the warm opposite of the blue around them. */
   --color-map-video-device: #b9714a;
+  /* Background of the VPN map: graphite, with no hue of its own, so that the tunnel is what stands out. */
+  --color-map-vpn-ground: #1c1c21;
+  /* Bases of the VPN map, one step above its background. */
+  --color-map-vpn-plate: #43434e;
+  /* Cables of the VPN map, on the outside of the tunnel. */
+  --color-map-vpn-cable: #a5a5b2;
+  /* Routers of the VPN map: cyan, the only cold color among the grays. */
+  --color-map-vpn-device: #3b90a6;
 }
