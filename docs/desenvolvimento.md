@@ -78,7 +78,7 @@ antes de concluir: `python src/content/routing/examples/prefixo_mais_longo.py`.
 1. Escreva o motor em `src/engines/<tema>`, sem React, com testes, e os valores fixos em `src/constants/<tema>.ts`.
 2. Em `src/content/lessons.ts`, acrescente a parada, com texto, cor, cabeçalhos, rota e três missões. Se o
    identificador for novo, inclua-o em `StopId` e no tipo de `href`.
-3. Em `src/scenes/journey/shots.ts`, defina a tomada: câmera, trajeto do pacote e destaques.
+3. Em `src/scenes/journey/maps/<jornada>.ts`, defina a tomada: câmera, trajeto do pacote e destaques.
 4. Em `src/scenes/lessons`, crie o palco com `FreeCameraStage` e `StageLabels`, e o layout em `layouts`.
 5. Em `src/hooks`, ligue o motor ao React. Em `src/components/<tema>`, monte o laboratório com `LabLayout` e
    `LessonStage`.
@@ -93,7 +93,8 @@ O botão da jornada, a contagem de lições e o link da próxima lição saem de
 1. Escreva as paradas em `src/content/<tema>/stops.ts`, com ids que não existam em outra jornada (`ping-rede`), e junte
    esses ids a `StopId`, em `lessons.ts`.
 2. Registre a jornada em `src/content/journeys.ts`. O seletor, o menu e os links entre camadas saem dali.
-3. Defina uma tomada por parada em `src/scenes/journey/shots.ts`.
+3. Desenhe o mapa em `src/scenes/journey/maps/<jornada>.ts`, com uma tomada por parada, e junte-o aos outros em `world.ts`.
+   As cores dele entram em `colors.css`. A página da jornada fica em `src/app/(jornadas)`.
 4. Crie as rotas em `src/app/<jornada>`. Camadas em que nada muda reaproveitam o simulador e apontam a lição original em
    `alternates.canonical`.
 

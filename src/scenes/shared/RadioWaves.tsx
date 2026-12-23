@@ -9,17 +9,18 @@ import { HIDDEN_SCALE, RADIO_WAVES } from "@/constants/scene"
 import { PALETTE } from "./palette"
 import type { Vec3 } from "./types"
 
-const { count, reach, period, thickness } = RADIO_WAVES
+const { count, reach: usualReach, period, thickness } = RADIO_WAVES
 const RINGS = Array.from({ length: count }, (_, i) => i / count)
 
 type RadioWavesProps = {
   center: Vec3
   height: number
   color?: string
+  reach?: number
 }
 
 /** Rings that spread from an antenna in every direction, because the air reaches everyone nearby. */
-export default function RadioWaves({ center: [x, , z], height, color = PALETTE.signal }: RadioWavesProps) {
+export default function RadioWaves({ center: [x, , z], height, color = PALETTE.signal, reach = usualReach }: RadioWavesProps) {
   const ringsRef = useRef<Group>(null)
 
   useFrame(({ clock }) => {

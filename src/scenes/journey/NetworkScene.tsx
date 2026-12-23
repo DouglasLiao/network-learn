@@ -1,40 +1,69 @@
 "use client"
 
-import { useRef } from "react"
+import { useMemo, useRef } from "react"
+import type { Group } from "three"
 
-import type { Stop } from "@/content/lessons"
+import { journeyOf, JOURNEYS } from "@/content/journeys"
+import type { Stop, StopId } from "@/content/lessons"
 import AnchorProjector, { type AnchoredElements } from "@/scenes/shared/AnchorProjector"
-import RadioWaves from "@/scenes/shared/RadioWaves"
+import { atHeight } from "@/scenes/shared/isometric"
 import SceneCanvas from "@/scenes/shared/SceneCanvas"
 import StageLabels from "@/scenes/shared/StageLabels"
+import type { Vec3 } from "@/scenes/shared/types"
 
 import Director from "./Director"
-import BlockedTraffic from "./effects/BlockedTraffic"
-import Signal from "./effects/Signal"
-import TcpStream from "./effects/TcpStream"
+import StopEffect from "./effects/StopEffect"
 import NetworkMap from "./NetworkMap"
 import Packet from "./Packet"
-import { shotAt } from "./timeline"
-import { HOME_ANTENNAS, LABEL_ANCHORS, NODE_IDS, NODES } from "./topology"
+import SteppingStones from "./SteppingStones"
+import { alongTheMaps, MAPS, placeOf, shotAt } from "./world"
 
-/** The map, staged for the current stop of a journey. */
+/** World position of each label that a stop may show. */
+function anchorsAt(stop: StopId): Record<string, Vec3> {
+  const journey = journeyOf(stop).id
+  const [x, , z] = alongTheMaps(placeOf(journey))
+  const placed = ([left, height, near]: Vec3): Vec3 => [left + x, height, near + z]
+  return Object.fromEntries([
+    ...Object.entries(MAPS[journey].nodes).map(([id, node]) => [id, placed(atHeight(node.position, node.labelHeight))]),
+    ...(shotAt(stop).tags ?? []).map(({ id, position }) => [id, placed(position)]),
+  ])
+}
+
+/** Every map side by side, staged for the current stop of a journey. */
 export default function NetworkScene({ stop }: { stop: Stop }) {
-  const { focus, effect, wireless } = shotAt(stop.id)
+  const journey = journeyOf(stop.id).id
+  const { nodes, core } = MAPS[journey]
+  const { focus, tags = [], effects = [] } = shotAt(stop.id)
+  const worldRef = useRef<Group>(null)
   const labelsRef = useRef<AnchoredElements>({})
-  const labels = NODE_IDS.map((id) => ({ id, text: NODES[id].label, visible: focus.includes(id) }))
+  const place = alongTheMaps(placeOf(journey))
+
+  const anchors = useMemo(() => anchorsAt(stop.id), [stop.id])
+
+  const labels = [
+    ...Object.entries(nodes).map(([id, { label }]) => ({ id, text: label, visible: focus.includes(id) })),
+    ...tags.map(({ id, text }) => ({ id, text })),
+  ]
 
   return (
     <>
       <SceneCanvas>
-        <Director stop={stop.id} />
-        <AnchorProjector anchors={LABEL_ANCHORS} elementsRef={labelsRef} />
-        <NetworkMap wireless={wireless} />
-        <Packet stop={stop} />
-
-        {wireless && <RadioWaves center={NODES.home.position} height={HOME_ANTENNAS} />}
-        {effect === "tcp-stream" && <TcpStream />}
-        {effect === "signal" && <Signal />}
-        {effect === "blocked-traffic" && <BlockedTraffic />}
+        <Director stop={stop.id} worldRef={worldRef} />
+        <AnchorProjector anchors={anchors} elementsRef={labelsRef} parentRef={worldRef} />
+        <group ref={worldRef}>
+          {JOURNEYS.map(({ id }) => (
+            <group key={id} position={alongTheMaps(placeOf(id))} userData={{ place: placeOf(id) }}>
+              <NetworkMap map={MAPS[id]} />
+            </group>
+          ))}
+          <SteppingStones />
+          <group position={place}>
+            <Packet stop={stop} core={core} />
+            {effects.map((effect, i) => (
+              <StopEffect key={`${stop.id}-${i}`} effect={effect} />
+            ))}
+          </group>
+        </group>
       </SceneCanvas>
       <StageLabels elementsRef={labelsRef} labels={labels} bold={false} />
     </>

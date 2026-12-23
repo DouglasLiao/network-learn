@@ -4,9 +4,7 @@ import { TRIP } from "@/constants/scene"
 import type { StopId } from "@/content/lessons"
 import type { Vec3 } from "@/scenes/shared/types"
 
-import { SHOTS } from "./shots"
-
-export const shotAt = (stop: StopId) => SHOTS[stop]
+import { shotAt } from "./world"
 
 const start = new Vector3()
 const end = new Vector3()

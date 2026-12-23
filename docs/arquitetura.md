@@ -39,7 +39,7 @@ somem no build. As abas em `content` usam as peças de `components/lesson`, e os
 | `lib` | Progresso no `localStorage` e leitura das cores | `hooks`, `scenes`, `components`, `app` |
 | `hooks` | Todos os hooks: laço de animação, preferências e a ligação de cada motor com o React | three.js, `scenes`, `components`, `app` |
 | `scenes/shared` | Peças 3D comuns: dispositivos, cabos, câmera, luz, rótulos | `hooks`, `components`, `app` |
-| `scenes/journey` | Cena da página inicial: topologia, tomadas e efeitos | Idem |
+| `scenes/journey` | Cena das jornadas: um mapa por jornada, câmera e efeitos | Idem |
 | `scenes/lessons` | Palco de cada lição. Posições e medidas ficam em `layouts` | Idem |
 | `content` | `journeys.ts`, `lessons.ts` (ordem, resumos e missões) e, por tema, abas, tabelas e exemplos | three.js, `hooks`, `scenes`, `app` |
 | `components/<tema>` | Controles e painéis de cada lição. `lesson` tem as peças comuns | three.js e `app` |
@@ -61,8 +61,9 @@ Os temas têm o mesmo nome em todas as pastas:
 | Destino | `/licoes/destino` | `arrival` |
 | Rede e Destino, no ping | `/ping/rede` e `/ping/destino` | `ping` |
 | Enlace e Rede, no Wi-Fi | `/wifi/enlace` e `/wifi/rede` | `wifi` |
+| Aplicação, no e-mail | `/email/aplicacao` | `email` |
 
-`content/journeys.ts` lista as jornadas. Cada uma tem suas paradas e um endereço: `/`, `/ping` ou `/wifi`. As camadas em
+`content/journeys.ts` lista as jornadas. Cada uma tem suas paradas e um endereço: `/`, `/ping`, `/wifi` ou `/email`. As camadas em
 que nada muda reaproveitam o simulador da jornada padrão, em `/<jornada>/<camada>`.
 
 ## Cores
@@ -77,10 +78,12 @@ que nada muda reaproveitam o simulador da jornada padrão, em `/<jornada>/<camad
 1. A parada atual é um estado: a seção que cruza o meio da tela, medida por `useActiveStop`. Clicar no menu só
    rola a página, então clique, roda do mouse e teclado chegam ao mesmo resultado. O endereço acompanha.
 2. Se a rolagem termina entre duas seções, `useSettledScroll` completa o caminho na direção em que o leitor ia.
-3. `shots.ts` diz, para cada parada, onde a câmera olha, o trajeto do pacote, os dispositivos em destaque e o
+3. `maps/<jornada>.ts` diz, para cada parada, onde a câmera olha, o trajeto do pacote, os dispositivos em destaque e o
    efeito em cena.
 4. `Director.tsx` leva a câmera até a tomada da parada. É a única peça que mexe nela, e reserva a área coberta
    pelo texto. O caminho vem de `flight.ts`: a câmera se afasta, mostra o mapa e se aproxima do novo lugar.
+   Para outra jornada, ela também gira e viaja até o mapa ao lado. A cena fica no layout de `app/(jornadas)`, por isso
+   sobrevive à troca de página. O motivo está na [decisão 0019](adr/0019-um-mundo-com-quatro-mapas.md).
 5. `Packet.tsx` recomeça a viagem do pacote a cada parada e a repete. `timeline.ts` calcula onde ele está a partir
    do tempo, sem depender da rolagem. Na tela inicial, ele vai do computador ao servidor.
 

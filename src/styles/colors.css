@@ -96,4 +96,31 @@
   --color-scene-light: #ffffff;
   /* Light bounced by the ground, bluish so that shadows match the background. */
   --color-scene-ground-light: #5b7488;
+
+  /* ---- Maps of the other journeys: one family of hues each, so that the reader knows where they are ---- */
+
+  /* Background of the ping map: deep sea green, for a map drawn as a sonar. */
+  --color-map-ping-ground: #0b2724;
+  /* Islands of the ping map, one step above its background. */
+  --color-map-ping-plate: #1c5148;
+  /* Cables between the islands. As quiet as the usual ones, tinted to belong to the sea. */
+  --color-map-ping-cable: #7fae9f;
+  /* Routers and switch of the ping map: phosphor green, like the screen of a sonar. */
+  --color-map-ping-device: #4f9a5c;
+  /* Background of the Wi-Fi map: violet night around the house. */
+  --color-map-wifi-ground: #221938;
+  /* Floors of the house and of the street. */
+  --color-map-wifi-plate: #42336b;
+  /* Walls, and the only cables of the Wi-Fi map, which leave the house. */
+  --color-map-wifi-cable: #8b7fb5;
+  /* Home and provider routers of the Wi-Fi map: pink, to stand out as the source of the waves. */
+  --color-map-wifi-device: #c0609a;
+  /* Background of the e-mail map: dark leather, like a mail bag. */
+  --color-map-email-ground: #321e19;
+  /* Yards around the post offices. */
+  --color-map-email-plate: #613c2d;
+  /* Roads between the post offices. */
+  --color-map-email-cable: #b89a80;
+  /* Post offices and routers of the e-mail map: olive, the opposite of the brown around them. */
+  --color-map-email-device: #8c9a57;
 }

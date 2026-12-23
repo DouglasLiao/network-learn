@@ -34,6 +34,18 @@ export const COLOR_TOKENS = [
   "scene-led",
   "scene-light",
   "scene-ground-light",
+  "map-ping-ground",
+  "map-ping-plate",
+  "map-ping-cable",
+  "map-ping-device",
+  "map-wifi-ground",
+  "map-wifi-plate",
+  "map-wifi-cable",
+  "map-wifi-device",
+  "map-email-ground",
+  "map-email-plate",
+  "map-email-cable",
+  "map-email-device",
 ] as const
 
 export type ColorToken = (typeof COLOR_TOKENS)[number]

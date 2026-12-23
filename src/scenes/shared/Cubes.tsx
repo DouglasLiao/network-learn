@@ -13,11 +13,11 @@ const dummy = new Object3D()
 
 export type PlaceCube = (position: Vec3, size: number, color: Color) => void
 
-/** Moving cubes drawn in a single call. On every frame, `draw` places the ones that exist. */
-export default function Cubes({ draw }: { draw: (place: PlaceCube) => void }) {
+/** Moving cubes drawn in a single call. On every frame, `draw` places the ones that exist, given the clock in seconds. */
+export default function Cubes({ draw }: { draw: (place: PlaceCube, seconds: number) => void }) {
   const meshRef = useRef<InstancedMesh>(null)
 
-  useFrame(() => {
+  useFrame(({ clock }) => {
     const mesh = meshRef.current
     if (!mesh) return
     let count = 0
@@ -29,7 +29,7 @@ export default function Cubes({ draw }: { draw: (place: PlaceCube) => void }) {
       mesh.setMatrixAt(count, dummy.matrix)
       mesh.setColorAt(count, color)
       count++
-    })
+    }, clock.elapsedTime)
     mesh.count = count
     mesh.instanceMatrix.needsUpdate = true
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true

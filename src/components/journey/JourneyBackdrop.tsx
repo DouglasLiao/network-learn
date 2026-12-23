@@ -1,0 +1,25 @@
+"use client"
+
+import { useState, type ReactNode } from "react"
+import dynamic from "next/dynamic"
+
+import type { Stop } from "@/content/lessons"
+import { ShowStopContext } from "@/hooks/useShownStop"
+
+import SceneBoundary from "./SceneBoundary"
+
+const NetworkScene = dynamic(() => import("@/scenes/journey/NetworkScene"), { ssr: false })
+
+/** Fixed 3D scene behind the pages of the journeys. The page in front says which stop to show. */
+export default function JourneyBackdrop({ children }: { children: ReactNode }) {
+  const [stop, setStop] = useState<Stop | null>(null)
+
+  return (
+    <ShowStopContext value={setStop}>
+      <div className="fixed inset-0 z-0" aria-hidden="true">
+        <SceneBoundary>{stop && <NetworkScene stop={stop} />}</SceneBoundary>
+      </div>
+      {children}
+    </ShowStopContext>
+  )
+}

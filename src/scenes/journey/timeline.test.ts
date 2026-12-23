@@ -5,7 +5,8 @@ import { TRIP } from "@/constants/scene"
 import { JOURNEYS } from "@/content/journeys"
 import type { StopId } from "@/content/lessons"
 
-import { packetAt, shotAt } from "./timeline"
+import { packetAt } from "./timeline"
+import { MAPS, shotAt } from "./world"
 
 const STOP_IDS = JOURNEYS.flatMap(({ stops }) => stops.map(({ id }) => id))
 
@@ -37,7 +38,8 @@ describe("viagem do pacote", () => {
   it("no ping, vai ao servidor e volta ao computador", () => {
     const { path } = shotAt("ping-inicio")
     expect(path.at(-1)).toEqual(path[0])
-    expect(path).toContainEqual(shotAt("inicio").path.at(-1))
+    const { nodes } = MAPS.ping
+    expect(path.some(([x, , z]) => x === nodes.server.position[0] && z === nodes.server.position[2])).toBe(true)
   })
 
   it("anda sem saltos enquanto está visível", () => {

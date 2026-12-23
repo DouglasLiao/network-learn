@@ -32,6 +32,12 @@ export type StopId =
   | "wifi-seguranca"
   | "wifi-rede"
   | "wifi-destino"
+  | "email-inicio"
+  | "email-aplicacao"
+  | "email-transporte"
+  | "email-rede"
+  | "email-seguranca"
+  | "email-destino"
 
 /** Layers that depend on having an address and a connection already. */
 type UpperSlug = "aplicacao" | "transporte"
@@ -52,7 +58,10 @@ export type Stop = {
   color: ColorToken
   /** Full lesson page, for the lessons that already have one. */
   explore?: {
-    href: `/licoes/${LessonSlug}` | `/${"ping" | "wifi"}/${Exclude<LessonSlug, UpperSlug>}`
+    href:
+      | `/licoes/${LessonSlug}`
+      | `/${"ping" | "wifi"}/${Exclude<LessonSlug, UpperSlug>}`
+      | `/email/${Exclude<LessonSlug, "enlace" | "fisica">}`
     /** What to do there, in one line beside the title. */
     tagline: string
     missions: readonly Mission[]

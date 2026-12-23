@@ -10,10 +10,10 @@ const lessons = stops.filter(({ explore }) => explore)
 test("o seletor troca de jornada, e cada uma rola pelas próprias paradas", async ({ page }) => {
   await page.goto("/")
   const journeys = page.getByRole("navigation", { name: "Jornadas" })
-  await journeys.getByRole("link", { name: "Um ping" }).click()
+  await journeys.getByRole("link", { name: "Ping" }).click()
   await expect(page).toHaveURL("/ping")
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tem alguém aí?")
-  await expect(journeys.getByRole("link", { name: "Um ping" })).toHaveAttribute("aria-current", "page")
+  await expect(journeys.getByRole("link", { name: "Ping" })).toHaveAttribute("aria-current", "page")
 
   const menu = page.getByRole("navigation", { name: "Lições" }).getByRole("link")
   await expect(menu).toHaveText(stops.map(({ name }) => name))
@@ -30,7 +30,7 @@ test("o seletor troca de jornada, e cada uma rola pelas próprias paradas", asyn
   await expect(page.getByRole("dialog", { name: "Como funciona" })).toBeVisible()
   await page.keyboard.press("Escape")
 
-  await journeys.getByRole("link", { name: "Uma página" }).click()
+  await journeys.getByRole("link", { name: "Página" }).click()
   await expect(page).toHaveURL("/")
   await expect(menu).toHaveCount(8)
   await menu.nth(3).click()

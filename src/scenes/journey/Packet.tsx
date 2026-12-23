@@ -8,15 +8,39 @@ import { MathUtils, type Group } from "three"
 import { HEADER_SHELL_SIZE, HIDDEN_SCALE } from "@/constants/scene"
 import { HEADERS, type HeaderId, type Stop } from "@/content/lessons"
 import { readColor } from "@/lib/colors"
+import Envelope from "@/scenes/shared/Envelope"
+import { FACING_CAMERA } from "@/scenes/shared/isometric"
 import { PALETTE } from "@/scenes/shared/palette"
 
-import { packetAt, shotAt } from "./timeline"
+import type { Core } from "./maps/types"
+import { packetAt } from "./timeline"
+import { shotAt } from "./world"
+
+/** Heart of the packet, which tells the journeys apart. */
+function PacketCore({ kind }: { kind: Core }) {
+  if (kind === "envelope") {
+    return (
+      <group rotation={FACING_CAMERA}>
+        <Envelope color={PALETTE.packet} />
+      </group>
+    )
+  }
+  return (
+    <mesh castShadow>
+      {kind === "cube" && <boxGeometry args={[0.5, 0.5, 0.5]} />}
+      {kind === "ball" && <icosahedronGeometry args={[0.34, 1]} />}
+      {kind === "crystal" && <octahedronGeometry args={[0.38]} />}
+      <meshBasicMaterial color={PALETTE.packet} />
+      <Edges color={PALETTE.dark} lineWidth={1.5} />
+    </mesh>
+  )
+}
 
 /**
  * Application data at the core, with one translucent shell per protocol header. The trip starts over at every stop,
  * so it looks the same no matter how the reader got there.
  */
-export default function Packet({ stop: { id: stop, headers } }: { stop: Stop }) {
+export default function Packet({ stop: { id: stop, headers }, core }: { stop: Stop, core: Core }) {
   const packetRef = useRef<Group>(null)
   const tripRef = useRef({ stop, seconds: 0 })
   const shellRefs = useRef<Partial<Record<HeaderId, Group | null>>>({})
@@ -33,8 +57,9 @@ export default function Packet({ stop: { id: stop, headers } }: { stop: Stop }) 
     packet.position.y += Math.sin(clock.elapsedTime * 2) * 0.06
 
     // On the wire the packet is no longer an object: the signal effect takes over.
-    const { effect, packetSize = 1 } = shotAt(stop)
-    packet.scale.setScalar(effect === "signal" ? HIDDEN_SCALE : Math.max(HIDDEN_SCALE, size * packetSize))
+    const { effects, packetSize = 1 } = shotAt(stop)
+    const onTheWire = effects?.some(({ kind }) => kind === "signal")
+    packet.scale.setScalar(onTheWire ? HIDDEN_SCALE : Math.max(HIDDEN_SCALE, size * packetSize))
 
     const settle = (from: number, to: number) => MathUtils.damp(from, to, 7, delta)
     for (const { id } of HEADERS) {
@@ -45,11 +70,7 @@ export default function Packet({ stop: { id: stop, headers } }: { stop: Stop }) 
 
   return (
     <group ref={packetRef}>
-      <mesh castShadow>
-        <boxGeometry args={[0.5, 0.5, 0.5]} />
-        <meshBasicMaterial color={PALETTE.packet} />
-        <Edges color={PALETTE.dark} lineWidth={1.5} />
-      </mesh>
+      <PacketCore kind={core} />
       {HEADERS.map(({ id, color }) => (
         <group
           key={id}

@@ -40,8 +40,31 @@ export const JOURNEY_LAYOUT = {
  * whole map (0 to 1), and then closes in. The eases say how fast it reacts: higher is faster.
  */
 export const FLIGHT = { hold: 0.55, lift: 0.75, liftEase: 4.5, ease: 3.5 }
+/** World units between the maps of two journeys, wide enough for a resting screen to show only one. */
+export const MAP_SPACING = 90
+/**
+ * Camera between two journeys: seconds of the trip, and how far it turns, in radians, and backs away on the way, as a
+ * share of the view. `swingEase` says how fast the turn reacts.
+ */
+export const JOURNEY_TRIP = { minTime: 1.9, timePerMap: 0.5, swing: 0.75, swingEase: 9, backAway: 0.45 }
+/** Path between two maps. It starts and ends at a share of the spacing. */
+export const STONES = { count: 7, start: 0.36, end: 0.64, size: 1.8 }
+
 /** Trip of the packet in the journey: world units per second, and the rest in seconds. */
 export const TRIP = { speed: 6, minTime: 1.8, rest: 1.5, fade: 0.3 }
+
+/** Unwanted packets, each on a lane this far from the middle of the way. */
+export const BLOCKED = { lanes: [1.5, -1.5, 1.8], size: 0.42 }
+/** Bits drawn over a cable, and the height of each level. They spell "GET", the first bytes of the request. */
+export const SIGNAL_BARS = { bits: "010001110100010101010100", high: 1.1, low: 0.18 }
+/** How many packets travel along the arc of a connection, in each direction. */
+export const STREAM = { segments: 5, acks: 3 }
+/** World units per second of the cubes in a row. */
+export const PULSE_SPEED = 4.5
+/** A message to everyone, in seconds: from one to the next, and on the way. */
+export const BROADCAST = { period: 3.2, travel: 1.7, size: 0.55 }
+/** Letters in line and in a pile. Each turn lasts some seconds, and a share of it is spent moving. */
+export const MAIL = { waiting: 6, piled: 6, turn: 1.1, step: 0.4, size: 1.5, fallHeight: 2.6 }
 
 /** Side of the translucent shell drawn around the packet for each header. */
 export const HEADER_SHELL_SIZE: Record<HeaderId, number> = { tcp: 0.74, ip: 0.98, eth: 1.22 }

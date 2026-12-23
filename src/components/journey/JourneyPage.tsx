@@ -6,7 +6,7 @@ import { cssColor } from "@/lib/colors"
 
 import Guide, { GuideButton } from "./Guide"
 import HeaderStrip from "./HeaderStrip"
-import JourneyStage from "./JourneyStage"
+import JourneyMenu from "./JourneyMenu"
 import JourneySwitch from "./JourneySwitch"
 
 /** One packet followed from end to end: a section per stop, over the map. */
@@ -15,7 +15,7 @@ export default function JourneyPage({ id: journeyId }: { id: JourneyId }) {
 
   return (
     <>
-      <JourneyStage id={journeyId} />
+      <JourneyMenu id={journeyId} />
 
       {/* Clicks and drags outside the panels belong to the scene behind. */}
       <main className="pointer-events-none relative z-10">

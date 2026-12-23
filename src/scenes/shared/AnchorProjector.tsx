@@ -2,7 +2,7 @@
 
 import type { RefObject } from "react"
 import { useFrame } from "@react-three/fiber"
-import { Vector3, type Camera } from "three"
+import { Vector3, type Camera, type Object3D } from "three"
 
 import type { Vec3 } from "./types"
 
@@ -25,15 +25,21 @@ export function placeOver(element: HTMLElement, position: Vec3, camera: Camera, 
 export default function AnchorProjector({
   anchors,
   elementsRef,
+  parentRef,
 }: {
   anchors: Readonly<Record<string, Vec3>>
   elementsRef: RefObject<AnchoredElements>
+  /** Group that the positions belong to, when it moves. */
+  parentRef?: RefObject<Object3D | null>
 }) {
   useFrame(({ camera, size }) => {
     camera.updateMatrixWorld()
     for (const id in anchors) {
       const element = elementsRef.current[id]
-      if (element) placeOver(element, anchors[id], camera, size)
+      if (!element) continue
+      const [x, y, z] = anchors[id]
+      const offset = parentRef?.current?.position
+      placeOver(element, offset ? [x + offset.x, y + offset.y, z + offset.z] : anchors[id], camera, size)
     }
   })
   return null

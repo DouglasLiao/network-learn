@@ -2,9 +2,9 @@
 
 O site tem duas partes:
 
-- **Jornadas** (`/`, `/ping` e `/wifi`): páginas com rolagem. A cena 3D fica ao fundo e muda a cada parada, da introdução
-  à última lição. O primeiro cartão permite trocar de jornada.
-- **Simuladores** (`/licoes/...`, `/ping/...` e `/wifi/...`): uma tela por lição, aberta pelo botão "Explorar no simulador" ou pelo
+- **Jornadas** (`/`, `/ping`, `/wifi` e `/email`): páginas com rolagem. A cena 3D fica ao fundo e muda a cada parada, da
+  introdução à última lição. O primeiro cartão permite trocar de jornada, e a câmera viaja até o mapa dela.
+- **Simuladores** (`/licoes/...`, `/ping/...`, `/wifi/...` e `/email/...`): uma tela por lição, aberta pelo botão "Explorar no simulador" ou pelo
   botão da próxima lição.
 
 Todo simulador tem a mesma estrutura: a cena 3D com câmera livre, os controles, o estado da simulação,
@@ -136,8 +136,8 @@ compara os bytes das duas mensagens, com checksums calculados.
 
 ## Jornada do Wi-Fi
 
-Fica em `/wifi`, e segue a ordem do tempo, de baixo para cima: Física, Enlace, Segurança, Rede e Destino. O mapa perde o
-cabo do computador e mostra ondas de rádio, e a faixa da mensagem troca Ethernet por 802.11 e TCP por UDP. Enlace e Rede
+Fica em `/wifi`, e segue a ordem do tempo, de baixo para cima: Física, Enlace, Segurança, Rede e Destino. O mapa é uma
+casa vista por dentro, com ondas de rádio e Eva do lado de fora. A faixa da mensagem troca Ethernet por 802.11 e TCP por UDP. Enlace e Rede
 têm simuladores próprios. No Destino, vale a linha do tempo que começa no DHCP.
 
 ### Enlace, no Wi-Fi
@@ -163,3 +163,19 @@ o tempo passar. Uma tabela mostra os empréstimos, e outra, os IPs de cada mensa
 - **Simplificações:** o prazo é de uma hora, há um só servidor, e um aparelho sem endereço só tenta de novo quando o
   leitor pede.
 - **Motor:** [`src/engines/wifi/dhcp.ts`](../src/engines/wifi/dhcp.ts)
+
+## Jornada do e-mail
+
+Fica em `/email`. O mapa mostra duas agências de correio, uma para cada servidor, com cartas que esperam na fila. Só a
+Aplicação tem simulador próprio. Transporte, Rede, Segurança e Destino usam os da jornada padrão.
+
+### Aplicação, no e-mail
+
+Ana manda mensagens para a Bia, e o servidor da Bia pode ser desligado. Uma transcrição mostra a conversa em SMTP, linha
+por linha, e uma tabela mostra a fila, com as tentativas e o tempo até a próxima.
+
+- **Missões:** entregar uma mensagem; fazer uma esperar na fila e chegar depois; receber uma de volta.
+- **Duas formas de voltar:** na hora, se a caixa não existe (550), ou depois de cinco dias sem resposta.
+- **Simplificações:** o servidor está no ar ou não, sem recusas passageiras. Não há STARTTLS nem conferência de spam. Os
+  intervalos começam em 30 minutos e dobram até 4 horas.
+- **Motor:** [`src/engines/email/mail.ts`](../src/engines/email/mail.ts)

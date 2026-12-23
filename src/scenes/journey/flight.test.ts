@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import type { StopId } from "@/content/lessons"
 
 import { Flight } from "./flight"
-import { shotAt } from "./timeline"
+import { placeOf, shotAt } from "./world"
 
 const ENLACE = "enlace"
 const FISICA = "fisica"
@@ -29,6 +29,33 @@ describe("câmera da jornada", () => {
   it("fica parada enquanto a parada não muda", () => {
     const { width } = shotAt(ENLACE).view
     expect(fly(new Flight(ENLACE), ENLACE, 1).every((value) => Math.abs(value - width) < 1e-9)).toBe(true)
+  })
+
+  it("viaja para a direita até o mapa seguinte, girando no caminho", () => {
+    const flight = new Flight("inicio")
+    const places: number[] = []
+    let turned = 0
+    for (let i = 0; i < 360; i++) {
+      flight.advance("ping-inicio", 1 / 60)
+      places.push(flight.place)
+      turned = Math.max(turned, flight.swing)
+    }
+    expect(places.every((place, i) => i === 0 || place >= places[i - 1])).toBe(true)
+    expect(places[0]).toBeLessThan(1)
+    expect(places.at(-1)).toBe(placeOf("ping"))
+    expect(turned).toBeGreaterThan(0.4)
+    expect(flight.swing).toBeCloseTo(0, 3)
+    expect(flight.width).toBeCloseTo(shotAt("ping-inicio").view.width, 1)
+  })
+
+  it("muda de jornada no meio da viagem sem sair do lugar", () => {
+    const flight = new Flight("inicio")
+    fly(flight, "email-inicio", 1)
+    const before = flight.place
+    flight.advance("ping-inicio", 1 / 60)
+    expect(Math.abs(flight.place - before)).toBeLessThan(1)
+    fly(flight, "ping-inicio", 5)
+    expect(flight.place).toBe(placeOf("ping"))
   })
 
   it("muda de rumo no meio do caminho sem saltos", () => {

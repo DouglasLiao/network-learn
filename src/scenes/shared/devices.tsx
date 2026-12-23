@@ -7,6 +7,9 @@ import Block from "./Block"
 import { PALETTE } from "./palette"
 import type { DeviceKind } from "./types"
 
+/** `color` paints the body of the devices that belong to the network, not to a person. */
+type DeviceProps = { color?: string }
+
 const range = (count: number) => Array.from({ length: count }, (_, i) => i)
 
 function Laptop() {
@@ -34,10 +37,10 @@ function Laptop() {
   )
 }
 
-function HomeRouter() {
+function HomeRouter({ color = PALETTE.homeRouter }: DeviceProps) {
   return (
     <group>
-      <Block size={[2.2, 0.5, 1.4]} position={[0, 0.25, 0]} color={PALETTE.homeRouter} />
+      <Block size={[2.2, 0.5, 1.4]} position={[0, 0.25, 0]} color={color} />
       {[-0.8, 0.8].map((x) => (
         <Block key={x} size={[0.14, 1.3, 0.14]} position={[x, 1.1, -0.55]} color={PALETTE.dark} />
       ))}
@@ -56,12 +59,12 @@ function HomeRouter() {
 }
 
 /** Follows the conventional router symbol: a disc with four arrows. */
-function CoreRouter() {
+function CoreRouter({ color = PALETTE.coreRouter }: DeviceProps) {
   return (
     <group>
       <mesh position={[0, 0.4, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[1.15, 1.15, 0.8, 48]} />
-        <meshLambertMaterial color={PALETTE.coreRouter} />
+        <meshLambertMaterial color={color} />
         <Edges color={PALETTE.outline} lineWidth={OUTLINE_WIDTH} />
       </mesh>
       {range(4).map((i) => (
@@ -77,10 +80,10 @@ function CoreRouter() {
   )
 }
 
-function Switch() {
+function Switch({ color = PALETTE.switch }: DeviceProps) {
   return (
     <group>
-      <Block size={[3.4, 0.8, 1.6]} position={[0, 0.4, 0]} color={PALETTE.switch} />
+      <Block size={[3.4, 0.8, 1.6]} position={[0, 0.4, 0]} color={color} />
       {range(16).map((i) => {
         const x = -1.35 + (i % 8) * 0.34
         const y = i < 8 ? 0.55 : 0.25
@@ -172,7 +175,43 @@ function Television() {
   )
 }
 
-export const DEVICES: Record<DeviceKind, ComponentType> = {
+/** A post office: a door for the letters that come and go, and an envelope as the sign. */
+function MailServer({ color = PALETTE.server }: DeviceProps) {
+  return (
+    <group>
+      <Block size={[2.8, 2, 2.2]} position={[0, 1, 0]} color={color} />
+      <mesh position={[0, 2.55, 0]} rotation={[0, Math.PI / 4, 0]} scale={[1.25, 1, 1]} castShadow>
+        <coneGeometry args={[1.95, 1.1, 4]} />
+        <meshLambertMaterial color={PALETTE.firewall} />
+        <Edges color={PALETTE.outline} lineWidth={OUTLINE_WIDTH} />
+      </mesh>
+      <Block size={[0.7, 1.1, 0.04]} position={[0.75, 0.55, 1.11]} color={PALETTE.dark} outlined={false} />
+      <Block size={[1.2, 0.8, 0.05]} position={[-0.5, 1.15, 1.12]} color={PALETTE.outline} outlined={false} />
+      {[-1, 1].map((side) => (
+        <Block
+          key={side}
+          size={[0.7, 0.06, 0.02]}
+          position={[-0.5 + side * 0.29, 1.32, 1.16]}
+          rotation={[0, 0, side * 0.6]}
+          color={PALETTE.dark}
+          outlined={false}
+        />
+      ))}
+      {range(3).map((i) => (
+        <Block
+          key={i}
+          size={[0.02, 0.12, 0.3]}
+          position={[1.41, 0.5 + i * 0.5, 0]}
+          color={PALETTE.led}
+          outlined={false}
+          glowing
+        />
+      ))}
+    </group>
+  )
+}
+
+export const DEVICES: Record<DeviceKind, ComponentType<DeviceProps>> = {
   laptop: Laptop,
   "home-router": HomeRouter,
   "core-router": CoreRouter,
@@ -181,4 +220,5 @@ export const DEVICES: Record<DeviceKind, ComponentType> = {
   server: Server,
   phone: Phone,
   tv: Television,
+  "mail-server": MailServer,
 }

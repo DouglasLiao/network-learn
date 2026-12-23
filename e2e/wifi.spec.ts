@@ -6,7 +6,7 @@ const lessons = journeyById("wifi").stops.filter(({ explore }) => explore)
 
 test("a jornada do Wi-Fi é escolhida no início, e suas lições seguem nela", async ({ page }) => {
   await page.goto("/")
-  await page.getByRole("navigation", { name: "Jornadas" }).getByRole("link", { name: "O Wi-Fi" }).click()
+  await page.getByRole("navigation", { name: "Jornadas" }).getByRole("link", { name: "Wi-Fi" }).click()
   await expect(page).toHaveURL("/wifi")
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Antes do primeiro clique")
 

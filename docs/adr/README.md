@@ -24,6 +24,7 @@ foram tomadas.
 | [0016](0016-parada-como-estado.md) | Jornada: a parada é um estado, escolhido por clique ou rolagem |
 | [0017](0017-jornada-sempre-animada.md) | Jornada sempre animada |
 | [0018](0018-uma-pagina-por-jornada.md) | Uma página por jornada |
+| [0019](0019-um-mundo-com-quatro-mapas.md) | Um mundo só, com um mapa por jornada |
 
 ## Registrar uma nova
 
