@@ -44,3 +44,7 @@ aparecem. Os outros comandos estão em [Desenvolvimento](docs/desenvolvimento.md
 
 O conteúdo se apoia em Kurose e Ross (6ª ed.) e Forouzan (4ª ed.), com textos e desenhos próprios. Os
 livros são protegidos por direitos autorais e não acompanham o repositório.
+
+## Licença
+
+[MIT](LICENSE), para o código e os textos deste repositório. Ela não se estende aos livros citados.
