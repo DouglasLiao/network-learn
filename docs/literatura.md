@@ -28,6 +28,7 @@ A última coluna traz a indicação de leitura mostrada na própria lição, que
 | 6. Segurança | 8.2 Criptografia. 8.3 Integridade e assinaturas. 8.6 SSL. 8.9.1 Firewalls | 30.2 e 30.3 Chaves simétrica e assimétrica. 31.1 Serviços de segurança. 32.2 SSL/TLS. 32.4 Firewalls | Kurose 8. Forouzan 30 a 32 |
 | 7. Destino | 1.5 Camadas e encapsulamento. 3.3.2 Soma de verificação. 5.7 Um dia na vida de uma solicitação de página Web | 2.4 Conjunto TCP/IP. 10.5 Checksum | Kurose 1.5, 3.3 e 5.7. Forouzan 2 e 10 |
 | Ping: Rede e Destino | 1.4 Atrasos. 4.4.3 ICMP, ping e traceroute | 21.2 ICMP | Kurose 1.4 e 4.4.3. Forouzan 21.2 |
+| Wi-Fi: Enlace e Rede | 4.4.2 DHCP. 6.3 Wi-Fi: associação, quadro e CSMA/CA. 8.8 Proteção de redes sem fio | 14.1 IEEE 802.11. 21.1 DHCP | Kurose 4.4.2, 6.3 e 8.8. Forouzan 14.1 e 21.1 |
 
 ## O que ficou de fora
 
@@ -40,7 +41,7 @@ Estes assuntos dos livros não têm conteúdo próprio, ou são só citados de p
 | Rede | 4.2 Circuitos virtuais, 4.3 Interior de um roteador, 4.4.2 Sub-redes, 4.7 Multicast | 19 (cálculo de endereços), 20.3 e 20.4 (IPv6 e transição), 21.3 e 21.4 (IGMP e ICMPv6) |
 | Enlace | 5.4.4 VLANs, 5.5 MPLS, 5.6 Datacenter, 6.4 a 6.8 (celular e mobilidade) | 11 (controle do enlace), 14.2 Bluetooth, 15.3 VLANs, 16 a 18 (celular, satélite, SONET, Frame Relay e ATM) |
 | Física | Não trata além de 1.2.2 | 5.2 (modulação de sinais analógicos), 6 (multiplexação), 8 (comutação) e 9 (redes telefônicas e a cabo) |
-| Segurança | 8.5 E-mail seguro, 8.7 IPsec e VPN, 8.8 Redes sem fio, 8.9.2 Detecção de invasão | 32.1 IPSec e 32.3 PGP |
+| Segurança | 8.5 E-mail seguro, 8.7 IPsec e VPN, 8.9.2 Detecção de invasão | 32.1 IPSec e 32.3 PGP |
 
 ## O que os livros ainda não traziam
 
@@ -56,4 +57,5 @@ quando há uma:
 
 As lições também indicam as RFCs 768 (UDP), 791 (IPv4), 792 (ICMP), 826 (ARP), 894 (IP sobre Ethernet), 1034 (DNS),
 1071 (checksum), 1122 (requisitos de um computador na Internet), 1918 (faixas privadas), 2131 (DHCP), 2328 (OSPF),
-4443 (ICMPv6), 5681 (congestionamento), 6928 (janela inicial) e 8200 (IPv6).
+3927 (endereços 169.254), 4443 (ICMPv6), 5681 (congestionamento), 6928 (janela inicial),
+8018 (PBKDF2) e 8200 (IPv6).

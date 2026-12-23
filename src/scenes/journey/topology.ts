@@ -47,3 +47,6 @@ export const PLATES: readonly { id: string, center: Vec3, size: readonly [number
 export const LABEL_ANCHORS: Record<string, Vec3> = Object.fromEntries(
   NODE_IDS.map((id) => [id, atHeight(NODES[id].position, NODES[id].labelHeight)]),
 )
+
+/** Height from which the home router radiates. */
+export const HOME_ANTENNAS = 1.6

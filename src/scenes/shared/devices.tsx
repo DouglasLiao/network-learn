@@ -149,6 +149,29 @@ function Server() {
   )
 }
 
+/** Leaning on its back, with a bar of light like the one of the laptop. */
+function Phone() {
+  return (
+    <group rotation={[-0.3, 0, 0]}>
+      <Block size={[1.2, 2.3, 0.16]} position={[0, 1.2, 0]} color={PALETTE.laptop} />
+      <Block size={[1, 1.9, 0.02]} position={[0, 1.25, 0.09]} color={PALETTE.dark} outlined={false} />
+      <Block size={[0.8, 0.18, 0.02]} position={[0, 1.95, 0.11]} color={PALETTE.screen} outlined={false} glowing />
+    </group>
+  )
+}
+
+function Television() {
+  return (
+    <group>
+      <Block size={[1.4, 0.12, 0.8]} position={[0, 0.06, 0]} color={PALETTE.dark} />
+      <Block size={[0.2, 0.5, 0.2]} position={[0, 0.35, 0]} color={PALETTE.dark} outlined={false} />
+      <Block size={[3.4, 2, 0.16]} position={[0, 1.6, 0]} color={PALETTE.laptop} />
+      <Block size={[3.15, 1.75, 0.02]} position={[0, 1.6, 0.09]} color={PALETTE.dark} outlined={false} />
+      <Block size={[1.6, 0.18, 0.02]} position={[-0.6, 2.2, 0.11]} color={PALETTE.screen} outlined={false} glowing />
+    </group>
+  )
+}
+
 export const DEVICES: Record<DeviceKind, ComponentType> = {
   laptop: Laptop,
   "home-router": HomeRouter,
@@ -156,4 +179,6 @@ export const DEVICES: Record<DeviceKind, ComponentType> = {
   switch: Switch,
   firewall: Firewall,
   server: Server,
+  phone: Phone,
+  tv: Television,
 }

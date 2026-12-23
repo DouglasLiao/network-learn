@@ -45,3 +45,6 @@ export const TRIP = { speed: 6, minTime: 1.8, rest: 1.5, fade: 0.3 }
 
 /** Side of the translucent shell drawn around the packet for each header. */
 export const HEADER_SHELL_SIZE: Record<HeaderId, number> = { tcp: 0.74, ip: 0.98, eth: 1.22 }
+
+/** Rings that leave an antenna: how many at once, how far they reach and how long each one lasts, in seconds. */
+export const RADIO_WAVES = { count: 3, reach: 5, period: 2.4, thickness: 0.05 }

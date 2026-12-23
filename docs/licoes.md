@@ -2,9 +2,9 @@
 
 O site tem duas partes:
 
-- **Jornadas** (`/` e `/ping`): páginas com rolagem. A cena 3D fica ao fundo e muda a cada parada, da introdução
+- **Jornadas** (`/`, `/ping` e `/wifi`): páginas com rolagem. A cena 3D fica ao fundo e muda a cada parada, da introdução
   à última lição. O primeiro cartão permite trocar de jornada.
-- **Simuladores** (`/licoes/...` e `/ping/...`): uma tela por lição, aberta pelo botão "Explorar no simulador" ou pelo
+- **Simuladores** (`/licoes/...`, `/ping/...` e `/wifi/...`): uma tela por lição, aberta pelo botão "Explorar no simulador" ou pelo
   botão da próxima lição.
 
 Todo simulador tem a mesma estrutura: a cena 3D com câmera livre, os controles, o estado da simulação,
@@ -133,3 +133,33 @@ compara os bytes das duas mensagens, com checksums calculados.
 - **Simplificações:** o pedido leva 16 bytes de dados. Uma resposta com tipo 8 provocaria outra resposta, que não é
   mostrada.
 - **Motor:** [`src/engines/ping/echo.ts`](../src/engines/ping/echo.ts)
+
+## Jornada do Wi-Fi
+
+Fica em `/wifi`, e segue a ordem do tempo, de baixo para cima: Física, Enlace, Segurança, Rede e Destino. O mapa perde o
+cabo do computador e mostra ondas de rádio, e a faixa da mensagem troca Ethernet por 802.11 e TCP por UDP. Enlace e Rede
+têm simuladores próprios. No Destino, vale a linha do tempo que começa no DHCP.
+
+### Enlace, no Wi-Fi
+
+O notebook entra numa rede WPA2 em dez mensagens: procura, associação e aperto de mão de quatro vias. Eva ouve tudo. Um
+painel separa o que passou pelo ar do que nunca saiu do notebook. Depois, dá para testar uma lista de senhas comuns contra
+o que Eva gravou.
+
+- **Missões:** entrar na rede com a senha certa; ver quando a senha errada aparece; escolher uma senha que Eva não
+  descubra.
+- **As chaves são de verdade:** PBKDF2, HMAC-SHA1 e a derivação do WPA2, conferidas contra os vetores publicados. O
+  motor não usa o `crypto.subtle` do navegador, que só existe em HTTPS.
+- **Simplificações:** a assinatura cobre um texto curto, não a mensagem inteira. A rede, as senhas e a lista são fixas.
+- **Motor:** [`src/engines/wifi/join.ts`](../src/engines/wifi/join.ts)
+
+### Rede, no Wi-Fi
+
+Quatro aparelhos pedem endereço a um roteador que tem de dois a quatro para emprestar. Dá para ligar, desligar e deixar
+o tempo passar. Uma tabela mostra os empréstimos, e outra, os IPs de cada mensagem.
+
+- **Missões:** conseguir um endereço; voltar à rede em duas mensagens; esgotar os endereços e resolver.
+- **Desligar não avisa:** o empréstimo continua até vencer, como na prática.
+- **Simplificações:** o prazo é de uma hora, há um só servidor, e um aparelho sem endereço só tenta de novo quando o
+  leitor pede.
+- **Motor:** [`src/engines/wifi/dhcp.ts`](../src/engines/wifi/dhcp.ts)

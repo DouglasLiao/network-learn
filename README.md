@@ -16,8 +16,8 @@ e consertar.
 | 6 | Segurança | Escrever as regras de um firewall, quebrar uma cifra e usar chave pública |
 | 7 | Destino | Conferir os bytes de cada pacote e montar a linha do tempo do clique à página |
 
-Uma segunda jornada, em `/ping`, acompanha um ping: mostra as camadas que ele pula, traça a rota e deixa montar a
-resposta campo por campo.
+Há outras duas jornadas. Em `/ping`, um ping mostra as camadas que ele pula, traça a rota e deixa montar a resposta campo
+por campo. Em `/wifi`, um computador entra numa rede sem fio, da senha ao endereço.
 
 Feito com Next.js, React Three Fiber e Tailwind CSS. Não há servidor de dados nem cadastro: o
 progresso fica no navegador de quem usa.

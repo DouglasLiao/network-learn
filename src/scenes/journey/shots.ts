@@ -21,6 +21,8 @@ type Shot = {
   hop?: number
   focus: readonly NodeId[]
   effect?: "tcp-stream" | "signal" | "blocked-traffic"
+  /** The computer talks to its router by radio, so no cable links them. */
+  wireless?: boolean
 }
 
 const above = (id: NodeId, height: number) => atHeight(NODES[id].position, height)
@@ -99,6 +101,16 @@ const PAGE_SHOTS = {
   },
 } satisfies Partial<Record<StopId, Shot>>
 
+/** Question and answer over the air, between the computer and its router. */
+const AT_THE_HOUSE: Shot = {
+  target: [-9.5, 1.2, 9],
+  view: { width: 12, height: 9 },
+  path: [AT_HOST, AT_HOME, AT_HOST],
+  hop: 0.5,
+  focus: ["host", "home"],
+  wireless: true,
+}
+
 export const SHOTS: Record<StopId, Shot> = {
   ...PAGE_SHOTS,
   // A ping goes and comes back, and its packet is ready without leaving the operating system.
@@ -112,4 +124,10 @@ export const SHOTS: Record<StopId, Shot> = {
     ...PAGE_SHOTS.destino,
     path: [...INTO_THE_SERVER, ...INTO_THE_SERVER.slice(0, -1).reverse()],
   },
+  "wifi-inicio": { ...AT_THE_HOUSE, view: { width: 15, height: 11 } },
+  "wifi-fisica": { ...AT_THE_HOUSE, path: [AT_HOST] },
+  "wifi-enlace": AT_THE_HOUSE,
+  "wifi-seguranca": AT_THE_HOUSE,
+  "wifi-rede": AT_THE_HOUSE,
+  "wifi-destino": { ...PAGE_SHOTS.inicio, wireless: true },
 }

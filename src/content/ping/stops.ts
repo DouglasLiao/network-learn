@@ -1,10 +1,4 @@
-import { LESSONS, type Stop, type StopId } from "@/content/lessons"
-
-/** The simulator of the default journey, for the layers where a ping changes nothing. */
-function sharedLesson(id: StopId, href: NonNullable<Stop["explore"]>["href"]) {
-  const explore = LESSONS.find((lesson) => lesson.id === id)?.explore
-  return explore && { ...explore, href }
-}
+import { sharedLesson, type Stop } from "@/content/lessons"
 
 export const PING_STOPS: readonly Stop[] = [
   {

@@ -5,17 +5,19 @@ type HeaderStripProps = {
   headers: readonly HeaderId[]
   /** Headers that this journey never uses. */
   skipped: readonly HeaderId[]
+  names?: Partial<Record<HeaderId, string>>
   /** What the headers carry. */
   payload: string
 }
 
 /** The message as it is at this stop: headers present are filled, the others are empty slots. */
-export default function HeaderStrip({ headers, skipped, payload }: HeaderStripProps) {
+export default function HeaderStrip({ headers, skipped, names, payload }: HeaderStripProps) {
   return (
     <figure className="mt-6">
       <figcaption className="mb-2 text-sm text-ink-muted">A mensagem neste ponto</figcaption>
       <ul className="flex gap-1 font-mono text-xs">
-        {HEADERS.map(({ id, label, color }) => {
+        {HEADERS.map(({ id, label: usual, color }) => {
+          const label = names?.[id] ?? usual
           const present = headers.includes(id)
           return (
             <li

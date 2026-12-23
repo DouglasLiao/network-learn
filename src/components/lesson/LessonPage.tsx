@@ -18,10 +18,13 @@ export default function LessonPage({ id, children }: LessonPageProps) {
   const index = journey.stops.findIndex((stop) => stop.id === id)
   const { name, color, explore } = journey.stops[index]
   const next = journey.stops[index + 1]
-  /** Same layer in another journey, where it has a simulator of its own. */
+  /** Same layer in the other journeys, once for each simulator. */
+  const seen = new Set([explore?.missions])
   const elsewhere = JOURNEYS.filter((other) => other !== journey).flatMap(({ id: journeyId, short, stops }) => {
     const twin = stops.find((stop) => stop.name === name)?.explore
-    return twin && twin.missions !== explore?.missions ? [{ journeyId, short, href: twin.href }] : []
+    if (!twin || seen.has(twin.missions)) return []
+    seen.add(twin.missions)
+    return [{ journeyId, short, href: twin.href }]
   })
 
   return (

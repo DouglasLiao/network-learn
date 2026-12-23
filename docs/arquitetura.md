@@ -60,9 +60,10 @@ Os temas têm o mesmo nome em todas as pastas:
 | Segurança | `/licoes/seguranca` | `security` |
 | Destino | `/licoes/destino` | `arrival` |
 | Rede e Destino, no ping | `/ping/rede` e `/ping/destino` | `ping` |
+| Enlace e Rede, no Wi-Fi | `/wifi/enlace` e `/wifi/rede` | `wifi` |
 
-`content/journeys.ts` lista as jornadas. Cada uma tem suas paradas e um endereço, `/` ou `/ping`. As camadas em que o ping
-não muda nada reaproveitam o simulador da jornada padrão, em `/ping/<camada>`.
+`content/journeys.ts` lista as jornadas. Cada uma tem suas paradas e um endereço: `/`, `/ping` ou `/wifi`. As camadas em
+que nada muda reaproveitam o simulador da jornada padrão, em `/<jornada>/<camada>`.
 
 ## Cores
 

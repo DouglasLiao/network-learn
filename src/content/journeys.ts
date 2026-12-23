@@ -1,7 +1,8 @@
 import { STOPS, type HeaderId, type Stop, type StopId } from "@/content/lessons"
 import { PING_STOPS } from "@/content/ping/stops"
+import { WIFI_STOPS } from "@/content/wifi/stops"
 
-export type JourneyId = "pagina" | "ping"
+export type JourneyId = "pagina" | "ping" | "wifi"
 
 export type Journey = {
   id: JourneyId
@@ -9,18 +10,20 @@ export type Journey = {
   name: string
   /** Completes "Ver ...", on the link from the same layer of another journey. */
   short: string
-  href: "/" | "/ping"
+  href: "/" | "/ping" | "/wifi"
   /** What the headers carry. */
   payload: string
   /** Headers that never exist in this journey, as opposed to the ones not there yet. */
   skipped: readonly HeaderId[]
+  /** Names of the headers that are not the usual ones. */
+  headerNames?: Partial<Record<HeaderId, string>>
   stops: readonly Stop[]
 }
 
 export const JOURNEYS: readonly Journey[] = [
   {
     id: "pagina",
-    name: "Abrir uma página",
+    name: "Uma página",
     short: "na página",
     href: "/",
     payload: "HTTP",
@@ -29,12 +32,22 @@ export const JOURNEYS: readonly Journey[] = [
   },
   {
     id: "ping",
-    name: "Dar um ping",
+    name: "Um ping",
     short: "no ping",
     href: "/ping",
     payload: "ICMP",
     skipped: ["tcp"],
     stops: PING_STOPS,
+  },
+  {
+    id: "wifi",
+    name: "O Wi-Fi",
+    short: "no Wi-Fi",
+    href: "/wifi",
+    payload: "DHCP",
+    skipped: [],
+    headerNames: { eth: "802.11", tcp: "UDP" },
+    stops: WIFI_STOPS,
   },
 ]
 

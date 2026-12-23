@@ -26,7 +26,15 @@ export type StopId =
   | "ping-fisica"
   | "ping-seguranca"
   | "ping-destino"
+  | "wifi-inicio"
+  | "wifi-fisica"
+  | "wifi-enlace"
+  | "wifi-seguranca"
+  | "wifi-rede"
+  | "wifi-destino"
 
+/** Layers that depend on having an address and a connection already. */
+type UpperSlug = "aplicacao" | "transporte"
 type LessonSlug = "aplicacao" | "transporte" | "rede" | "enlace" | "fisica" | "seguranca" | "destino"
 
 export type Mission = { id: string, goal: string, hint: string }
@@ -39,10 +47,12 @@ export type Stop = {
   body: string
   /** Headers wrapped around the application data at this point. */
   headers: readonly HeaderId[]
+  /** What the headers carry, when it is not the usual of the journey. */
+  payload?: string
   color: ColorToken
   /** Full lesson page, for the lessons that already have one. */
   explore?: {
-    href: `/licoes/${LessonSlug}` | `/ping/${Exclude<LessonSlug, "aplicacao" | "transporte">}`
+    href: `/licoes/${LessonSlug}` | `/${"ping" | "wifi"}/${Exclude<LessonSlug, UpperSlug>}`
     /** What to do there, in one line beside the title. */
     tagline: string
     missions: readonly Mission[]
@@ -266,3 +276,9 @@ export const LESSONS: readonly Stop[] = [
 ]
 
 export const STOPS: readonly Stop[] = [INTRO, ...LESSONS]
+
+/** The simulator of the default journey, for the layers where another one changes nothing. */
+export function sharedLesson(id: StopId, href: NonNullable<Stop["explore"]>["href"]) {
+  const explore = LESSONS.find((lesson) => lesson.id === id)?.explore
+  return explore && { ...explore, href }
+}

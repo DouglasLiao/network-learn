@@ -11,7 +11,7 @@ import JourneySwitch from "./JourneySwitch"
 
 /** One packet followed from end to end: a section per stop, over the map. */
 export default function JourneyPage({ id: journeyId }: { id: JourneyId }) {
-  const { stops, payload, skipped } = journeyById(journeyId)
+  const { stops, payload: usualPayload, skipped, headerNames } = journeyById(journeyId)
 
   return (
     <>
@@ -19,7 +19,7 @@ export default function JourneyPage({ id: journeyId }: { id: JourneyId }) {
 
       {/* Clicks and drags outside the panels belong to the scene behind. */}
       <main className="pointer-events-none relative z-10">
-        {stops.map(({ id, name, title, body, headers, color, explore }, i) => {
+        {stops.map(({ id, name, title, body, headers, payload = usualPayload, color, explore }, i) => {
           const Heading = i === 0 ? "h1" : "h2"
           return (
             <section key={id} id={id} aria-labelledby={`${id}-titulo`} className="flex min-h-svh items-end p-3 lg:items-center lg:p-12">
@@ -39,7 +39,7 @@ export default function JourneyPage({ id: journeyId }: { id: JourneyId }) {
                   {title}
                 </Heading>
                 <p className="mt-4 leading-relaxed text-ink-soft lg:text-lg">{body}</p>
-                {i > 0 && <HeaderStrip headers={headers} payload={payload} skipped={skipped} />}
+                {i > 0 && <HeaderStrip headers={headers} payload={payload} skipped={skipped} names={headerNames} />}
                 {i === 0 && (
                   <>
                     <JourneySwitch current={journeyId} />
