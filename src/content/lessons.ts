@@ -29,7 +29,10 @@ export type Stop = {
   headers: readonly HeaderId[];
   color: string;
   /** Full lesson page, for the lessons that already have one. */
-  explore?: { href: `/licoes/${"aplicacao" | "transporte" | "rede" | "enlace" | "fisica"}`; missions: readonly Mission[] };
+  explore?: {
+    href: `/licoes/${"aplicacao" | "transporte" | "rede" | "enlace" | "fisica" | "seguranca"}`;
+    missions: readonly Mission[];
+  };
 };
 
 export const INTRO: Stop = {
@@ -190,6 +193,26 @@ export const LESSONS: readonly Stop[] = [
     body: "O firewall compara cada pacote com suas regras e descarta o que não foi permitido. Já o TLS cifra os dados da aplicação: quem está no caminho vê os endereços, mas não lê o conteúdo.",
     headers: ["eth", "ip", "tcp"],
     color: "#ff6b74",
+    explore: {
+      href: "/licoes/seguranca",
+      missions: [
+        {
+          id: "seguranca-ordem",
+          goal: "Faça a ordem anular uma regra",
+          hint: "A regra 1 permite tudo. Acrescente um bloqueio embaixo dela.",
+        },
+        {
+          id: "seguranca-espiao",
+          goal: "Esconda do espião a senha do login",
+          hint: "Ligue o HTTPS no site e deixe a porta 443 passar.",
+        },
+        {
+          id: "seguranca-politica",
+          goal: "Acerte sete decisões seguidas",
+          hint: "Libere só o site, o SSH do administrador e a saída da empresa. As respostas pedem memória.",
+        },
+      ],
+    },
   },
   {
     id: "destino",

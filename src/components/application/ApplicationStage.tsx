@@ -95,7 +95,7 @@ export default function ApplicationStage({ playback, current, ...stage }: Applic
       <AnchorProjector anchors={ANCHORS} elementsRef={elementsRef} />
 
       {/* Turned to face the camera, like the layout. */}
-      <Block size={[18, 0.3, 24]} position={onScreen(0, 0.4)} rotation={[0, Math.PI / 4, 0]} color={PALETTE.plate} />
+      <Block size={[18, 0.3, 24]} position={onScreen(0, 0.4, -0.15)} rotation={[0, Math.PI / 4, 0]} color={PALETTE.plate} />
       {LINKS.map(([a, b]) => {
         const active = isTalking(a) && isTalking(b);
         return (
