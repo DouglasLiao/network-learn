@@ -1,5 +1,19 @@
+import HeaderDiagram, { type HeaderField } from "@/components/lesson/HeaderDiagram";
 import type { Tab } from "@/components/lesson/Tabs";
-import SegmentHeader from "@/components/transport/SegmentHeader";
+
+/** The fixed 20 bytes of the header. */
+const TCP_FIELDS: readonly HeaderField[] = [
+  { name: "Porta de origem", bits: 16, text: "Identifica o programa que enviou. No cliente, costuma ser uma porta temporária escolhida pelo sistema." },
+  { name: "Porta de destino", bits: 16, text: "Identifica o programa que deve receber. HTTPS usa a 443 por padrão." },
+  { name: "Número de sequência", bits: 32, text: "Posição do primeiro byte deste segmento no fluxo. O TCP conta bytes; o simulador conta segmentos para simplificar." },
+  { name: "Número de confirmação", bits: 32, text: "Próximo byte que o destinatário espera. Confirma, de uma vez, tudo o que veio antes." },
+  { name: "Tam.", bits: 4, text: "Tamanho do cabeçalho em palavras de 32 bits. Vai de 5 (20 bytes) a 15 (60 bytes)." },
+  { name: "Res.", bits: 4, text: "Bits reservados para uso futuro." },
+  { name: "Flags", bits: 8, text: "Sinais de controle. SYN abre a conexão, ACK indica que a confirmação vale, FIN encerra e RST aborta." },
+  { name: "Janela", bits: 16, text: "Quanto o destinatário ainda consegue guardar. É o controle de fluxo: a janela do destinatário no simulador." },
+  { name: "Checksum", bits: 16, text: "Soma de verificação do cabeçalho, dos dados e de parte do cabeçalho IP. Detecta corrupção." },
+  { name: "Ponteiro urgente", bits: 16, text: "Só vale com a flag URG. Quase não é usado hoje." },
+];
 
 const PYTHON_EXAMPLE = `import socket
 
@@ -85,7 +99,7 @@ export const TRANSPORT_TABS: readonly Tab[] = [
         </ol>
         <h3>O cabeçalho</h3>
         <p>Cada linha tem 32 bits. Escolha um campo para ver o que ele faz.</p>
-        <SegmentHeader />
+        <HeaderDiagram label="Campos do cabeçalho TCP" fields={TCP_FIELDS} initial={2} />
       </>
     ),
   },

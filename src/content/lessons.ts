@@ -29,7 +29,7 @@ export type Stop = {
   headers: readonly HeaderId[];
   color: string;
   /** Full lesson page, for the lessons that already have one. */
-  explore?: { href: "/licoes/transporte"; missions: readonly Mission[] };
+  explore?: { href: "/licoes/transporte" | "/licoes/rede"; missions: readonly Mission[] };
 };
 
 export const INTRO: Stop = {
@@ -86,6 +86,26 @@ export const LESSONS: readonly Stop[] = [
     body: "O cabeçalho IP leva os endereços de origem e destino. Cada roteador consulta sua tabela e decide para qual vizinho repassar. Nenhum deles precisa conhecer o caminho inteiro.",
     headers: ["ip", "tcp"],
     color: "#45c4b5",
+    explore: {
+      href: "/licoes/rede",
+      missions: [
+        {
+          id: "rede-desvio",
+          goal: "Mude a rota sem derrubar enlaces",
+          hint: "Encareça um enlace da rota, ou barateie um caminho alternativo.",
+        },
+        {
+          id: "rede-falha",
+          goal: "Derrube um enlace da rota e entregue mesmo assim",
+          hint: "Escolha um enlace em amarelo, derrube e espere um pacote chegar.",
+        },
+        {
+          id: "rede-isolar",
+          goal: "Isole o destino com só dois cortes",
+          hint: "Procure os enlaces dos quais o servidor depende.",
+        },
+      ],
+    },
   },
   {
     id: "enlace",

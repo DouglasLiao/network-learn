@@ -3,6 +3,7 @@
 import { useRef, type RefObject } from "react";
 import { Canvas } from "@react-three/fiber";
 
+import AnchorProjector, { type AnchoredElements } from "./AnchorProjector";
 import BlockedTraffic from "./effects/BlockedTraffic";
 import Signal from "./effects/Signal";
 import TcpStream from "./effects/TcpStream";
@@ -10,7 +11,7 @@ import Director from "./Director";
 import type { Journey } from "./journey";
 import Lights from "./Lights";
 import NetworkMap from "./NetworkMap";
-import NodeLabels, { LabelProjector, type LabelElements } from "./NodeLabels";
+import NodeLabels, { LABEL_ANCHORS } from "./NodeLabels";
 import Packet from "./Packet";
 import { PALETTE } from "./palette";
 import { shotAt } from "./shots";
@@ -24,7 +25,7 @@ type NetworkSceneProps = {
 
 export default function NetworkScene({ journeyRef, activeIndex, reducedMotion }: NetworkSceneProps) {
   const { focus, effect } = shotAt(activeIndex);
-  const labelsRef = useRef<LabelElements>({});
+  const labelsRef = useRef<AnchoredElements>({});
 
   return (
     <>
@@ -33,7 +34,7 @@ export default function NetworkScene({ journeyRef, activeIndex, reducedMotion }:
         <Lights />
 
         <Director journeyRef={journeyRef} />
-        <LabelProjector labelsRef={labelsRef} />
+        <AnchorProjector anchors={LABEL_ANCHORS} elementsRef={labelsRef} />
         <NetworkMap />
         <Packet journeyRef={journeyRef} />
 
@@ -41,7 +42,7 @@ export default function NetworkScene({ journeyRef, activeIndex, reducedMotion }:
         {effect === "signal" && <Signal still={reducedMotion} />}
         {effect === "blocked-traffic" && <BlockedTraffic still={reducedMotion} />}
       </Canvas>
-      <NodeLabels labelsRef={labelsRef} focus={focus} />
+      <NodeLabels elementsRef={labelsRef} focus={focus} />
     </>
   );
 }

@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { Check, CloudOff, PackageX, Pause, Play, RotateCcw } from "lucide-react";
+import { CloudOff, PackageX, Pause, Play, RotateCcw } from "lucide-react";
 
-import SceneBoundary from "@/components/journey/SceneBoundary";
 import { useReducedMotion } from "@/components/journey/useReducedMotion";
+import Figure from "@/components/lesson/Figure";
+import LessonStage from "@/components/lesson/LessonStage";
+import Missions from "@/components/lesson/Missions";
 import Tabs, { type Tab } from "@/components/lesson/Tabs";
 import type { Mission } from "@/content/lessons";
-import { completeMission, useCompletedMissions } from "@/lib/progress";
+import { completeMission } from "@/lib/progress";
 import type { TcpEvent, TcpSnapshot } from "@/lib/tcp/simulation";
 
 import { describeEvent, formatNumber } from "./events";
@@ -18,23 +20,14 @@ import WindowStrip from "./WindowStrip";
 
 const TcpStage = dynamic(() => import("./TcpStage"), { ssr: false });
 
-/** Space taken by the missions panel over the stage, margins included. */
-const MISSIONS_WIDTH = 300;
-
 const SPEEDS = [0.25, 0.5, 1, 2];
 
-/** Dragging the 3D view would trap touch scrolling in the stacked mobile layout. */
-const DESKTOP_QUERY = "(min-width: 64rem)";
-const useIsDesktop = () =>
-  useSyncExternalStore(
-    (onChange) => {
-      const media = window.matchMedia(DESKTOP_QUERY);
-      media.addEventListener("change", onChange);
-      return () => media.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia(DESKTOP_QUERY).matches,
-    () => true,
-  );
+const LEGEND = [
+  { color: "#ff8462", label: "Segmento" },
+  { color: "#ffb834", label: "Reenvio" },
+  { color: "#45c4b5", label: "ACK" },
+  { color: "#ff4d5a", label: "Perdido" },
+];
 
 const MISSION_CHECKS: Record<string, (event: TcpEvent) => boolean> = {
   "tcp-retransmissao-rapida": ({ kind }) => kind === "fast-retransmit",
@@ -54,13 +47,11 @@ function describePhase({ phase, base, cwnd, receiverWindow }: TcpSnapshot) {
 
 export default function TransportLab({ missions, tabs }: { missions: readonly Mission[]; tabs: readonly Tab[] }) {
   const reducedMotion = useReducedMotion();
-  const isDesktop = useIsDesktop();
   const [playChoice, setPlayChoice] = useState<boolean | null>(null);
   const playing = playChoice ?? !reducedMotion;
   const [speed, setSpeed] = useState(1);
   const [lossPercent, setLossPercent] = useState(0);
   const { simulation, snapshot, configure, restart } = useTcpSimulation({ playing, speed });
-  const completed = useCompletedMissions();
 
   const { events } = snapshot;
   useEffect(() => {
@@ -75,28 +66,9 @@ export default function TransportLab({ missions, tabs }: { missions: readonly Mi
   return (
     <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-3 p-3 lg:grid-cols-[minmax(0,1fr)_27rem]">
       <div className="flex min-h-0 flex-col gap-3">
-        <section aria-label="Simulação" className="relative h-[46svh] border-2 border-ink/25 lg:h-auto lg:min-h-52 lg:flex-1">
-          <SceneBoundary>
-            <TcpStage simulation={simulation} draggable={isDesktop} reservedRight={isDesktop ? MISSIONS_WIDTH : 0} />
-          </SceneBoundary>
-
-          <div className="pointer-events-none absolute top-3 right-3 w-72 border-2 border-ink/25 bg-panel p-3 max-lg:hidden">
-            <Missions missions={missions} completed={completed} />
-          </div>
-          <ul className="pointer-events-none absolute bottom-3 left-3 space-y-0.5 text-xs">
-            {[
-              ["bg-[#ff8462]", "Segmento"],
-              ["bg-packet", "Reenvio"],
-              ["bg-[#45c4b5]", "ACK"],
-              ["bg-[#ff4d5a]", "Perdido"],
-            ].map(([color, label]) => (
-              <li key={label} className="flex items-center gap-2">
-                <span className={`size-2.5 ${color}`} aria-hidden="true" />
-                {label}
-              </li>
-            ))}
-          </ul>
-        </section>
+        <LessonStage missions={missions} legend={LEGEND}>
+          {(stage) => <TcpStage simulation={simulation} {...stage} />}
+        </LessonStage>
 
         <section aria-label="Controles" className="flex flex-wrap items-end gap-x-3 gap-y-3 border-2 border-ink/25 bg-panel p-3">
           <div className="flex flex-wrap gap-1.5">
@@ -170,7 +142,7 @@ export default function TransportLab({ missions, tabs }: { missions: readonly Mi
 
       <div className="flex min-h-0 flex-col gap-3">
         <section aria-label="Missões" className="border-2 border-ink/25 bg-panel p-4 lg:hidden">
-          <Missions missions={missions} completed={completed} />
+          <Missions missions={missions} />
         </section>
         <section aria-label="Gráfico" className="border-2 border-ink/25 bg-panel p-4 lg:order-last">
           <dl className="mb-3 flex gap-6">
@@ -185,45 +157,5 @@ export default function TransportLab({ missions, tabs }: { missions: readonly Mi
         </section>
       </div>
     </div>
-  );
-}
-
-function Figure({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-col-reverse">
-      <dt className="text-xs text-ink-soft">{label}</dt>
-      <dd className="font-display text-3xl leading-none font-semibold">{value}</dd>
-    </div>
-  );
-}
-
-function Missions({ missions, completed }: { missions: readonly Mission[]; completed: ReadonlySet<string> }) {
-  const done = missions.filter(({ id }) => completed.has(id)).length;
-  const next = missions.find(({ id }) => !completed.has(id));
-  return (
-    <>
-      <h2 className="font-display text-lg font-semibold">{`Missões: ${done} de ${missions.length}`}</h2>
-      <ol className="mt-2 space-y-1.5 text-sm">
-        {missions.map(({ id, goal, hint }) => {
-          const isDone = completed.has(id);
-          return (
-            <li key={id} className="flex gap-2">
-              <span
-                className={`mt-0.5 flex size-4 shrink-0 items-center justify-center border-2 ${
-                  isDone ? "border-done bg-done text-night" : "border-ink-muted"
-                }`}
-              >
-                {isDone && <Check aria-hidden="true" className="size-3" strokeWidth={4} />}
-              </span>
-              <span>
-                {goal}
-                {isDone && <span className="sr-only"> (concluída)</span>}
-                {id === next?.id && <span className="block text-xs text-ink-muted">{hint}</span>}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-    </>
   );
 }
