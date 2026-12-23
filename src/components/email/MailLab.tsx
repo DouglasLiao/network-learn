@@ -8,7 +8,16 @@ import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import type { Tab } from "@/components/lesson/Tabs"
-import { MAIL_LEGEND, MAIL_PLACES, RECIPIENTS, TIME_STEPS, type MailPlace, type RecipientId } from "@/constants/email"
+import Transcript from "@/components/lesson/Transcript"
+import {
+  MAIL_COLORS,
+  MAIL_LEGEND,
+  MAIL_PLACES,
+  RECIPIENTS,
+  TIME_STEPS,
+  type MailPlace,
+  type RecipientId,
+} from "@/constants/email"
 import type { Mission } from "@/content/lessons"
 import { isQueueFull } from "@/engines/email/mail"
 import { useMail } from "@/hooks/useMail"
@@ -16,7 +25,6 @@ import { completeMission } from "@/lib/progress"
 
 import { describeMail, formatMinutes } from "./describe-mail"
 import LetterTable from "./LetterTable"
-import Transcript from "./Transcript"
 
 const MailStage = dynamic(() => import("@/scenes/lessons/MailStage"), { ssr: false })
 
@@ -61,7 +69,9 @@ export default function MailLab({ missions, tabs }: { missions: readonly Mission
             <Figure label="Devolvidas" value={String(mail.returned.length)} />
             <Figure label="Relógio" value={formatMinutes(mail.clock)} />
           </dl>
-          <Transcript steps={said} />
+          <Transcript
+            lines={said.map(({ from, tone, text }) => ({ speaker: MAIL_PLACES[from], text, color: MAIL_COLORS[tone] }))}
+          />
         </Panel>
       }
     >

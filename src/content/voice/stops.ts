@@ -17,6 +17,27 @@ export const VOICE_STOPS: readonly Stop[] = [
     headers: [],
     payload: "SIP",
     color: "layer-application",
+    explore: {
+      href: "/voz/aplicacao",
+      tagline: "Ligue para o Beto, atenda, recuse e siga cada mensagem.",
+      missions: [
+        {
+          id: "voz-atender",
+          goal: "Complete uma ligação",
+          hint: "Ligue e, quando tocar, atenda pelo Beto.",
+        },
+        {
+          id: "voz-mudou",
+          goal: "Fale com o Beto em dois lugares",
+          hint: "Desligue, mude o telefone dele de lugar e ligue de novo para o mesmo nome.",
+        },
+        {
+          id: "voz-formato",
+          goal: "Faça a ligação falhar por falta de formato",
+          hint: "Escolha para o Beto um telefone que não conheça Opus nem G.711.",
+        },
+      ],
+    },
   },
   {
     id: "voz-transporte",
@@ -25,6 +46,27 @@ export const VOICE_STOPS: readonly Stop[] = [
     body: "A voz vai por UDP, em geral um pacote a cada 20 ms. O RTP põe em cada um um número e a hora do som. Com isso, quem recebe nota as faltas e toca tudo no ritmo certo, mas não pede nada de volta.",
     headers: ["tcp"],
     color: "layer-transport",
+    explore: {
+      href: "/voz/transporte",
+      tagline: "Ajuste perda, variação e espera, e veja quanto da fala se salva.",
+      missions: [
+        {
+          id: "voz-limpa",
+          goal: "Consiga uma ligação boa com 40 ms ou mais de variação",
+          hint: "No modo RTP, sem cópia, aumente a espera até os atrasados chegarem a tempo.",
+        },
+        {
+          id: "voz-copia",
+          goal: "Ouça 97% da fala com 10% de perda ou mais",
+          hint: "Use o modo com cópia. A cópia viaja no pacote seguinte e pede um pouco mais de espera.",
+        },
+        {
+          id: "voz-tcp",
+          goal: "Veja o reenvio estragar a conversa",
+          hint: "No modo do TCP, ponha 5% de perda ou mais, com pouca espera. Menos de 90% da fala deve chegar a tempo.",
+        },
+      ],
+    },
   },
   {
     id: "voz-rede",

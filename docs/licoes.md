@@ -184,4 +184,28 @@ por linha, e uma tabela mostra a fila, com as tentativas e o tempo até a próxi
 
 Fica em `/voz`. O mapa mostra dois telefones em palcos, com um servidor SIP no alto que só apresenta um ao outro. A voz
 segue por baixo, em pedaços regulares, e os que se perdem não voltam. Rede, Segurança e Destino usam os simuladores da
-jornada padrão. Aplicação e Transporte ainda não têm simulador, então não contam no total de lições.
+jornada padrão.
+
+### Aplicação: SIP
+
+Você liga para o Beto pelo nome, e um servidor leva o convite até o telefone dele. Quem usa decide pelos dois: atender,
+recusar, desistir ou desligar. Entre as ligações, o telefone do Beto muda de lugar, desliga ou troca de formatos de som.
+
+- **Missões:** completar uma ligação; falar com o Beto em dois lugares; ver a ligação falhar por falta de formato.
+- **Caminhos:** as mensagens do convite passam pelo servidor. Do ACK em diante, tudo vai direto, inclusive a voz.
+- **Simplificações:** um só servidor, sem senha, e telefones com endereço público, sem NAT nem firewall.
+- **Motor:** [`src/engines/voice/call.ts`](../src/engines/voice/call.ts)
+
+### Transporte: RTP
+
+Dois segundos de fala viram 100 pacotes. Quem usa ajusta a variação do atraso, a perda e a espera de quem recebe, e
+compara três modos: RTP, RTP com cópia no pacote seguinte e reenvio em ordem, como no TCP. O gráfico mostra a demora de
+cada pacote contra a hora de tocá-lo, e a faixa, o que foi ouvido.
+
+- **Missões:** uma ligação boa com 40 ms ou mais de variação; 97% da fala ouvida com 10% de perda ou mais; menos de 90%
+  no modo do TCP, com 5% de perda ou mais.
+- **Notas:** boa, com 97% ou mais ouvidos e até 150 ms da boca ao ouvido; aceitável, com 90% e até 400 ms. Os limites de
+  demora são da ITU-T G.114; os de fala ouvida foram escolhidos para o simulador.
+- **Sorteio fixo:** os mesmos pacotes têm azar em toda execução, para que mudar um ajuste mostre só o efeito dele.
+- **Simplificações:** espera fixa, perdas espalhadas e reenvio que custa sempre 180 ms e dá certo de primeira.
+- **Motor:** [`src/engines/voice/playout.ts`](../src/engines/voice/playout.ts)

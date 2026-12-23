@@ -62,6 +62,7 @@ Os temas têm o mesmo nome em todas as pastas:
 | Rede e Destino, no ping | `/ping/rede` e `/ping/destino` | `ping` |
 | Enlace e Rede, no Wi-Fi | `/wifi/enlace` e `/wifi/rede` | `wifi` |
 | Aplicação, no e-mail | `/email/aplicacao` | `email` |
+| Aplicação e Transporte, na voz | `/voz/aplicacao` e `/voz/transporte` | `voice` |
 
 `content/journeys.ts` lista as jornadas. Cada uma tem suas paradas e um endereço: `/`, `/ping`, `/wifi`, `/email` ou `/voz`. As camadas em
 que nada muda reaproveitam o simulador da jornada padrão, em `/<jornada>/<camada>`.

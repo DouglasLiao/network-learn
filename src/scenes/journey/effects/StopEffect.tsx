@@ -1,11 +1,11 @@
 import { readColor } from "@/lib/colors"
+import Equalizer from "@/scenes/shared/Equalizer"
 import RadioWaves from "@/scenes/shared/RadioWaves"
 
 import type { Effect } from "../maps/types"
 import BlockedTraffic from "./BlockedTraffic"
 import Broadcast from "./Broadcast"
 import DataStream from "./DataStream"
-import Equalizer from "./Equalizer"
 import LayerFloors from "./LayerFloors"
 import MailPile from "./MailPile"
 import MailQueue from "./MailQueue"
@@ -42,7 +42,7 @@ export default function StopEffect({ effect }: { effect: Effect }) {
     case "pile":
       return <MailPile {...effect} />
     case "equalizer":
-      return <Equalizer {...effect} />
+      return <Equalizer center={effect.center} />
     case "voice":
       return <VoiceStream {...effect} />
   }
