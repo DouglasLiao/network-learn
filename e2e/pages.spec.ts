@@ -28,7 +28,7 @@ for (const path of PATHS) {
 
 test("o guia da jornada é acessível e cabe na tela", async ({ page }) => {
   await page.goto("/")
-  await page.getByRole("button", { name: "Como funciona" }).first().click()
+  await page.getByRole("button", { name: "Como funciona" }).click()
   const guide = page.getByRole("dialog", { name: "Como funciona" })
   await expect(guide).toBeInViewport({ ratio: 1 })
   expect(await violationsIn(page)).toEqual([])

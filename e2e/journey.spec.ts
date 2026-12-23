@@ -19,6 +19,46 @@ test("a rolagem marca a lição atual e o botão abre o simulador dela", async (
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Destino")
 })
 
+test("clicar e rolar levam à mesma parada", async ({ page }) => {
+  await page.goto("/")
+  const stops = page.getByRole("navigation", { name: "Lições" }).getByRole("link")
+  const top = () => page.evaluate(() => Math.round(window.scrollY))
+  const expectStop = async (index: number) => {
+    await expect(stops.nth(index)).toHaveAttribute("aria-current", "step")
+    await expect(page).toHaveURL(new RegExp(`#${["inicio", ...LESSONS.map(({ id }) => id)][index]}$`))
+    await expect.poll(async () => (await top()) / (page.viewportSize()?.height ?? 0)).toBe(index)
+  }
+
+  await stops.nth(1).click()
+  await expectStop(1)
+  await stops.nth(0).click()
+  await expectStop(0)
+
+  // One notch of the wheel is enough to move on, or back.
+  await page.mouse.move(700, 100)
+  await page.mouse.wheel(0, 100)
+  await expectStop(1)
+  await page.mouse.wheel(0, -100)
+  await expectStop(0)
+
+  await page.keyboard.press("End")
+  await expectStop(LESSONS.length)
+})
+
+test("o botão Voltar do navegador sai do simulador e retoma a parada", async ({ page }) => {
+  await page.goto("/")
+  const link = page.getByRole("navigation", { name: "Lições" }).getByRole("link", { name: "Enlace" })
+  await link.click()
+  await expect(link).toHaveAttribute("aria-current", "step")
+  await page.locator("#enlace").getByRole("link", { name: "Explorar no simulador" }).click()
+  await expect(page).toHaveURL("/licoes/enlace")
+
+  await page.goBack()
+  await expect(page).toHaveURL("/#enlace")
+  await expect(link).toHaveAttribute("aria-current", "step")
+  await expect(page.locator("#enlace").getByRole("heading")).toBeInViewport()
+})
+
 test("o botão Início volta ao começo da jornada", async ({ page }) => {
   await page.goto("/#rede")
   const stops = page.getByRole("navigation", { name: "Lições" }).getByRole("link")
@@ -30,20 +70,19 @@ test("o botão Início volta ao começo da jornada", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport()
 })
 
-test("o guia abre pelos dois botões e fecha pelo teclado e pelo botão", async ({ page }) => {
+test("o guia abre pelo cartão inicial e fecha pelo teclado e pelo botão", async ({ page }) => {
   await page.goto("/")
   const guide = page.getByRole("dialog", { name: "Como funciona" })
-  const openers = page.getByRole("button", { name: "Como funciona" })
-  await expect(openers).toHaveCount(2)
+  const opener = page.getByRole("button", { name: "Como funciona" })
   await expect(guide).toBeHidden()
 
-  await openers.first().click()
+  await opener.click()
   await expect(guide).toBeVisible()
   await page.keyboard.press("Escape")
   await expect(guide).toBeHidden()
-  await expect(openers.first()).toBeFocused()
+  await expect(opener).toBeFocused()
 
-  await openers.last().click()
+  await opener.click()
   await guide.getByRole("button", { name: "Fechar guia" }).click()
   await expect(guide).toBeHidden()
 })

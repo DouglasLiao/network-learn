@@ -15,6 +15,12 @@
     color-scheme: dark;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   :focus-visible {
     outline: 3px solid var(--color-packet);
     outline-offset: 3px;

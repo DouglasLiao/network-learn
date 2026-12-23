@@ -4,11 +4,11 @@ import { GUIDE_ID } from "@/constants/interface"
 import { GUIDE } from "@/content/guide"
 
 /** Opens the guide. The browser does the work, so it responds even before hydration. */
-export function GuideButton({ className = "", compact = false }: { className?: string, compact?: boolean }) {
+export function GuideButton({ className = "" }: { className?: string }) {
   return (
     <button type="button" popoverTarget={GUIDE_ID} className={`button ${className}`}>
       <CircleHelp aria-hidden="true" className="size-4 shrink-0" />
-      <span className={compact ? "max-lg:sr-only" : undefined}>Como funciona</span>
+      Como funciona
     </button>
   )
 }

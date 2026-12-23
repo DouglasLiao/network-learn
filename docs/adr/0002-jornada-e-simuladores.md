@@ -1,6 +1,6 @@
 # 0002. Jornada com rolagem e simuladores em tela própria
 
-- **Situação:** aceita
+- **Situação:** aceita; a forma de a rolagem conduzir a cena mudou na [0016](0016-parada-como-estado.md)
 - **Data:** 23/12/2026
 
 ## Contexto

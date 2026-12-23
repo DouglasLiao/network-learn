@@ -35,8 +35,13 @@ export const JOURNEY_LAYOUT = {
   /** Share of the height left for the scene on small screens. */
   mobileSceneShare: 0.46,
 }
-/** Position inside a stop shown with reduced motion: the packet arrived and the camera has not left. */
-export const STILL_FRAME = 0.66
+/**
+ * Camera of the journey between two stops. It backs away for `hold` seconds, up to `lift` of the way to showing the
+ * whole map (0 to 1), and then closes in. The eases say how fast it reacts: higher is faster.
+ */
+export const FLIGHT = { hold: 0.55, lift: 0.75, liftEase: 4.5, ease: 3.5 }
+/** Trip of the packet in the journey: world units per second, and the rest in seconds. */
+export const TRIP = { speed: 6, minTime: 1.8, rest: 1.5, fade: 0.3 }
 
 /** Side of the translucent shell drawn around the packet for each header. */
 export const HEADER_SHELL_SIZE: Record<HeaderId, number> = { tcp: 0.74, ip: 0.98, eth: 1.22 }

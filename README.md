@@ -16,7 +16,7 @@ e consertar.
 | 6 | Segurança | Escrever as regras de um firewall e ver o que um espião lê |
 | 7 | Destino | Fazer o papel do servidor e conferir os bytes de cada pacote |
 
-Feito com Next.js, React Three Fiber, GSAP e Tailwind CSS. Não há servidor de dados nem cadastro: o
+Feito com Next.js, React Three Fiber e Tailwind CSS. Não há servidor de dados nem cadastro: o
 progresso fica no navegador de quem usa.
 
 ## Como rodar

@@ -21,6 +21,7 @@ foram tomadas.
 | [0013](0013-cores-no-css.md) | Cores só no CSS, cada uma com seu motivo |
 | [0014](0014-exemplos-em-arquivos.md) | Exemplos das lições em arquivos próprios |
 | [0015](0015-recarga-sem-watch.md) | Recarga automática sem `--watch` |
+| [0016](0016-parada-como-estado.md) | Jornada: a parada é um estado, escolhido por clique ou rolagem |
 
 ## Registrar uma nova
 

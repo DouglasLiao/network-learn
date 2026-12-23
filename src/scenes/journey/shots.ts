@@ -13,8 +13,10 @@ type Shot = {
   /** World point the camera looks at. */
   target: Vec3
   view: View
-  /** Waypoints of the packet. Each path starts where the previous one ends. */
+  /** Waypoints of the packet. From the first lesson on, each path starts where the previous one ends. */
   path: readonly Vec3[]
+  /** Enlarges the packet where the camera is far away. */
+  packetSize?: number
   /** Height of the hop between waypoints. */
   hop?: number
   focus: readonly NodeId[]
@@ -30,11 +32,15 @@ const AT_SWITCH = above("switch", 2.3)
 const BEFORE_FIREWALL: Vec3 = [11, 0.95, -7]
 const AFTER_FIREWALL: Vec3 = [16.4, 0.95, -7]
 
+const ACROSS_THE_ISPS = [AT_HOST, AT_HOME, above("ispA", 2.5), above("ispB", 2.5), AT_BORDER]
+const INTO_THE_SERVER: readonly Vec3[] = [AFTER_FIREWALL, [16.4, 5.6, -7], above("server", 5.9)]
+
 export const SHOTS: Record<StopId, Shot> = {
   inicio: {
     target: [1.2, 1, -1.2],
     view: { width: 41, height: 18 },
-    path: [AT_HOST],
+    path: [...ACROSS_THE_ISPS, AT_SWITCH, BEFORE_FIREWALL, ...INTO_THE_SERVER],
+    packetSize: 1.8,
     focus: ["host", "server"],
   },
   aplicacao: {
@@ -53,7 +59,7 @@ export const SHOTS: Record<StopId, Shot> = {
   rede: {
     target: [-2.5, 0.5, 2.5],
     view: { width: 21, height: 16 },
-    path: [AT_HOST, AT_HOME, above("ispA", 2.5), above("ispB", 2.5), AT_BORDER],
+    path: ACROSS_THE_ISPS,
     hop: 1.2,
     focus: ["home", "ispA", "ispB", "ispC", "border"],
   },
@@ -81,11 +87,7 @@ export const SHOTS: Record<StopId, Shot> = {
   destino: {
     target: [18.6, 2.8, -7],
     view: { width: 10, height: 10 },
-    path: [AFTER_FIREWALL, [16.4, 5.6, -7], above("server", 5.9)],
+    path: INTO_THE_SERVER,
     focus: ["server"],
   },
 }
-
-/** Section progress during which the packet travels, then the camera moves on. */
-export const TRAVEL = [0.28, 0.62] as const
-export const CAMERA_MOVE = [0.7, 1] as const

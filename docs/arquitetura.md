@@ -69,13 +69,15 @@ Os temas têm o mesmo nome em todas as pastas:
 
 ## Como a jornada se comporta
 
-1. O GSAP ScrollTrigger mede quanto de cada seção já passou. A soma é a posição na jornada: 0 no início, 1,5
-   no meio da primeira lição.
-2. Essa posição fica numa ref, fora do estado do React, porque muda a cada movimento da rolagem.
-3. A cada quadro, `Director.tsx` suaviza a posição e move a câmera. É a única peça que mexe nela, e reserva a
-   área coberta pelo texto.
-4. `shots.ts` diz, para cada parada, onde a câmera olha, o trajeto do pacote, os dispositivos em destaque e o
-   efeito em cena. Entre duas paradas, os valores são interpolados.
+1. A parada atual é um estado: a seção que cruza o meio da tela, medida por `useActiveStop`. Clicar no menu só
+   rola a página, então clique, roda do mouse e teclado chegam ao mesmo resultado. O endereço acompanha.
+2. Se a rolagem termina entre duas seções, `useSettledScroll` completa o caminho na direção em que o leitor ia.
+3. `shots.ts` diz, para cada parada, onde a câmera olha, o trajeto do pacote, os dispositivos em destaque e o
+   efeito em cena.
+4. `Director.tsx` leva a câmera até a tomada da parada. É a única peça que mexe nela, e reserva a área coberta
+   pelo texto. O caminho vem de `flight.ts`: a câmera se afasta, mostra o mapa e se aproxima do novo lugar.
+5. `Packet.tsx` recomeça a viagem do pacote a cada parada e a repete. `timeline.ts` calcula onde ele está a partir
+   do tempo, sem depender da rolagem. Na tela inicial, ele vai do computador ao servidor.
 
 ## Como um simulador se comporta
 

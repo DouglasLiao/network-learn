@@ -29,7 +29,7 @@ export const viewport: Viewport = { themeColor: THEME_COLOR }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className="antialiased">
+    <html lang="pt-BR" data-scroll-behavior="smooth" className="antialiased">
       <body>{children}</body>
     </html>
   )

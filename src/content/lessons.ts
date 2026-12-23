@@ -42,7 +42,7 @@ export const INTRO: Stop = {
   name: "Início",
   title: "O que acontece depois do clique",
   body: "Você abre uma página e ela aparece. Nesse intervalo, seus dados foram embrulhados, roteados, convertidos em sinal e desembrulhados do outro lado. Role para acompanhar o pacote.",
-  headers: [],
+  headers: ["eth", "ip", "tcp"],
   color: "ink",
 }
 

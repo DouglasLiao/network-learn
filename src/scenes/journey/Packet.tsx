@@ -1,38 +1,47 @@
 "use client"
 
-import { useRef, type RefObject } from "react"
+import { useRef } from "react"
 import { Edges } from "@react-three/drei"
 import { useFrame } from "@react-three/fiber"
 import { MathUtils, type Group } from "three"
 
 import { HEADER_SHELL_SIZE, HIDDEN_SCALE } from "@/constants/scene"
-import { HEADERS, type HeaderId } from "@/content/lessons"
+import { HEADERS, STOPS, type HeaderId } from "@/content/lessons"
 import { readColor } from "@/lib/colors"
 import { PALETTE } from "@/scenes/shared/palette"
 
-import type { Journey } from "./journey"
-import { headersAt, packetAt, shotAt, stopIndexAt } from "./timeline"
+import { arrivalAt, packetAt, shotAt } from "./timeline"
 
-/** Application data at the core, with one translucent shell per protocol header. */
-export default function Packet({ journeyRef }: { journeyRef: RefObject<Journey> }) {
+/**
+ * Application data at the core, with one translucent shell per protocol header. The trip starts over at every stop,
+ * so it looks the same no matter how the reader got there.
+ */
+export default function Packet({ stop, still }: { stop: number, still: boolean }) {
   const packetRef = useRef<Group>(null)
+  const tripRef = useRef({ stop, seconds: 0 })
   const shellRefs = useRef<Partial<Record<HeaderId, Group | null>>>({})
 
   useFrame(({ clock }, delta) => {
     const packet = packetRef.current
     if (!packet) return
 
-    const { position, reducedMotion } = journeyRef.current
-    const index = stopIndexAt(position)
-    const settle = (from: number, to: number) => (reducedMotion ? to : MathUtils.damp(from, to, 7, delta))
+    const trip = tripRef.current
+    if (trip.stop !== stop) Object.assign(trip, { stop, seconds: 0 })
+    else trip.seconds += delta
 
-    packetAt(position, packet.position)
-    if (!reducedMotion) packet.position.y += Math.sin(clock.elapsedTime * 2) * 0.06
+    let size = 1
+    if (still) arrivalAt(stop, packet.position)
+    else {
+      size = packetAt(stop, trip.seconds, packet.position)
+      packet.position.y += Math.sin(clock.elapsedTime * 2) * 0.06
+    }
 
     // On the wire the packet is no longer an object: the signal effect takes over.
-    packet.scale.setScalar(settle(packet.scale.x, shotAt(index).effect === "signal" ? HIDDEN_SCALE : 1))
+    const { effect, packetSize = 1 } = shotAt(stop)
+    packet.scale.setScalar(effect === "signal" ? HIDDEN_SCALE : Math.max(HIDDEN_SCALE, size * packetSize))
 
-    const headers = headersAt(index)
+    const settle = (from: number, to: number) => (still ? to : MathUtils.damp(from, to, 7, delta))
+    const { headers } = STOPS[stop]
     for (const { id } of HEADERS) {
       const shell = shellRefs.current[id]
       shell?.scale.setScalar(settle(shell.scale.x, headers.includes(id) ? 1 : HIDDEN_SCALE))
