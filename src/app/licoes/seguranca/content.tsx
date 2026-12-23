@@ -72,8 +72,9 @@ export const SECURITY_TABS: readonly Tab[] = [
         </p>
         <h3>O que o simulador simplifica</h3>
         <p>
-          O espião controla um roteador do caminho. Cada conversa aparece como um só pacote, e as respostas do servidor da empresa não são mostradas. As cores separam
-          ataque de tráfego legítimo para você; o firewall não tem essa informação.
+          O espião controla um roteador do caminho. Cada conversa aparece como um só pacote, e as respostas do servidor da
+          empresa não são mostradas. As cores separam ataque de tráfego legítimo para você; o firewall não tem essa
+          informação.
         </p>
       </>
     ),

@@ -6,7 +6,7 @@ import RoutingLab from "@/components/routing/RoutingLab"
 import { NETWORK_TABS } from "./content"
 
 export const metadata: Metadata = {
-  title: "Rede: simulador de roteamento | Redes Interativas",
+  title: "Rede: simulador de roteamento",
   description: "Mude o custo dos enlaces, derrube conexões e veja o algoritmo de Dijkstra achar outra rota.",
 }
 

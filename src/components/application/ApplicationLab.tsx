@@ -147,6 +147,7 @@ export default function ApplicationLab({ missions, tabs }: { missions: readonly 
         </div>
         <pre
           tabIndex={0}
+          role="region"
           aria-label="Conteúdo da mensagem"
           className="h-28 overflow-auto bg-night p-2 font-mono text-xs leading-4"
         >

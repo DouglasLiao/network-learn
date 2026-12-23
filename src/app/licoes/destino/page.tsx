@@ -6,7 +6,7 @@ import LessonPage from "@/components/lesson/LessonPage"
 import { ARRIVAL_TABS } from "./content"
 
 export const metadata: Metadata = {
-  title: "Destino: inspeção de pacotes | Redes Interativas",
+  title: "Destino: inspeção de pacotes",
   description: "Faça o papel do servidor: abra cada camada do pacote e descubra o que está errado.",
 }
 

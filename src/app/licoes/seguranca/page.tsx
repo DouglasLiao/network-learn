@@ -6,7 +6,7 @@ import SecurityLab from "@/components/security/SecurityLab"
 import { SECURITY_TABS } from "./content"
 
 export const metadata: Metadata = {
-  title: "Segurança: simulador de firewall e HTTPS | Redes Interativas",
+  title: "Segurança: simulador de firewall e HTTPS",
   description: "Monte as regras de um firewall e compare o que um espião lê com e sem criptografia.",
 }
 

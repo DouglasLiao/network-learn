@@ -88,7 +88,7 @@ export default function SecurityLab({ missions, tabs }: { missions: readonly Mis
           <RotateCcw aria-hidden="true" className="size-4" />
           Reiniciar
         </button>
-        <label className="flex cursor-pointer items-center gap-2">
+        <label className="flex min-h-6 cursor-pointer items-center gap-2">
           <input
             type="checkbox"
             className="size-4 accent-packet"
@@ -97,7 +97,7 @@ export default function SecurityLab({ missions, tabs }: { missions: readonly Mis
           />
           Site com HTTPS
         </label>
-        <label className="flex cursor-pointer items-center gap-2">
+        <label className="flex min-h-6 cursor-pointer items-center gap-2">
           <input
             type="checkbox"
             className="size-4 accent-packet"

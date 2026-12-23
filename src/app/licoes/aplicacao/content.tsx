@@ -38,7 +38,7 @@ const SPECS = [
   ["DNS", "Porta 53, em geral sobre UDP"],
   ["HTTP", "Porta 80"],
   ["HTTPS", "Porta 443"],
-  ["Servidores raiz", "13 nomes, de A a M, com centenas de máquinas"],
+  ["Servidores raiz", "13 nomes, de A a M, com mais de mil máquinas"],
   ["Nome completo", "Até 253 caracteres"],
   ["HTTP/2", "Vários pedidos juntos numa conexão TCP"],
   ["HTTP/3", "Usa QUIC, sobre UDP"],

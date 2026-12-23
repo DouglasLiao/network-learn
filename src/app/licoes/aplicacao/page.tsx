@@ -6,7 +6,7 @@ import LessonPage from "@/components/lesson/LessonPage"
 import { APPLICATION_TABS } from "./content"
 
 export const metadata: Metadata = {
-  title: "Aplicação: simulador de DNS e HTTP | Redes Interativas",
+  title: "Aplicação: simulador de DNS e HTTP",
   description: "Abra páginas e acompanhe cada mensagem, da pergunta ao DNS até a resposta HTTP.",
 }
 

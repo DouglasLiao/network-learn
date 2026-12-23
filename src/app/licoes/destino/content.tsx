@@ -28,7 +28,7 @@ cabecalho = bytes.fromhex(
 valor = checksum(cabecalho)
 print(hex(valor))  # 0xb861
 
-pronto = cabecalho[:10] + valor.to_bytes(2) + cabecalho[12:]
+pronto = cabecalho[:10] + valor.to_bytes(2, "big") + cabecalho[12:]
 print(checksum(pronto))  # 0, está íntegro`
 
 const COMMANDS_EXAMPLE = `sudo tcpdump -X port 80   # bytes de cada pacote

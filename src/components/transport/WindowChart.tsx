@@ -125,7 +125,7 @@ export default function WindowChart({ snapshot }: { snapshot: TcpSnapshot }) {
       </p>
 
       <details className="mt-2 text-sm">
-        <summary className="cursor-pointer text-ink-soft">Acontecimentos</summary>
+        <summary className="cursor-pointer py-0.5 text-ink-soft">Acontecimentos</summary>
         <div className="mt-2 max-h-32 overflow-y-auto">
           <table className="w-full text-left text-xs">
             <thead className="text-ink-muted">

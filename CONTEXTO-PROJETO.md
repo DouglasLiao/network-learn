@@ -242,7 +242,7 @@ Rede (`/licoes/rede`), Enlace (`/licoes/enlace`), Física (`/licoes/fisica`),
 Segurança (`/licoes/seguranca`) e Destino (`/licoes/destino`). São todas as sete.
 
 Peças comuns, em `src/components/lesson/`:
-- `LessonPage` — barra de título e volta à jornada.
+- `LessonPage` — barra de título, volta à jornada e próxima lição.
 - `LabLayout` e `Panel` — grade do laboratório: simulação à esquerda, abas e detalhes à direita.
 - `LessonStage` — moldura do palco, missões e legenda. `FreeCameraStage` — canvas com câmera livre.
 - `Tabs`, `HeaderDiagram`, `Figure`, `useAnimationLoop`.
@@ -288,4 +288,7 @@ Regras gerais:
 - Para uma lição nova: preencher `explore` (rota e missões) em `lessons.ts`; o botão, o visto e a
   contagem na jornada saem daí. Uma lição conta como concluída quando todas as missões são feitas.
 
-**Fases:** 0 infra (feita) · 1 motor da cena (feita) · 2 lição piloto Transporte (feita) · 3 demais lições (feita) · 4 polimento · 5 deploy na Vercel com testes e2e.
+- Acessibilidade: axe sem violações (WCAG 2.2 AA) em todas as páginas; áreas de toque com pelo menos 24 px.
+- Falta para a publicação: `metadataBase` e imagem de compartilhamento, que dependem do domínio.
+
+**Fases:** 0 infra (feita) · 1 motor da cena (feita) · 2 lição piloto Transporte (feita) · 3 demais lições (feita) · 4 polimento (feita) · 5 deploy na Vercel com testes e2e.

@@ -24,6 +24,7 @@ export default function SpyView({ encrypted }: { encrypted: boolean }) {
       <h2 className="font-display text-lg font-semibold">O que o espião lê no login</h2>
       <pre
         tabIndex={0}
+        role="region"
         aria-label="Pacote visto pelo espião"
         className="mt-2 h-38 overflow-auto bg-night p-2 font-mono text-xs leading-4"
       >

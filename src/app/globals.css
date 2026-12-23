@@ -217,6 +217,7 @@
   .control input {
     width: 100%;
     min-width: 7rem;
+    height: 1.5rem;
     accent-color: var(--color-packet);
   }
 

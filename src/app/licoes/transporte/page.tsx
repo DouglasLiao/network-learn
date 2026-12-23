@@ -6,7 +6,7 @@ import TransportLab from "@/components/transport/TransportLab"
 import { TRANSPORT_TABS } from "./content"
 
 export const metadata: Metadata = {
-  title: "Transporte: simulador de TCP | Redes Interativas",
+  title: "Transporte: simulador de TCP",
   description: "Perca segmentos, derrube a rede e veja como o TCP ajusta a janela de envio.",
 }
 

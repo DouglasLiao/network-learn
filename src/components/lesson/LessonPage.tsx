@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, ArrowRight } from "lucide-react"
 
 import { LESSONS, type Mission, type StopId } from "@/content/lessons"
 
@@ -14,6 +14,7 @@ type LessonPageProps = {
 export default function LessonPage({ id, tagline, children }: LessonPageProps) {
   const index = LESSONS.findIndex((lesson) => lesson.id === id)
   const { name, color, explore } = LESSONS[index]
+  const next = LESSONS[index + 1]
 
   return (
     <main className="flex min-h-svh flex-col lg:h-svh">
@@ -29,6 +30,13 @@ export default function LessonPage({ id, tagline, children }: LessonPageProps) {
           {name}
         </h1>
         <p className="text-ink-soft max-lg:hidden">{tagline}</p>
+        {next?.explore && (
+          <Link href={next.explore.href} className="button ml-auto">
+            <span className="sr-only">Próxima lição: </span>
+            <span className="max-sm:sr-only">{next.name}</span>
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
+        )}
       </header>
       {children(explore?.missions ?? [])}
     </main>

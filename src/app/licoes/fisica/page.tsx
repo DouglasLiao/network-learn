@@ -6,7 +6,7 @@ import SignalLab from "@/components/signal/SignalLab"
 import { PHYSICAL_TABS } from "./content"
 
 export const metadata: Metadata = {
-  title: "Física: simulador de sinais | Redes Interativas",
+  title: "Física: simulador de sinais",
   description: "Estique o cabo, aumente o ruído e descubra até onde um sinal ainda pode ser lido.",
 }
 

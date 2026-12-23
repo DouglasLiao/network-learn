@@ -7,7 +7,7 @@ import "@fontsource/jetbrains-mono/700.css"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "Redes Interativas",
+  title: { default: "Redes Interativas", template: "%s | Redes Interativas" },
   description: "Acompanhe um pacote pela rede, da requisição no navegador até o servidor, camada por camada.",
 }
 

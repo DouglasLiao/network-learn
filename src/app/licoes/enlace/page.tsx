@@ -6,7 +6,7 @@ import LinkLab from "@/components/link/LinkLab"
 import { LINK_TABS } from "./content"
 
 export const metadata: Metadata = {
-  title: "Enlace: simulador de switch e CRC | Redes Interativas",
+  title: "Enlace: simulador de switch e CRC",
   description: "Envie quadros, veja o switch aprender endereços e troque bits para testar o CRC.",
 }
 

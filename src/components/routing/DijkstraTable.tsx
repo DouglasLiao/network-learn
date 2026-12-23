@@ -35,10 +35,10 @@ export default function DijkstraTable({ steps, current, onSelect }: DijkstraTabl
                 <button
                   type="button"
                   aria-current={i === current ? "step" : undefined}
-                  aria-label={`Passo ${i + 1}: fixa ${settled[i]}`}
                   onClick={() => onSelect(i)}
-                  className="w-full cursor-pointer px-1.5 py-0.5 text-left"
+                  className="w-full cursor-pointer px-1.5 py-1 text-left"
                 >
+                  <span className="sr-only">Passo </span>
                   {i + 1}. {settled[i]}
                 </button>
               </th>

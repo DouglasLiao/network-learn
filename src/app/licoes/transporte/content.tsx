@@ -33,7 +33,7 @@ print(resposta.split(b"\\r\\n")[0].decode())`
 
 const SPECS = [
   ["Cabeçalho", "20 a 60 bytes"],
-  ["Portas", "16 bits (0 a 65535)"],
+  ["Portas", "16 bits (0 a 65.535)"],
   ["Número de sequência", "32 bits, conta bytes"],
   ["Abertura", "3 mensagens: SYN, SYN-ACK, ACK"],
   ["Retransmissão rápida", "3 ACKs duplicados"],

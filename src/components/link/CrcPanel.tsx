@@ -35,7 +35,7 @@ export default function CrcPanel({ error, onChange }: CrcPanelProps) {
         <h2 className="font-display text-lg font-semibold">Ruído no cabo</h2>
         <button
           type="button"
-          className="cursor-pointer text-sm underline underline-offset-3 disabled:cursor-default disabled:opacity-40"
+          className="min-h-6 cursor-pointer text-sm underline underline-offset-3 disabled:cursor-default disabled:opacity-40"
           disabled={!damaged}
           onClick={() => onChange(NO_ERROR)}
         >
@@ -71,9 +71,10 @@ export default function CrcPanel({ error, onChange }: CrcPanelProps) {
         {describeCheck(received, damaged)}
       </p>
       <details className="mt-1 text-sm">
-        <summary className="cursor-pointer text-ink-soft hover:text-ink">Ver a conta</summary>
+        <summary className="cursor-pointer py-0.5 text-ink-soft hover:text-ink">Ver a conta</summary>
         <pre
           tabIndex={0}
+          role="region"
           aria-label="Divisão passo a passo"
           className="mt-2 max-h-36 overflow-auto bg-night p-2 font-mono text-xs leading-5"
         >
