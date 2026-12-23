@@ -1,0 +1,50 @@
+import { currentLayer, LAYER_ORDER, type DeskState } from "@/lib/arrival/desk"
+import { layoutOf } from "@/lib/arrival/frame"
+
+import { LAYERS } from "./layers"
+
+const PER_ROW = 16
+
+/** Every byte of the frame, colored by layer. The one under inspection is filled. */
+export default function HexDump({ desk }: { desk: DeskState }) {
+  const { frame, opened } = desk
+  const current = currentLayer(desk)
+  const layout = layoutOf(frame)
+  const ownerOf = (i: number) => LAYER_ORDER.find((id) => layout[id].some(([from, to]) => i >= from && i < to)) ?? "http"
+
+  return (
+    <>
+      <h2 className="font-display text-lg font-semibold">{`Os ${frame.length} bytes do quadro`}</h2>
+      <p className="mt-1 mb-2 text-sm text-ink-soft">{`Em destaque, os da camada de ${LAYERS[current].name}.`}</p>
+      <div
+        role="img"
+        aria-label={`Conteúdo do quadro em hexadecimal, com ${frame.length} bytes`}
+        className="overflow-x-auto bg-night p-2 font-mono text-[0.6875rem] leading-5"
+      >
+        {Array.from({ length: Math.ceil(frame.length / PER_ROW) }, (_, row) => (
+          <div key={row} className="flex w-max">
+            <span className="mr-2 text-ink-muted">{(row * PER_ROW).toString(16).padStart(2, "0")}</span>
+            {Array.from(frame.subarray(row * PER_ROW, (row + 1) * PER_ROW), (byte, column) => {
+              const owner = ownerOf(row * PER_ROW + column)
+              const { color } = LAYERS[owner]
+              const active = owner === current
+              return (
+                <span
+                  key={column}
+                  className={`w-[1.1rem] sm:w-[1.35rem] text-center ${active ? "font-bold text-night" : ""}`}
+                  style={{
+                    color: active ? undefined : color,
+                    backgroundColor: active ? color : undefined,
+                    opacity: LAYER_ORDER.indexOf(owner) < opened && !active ? 0.35 : 1,
+                  }}
+                >
+                  {byte.toString(16).padStart(2, "0")}
+                </span>
+              )
+            })}
+          </div>
+        ))}
+      </div>
+    </>
+  )
+}

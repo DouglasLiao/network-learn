@@ -30,7 +30,7 @@ export type Stop = {
   color: string
   /** Full lesson page, for the lessons that already have one. */
   explore?: {
-    href: `/licoes/${"aplicacao" | "transporte" | "rede" | "enlace" | "fisica" | "seguranca"}`
+    href: `/licoes/${"aplicacao" | "transporte" | "rede" | "enlace" | "fisica" | "seguranca" | "destino"}`
     missions: readonly Mission[]
   }
 }
@@ -221,6 +221,26 @@ export const LESSONS: readonly Stop[] = [
     body: "Cada camada remove o cabeçalho que lhe cabe, até sobrar o pedido original. O servidor processa, monta a resposta e tudo recomeça no sentido contrário.",
     headers: [],
     color: "#86d694",
+    explore: {
+      href: "/licoes/destino",
+      missions: [
+        {
+          id: "destino-entrega",
+          goal: "Abra um pacote bom até o pedido",
+          hint: "Compare as duas colunas. Se tudo confere, abra a camada.",
+        },
+        {
+          id: "destino-camadas",
+          goal: "Ache um defeito em cada camada",
+          hint: "Recuse o pacote pelo campo que não confere. São quatro camadas.",
+        },
+        {
+          id: "destino-sequencia",
+          goal: "Acerte cinco pacotes seguidos",
+          hint: "Só um campo está errado. Confira todos antes de abrir.",
+        },
+      ],
+    },
   },
 ]
 

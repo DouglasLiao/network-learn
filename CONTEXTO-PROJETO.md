@@ -238,7 +238,8 @@ ilustrado (cores chapadas e contorno).
 - `src/components/journey/` — ligação com o scroll e navegação entre lições.
 
 **Lições completas:** Aplicação (`/licoes/aplicacao`), Transporte (`/licoes/transporte`),
-Rede (`/licoes/rede`), Enlace (`/licoes/enlace`), Física (`/licoes/fisica`) e Segurança (`/licoes/seguranca`).
+Rede (`/licoes/rede`), Enlace (`/licoes/enlace`), Física (`/licoes/fisica`),
+Segurança (`/licoes/seguranca`) e Destino (`/licoes/destino`). São todas as sete.
 
 Peças comuns, em `src/components/lesson/`:
 - `LessonPage` — barra de título e volta à jornada.
@@ -275,10 +276,16 @@ Segurança:
   `perimeter.ts` — tráfego misto e placar de acertos.
 - `src/components/security/` — palco, editor de regras e visão do espião (texto puro ou um registro TLS real).
 
+Destino:
+- `src/lib/arrival/frame.ts` — monta os bytes reais de um quadro, com ou sem defeito, e confere cada cabeçalho.
+  `desk.ts` — pacotes sobre a mesa, acertos e erros.
+- `src/components/arrival/` — blocos do pacote, tabela de inspeção e bytes em hexadecimal.
+
 Regras gerais:
+- Código sem `;`, exigido pelo ESLint (`@stylistic`). `npx eslint . --fix` corrige.
 - Cada lição tem um motor puro em `src/lib/`, testado, e a interface só o exibe.
 - `src/lib/progress.ts` guarda as missões cumpridas no navegador.
 - Para uma lição nova: preencher `explore` (rota e missões) em `lessons.ts`; o botão, o visto e a
   contagem na jornada saem daí. Uma lição conta como concluída quando todas as missões são feitas.
 
-**Fases:** 0 infra (feita) · 1 motor da cena (feita) · 2 lição piloto Transporte (feita) · 3 demais lições (todas feitas, menos Destino) · 4 polimento · 5 deploy na Vercel com testes e2e.
+**Fases:** 0 infra (feita) · 1 motor da cena (feita) · 2 lição piloto Transporte (feita) · 3 demais lições (feita) · 4 polimento · 5 deploy na Vercel com testes e2e.
