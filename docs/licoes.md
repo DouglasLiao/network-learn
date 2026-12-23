@@ -1,0 +1,91 @@
+# Lições
+
+O site tem duas partes:
+
+- **Jornada** (`/`): uma página com rolagem. A cena 3D fica ao fundo e muda a cada parada, da introdução
+  à sétima lição.
+- **Simuladores** (`/licoes/...`): uma tela por lição, aberta pelo botão "Explorar no simulador" ou pelo
+  botão da próxima lição.
+
+Todo simulador tem a mesma estrutura: a cena 3D com câmera livre, os controles, o estado da simulação,
+quatro abas de leitura e três missões. As abas trazem o resumo, o protocolo, um exemplo que se pode
+executar e uma tabela de dados com indicações de leitura.
+
+Uma lição conta como concluída quando as três missões são cumpridas. A jornada mostra o total.
+
+## 1. Aplicação
+
+Escolha um site e um caminho, abra a página e acompanhe cada mensagem: consultas ao DNS, abertura do TCP,
+pedido e resposta HTTP. Dá para pausar, andar mensagem por mensagem e avançar cinco minutos no tempo.
+
+- **Missões:** abrir uma página sem consultar a raiz do DNS; receber uma resposta 304; fazer o resolvedor
+  renovar um endereço vencido.
+- **Simplificações:** os tempos são inventados, mas plausíveis. A conexão fecha a cada visita e não há
+  criptografia. Só o resolvedor guarda respostas do DNS.
+- **Motor:** [`src/lib/web`](../src/lib/web)
+
+## 2. Transporte
+
+Um remetente e um destinatário TCP Reno trocam segmentos sem parar. Dá para perder um segmento, derrubar a
+rede, mudar a janela do destinatário e ligar perda aleatória. O gráfico mostra a janela subir e cair.
+
+- **Missões:** provocar uma retransmissão rápida; forçar um timeout derrubando a rede; forçar um timeout
+  perdendo um só segmento.
+- **Simplificações:** conta segmentos em vez de bytes, envia um ACK por segmento e parte sempre do mesmo
+  tempo de espera, sem medir a rede. A aplicação sempre tem dados a enviar.
+- **Motor:** [`src/lib/tcp`](../src/lib/tcp)
+
+## 3. Rede
+
+Sete roteadores ligam um computador a um servidor. Ao mudar o custo de um enlace ou derrubá-lo, o algoritmo
+de Dijkstra refaz as tabelas e os pacotes seguem a nova rota. A tabela mostra o algoritmo passo a passo.
+
+- **Missões:** mudar a rota sem derrubar enlaces; derrubar um enlace da rota e entregar mesmo assim; isolar
+  o destino com só dois cortes.
+- **Simplificações:** as tabelas mudam na hora. Numa rede real, a notícia de uma falha leva tempo para se
+  espalhar.
+- **Motor:** [`src/lib/routing`](../src/lib/routing)
+
+## 4. Enlace
+
+Quatro computadores ligados a um switch. A cada quadro, o switch anota de onde ele veio e decide por onde
+enviar. Dá para trocar bits do quadro e ver a divisão do CRC feita como no papel.
+
+- **Missões:** fazer um quadro sair por uma só porta; fazer o switch descartar um quadro; enganar o CRC com
+  um quadro estragado.
+- **Simplificações:** o quadro tem 8 bits de dados e 4 de CRC. O ruído só atinge o primeiro cabo, e os
+  endereços aprendidos não expiram.
+- **Motor:** [`src/lib/link`](../src/lib/link)
+
+## 5. Física
+
+Dezesseis bits viram tensão num cabo. Dá para escolher entre os códigos NRZ, Manchester e PAM-4, mudar a
+distância e o ruído, e instalar um repetidor. O osciloscópio mostra o sinal que sai e o que chega.
+
+- **Missões:** passar do limite de Shannon; acertar três envios com quatro níveis; acertar três envios a
+  200 m.
+- **Simplificações:** a perda por metro é exagerada para o efeito caber em 200 m. Não há distorção, e o
+  destinatário sabe exatamente quando medir.
+- **Motor:** [`src/lib/signal`](../src/lib/signal)
+
+## 6. Segurança
+
+Tráfego legítimo e ataques chegam misturados a um firewall. Dá para escrever regras, mudar a ordem delas e
+ligar a memória de conexões. Um painel mostra o que um espião lê do login, com HTTP e com HTTPS.
+
+- **Missões:** fazer a ordem anular uma regra; esconder do espião a senha do login; acertar sete decisões
+  seguidas.
+- **Simplificações:** cada conversa aparece como um só pacote, e as respostas do servidor da empresa não são
+  mostradas. A visão do espião com HTTPS é um registro TLS gravado, não uma cifra feita na hora.
+- **Motor:** [`src/lib/firewall`](../src/lib/firewall)
+
+## 7. Destino
+
+O leitor faz o papel do servidor. Para cada pacote, compara o que chegou com o que era esperado e decide se
+abre a camada seguinte ou recusa o pacote por um campo. O painel mostra os bytes em hexadecimal.
+
+- **Missões:** abrir um pacote bom até o pedido; achar um defeito em cada uma das quatro camadas; acertar
+  cinco pacotes seguidos.
+- **Simplificações:** o pedido cabe em um só pacote e chega sem TLS. Os bytes seguem o formato real, com FCS
+  e checksums calculados.
+- **Motor:** [`src/lib/arrival`](../src/lib/arrival)

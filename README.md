@@ -1,32 +1,46 @@
 # Redes Interativas
 
-Curso visual de redes de computadores: uma cena 3D acompanha uma requisição pela rede, camada por
-camada. Next.js, React Three Fiber e GSAP.
+![Redes Interativas](src/app/opengraph-image.png)
 
-## Desenvolvimento
+Site para aprender redes de computadores vendo a rede funcionar. Uma cena 3D acompanha uma requisição
+do navegador ao servidor, camada por camada, e cada camada abre um simulador que se pode mexer, quebrar
+e consertar.
 
-Requer Docker com Compose v2. Com GNU Make, `make help` lista os atalhos.
-
-| Tarefa | Make | Docker Compose |
+| # | Lição | O que se faz no simulador |
 |---|---|---|
-| Dev com Fast Refresh, `localhost:3000` | `make dev` | `docker compose up --build --watch dev` |
-| Lint | `make lint` | `docker compose run --rm tools npm run lint` |
-| Checagem de tipos | `make typecheck` | `docker compose run --rm tools npm run typecheck` |
-| Testes | `make test` | `docker compose run --rm tools npm test` |
-| Testes no navegador | `make e2e` | `docker compose --profile e2e up --build --exit-code-from e2e e2e` |
-| Produção local, `localhost:8080` | `make web` | `docker compose --profile web up --build web` |
-| Derrubar tudo | `make down` | `docker compose --profile tools --profile web --profile e2e down` |
+| 1 | Aplicação | Abrir páginas e acompanhar cada mensagem de DNS, TCP e HTTP |
+| 2 | Transporte | Perder segmentos e ver o TCP Reno reagir |
+| 3 | Rede | Mudar ou derrubar enlaces e ver o Dijkstra refazer a rota |
+| 4 | Enlace | Ver um switch aprender endereços e tentar enganar o CRC |
+| 5 | Física | Transformar bits em sinal e lutar contra ruído e distância |
+| 6 | Segurança | Escrever as regras de um firewall e ver o que um espião lê |
+| 7 | Destino | Fazer o papel do servidor e conferir os bytes de cada pacote |
 
-O código chega ao container de dev pelo `--watch`; sem essa opção, as edições não aparecem.
+Feito com Next.js, React Three Fiber, GSAP e Tailwind CSS. Não há servidor de dados nem cadastro: o
+progresso fica no navegador de quem usa.
 
-Depois de mudar dependências, reconstrua a imagem de ferramentas:
-`docker compose --profile tools build tools`.
+## Como rodar
 
-Os testes no navegador ficam em `e2e/` e usam a imagem de produção. Se algum falhar, o rastro da
-execução fica em `test-results/` e abre com `npx playwright show-trace <arquivo>`. Para testar um site
-publicado: `docker compose run --rm --no-deps -e BASE_URL=https://endereco e2e`.
+Requer Docker com Compose v2.
+
+```bash
+docker compose up --build --watch dev
+```
+
+O site abre em `http://localhost:3000`. O `--watch` leva as edições ao container; sem ele, elas não
+aparecem. Os outros comandos estão em [Desenvolvimento](docs/desenvolvimento.md).
+
+## Documentação
+
+| Documento | Responde a |
+|---|---|
+| [Lições](docs/licoes.md) | O que cada simulador faz, quais são as missões e o que foi simplificado? |
+| [Literatura](docs/literatura.md) | Quais capítulos de Kurose e Forouzan são abordados, e quais ficaram de fora? |
+| [Arquitetura](docs/arquitetura.md) | Como o código se divide e o que acontece quando a página roda? |
+| [Desenvolvimento](docs/desenvolvimento.md) | Como testar, publicar e criar uma lição? |
+| [Decisões (ADR)](docs/adr/README.md) | Por que o projeto é assim? |
 
 ## Fontes
 
-O conteúdo se apoia em Forouzan (4ª ed.) e Kurose & Ross (6ª ed.). Os PDFs ficam em `docs/livros/`,
-fora do Git e das imagens Docker.
+O conteúdo se apoia em Kurose e Ross (6ª ed.) e Forouzan (4ª ed.), com textos e desenhos próprios. Os
+livros são protegidos por direitos autorais e não acompanham o repositório.

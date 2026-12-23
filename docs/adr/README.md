@@ -1,0 +1,24 @@
+# Decisões de arquitetura
+
+Cada arquivo registra uma decisão que afeta o projeto como um todo: o contexto, o que foi decidido e o que isso
+custa. As onze primeiras foram escritas em 23/12/2026, com a versão inicial pronta, a partir das conversas em que
+foram tomadas.
+
+| Nº | Decisão |
+|---|---|
+| [0001](0001-conteudo-top-down.md) | Ordem do Kurose, profundidade do Forouzan |
+| [0002](0002-jornada-e-simuladores.md) | Jornada com rolagem e simuladores em tela própria |
+| [0003](0003-camadas-nao-sao-lugares.md) | Cada parada define uma tomada |
+| [0004](0004-isometrico-em-codigo.md) | Estilo isométrico escuro, com dispositivos feitos em código |
+| [0005](0005-motores-puros.md) | Motores de simulação sem React |
+| [0006](0006-html-sobre-a-cena.md) | Texto e controles em HTML, sobre a cena |
+| [0007](0007-docker-com-watch.md) | Ambiente em Docker, com sincronização de arquivos |
+| [0008](0008-progresso-no-navegador.md) | Progresso guardado no navegador |
+| [0009](0009-sem-ponto-e-virgula.md) | Código sem ponto e vírgula |
+| [0010](0010-testes-contra-producao.md) | Testes no navegador contra a imagem de produção |
+| [0011](0011-controles-inertes.md) | Controles inertes até a página responder |
+
+## Registrar uma nova
+
+Copie a estrutura de um arquivo existente e use o próximo número. Uma decisão aceita não é reescrita. Se ela
+mudar, crie outra e marque a antiga como "substituída por NNNN".

@@ -219,80 +219,14 @@ dish`, `laptop` / `desktop computer` / `smartphone`, `cloud` (para representar "
 
 ## 10. Estado atual (23/12/2026) — prevalece sobre as seções 2, 5, 6 e 8
 
-**Referência, vista no navegador:** é um app isométrico de tela fixa, sem scroll, em estilo
-ilustrado (cores chapadas e contorno).
+As sete lições, os testes e a documentação estão prontos. As seções acima são o ponto de partida do projeto e ficam
+como histórico. O que vale hoje está em:
 
-**Decisões:**
-- Estilo ilustrado isométrico em paleta escura, com contorno creme.
-- Scroll como jornada resumida; um botão "Explorar" abrirá o modo profundo de cada lição (Fase 2).
-- Dispositivos modelados em código. Modelos `.glb` só se faltar alguma forma orgânica.
-- Tudo roda em Docker (ver README). Os PDFs ficam fora do Git e das imagens.
+- `README.md` — o que é o projeto e como rodar.
+- `docs/licoes.md` — simuladores, missões e simplificações.
+- `docs/literatura.md` — capítulos abordados e o que ficou de fora.
+- `docs/arquitetura.md` — organização do código e comportamento.
+- `docs/desenvolvimento.md` — comandos, testes, convenções e endereço público.
+- `docs/adr/` — decisões e motivos.
 
-**Arquitetura da cena:** camadas não são lugares, então cada parada define uma *tomada* própria
-(câmera, trajeto do pacote, rótulos e efeito).
-- `src/content/lessons.ts` — textos, ordem e cabeçalhos presentes em cada lição.
-- `src/components/scene/shots.ts` — tomadas e interpolação de câmera e pacote.
-- `src/components/scene/topology.ts` — dispositivos, enlaces e placas.
-- `src/components/scene/Director.tsx` — única peça que move a câmera; reserva a área do texto.
-- `src/components/scene/effects/` — fluxo TCP, sinal no cabo e tráfego bloqueado.
-- `src/components/journey/` — ligação com o scroll e navegação entre lições.
-
-**Lições completas:** Aplicação (`/licoes/aplicacao`), Transporte (`/licoes/transporte`),
-Rede (`/licoes/rede`), Enlace (`/licoes/enlace`), Física (`/licoes/fisica`),
-Segurança (`/licoes/seguranca`) e Destino (`/licoes/destino`). São todas as sete.
-
-Peças comuns, em `src/components/lesson/`:
-- `LessonPage` — barra de título, volta à jornada e próxima lição.
-- `LabLayout` e `Panel` — grade do laboratório: simulação à esquerda, abas e detalhes à direita.
-- `LessonStage` — moldura do palco, missões e legenda. `FreeCameraStage` — canvas com câmera livre.
-- `useHydrated` — o `LabLayout` deixa os controles inertes até o React responder.
-- `Tabs`, `HeaderDiagram`, `Figure`, `useAnimationLoop`.
-- Em `src/components/scene/`: `Cubes` (pacotes em movimento), `Cable` e `onScreen` (posições pensadas para a tela).
-
-Transporte:
-- `src/lib/tcp/simulation.ts` — motor TCP Reno puro, sem React, com testes ao lado.
-- `src/components/transport/` — palco 3D, janela deslizante, gráfico e controles.
-- `src/app/licoes/transporte/content.tsx` — textos das abas.
-
-Rede:
-- `src/lib/routing/` — Dijkstra passo a passo, tabelas de repasse e tráfego salto a salto, com testes.
-- `src/components/routing/network.ts` — roteadores, custos e posições, pensadas para a tela.
-
-Enlace:
-- `src/lib/link/crc.ts` — divisão módulo 2 passo a passo. `switched-lan.ts` — switch que aprende endereços.
-- `src/components/link/` — palco, painel de bits (`CrcPanel`) e tabela do switch.
-
-Aplicação:
-- `src/lib/web/visit.ts` — calcula todas as mensagens de uma visita (DNS, TCP, HTTP) e o que fica na memória.
-  `playback.ts` — posição na lista, para assistir ou andar passo a passo.
-- `src/components/application/` — palco, mensagem atual, tempos e memória. Os nomes e IPs são os reservados para exemplos.
-
-Física:
-- `src/lib/signal/` — códigos de linha, canal com perda e ruído (semente fixa) e envios repetidos. As taxas de erro
-  são testadas contra a teoria.
-- `src/components/signal/` — onda sobre o cabo, osciloscópio e limite de Shannon.
-
-Segurança:
-- `src/lib/firewall/policy.ts` — regras, primeira que serve decide, conexões lembradas e regras nunca usadas.
-  `perimeter.ts` — tráfego misto e placar de acertos.
-- `src/components/security/` — palco, editor de regras e visão do espião (texto puro ou um registro TLS real).
-
-Destino:
-- `src/lib/arrival/frame.ts` — monta os bytes reais de um quadro, com ou sem defeito, e confere cada cabeçalho.
-  `desk.ts` — pacotes sobre a mesa, acertos e erros.
-- `src/components/arrival/` — blocos do pacote, tabela de inspeção e bytes em hexadecimal.
-
-Regras gerais:
-- Código sem `;`, exigido pelo ESLint (`@stylistic`). `npx eslint . --fix` corrige.
-- Cada lição tem um motor puro em `src/lib/`, testado, e a interface só o exibe.
-- `src/lib/progress.ts` guarda as missões cumpridas no navegador.
-- Para uma lição nova: preencher `explore` (rota e missões) em `lessons.ts`; o botão, o visto e a
-  contagem na jornada saem daí. Uma lição conta como concluída quando todas as missões são feitas.
-
-- Acessibilidade: axe sem violações (WCAG 2.2 AA) em todas as páginas; áreas de toque com pelo menos 24 px.
-- Falta para a publicação: `metadataBase` e imagem de compartilhamento, que dependem do domínio.
-
-- Testes no navegador em `e2e/` (Playwright, `make e2e`): missões das sete lições, jornada, 404, falta de WebGL e
-  acessibilidade, contra a imagem de produção ou contra `BASE_URL`.
-
-**Fases:** 0 infra (feita) · 1 motor da cena (feita) · 2 lição piloto Transporte (feita) · 3 demais lições (feita) · 4 polimento (feita) · 5 deploy na Vercel (testes e2e feitos).
+**Fases:** 0 infra (feita) · 1 motor da cena (feita) · 2 lição piloto Transporte (feita) · 3 demais lições (feita) · 4 polimento (feita) · 5 deploy na Vercel (testes no navegador e metadados feitos).
