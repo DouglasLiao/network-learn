@@ -3,7 +3,8 @@ import type { TcpSnapshot } from "@/engines/transport/simulation"
 
 type CellState = (typeof CELL_LEGEND)[number]["state"] | "outside"
 
-function senderState(seq: number, { base, nextSeq, window }: TcpSnapshot): CellState {
+function senderState(seq: number, { base, nextSeq, window, size }: TcpSnapshot): CellState {
+  if (seq >= size) return "outside"
   if (seq < base) return "confirmed"
   if (seq < nextSeq) return "in-flight"
   return seq < base + window ? "available" : "outside"
@@ -36,7 +37,7 @@ export default function WindowStrip({ snapshot }: { snapshot: TcpSnapshot }) {
             <div className="flex flex-1 gap-0.5">
               {segments.map((seq) => (
                 <span key={seq} data-state={stateOf(seq, snapshot)} className="segment">
-                  {seq}
+                  {seq < snapshot.size && seq}
                 </span>
               ))}
             </div>

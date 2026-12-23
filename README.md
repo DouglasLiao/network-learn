@@ -35,6 +35,7 @@ navegador sem recarregar a página.
 | Documento | Responde a |
 |---|---|
 | [Lições](docs/licoes.md) | O que cada simulador faz, quais são as missões e o que foi simplificado? |
+| [Roteiro](docs/roteiro.md) | O que falta aprofundar em cada lição, e as próximas jornadas |
 | [Literatura](docs/literatura.md) | Quais capítulos de Kurose e Forouzan são abordados, e quais ficaram de fora? |
 | [Arquitetura](docs/arquitetura.md) | Como o código se divide e o que acontece quando a página roda? |
 | [Desenvolvimento](docs/desenvolvimento.md) | Como testar, publicar e criar uma lição? |

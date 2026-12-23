@@ -87,19 +87,19 @@ export const LESSONS: readonly Stop[] = [
       href: "/licoes/transporte",
       missions: [
         {
+          id: "tcp-aperto-de-mao",
+          goal: "Abra a conexão, uma mensagem por vez",
+          hint: "São três: SYN, SYN-ACK e ACK. Use o botão amarelo.",
+        },
+        {
           id: "tcp-retransmissao-rapida",
-          goal: "Provoque uma retransmissão rápida",
+          goal: "Faça a janela cair pela metade",
           hint: "Perca um segmento quando houver pelo menos quatro em trânsito.",
         },
         {
           id: "tcp-timeout",
           goal: "Force um timeout derrubando a rede",
           hint: "Derrube a rede e veja o que acontece com a janela.",
-        },
-        {
-          id: "tcp-janela-pequena",
-          goal: "Force um timeout perdendo um só segmento",
-          hint: "Com uma janela muito pequena, não há como chegarem três ACKs duplicados.",
         },
       ],
     },

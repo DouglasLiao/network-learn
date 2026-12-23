@@ -8,5 +8,5 @@ export function usePlaying() {
   const [choice, setChoice] = useState<boolean | null>(null)
   const playing = choice ?? !reducedMotion
 
-  return { playing, togglePlaying: () => setChoice(!playing) }
+  return { playing, togglePlaying: () => setChoice(!playing), play: () => setChoice(true) }
 }

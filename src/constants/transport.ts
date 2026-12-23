@@ -1,7 +1,7 @@
 import type { LegendItem } from "@/constants/colors"
 import type { TcpOptions } from "@/engines/transport/simulation"
 
-export const DEFAULT_OPTIONS: TcpOptions = { receiverWindow: 16, lossRate: 0, seed: 1 }
+export const DEFAULT_OPTIONS: TcpOptions = { receiverWindow: 16, lossRate: 0, size: Infinity, seed: 1 }
 
 /** Times of the simulation are in round trips, and sizes in segments. */
 export const ONE_WAY_DELAY = 0.5
@@ -15,6 +15,19 @@ export const DUPLICATE_ACK_THRESHOLD = 3
 export const HISTORY_LIMIT = 600
 export const EVENT_LIMIT = 30
 
+/** Bytes of data in a full segment over Ethernet. */
+export const SEGMENT_SIZE = 1460
+/** Kilobytes. */
+export const FILE_SIZES = [
+  { size: 30, label: "30 kB" },
+  { size: 150, label: "150 kB" },
+  { size: 1500, label: "1,5 MB" },
+]
+export const INITIAL_FILE_SIZE = 150
+
+/** First sequence number of each side. Real ones are random. */
+export const INITIAL_SEQUENCE = { client: 1000, server: 5000 }
+
 export const ROUND_TRIPS_PER_SECOND = 0.5
 export const SPEEDS = [0.25, 0.5, 1, 2]
 export const RECEIVER_WINDOW_RANGE = { min: 2, max: 20 }
@@ -24,6 +37,7 @@ export const TRANSPORT_LEGEND: readonly LegendItem[] = [
   { color: "layer-transport", label: "Segmento" },
   { color: "packet", label: "Reenvio" },
   { color: "layer-network", label: "ACK" },
+  { color: "ink", label: "Abertura e fim" },
   { color: "danger", label: "Perdido" },
 ]
 

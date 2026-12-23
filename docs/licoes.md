@@ -29,13 +29,14 @@ pedido e resposta HTTP. Dá para pausar, andar mensagem por mensagem e avançar 
 
 ## 2. Transporte
 
-Um remetente e um destinatário TCP Reno trocam segmentos sem parar. Dá para perder um segmento, derrubar a
-rede, mudar a janela do destinatário e ligar perda aleatória. O gráfico mostra a janela subir e cair.
+Abra uma conexão TCP, envie um arquivo e veja o encerramento. A abertura pode ser feita uma mensagem por vez. Dá
+para escolher o tamanho do arquivo, perder um segmento, derrubar a rede, mudar a janela do destinatário e ligar
+perda aleatória. O gráfico mostra a janela subir e cair, e os números, os reenvios e o tempo total.
 
-- **Missões:** provocar uma retransmissão rápida; forçar um timeout derrubando a rede; forçar um timeout
-  perdendo um só segmento.
+- **Missões:** abrir a conexão, uma mensagem por vez; fazer a janela cair pela metade; forçar um timeout
+  derrubando a rede.
 - **Simplificações:** conta segmentos em vez de bytes, envia um ACK por segmento e parte sempre do mesmo
-  tempo de espera, sem medir a rede. A aplicação sempre tem dados a enviar.
+  tempo de espera, sem medir a rede. As mensagens de abertura e de encerramento nunca se perdem.
 - **Motor:** [`src/engines/transport`](../src/engines/transport)
 
 ## 3. Rede

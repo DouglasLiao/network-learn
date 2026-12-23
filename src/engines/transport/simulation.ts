@@ -2,8 +2,7 @@
  * TCP Reno sender and receiver over a lossy link (RFC 5681, with the retransmission timer
  * rules of RFC 6298). Time is measured in round trips and data in segments.
  *
- * Deliberate simplifications: a fixed retransmission timeout, one ACK per segment, and an
- * application that always has data to send.
+ * Deliberate simplifications: a fixed retransmission timeout and one ACK per segment.
  */
 
 import {
@@ -63,6 +62,8 @@ export type TcpSnapshot = Readonly<
     | "window"
     | "inFlight"
     | "receiverWindow"
+    | "size"
+    | "retransmissions"
   > & { buffered: readonly number[], history: readonly Sample[], events: readonly TcpEvent[] }
 >
 
@@ -71,6 +72,8 @@ export type TcpOptions = {
   receiverWindow: number
   /** Probability of dropping each data segment, 0 to 1. */
   lossRate: number
+  /** Segments to deliver. */
+  size: number
   seed: number
 }
 
@@ -98,6 +101,9 @@ export class TcpSimulation {
 
   receiverWindow: number
   lossRate: number
+  readonly size: number
+  /** Segments sent more than once, counting every time. */
+  retransmissions = 0
 
   /** One past the highest segment ever sent. */
   private highestSent = 0
@@ -112,9 +118,10 @@ export class TcpSimulation {
   private readonly random: () => number
 
   constructor(options: Partial<TcpOptions> = {}) {
-    const { receiverWindow, lossRate, seed } = { ...DEFAULT_OPTIONS, ...options }
+    const { receiverWindow, lossRate, size, seed } = { ...DEFAULT_OPTIONS, ...options }
     this.receiverWindow = receiverWindow
     this.lossRate = lossRate
+    this.size = size
     this.random = createRandom(seed)
     this.record()
     this.fillWindow()
@@ -129,9 +136,16 @@ export class TcpSimulation {
     return this.nextSeq - this.base
   }
 
+  /** Whether the sender knows that everything arrived. */
+  get complete() {
+    return this.base >= this.size
+  }
+
   snapshot(): TcpSnapshot {
     const { now, base, nextSeq, cwnd, ssthresh, phase, duplicateAcks, expected, window, inFlight, receiverWindow } = this
     return {
+      size: this.size,
+      retransmissions: this.retransmissions,
       now,
       base,
       nextSeq,
@@ -255,7 +269,7 @@ export class TcpSimulation {
   }
 
   private fillWindow() {
-    while (this.inFlight < this.window) this.sendSegment(this.nextSeq++)
+    while (this.inFlight < this.window && this.nextSeq < this.size) this.sendSegment(this.nextSeq++)
   }
 
   private sendSegment(seq: number) {
@@ -263,7 +277,9 @@ export class TcpSimulation {
     this.dropNextSegment = false
     const departure = Math.max(this.now, this.linkFreeAt)
     this.linkFreeAt = departure + TRANSMISSION_TIME
-    this.transmit("data", seq, departure, lost, seq < this.highestSent)
+    const retransmission = seq < this.highestSent
+    if (retransmission) this.retransmissions++
+    this.transmit("data", seq, departure, lost, retransmission)
     this.highestSent = Math.max(this.highestSent, seq + 1)
     this.timeoutAt ??= this.now + this.timeoutDelay
   }
