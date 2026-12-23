@@ -29,7 +29,7 @@ export type Stop = {
   headers: readonly HeaderId[];
   color: string;
   /** Full lesson page, for the lessons that already have one. */
-  explore?: { href: "/licoes/aplicacao" | "/licoes/transporte" | "/licoes/rede" | "/licoes/enlace"; missions: readonly Mission[] };
+  explore?: { href: `/licoes/${"aplicacao" | "transporte" | "rede" | "enlace" | "fisica"}`; missions: readonly Mission[] };
 };
 
 export const INTRO: Stop = {
@@ -162,6 +162,26 @@ export const LESSONS: readonly Stop[] = [
     body: "O meio não entende endereços nem protocolos. Ele carrega variações de tensão, luz ou ondas de rádio que representam bits. Ruído e atenuação limitam a distância e a velocidade.",
     headers: ["eth", "ip", "tcp"],
     color: "#ecd66a",
+    explore: {
+      href: "/licoes/fisica",
+      missions: [
+        {
+          id: "fisica-limite",
+          goal: "Passe do limite de Shannon",
+          hint: "Estique o cabo ou aumente o ruído até a taxa usada ficar maior que o limite.",
+        },
+        {
+          id: "fisica-niveis",
+          goal: "Acerte três envios com quatro níveis",
+          hint: "Seguidos e sem erro. Níveis próximos pedem pouco ruído.",
+        },
+        {
+          id: "fisica-distancia",
+          goal: "Acerte três envios a 200 m",
+          hint: "Com ruído de 0,10 V ou mais. O sinal precisa ser refeito no caminho.",
+        },
+      ],
+    },
   },
   {
     id: "seguranca",
