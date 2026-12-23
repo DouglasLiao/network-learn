@@ -1,18 +1,8 @@
 import Block from "./Block";
+import Cable from "./Cable";
 import { DEVICES } from "./devices";
 import { PALETTE } from "./palette";
-import { LINKS, NODE_IDS, NODES, PLATES, type NodeId } from "./topology";
-
-function Cable({ from, to }: { from: NodeId; to: NodeId }) {
-  const [x1, , z1] = NODES[from].position;
-  const [x2, , z2] = NODES[to].position;
-  return (
-    <mesh position={[(x1 + x2) / 2, 0.1, (z1 + z2) / 2]} rotation={[0, -Math.atan2(z2 - z1, x2 - x1), 0]}>
-      <boxGeometry args={[Math.hypot(x2 - x1, z2 - z1), 0.12, 0.12]} />
-      <meshLambertMaterial color={PALETTE.cable} />
-    </mesh>
-  );
-}
+import { LINKS, NODE_IDS, NODES, PLATES } from "./topology";
 
 /** The static network: ground plates, cables and devices. */
 export default function NetworkMap() {
@@ -23,7 +13,7 @@ export default function NetworkMap() {
       ))}
 
       {LINKS.map(([from, to]) => (
-        <Cable key={`${from}-${to}`} from={from} to={to} />
+        <Cable key={`${from}-${to}`} from={NODES[from].position} to={NODES[to].position} />
       ))}
 
       {NODE_IDS.map((id) => {

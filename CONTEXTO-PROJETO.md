@@ -237,12 +237,14 @@ ilustrado (cores chapadas e contorno).
 - `src/components/scene/effects/` — fluxo TCP, sinal no cabo e tráfego bloqueado.
 - `src/components/journey/` — ligação com o scroll e navegação entre lições.
 
-**Lições completas:** Transporte (`/licoes/transporte`) e Rede (`/licoes/rede`).
+**Lições completas:** Transporte (`/licoes/transporte`), Rede (`/licoes/rede`) e Enlace (`/licoes/enlace`).
 
 Peças comuns, em `src/components/lesson/`:
 - `LessonPage` — barra de título e volta à jornada.
+- `LabLayout` e `Panel` — grade do laboratório: simulação à esquerda, abas e detalhes à direita.
 - `LessonStage` — moldura do palco, missões e legenda. `FreeCameraStage` — canvas com câmera livre.
 - `Tabs`, `HeaderDiagram`, `Figure`, `useAnimationLoop`.
+- Em `src/components/scene/`: `Cubes` (pacotes em movimento), `Cable` e `onScreen` (posições pensadas para a tela).
 
 Transporte:
 - `src/lib/tcp/simulation.ts` — motor TCP Reno puro, sem React, com testes ao lado.
@@ -253,10 +255,14 @@ Rede:
 - `src/lib/routing/` — Dijkstra passo a passo, tabelas de repasse e tráfego salto a salto, com testes.
 - `src/components/routing/network.ts` — roteadores, custos e posições, pensadas para a tela.
 
+Enlace:
+- `src/lib/link/crc.ts` — divisão módulo 2 passo a passo. `switched-lan.ts` — switch que aprende endereços.
+- `src/components/link/` — palco, painel de bits (`CrcPanel`) e tabela do switch.
+
 Regras gerais:
 - Cada lição tem um motor puro em `src/lib/`, testado, e a interface só o exibe.
 - `src/lib/progress.ts` guarda as missões cumpridas no navegador.
 - Para uma lição nova: preencher `explore` (rota e missões) em `lessons.ts`; o botão, o visto e a
   contagem na jornada saem daí. Uma lição conta como concluída quando todas as missões são feitas.
 
-**Fases:** 0 infra (feita) · 1 motor da cena (feita) · 2 lição piloto Transporte (feita) · 3 demais lições (Rede feita; faltam Aplicação, Enlace, Física, Segurança e Destino) · 4 polimento · 5 deploy na Vercel com testes e2e.
+**Fases:** 0 infra (feita) · 1 motor da cena (feita) · 2 lição piloto Transporte (feita) · 3 demais lições (Rede e Enlace feitas; faltam Aplicação, Física, Segurança e Destino) · 4 polimento · 5 deploy na Vercel com testes e2e.

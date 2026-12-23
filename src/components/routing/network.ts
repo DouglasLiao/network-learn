@@ -1,3 +1,4 @@
+import { onScreen } from "@/components/scene/isometric";
 import type { Vec3 } from "@/components/scene/topology";
 import type { Link } from "@/lib/routing/dijkstra";
 
@@ -11,16 +12,7 @@ export const DESTINATION: RouterId = "G";
 export const HOST = "host";
 export const SERVER = "server";
 
-/**
- * Ground position that shows up at (right, down) from the center in the isometric view. The
- * graph is laid out for the screen, so that links and their costs do not overlap.
- */
-const onScreen = (right: number, down: number): Vec3 => [
-  Math.SQRT1_2 * right + Math.SQRT2 * down,
-  0,
-  Math.SQRT2 * down - Math.SQRT1_2 * right,
-];
-
+/** Laid out for the screen, so that links and their costs do not overlap. */
 export const POSITIONS: Readonly<Record<RouterId | typeof HOST | typeof SERVER, Vec3>> = {
   host: onScreen(-8, 4.4),
   A: onScreen(-7, 0),

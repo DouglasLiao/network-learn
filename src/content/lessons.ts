@@ -29,7 +29,7 @@ export type Stop = {
   headers: readonly HeaderId[];
   color: string;
   /** Full lesson page, for the lessons that already have one. */
-  explore?: { href: "/licoes/transporte" | "/licoes/rede"; missions: readonly Mission[] };
+  explore?: { href: "/licoes/transporte" | "/licoes/rede" | "/licoes/enlace"; missions: readonly Mission[] };
 };
 
 export const INTRO: Stop = {
@@ -114,6 +114,26 @@ export const LESSONS: readonly Stop[] = [
     body: "Para cruzar cada enlace, o datagrama viaja dentro de um quadro novo. Aqui o switch lê o endereço MAC de destino e envia o quadro só pela porta certa. O CRC no final denuncia bits corrompidos.",
     headers: ["eth", "ip", "tcp"],
     color: "#a996f5",
+    explore: {
+      href: "/licoes/enlace",
+      missions: [
+        {
+          id: "enlace-porta-unica",
+          goal: "Faça um quadro sair por uma só porta",
+          hint: "O switch só conhece quem já enviou alguma coisa. Faça o destino falar primeiro.",
+        },
+        {
+          id: "enlace-corrompido",
+          goal: "Faça o switch descartar um quadro",
+          hint: "Troque um bit em “Ruído no cabo” e envie.",
+        },
+        {
+          id: "enlace-despercebido",
+          goal: "Engane o CRC com um quadro estragado",
+          hint: "Troque os bits seguindo o desenho do gerador, 10011.",
+        },
+      ],
+    },
   },
   {
     id: "fisica",

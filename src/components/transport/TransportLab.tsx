@@ -6,9 +6,9 @@ import { CloudOff, PackageX, Pause, Play, RotateCcw } from "lucide-react";
 
 import { useReducedMotion } from "@/components/journey/useReducedMotion";
 import Figure from "@/components/lesson/Figure";
+import LabLayout, { Panel } from "@/components/lesson/LabLayout";
 import LessonStage from "@/components/lesson/LessonStage";
-import Missions from "@/components/lesson/Missions";
-import Tabs, { type Tab } from "@/components/lesson/Tabs";
+import type { Tab } from "@/components/lesson/Tabs";
 import type { Mission } from "@/content/lessons";
 import { completeMission } from "@/lib/progress";
 import type { TcpEvent, TcpSnapshot } from "@/lib/tcp/simulation";
@@ -64,98 +64,92 @@ export default function TransportLab({ missions, tabs }: { missions: readonly Mi
   const lastEvent = events.at(-1);
 
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-3 p-3 lg:grid-cols-[minmax(0,1fr)_27rem]">
-      <div className="flex min-h-0 flex-col gap-3">
-        <LessonStage missions={missions} legend={LEGEND}>
-          {(stage) => <TcpStage simulation={simulation} {...stage} />}
-        </LessonStage>
-
-        <section aria-label="Controles" className="flex flex-wrap items-end gap-x-3 gap-y-3 border-2 border-ink/25 bg-panel p-3">
-          <div className="flex flex-wrap gap-1.5">
-            <button type="button" className="button" onClick={() => setPlayChoice(!playing)}>
-              {playing ? <Pause aria-hidden="true" className="size-4" /> : <Play aria-hidden="true" className="size-4" />}
-              {playing ? "Pausar" : "Continuar"}
-            </button>
-            <button type="button" className="button button-primary" onClick={() => simulation.loseNextSegment()}>
-              <PackageX aria-hidden="true" className="size-4" />
-              Perder um segmento
-            </button>
-            <button type="button" className="button" onClick={() => simulation.loseEverythingInTransit()}>
-              <CloudOff aria-hidden="true" className="size-4" />
-              Derrubar a rede
-            </button>
-            <button type="button" className="button" onClick={restart}>
-              <RotateCcw aria-hidden="true" className="size-4" />
-              Reiniciar
-            </button>
-          </div>
-          <label className="control">
-            <span>
-              Janela do destinatário: <strong>{snapshot.receiverWindow}</strong>
-            </span>
-            <input
-              type="range"
-              min={2}
-              max={20}
-              value={snapshot.receiverWindow}
-              onChange={({ target }) => configure({ receiverWindow: target.valueAsNumber })}
-            />
-          </label>
-          <label className="control">
-            <span>
-              Perda aleatória: <strong>{lossPercent}%</strong>
-            </span>
-            <input
-              type="range"
-              min={0}
-              max={20}
-              value={lossPercent}
-              onChange={({ target }) => {
-                setLossPercent(target.valueAsNumber);
-                configure({ lossRate: target.valueAsNumber / 100 });
-              }}
-            />
-          </label>
-          <label className="control">
-            Velocidade
-            <select value={speed} onChange={({ target }) => setSpeed(Number(target.value))}>
-              {SPEEDS.map((option) => (
-                <option key={option} value={option}>
-                  {option.toLocaleString("pt-BR")}×
-                </option>
-              ))}
-            </select>
-          </label>
-        </section>
-
-        <section aria-label="Estado da conexão" className="border-2 border-ink/25 bg-panel p-3">
-          <div className="mb-3 flex flex-wrap items-baseline gap-x-3">
-            <h2 className="font-display text-xl font-semibold">{phase.name}</h2>
-            <p className="text-sm text-ink-soft">{phase.detail}</p>
-          </div>
-          <WindowStrip snapshot={snapshot} />
-          <p className="sr-only" aria-live="polite">
-            {lastEvent && describeEvent(lastEvent)}
-          </p>
-        </section>
-      </div>
-
-      <div className="flex min-h-0 flex-col gap-3">
-        <section aria-label="Missões" className="border-2 border-ink/25 bg-panel p-4 lg:hidden">
-          <Missions missions={missions} />
-        </section>
-        <section aria-label="Gráfico" className="border-2 border-ink/25 bg-panel p-4 lg:order-last">
+    <LabLayout
+      missions={missions}
+      tabs={tabs}
+      details={
+        <Panel label="Gráfico" className="p-4">
           <dl className="mb-3 flex gap-6">
             <Figure label="Janela (cwnd)" value={formatNumber(snapshot.cwnd)} />
             <Figure label="Em trânsito" value={String(snapshot.inFlight)} />
             <Figure label="ACKs duplicados" value={String(snapshot.duplicateAcks)} />
           </dl>
           <WindowChart snapshot={snapshot} />
-        </section>
-        <section aria-label="Conteúdo da lição" className="flex min-h-0 flex-1 flex-col border-2 border-ink/25 bg-panel">
-          <Tabs label="Conteúdo da lição" tabs={tabs} />
-        </section>
-      </div>
-    </div>
+        </Panel>
+      }
+    >
+      <LessonStage missions={missions} legend={LEGEND}>
+        {(stage) => <TcpStage simulation={simulation} {...stage} />}
+      </LessonStage>
+
+      <Panel label="Controles" className="flex flex-wrap items-end gap-x-3 gap-y-3 p-3">
+        <div className="flex flex-wrap gap-1.5">
+          <button type="button" className="button" onClick={() => setPlayChoice(!playing)}>
+            {playing ? <Pause aria-hidden="true" className="size-4" /> : <Play aria-hidden="true" className="size-4" />}
+            {playing ? "Pausar" : "Continuar"}
+          </button>
+          <button type="button" className="button button-primary" onClick={() => simulation.loseNextSegment()}>
+            <PackageX aria-hidden="true" className="size-4" />
+            Perder um segmento
+          </button>
+          <button type="button" className="button" onClick={() => simulation.loseEverythingInTransit()}>
+            <CloudOff aria-hidden="true" className="size-4" />
+            Derrubar a rede
+          </button>
+          <button type="button" className="button" onClick={restart}>
+            <RotateCcw aria-hidden="true" className="size-4" />
+            Reiniciar
+          </button>
+        </div>
+        <label className="control">
+          <span>
+            Janela do destinatário: <strong>{snapshot.receiverWindow}</strong>
+          </span>
+          <input
+            type="range"
+            min={2}
+            max={20}
+            value={snapshot.receiverWindow}
+            onChange={({ target }) => configure({ receiverWindow: target.valueAsNumber })}
+          />
+        </label>
+        <label className="control">
+          <span>
+            Perda aleatória: <strong>{lossPercent}%</strong>
+          </span>
+          <input
+            type="range"
+            min={0}
+            max={20}
+            value={lossPercent}
+            onChange={({ target }) => {
+              setLossPercent(target.valueAsNumber);
+              configure({ lossRate: target.valueAsNumber / 100 });
+            }}
+          />
+        </label>
+        <label className="control">
+          Velocidade
+          <select value={speed} onChange={({ target }) => setSpeed(Number(target.value))}>
+            {SPEEDS.map((option) => (
+              <option key={option} value={option}>
+                {option.toLocaleString("pt-BR")}×
+              </option>
+            ))}
+          </select>
+        </label>
+      </Panel>
+
+      <Panel label="Estado da conexão">
+        <div className="mb-3 flex flex-wrap items-baseline gap-x-3">
+          <h2 className="font-display text-xl font-semibold">{phase.name}</h2>
+          <p className="text-sm text-ink-soft">{phase.detail}</p>
+        </div>
+        <WindowStrip snapshot={snapshot} />
+        <p className="sr-only" aria-live="polite">
+          {lastEvent && describeEvent(lastEvent)}
+        </p>
+      </Panel>
+    </LabLayout>
   );
 }

@@ -1,12 +1,11 @@
 "use client";
 
-import { useRef } from "react";
-import { useFrame } from "@react-three/fiber";
-import { Color, MathUtils, Object3D, type InstancedMesh } from "three";
+import { Color, MathUtils } from "three";
 
 import FreeCameraStage from "@/components/lesson/FreeCameraStage";
 import type { StageProps } from "@/components/lesson/LessonStage";
 import Block from "@/components/scene/Block";
+import Cubes, { type PlaceCube } from "@/components/scene/Cubes";
 import { DEVICES } from "@/components/scene/devices";
 import { PALETTE } from "@/components/scene/palette";
 import type { TcpSimulation } from "@/lib/tcp/simulation";
@@ -20,7 +19,6 @@ const LANE_START = -6.6;
 const LANE_END = 7;
 const DATA_LANE = 0.75;
 const ACK_LANE = -0.75;
-const MAX_PACKETS = 256;
 const VIEW = { width: 18.5, height: 12.5 };
 
 const COLORS = {
@@ -30,47 +28,24 @@ const COLORS = {
   lost: new Color(PALETTE.threat),
 };
 
-const dummy = new Object3D();
+function drawPackets({ now, packets }: TcpSimulation, place: PlaceCube) {
+  for (const { kind, sentAt, arrivesAt, lostAt, retransmission } of packets) {
+    if (now < sentAt) continue;
+    const lost = lostAt !== null && now >= lostAt;
+    const travelled = ((lost ? Math.max(lostAt, sentAt) : now) - sentAt) / (arrivesAt - sentAt);
+    const falling = lost ? (now - lostAt) * 6 : 0;
+    const data = kind === "data";
 
-function Packets({ simulation }: { simulation: TcpSimulation }) {
-  const meshRef = useRef<InstancedMesh>(null);
-
-  useFrame(() => {
-    const mesh = meshRef.current;
-    if (!mesh) return;
-    const { now, packets } = simulation;
-    let count = 0;
-
-    for (const { kind, sentAt, arrivesAt, lostAt, retransmission } of packets) {
-      if (now < sentAt || count === MAX_PACKETS) continue;
-      const lost = lostAt !== null && now >= lostAt;
-      const travelled = ((lost ? Math.max(lostAt, sentAt) : now) - sentAt) / (arrivesAt - sentAt);
-      const falling = lost ? (now - lostAt) * 6 : 0;
-      const data = kind === "data";
-
-      dummy.position.set(
+    place(
+      [
         data ? MathUtils.lerp(LANE_START, LANE_END, travelled) : MathUtils.lerp(LANE_END, LANE_START, travelled),
         0.75 - falling,
         data ? DATA_LANE : ACK_LANE,
-      );
-      dummy.scale.setScalar((data ? 0.62 : 0.32) * Math.max(0.001, 1 - falling / 1.5));
-      dummy.updateMatrix();
-      mesh.setMatrixAt(count, dummy.matrix);
-      mesh.setColorAt(count, lost ? COLORS.lost : !data ? COLORS.ack : retransmission ? COLORS.retransmission : COLORS.data);
-      count++;
-    }
-
-    mesh.count = count;
-    mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  });
-
-  return (
-    <instancedMesh ref={meshRef} args={[undefined, undefined, MAX_PACKETS]} frustumCulled={false} castShadow>
-      <boxGeometry args={[1, 1, 1]} />
-      <meshLambertMaterial emissive="#ffffff" emissiveIntensity={0.08} />
-    </instancedMesh>
-  );
+      ],
+      (data ? 0.62 : 0.32) * (1 - falling / 1.5),
+      lost ? COLORS.lost : !data ? COLORS.ack : retransmission ? COLORS.retransmission : COLORS.data,
+    );
+  }
 }
 
 /** Segments and ACKs of the running simulation, crossing between the two hosts. */
@@ -87,7 +62,7 @@ export default function TcpStage({ simulation, ...stage }: StageProps & { simula
       <group position={[SERVER_X, 0, 0]}>
         <Server />
       </group>
-      <Packets simulation={simulation} />
+      <Cubes draw={(place) => drawPackets(simulation, place)} />
     </FreeCameraStage>
   );
 }
