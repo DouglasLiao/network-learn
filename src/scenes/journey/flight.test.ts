@@ -1,23 +1,22 @@
 import { describe, expect, it } from "vitest"
 
-import { STOPS } from "@/content/lessons"
+import type { StopId } from "@/content/lessons"
 
 import { Flight } from "./flight"
 import { shotAt } from "./timeline"
 
-const stopOf = (id: string) => STOPS.findIndex((stop) => stop.id === id)
-const ENLACE = stopOf("enlace")
-const FISICA = stopOf("fisica")
+const ENLACE = "enlace"
+const FISICA = "fisica"
 
 /** Widths of the view, frame by frame. */
-const fly = (flight: Flight, stop: number, seconds: number) =>
+const fly = (flight: Flight, stop: StopId, seconds: number) =>
   Array.from({ length: seconds * 60 }, () => {
     flight.advance(stop, 1 / 60)
     return flight.width
   })
 
 describe("câmera da jornada", () => {
-  it.each([[ENLACE, FISICA], [FISICA, ENLACE]])("da parada %i à %i, afasta e depois aproxima", (from, to) => {
+  it.each([[ENLACE, FISICA], [FISICA, ENLACE]] as const)("da parada %s à %s, afasta e depois aproxima", (from, to) => {
     const flight = new Flight(from)
     const widths = fly(flight, to, 5)
     const wider = Math.max(shotAt(from).view.width, shotAt(to).view.width)
@@ -34,7 +33,7 @@ describe("câmera da jornada", () => {
 
   it("muda de rumo no meio do caminho sem saltos", () => {
     const flight = new Flight(ENLACE)
-    const widths = [...fly(flight, FISICA, 0.5), ...fly(flight, stopOf("destino"), 3)]
+    const widths = [...fly(flight, FISICA, 0.5), ...fly(flight, "destino", 3)]
     widths.slice(1).forEach((width, i) => expect(Math.abs(width / widths[i] - 1)).toBeLessThan(0.1))
   })
 })

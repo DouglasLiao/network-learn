@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function NetworkPage() {
   return (
-    <LessonPage id="rede" tagline="Mude os enlaces e veja a rota se refazer.">
+    <LessonPage id="rede">
       {(missions) => <RoutingLab missions={missions} tabs={ROUTING_TABS} />}
     </LessonPage>
   )

@@ -194,7 +194,8 @@
     color: var(--color-night);
   }
 
-  .mode-button[aria-pressed="true"] {
+  .mode-button[aria-pressed="true"],
+  .mode-button[aria-current="page"] {
     border-color: var(--color-packet);
     background: var(--color-packet);
     color: var(--color-night);

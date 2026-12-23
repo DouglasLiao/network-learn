@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function PhysicalPage() {
   return (
-    <LessonPage id="fisica" tagline="Estique o cabo e veja até onde o sinal resiste.">
+    <LessonPage id="fisica">
       {(missions) => <SignalLab missions={missions} tabs={SIGNAL_TABS} />}
     </LessonPage>
   )

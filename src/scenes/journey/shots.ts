@@ -42,7 +42,7 @@ const ALONG_THE_CABLES: readonly Vec3[] = [
 ]
 const INTO_THE_SERVER: readonly Vec3[] = [AFTER_FIREWALL, [16.4, 5.6, -7], above("server", 5.9)]
 
-export const SHOTS: Record<StopId, Shot> = {
+const PAGE_SHOTS = {
   inicio: {
     target: [1.2, 1, -1.2],
     view: { width: 41, height: 18 },
@@ -96,5 +96,20 @@ export const SHOTS: Record<StopId, Shot> = {
     view: { width: 10, height: 10 },
     path: INTO_THE_SERVER,
     focus: ["server"],
+  },
+} satisfies Partial<Record<StopId, Shot>>
+
+export const SHOTS: Record<StopId, Shot> = {
+  ...PAGE_SHOTS,
+  // A ping goes and comes back, and its packet is ready without leaving the operating system.
+  "ping-inicio": { ...PAGE_SHOTS.inicio, path: [...ALONG_THE_CABLES, ...ALONG_THE_CABLES.slice(0, -1).reverse()] },
+  "ping-pilha": PAGE_SHOTS.aplicacao,
+  "ping-rede": PAGE_SHOTS.rede,
+  "ping-enlace": PAGE_SHOTS.enlace,
+  "ping-fisica": PAGE_SHOTS.fisica,
+  "ping-seguranca": PAGE_SHOTS.seguranca,
+  "ping-destino": {
+    ...PAGE_SHOTS.destino,
+    path: [...INTO_THE_SERVER, ...INTO_THE_SERVER.slice(0, -1).reverse()],
   },
 }

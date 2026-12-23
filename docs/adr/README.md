@@ -23,6 +23,7 @@ foram tomadas.
 | [0015](0015-recarga-sem-watch.md) | Recarga automática sem `--watch` |
 | [0016](0016-parada-como-estado.md) | Jornada: a parada é um estado, escolhido por clique ou rolagem |
 | [0017](0017-jornada-sempre-animada.md) | Jornada sempre animada |
+| [0018](0018-uma-pagina-por-jornada.md) | Uma página por jornada |
 
 ## Registrar uma nova
 

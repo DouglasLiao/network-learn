@@ -2,6 +2,7 @@
 
 import { useRef } from "react"
 
+import type { Stop } from "@/content/lessons"
 import AnchorProjector, { type AnchoredElements } from "@/scenes/shared/AnchorProjector"
 import SceneCanvas from "@/scenes/shared/SceneCanvas"
 import StageLabels from "@/scenes/shared/StageLabels"
@@ -15,22 +16,19 @@ import Packet from "./Packet"
 import { shotAt } from "./timeline"
 import { LABEL_ANCHORS, NODE_IDS, NODES } from "./topology"
 
-type NetworkSceneProps = {
-  activeIndex: number
-}
-
-export default function NetworkScene({ activeIndex }: NetworkSceneProps) {
-  const { focus, effect } = shotAt(activeIndex)
+/** The map, staged for the current stop of a journey. */
+export default function NetworkScene({ stop }: { stop: Stop }) {
+  const { focus, effect } = shotAt(stop.id)
   const labelsRef = useRef<AnchoredElements>({})
   const labels = NODE_IDS.map((id) => ({ id, text: NODES[id].label, visible: focus.includes(id) }))
 
   return (
     <>
       <SceneCanvas>
-        <Director stop={activeIndex} />
+        <Director stop={stop.id} />
         <AnchorProjector anchors={LABEL_ANCHORS} elementsRef={labelsRef} />
         <NetworkMap />
-        <Packet stop={activeIndex} />
+        <Packet stop={stop} />
 
         {effect === "tcp-stream" && <TcpStream />}
         {effect === "signal" && <Signal />}

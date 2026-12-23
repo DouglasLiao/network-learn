@@ -1,12 +1,15 @@
 import { CircleHelp, X } from "lucide-react"
 
-import { GUIDE_ID } from "@/constants/interface"
 import { GUIDE } from "@/content/guide"
+import type { JourneyId } from "@/content/journeys"
+
+/** One per journey, because the page of another one may still be in the document, hidden. */
+const guideId = (journey: JourneyId) => `guia-${journey}`
 
 /** Opens the guide. The browser does the work, so it responds even before hydration. */
-export function GuideButton({ className = "" }: { className?: string }) {
+export function GuideButton({ journey, className = "" }: { journey: JourneyId, className?: string }) {
   return (
-    <button type="button" popoverTarget={GUIDE_ID} className={`button ${className}`}>
+    <button type="button" popoverTarget={guideId(journey)} className={`button ${className}`}>
       <CircleHelp aria-hidden="true" className="size-4 shrink-0" />
       Como funciona
     </button>
@@ -14,16 +17,18 @@ export function GuideButton({ className = "" }: { className?: string }) {
 }
 
 /** Explains the page. A native popover: Escape or a click outside closes it, and focus goes back to the button. */
-export default function Guide() {
+export default function Guide({ journey }: { journey: JourneyId }) {
+  const id = guideId(journey)
+
   return (
-    <div id={GUIDE_ID} popover="auto" role="dialog" aria-labelledby={`${GUIDE_ID}-titulo`} className="guide">
+    <div id={id} popover="auto" role="dialog" aria-labelledby={`${id}-titulo`} className="guide">
       <div className="flex items-start justify-between gap-4">
-        <h2 id={`${GUIDE_ID}-titulo`} className="font-display text-3xl leading-tight font-bold">
+        <h2 id={`${id}-titulo`} className="font-display text-3xl leading-tight font-bold">
           Como funciona
         </h2>
         <button
           type="button"
-          popoverTarget={GUIDE_ID}
+          popoverTarget={id}
           popoverTargetAction="hide"
           aria-label="Fechar guia"
           className="button"

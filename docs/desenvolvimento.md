@@ -88,6 +88,15 @@ antes de concluir: `python src/content/routing/examples/prefixo_mais_longo.py`.
 
 O botão da jornada, a contagem de lições e o link da próxima lição saem de `lessons.ts`.
 
+## Criar uma jornada
+
+1. Escreva as paradas em `src/content/<tema>/stops.ts`, com ids que não existam em outra jornada (`ping-rede`), e junte
+   esses ids a `StopId`, em `lessons.ts`.
+2. Registre a jornada em `src/content/journeys.ts`. O seletor, o menu e os links entre camadas saem dali.
+3. Defina uma tomada por parada em `src/scenes/journey/shots.ts`.
+4. Crie as rotas em `src/app/<jornada>`. Camadas em que nada muda reaproveitam o simulador e apontam a lição original em
+   `alternates.canonical`.
+
 ## Endereço público
 
 As etiquetas de compartilhamento precisam do endereço do site, lido no build:

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function LinkPage() {
   return (
-    <LessonPage id="enlace" tagline="Envie quadros, veja o switch aprender e cause colisões.">
+    <LessonPage id="enlace">
       {(missions) => <LinkLab missions={missions} tabs={LINK_TABS} />}
     </LessonPage>
   )

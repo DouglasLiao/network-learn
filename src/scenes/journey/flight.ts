@@ -1,6 +1,7 @@
 import { MathUtils, Vector3 } from "three"
 
 import { FLIGHT } from "@/constants/scene"
+import type { StopId } from "@/content/lessons"
 
 import { SHOTS } from "./shots"
 import { shotAt } from "./timeline"
@@ -24,13 +25,13 @@ export class Flight {
   /** Seconds since the last change of stop. */
   private elapsed = hold
 
-  constructor(private stop: number) {
+  constructor(private stop: StopId) {
     const shot = shotAt(stop)
     this.target = new Vector3(...shot.target)
     this.view = { ...shot.view }
   }
 
-  advance(stop: number, delta: number) {
+  advance(stop: StopId, delta: number) {
     if (stop !== this.stop) {
       this.stop = stop
       this.elapsed = 0

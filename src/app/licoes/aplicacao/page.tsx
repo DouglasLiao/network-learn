@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function ApplicationPage() {
   return (
-    <LessonPage id="aplicacao" tagline="Abra uma página e siga cada mensagem.">
+    <LessonPage id="aplicacao">
       {(missions) => <ApplicationLab missions={missions} tabs={APPLICATION_TABS} />}
     </LessonPage>
   )

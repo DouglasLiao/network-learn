@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function SecurityPage() {
   return (
-    <LessonPage id="seguranca" tagline="Barre ataques no firewall e esconda mensagens de Eva.">
+    <LessonPage id="seguranca">
       {(missions) => <SecurityLab missions={missions} tabs={SECURITY_TABS} />}
     </LessonPage>
   )

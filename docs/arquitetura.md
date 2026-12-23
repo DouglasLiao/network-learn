@@ -41,7 +41,7 @@ somem no build. As abas em `content` usam as peças de `components/lesson`, e os
 | `scenes/shared` | Peças 3D comuns: dispositivos, cabos, câmera, luz, rótulos | `hooks`, `components`, `app` |
 | `scenes/journey` | Cena da página inicial: topologia, tomadas e efeitos | Idem |
 | `scenes/lessons` | Palco de cada lição. Posições e medidas ficam em `layouts` | Idem |
-| `content` | `lessons.ts` (ordem, resumos e missões) e, por tema, abas, tabelas e exemplos | three.js, `hooks`, `scenes`, `app` |
+| `content` | `journeys.ts`, `lessons.ts` (ordem, resumos e missões) e, por tema, abas, tabelas e exemplos | three.js, `hooks`, `scenes`, `app` |
 | `components/<tema>` | Controles e painéis de cada lição. `lesson` tem as peças comuns | three.js e `app` |
 | `styles` | `colors.css` (a paleta), `components.css` e `globals.css` | |
 | `app` | Rotas e metadados | |
@@ -59,6 +59,10 @@ Os temas têm o mesmo nome em todas as pastas:
 | Física | `/licoes/fisica` | `signal` |
 | Segurança | `/licoes/seguranca` | `security` |
 | Destino | `/licoes/destino` | `arrival` |
+| Rede e Destino, no ping | `/ping/rede` e `/ping/destino` | `ping` |
+
+`content/journeys.ts` lista as jornadas. Cada uma tem suas paradas e um endereço, `/` ou `/ping`. As camadas em que o ping
+não muda nada reaproveitam o simulador da jornada padrão, em `/ping/<camada>`.
 
 ## Cores
 
@@ -100,8 +104,8 @@ sequenceDiagram
 - **O motor manda.** A cena e os painéis só mostram o estado dele. Nenhuma regra de protocolo fica na
   interface.
 - **Dois ritmos.** A cena lê o motor em todos os quadros. Os painéis se atualizam a cada 80 ms, o bastante
-  para ler e barato para o React. Destino não usa esse laço: só muda quando a pessoa
-  decide algo.
+  para ler e barato para o React. Ao abrir o pacote, em Destino, não há laço:
+  a tela só muda quando a pessoa decide algo.
 - **Sem saltos.** Se o navegador travar, cada passo avança no máximo 0,1 s.
 - **Sorte reproduzível.** Ruído e perdas vêm de geradores com semente, então os testes podem repetir um caso.
 - **Missões.** O componente da lição observa o estado e chama `completeMission`. O progresso vai para o

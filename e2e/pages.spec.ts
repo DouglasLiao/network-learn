@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright"
 import type { Page } from "@playwright/test"
 
-import { LESSONS } from "@/content/lessons"
+import { JOURNEYS } from "@/content/journeys"
 
 import { expect, test } from "./fixtures"
 
@@ -12,7 +12,7 @@ const violationsIn = async (page: Page) => {
   return violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))
 }
 
-const PATHS = ["/", ...LESSONS.flatMap(({ explore }) => (explore ? [explore.href] : []))]
+const PATHS = JOURNEYS.flatMap(({ href, stops }) => [href, ...stops.flatMap(({ explore }) => explore?.href ?? [])])
 
 for (const path of PATHS) {
   test(`${path} é acessível e cabe na largura da tela`, async ({ page }) => {

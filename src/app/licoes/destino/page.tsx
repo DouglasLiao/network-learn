@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function ArrivalPage() {
   return (
-    <LessonPage id="destino" tagline="Abra o pacote e monte o caminho do clique à página.">
+    <LessonPage id="destino">
       {(missions) => <ArrivalLab missions={missions} tabs={ARRIVAL_TABS} />}
     </LessonPage>
   )

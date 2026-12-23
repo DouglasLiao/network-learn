@@ -6,6 +6,7 @@ import { OrthographicCamera, Vector3 } from "three"
 
 import { MAX_FRAME_TIME } from "@/constants/interface"
 import { JOURNEY_LAYOUT } from "@/constants/scene"
+import type { StopId } from "@/content/lessons"
 import { ISOMETRIC_OFFSET } from "@/scenes/shared/camera"
 
 import { Flight } from "./flight"
@@ -18,7 +19,7 @@ const UP = new Vector3().crossVectors(DIRECTION, RIGHT).normalize()
 const ORIGIN = new Vector3()
 
 /** Flies the camera to the shot of the current stop, framed in the area the text leaves free. */
-export default function Director({ stop }: { stop: number }) {
+export default function Director({ stop }: { stop: StopId }) {
   const flightRef = useRef<Flight | null>(null)
 
   useFrame(({ camera, size }, delta) => {

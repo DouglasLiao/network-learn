@@ -2,9 +2,9 @@
 
 O site tem duas partes:
 
-- **Jornada** (`/`): uma página com rolagem. A cena 3D fica ao fundo e muda a cada parada, da introdução
-  à sétima lição.
-- **Simuladores** (`/licoes/...`): uma tela por lição, aberta pelo botão "Explorar no simulador" ou pelo
+- **Jornadas** (`/` e `/ping`): páginas com rolagem. A cena 3D fica ao fundo e muda a cada parada, da introdução
+  à última lição. O primeiro cartão permite trocar de jornada.
+- **Simuladores** (`/licoes/...` e `/ping/...`): uma tela por lição, aberta pelo botão "Explorar no simulador" ou pelo
   botão da próxima lição.
 
 Todo simulador tem a mesma estrutura: a cena 3D com câmera livre, os controles, o estado da simulação,
@@ -104,3 +104,32 @@ linha montada, muda a distância do servidor e o que já estava pronto, e vê on
   checksums calculados. Na linha do tempo, uma etapa só começa quando a outra termina, a página é um arquivo só, e os
   tempos são típicos, não medidos.
 - **Motor:** [`src/engines/arrival`](../src/engines/arrival)
+
+## Jornada do ping
+
+Fica em `/ping`. O pacote leva ICMP direto dentro do IP, então a parada **Pilha** ocupa o lugar de Aplicação e
+Transporte, e a faixa da mensagem mostra o TCP riscado. Enlace, Física e Segurança usam os simuladores acima, com as
+mesmas missões. Rede e Destino têm os seus.
+
+### Rede, no ping
+
+Um caminho fixo de quatro roteadores até o alvo. No **ping**, dá para escolher o alvo, o TTL e a perda, e testar a porta
+443 para comparar. No **traceroute**, um pedido por TTL monta a lista de quem está no caminho. Há três alvos: um servidor
+que responde, um que ignora o ping e um endereço sem dono.
+
+- **Missões:** fazer um roteador responder; descobrir o caminho até a loja; achar um servidor no ar que ignora o ping.
+- **O roteador calado:** Trânsito repassa tudo, mas não avisa quando descarta. É ele o asterisco do traceroute.
+- **Simplificações:** a volta usa o caminho da ida, cada TTL recebe um só pedido, e a espera de quem não responde não
+  aparece.
+- **Motor:** [`src/engines/ping/probe.ts`](../src/engines/ping/probe.ts)
+
+### Destino, no ping
+
+O leitor faz o papel do sistema operacional e decide, campo por campo, o que muda entre o pedido e a resposta. O painel
+compara os bytes das duas mensagens, com checksums calculados.
+
+- **Missões:** montar uma resposta que o ping aceite; ser recusado só por causa da soma; mandar uma resposta que ninguém
+  esperava.
+- **Simplificações:** o pedido leva 16 bytes de dados. Uma resposta com tipo 8 provocaria outra resposta, que não é
+  mostrada.
+- **Motor:** [`src/engines/ping/echo.ts`](../src/engines/ping/echo.ts)

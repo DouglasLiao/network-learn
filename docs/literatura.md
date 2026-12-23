@@ -27,6 +27,7 @@ A última coluna traz a indicação de leitura mostrada na própria lição, que
 | 5. Física | 1.2.2 Meios físicos. 1.4.1 Atrasos | 3.3 a 3.6 Sinais digitais, perda, limites e desempenho. 4.1 Conversão digital-digital. 4.2 Amostragem. 5.1 Conversão digital-analógica. 7.1 e 7.2 Meios de transmissão | Kurose 1.2.2 e 1.4. Forouzan 3, 4, 5 e 7 |
 | 6. Segurança | 8.2 Criptografia. 8.3 Integridade e assinaturas. 8.6 SSL. 8.9.1 Firewalls | 30.2 e 30.3 Chaves simétrica e assimétrica. 31.1 Serviços de segurança. 32.2 SSL/TLS. 32.4 Firewalls | Kurose 8. Forouzan 30 a 32 |
 | 7. Destino | 1.5 Camadas e encapsulamento. 3.3.2 Soma de verificação. 5.7 Um dia na vida de uma solicitação de página Web | 2.4 Conjunto TCP/IP. 10.5 Checksum | Kurose 1.5, 3.3 e 5.7. Forouzan 2 e 10 |
+| Ping: Rede e Destino | 1.4 Atrasos. 4.4.3 ICMP, ping e traceroute | 21.2 ICMP | Kurose 1.4 e 4.4.3. Forouzan 21.2 |
 
 ## O que ficou de fora
 
@@ -53,6 +54,6 @@ quando há uma:
 | TCP, em especificação consolidada | [RFC 9293](https://www.rfc-editor.org/rfc/rfc9293) |
 | HTTP/2, HTTP/3, CUBIC e PAM-4 na Ethernet | Só citados, sem simulação |
 
-As lições também indicam as RFCs 768 (UDP), 791 (IPv4), 826 (ARP), 894 (IP sobre Ethernet), 1034 (DNS),
-1071 (checksum), 1122 (requisitos de um computador na Internet), 2131 (DHCP), 2328 (OSPF), 5681 (congestionamento) e 6928 (janela
-inicial).
+As lições também indicam as RFCs 768 (UDP), 791 (IPv4), 792 (ICMP), 826 (ARP), 894 (IP sobre Ethernet), 1034 (DNS),
+1071 (checksum), 1122 (requisitos de um computador na Internet), 1918 (faixas privadas), 2131 (DHCP), 2328 (OSPF),
+4443 (ICMPv6), 5681 (congestionamento), 6928 (janela inicial) e 8200 (IPv6).

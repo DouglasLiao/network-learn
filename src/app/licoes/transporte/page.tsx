@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function TransportPage() {
   return (
-    <LessonPage id="transporte" tagline="Abra a conexão, perca segmentos e veja o TCP reagir.">
+    <LessonPage id="transporte">
       {(missions) => <TransportLab missions={missions} tabs={TRANSPORT_TABS} />}
     </LessonPage>
   )

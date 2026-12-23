@@ -18,6 +18,16 @@ export type StopId =
   | "fisica"
   | "seguranca"
   | "destino"
+  // The pages of two journeys may be in the document at once, one of them hidden, so ids never repeat.
+  | "ping-inicio"
+  | "ping-pilha"
+  | "ping-rede"
+  | "ping-enlace"
+  | "ping-fisica"
+  | "ping-seguranca"
+  | "ping-destino"
+
+type LessonSlug = "aplicacao" | "transporte" | "rede" | "enlace" | "fisica" | "seguranca" | "destino"
 
 export type Mission = { id: string, goal: string, hint: string }
 
@@ -32,7 +42,9 @@ export type Stop = {
   color: ColorToken
   /** Full lesson page, for the lessons that already have one. */
   explore?: {
-    href: `/licoes/${"aplicacao" | "transporte" | "rede" | "enlace" | "fisica" | "seguranca" | "destino"}`
+    href: `/licoes/${LessonSlug}` | `/ping/${Exclude<LessonSlug, "aplicacao" | "transporte">}`
+    /** What to do there, in one line beside the title. */
+    tagline: string
     missions: readonly Mission[]
   }
 }
@@ -57,6 +69,7 @@ export const LESSONS: readonly Stop[] = [
     color: "layer-application",
     explore: {
       href: "/licoes/aplicacao",
+      tagline: "Abra uma página e siga cada mensagem.",
       missions: [
         {
           id: "aplicacao-atalho",
@@ -85,6 +98,7 @@ export const LESSONS: readonly Stop[] = [
     color: "layer-transport",
     explore: {
       href: "/licoes/transporte",
+      tagline: "Abra a conexão, perca segmentos e veja o TCP reagir.",
       missions: [
         {
           id: "tcp-aperto-de-mao",
@@ -113,6 +127,7 @@ export const LESSONS: readonly Stop[] = [
     color: "layer-network",
     explore: {
       href: "/licoes/rede",
+      tagline: "Mude os enlaces e veja a rota se refazer.",
       missions: [
         {
           id: "rede-desvio",
@@ -141,6 +156,7 @@ export const LESSONS: readonly Stop[] = [
     color: "layer-link",
     explore: {
       href: "/licoes/enlace",
+      tagline: "Envie quadros, veja o switch aprender e cause colisões.",
       missions: [
         {
           id: "enlace-tabela",
@@ -169,6 +185,7 @@ export const LESSONS: readonly Stop[] = [
     color: "layer-physical",
     explore: {
       href: "/licoes/fisica",
+      tagline: "Estique o cabo e veja até onde o sinal resiste.",
       missions: [
         {
           id: "fisica-nyquist",
@@ -197,6 +214,7 @@ export const LESSONS: readonly Stop[] = [
     color: "layer-security",
     explore: {
       href: "/licoes/seguranca",
+      tagline: "Barre ataques no firewall e esconda mensagens de Eva.",
       missions: [
         {
           id: "seguranca-porta",
@@ -225,6 +243,7 @@ export const LESSONS: readonly Stop[] = [
     color: "layer-destination",
     explore: {
       href: "/licoes/destino",
+      tagline: "Abra o pacote e monte o caminho do clique à página.",
       missions: [
         {
           id: "destino-entrega",

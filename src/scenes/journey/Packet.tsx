@@ -6,7 +6,7 @@ import { useFrame } from "@react-three/fiber"
 import { MathUtils, type Group } from "three"
 
 import { HEADER_SHELL_SIZE, HIDDEN_SCALE } from "@/constants/scene"
-import { HEADERS, STOPS, type HeaderId } from "@/content/lessons"
+import { HEADERS, type HeaderId, type Stop } from "@/content/lessons"
 import { readColor } from "@/lib/colors"
 import { PALETTE } from "@/scenes/shared/palette"
 
@@ -16,7 +16,7 @@ import { packetAt, shotAt } from "./timeline"
  * Application data at the core, with one translucent shell per protocol header. The trip starts over at every stop,
  * so it looks the same no matter how the reader got there.
  */
-export default function Packet({ stop }: { stop: number }) {
+export default function Packet({ stop: { id: stop, headers } }: { stop: Stop }) {
   const packetRef = useRef<Group>(null)
   const tripRef = useRef({ stop, seconds: 0 })
   const shellRefs = useRef<Partial<Record<HeaderId, Group | null>>>({})
@@ -37,7 +37,6 @@ export default function Packet({ stop }: { stop: number }) {
     packet.scale.setScalar(effect === "signal" ? HIDDEN_SCALE : Math.max(HIDDEN_SCALE, size * packetSize))
 
     const settle = (from: number, to: number) => MathUtils.damp(from, to, 7, delta)
-    const { headers } = STOPS[stop]
     for (const { id } of HEADERS) {
       const shell = shellRefs.current[id]
       shell?.scale.setScalar(settle(shell.scale.x, headers.includes(id) ? 1 : HIDDEN_SCALE))

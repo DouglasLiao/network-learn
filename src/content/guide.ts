@@ -1,4 +1,4 @@
-import { Box, Layers, ListChecks, Mail, Mouse, type LucideIcon } from "lucide-react"
+import { Box, Layers, ListChecks, Mail, Mouse, Route, type LucideIcon } from "lucide-react"
 
 export type GuideTopic = { icon: LucideIcon, title: string, text: string }
 
@@ -8,6 +8,11 @@ export const GUIDE: readonly GuideTopic[] = [
     icon: Mouse,
     title: "Role para avançar",
     text: "Cada rolagem leva à próxima parada: a câmera se afasta, mostra o mapa e se aproxima do novo lugar, onde o pacote percorre aquele trecho, repetidas vezes. Role para cima para voltar.",
+  },
+  {
+    icon: Route,
+    title: "Escolha a jornada",
+    text: "No início, decida qual pacote acompanhar: o de uma página ou o de um ping. As camadas são as mesmas, mas nem todo pacote usa todas.",
   },
   {
     icon: Layers,

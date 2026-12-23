@@ -1,12 +1,12 @@
 import { MathUtils, Vector3 } from "three"
 
 import { TRIP } from "@/constants/scene"
-import { STOPS } from "@/content/lessons"
+import type { StopId } from "@/content/lessons"
 import type { Vec3 } from "@/scenes/shared/types"
 
 import { SHOTS } from "./shots"
 
-export const shotAt = (stop: number) => SHOTS[STOPS[stop].id]
+export const shotAt = (stop: StopId) => SHOTS[stop]
 
 const start = new Vector3()
 const end = new Vector3()
@@ -35,7 +35,7 @@ function pointAlong(path: readonly Vec3[], hop: number, fraction: number, out: V
  * Writes where the packet is some seconds after its trip began, and returns its size, from 0 to 1. The trip repeats:
  * the packet shows up, crosses the path, rests at the end and vanishes. Without a path, it stays in place.
  */
-export function packetAt(stop: number, seconds: number, out: Vector3) {
+export function packetAt(stop: StopId, seconds: number, out: Vector3) {
   const { path, hop = 0 } = shotAt(stop)
   if (path.length === 1) {
     out.set(...path[0])
