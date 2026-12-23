@@ -64,6 +64,8 @@ export type TcpSnapshot = Readonly<
     | "receiverWindow"
     | "size"
     | "retransmissions"
+    | "networkDown"
+    | "outage"
   > & { buffered: readonly number[], history: readonly Sample[], events: readonly TcpEvent[] }
 >
 
@@ -104,6 +106,10 @@ export class TcpSimulation {
   readonly size: number
   /** Segments sent more than once, counting every time. */
   retransmissions = 0
+  /** While true, whatever is sent gets lost on the way. */
+  networkDown = false
+  /** From the moment the network goes down until an ACK gets through again. */
+  outage = false
 
   /** One past the highest segment ever sent. */
   private highestSent = 0
@@ -113,7 +119,6 @@ export class TcpSimulation {
   private timeoutDelay = BASE_TIMEOUT
   private linkFreeAt = 0
   private dropNextSegment = false
-  private outage = false
   private nextId = 0
   private readonly random: () => number
 
@@ -146,6 +151,8 @@ export class TcpSimulation {
     return {
       size: this.size,
       retransmissions: this.retransmissions,
+      networkDown: this.networkDown,
+      outage: this.outage,
       now,
       base,
       nextSeq,
@@ -168,10 +175,15 @@ export class TcpSimulation {
     this.dropNextSegment = true
   }
 
-  /** Everything currently crossing the network is lost. */
-  loseEverythingInTransit() {
+  /** Everything crossing the network is lost, and so is whatever is sent until it comes back. */
+  takeNetworkDown() {
     for (const packet of this.packets) packet.lostAt ??= this.now
+    this.networkDown = true
     this.outage = true
+  }
+
+  bringNetworkBack() {
+    this.networkDown = false
   }
 
   /** Processes arrivals and timeouts in order, so results do not depend on the step size. */
@@ -291,7 +303,7 @@ export class TcpSimulation {
       seq,
       sentAt,
       arrivesAt: sentAt + ONE_WAY_DELAY,
-      lostAt: lost ? sentAt + ONE_WAY_DELAY / 2 : null,
+      lostAt: lost || this.networkDown ? sentAt + ONE_WAY_DELAY / 2 : null,
       retransmission,
     })
   }

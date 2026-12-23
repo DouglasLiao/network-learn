@@ -24,6 +24,18 @@
     box-shadow: inset 0 0 0 1px var(--color-ink-muted);
   }
 
+  /* Text that follows a packet. Smaller than the names of the devices, which it may cross. */
+  .packet-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: var(--color-night);
+    padding: 0 0.25rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
   /* What a computer did with the latest frame. */
   .node-label[data-outcome="delivered"] {
     background: var(--color-done);
@@ -180,6 +192,18 @@
     border-color: var(--color-packet);
     background: var(--color-packet);
     color: var(--color-night);
+  }
+
+  /* What the button controls is down. Keeps its color under the pointer, which is still there right after the click. */
+  .button-danger,
+  .button-danger:hover {
+    border-color: var(--color-danger);
+    background: var(--color-danger);
+    color: var(--color-night);
+  }
+
+  .button-danger:hover {
+    border-color: var(--color-ink);
   }
 
   .button[aria-disabled="true"] {

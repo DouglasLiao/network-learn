@@ -61,7 +61,8 @@ describe("loss", () => {
     const sim = new TcpSimulation()
     advanceUntil(sim, () => sim.cwnd >= 10)
     const { inFlight, base } = sim
-    sim.loseEverythingInTransit()
+    sim.takeNetworkDown()
+    sim.bringNetworkBack()
     advanceUntil(sim, () => kinds(sim).includes("timeout"))
     expect(sim.cwnd).toBe(1)
     expect(sim.ssthresh).toBe(inFlight / 2)
@@ -69,6 +70,23 @@ describe("loss", () => {
     sim.advance(10)
     expect(sim.base).toBeGreaterThan(base + inFlight)
     expect(kinds(sim).filter((kind) => kind === "timeout")).toHaveLength(1)
+  })
+
+  it("delivers nothing while the network is down, waiting twice as long after each timeout", () => {
+    const sim = new TcpSimulation()
+    advanceUntil(sim, () => sim.cwnd >= 6)
+    sim.takeNetworkDown()
+    const { expected } = sim
+    sim.advance(25)
+    expect(sim.expected).toBe(expected)
+    const times = sim.events.filter(({ kind }) => kind === "timeout").map(({ time }) => time)
+    expect(times.length).toBeGreaterThanOrEqual(3)
+    expect((times[2] - times[1]) / (times[1] - times[0])).toBeCloseTo(2)
+
+    sim.bringNetworkBack()
+    sim.advance(25)
+    expect(sim.expected).toBeGreaterThan(expected)
+    expect(sim.outage).toBe(false)
   })
 
   it("times out when the window is too small for three duplicate ACKs", () => {

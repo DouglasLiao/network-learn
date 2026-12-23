@@ -18,7 +18,12 @@ test("Transporte: as três missões podem ser cumpridas", async ({ page }) => {
   await expectMissions(page, 2)
 
   await button(page, "Derrubar a rede").click()
+  const state = region(page, "Estado da conexão")
+  await expect(state).toContainText("Rede fora do ar")
   await expectMissions(page, 3)
+  await button(page, "Religar a rede").click()
+  await expect(button(page, "Derrubar a rede")).toBeVisible()
+  await expect(state).not.toContainText("Rede fora do ar")
 })
 
 test("Transporte: um arquivo pequeno vai até o encerramento", async ({ page }) => {

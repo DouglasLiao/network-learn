@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import dynamic from "next/dynamic"
-import { CloudOff, FastForward, PackageX, RotateCcw, Send } from "lucide-react"
+import { Cloud, CloudOff, FastForward, PackageX, RotateCcw, Send } from "lucide-react"
 
 import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
@@ -30,7 +30,13 @@ const MISSION_CHECKS: Record<string, (event: TcpEvent) => boolean> = {
   "tcp-timeout": ({ kind, outage }) => kind === "timeout" && outage,
 }
 
-function describePhase({ phase, base, cwnd, receiverWindow }: TcpSnapshot) {
+function describePhase({ phase, base, cwnd, receiverWindow, networkDown, outage }: TcpSnapshot) {
+  if (networkDown) {
+    return { name: "Rede fora do ar", detail: "Nada chega. A cada timeout, a espera até a próxima tentativa dobra." }
+  }
+  if (outage) {
+    return { name: "Rede de volta", detail: "O remetente não sabe disso: só tenta de novo quando a espera acabar." }
+  }
   if (phase === "fast-recovery") {
     return { name: "Recuperação rápida", detail: `O segmento ${base} foi reenviado. Falta o ACK dele.` }
   }
@@ -67,8 +73,9 @@ export default function TransportLab({ missions, tabs }: { missions: readonly Mi
   const { connection, snapshot, fileSize, act, configure, restart } = useTcpConnection({ playing, speed })
 
   const { transfer, state, opened, waiting, openedByHand } = snapshot
-  const { events } = transfer
+  const { events, networkDown } = transfer
   const sending = state === "open"
+  const canLose = sending && !networkDown
   const opening = state === "closed" || state === "opening"
   useEffect(() => {
     for (const [id, check] of Object.entries(MISSION_CHECKS)) {
@@ -136,20 +143,27 @@ export default function TransportLab({ missions, tabs }: { missions: readonly Mi
               <button
                 type="button"
                 className="button button-primary"
-                aria-disabled={!sending}
-                onClick={() => sending && act((current) => current.transfer.loseNextSegment())}
+                aria-disabled={!canLose}
+                onClick={() => canLose && act((current) => current.transfer.loseNextSegment())}
               >
                 <PackageX aria-hidden="true" className="size-4" />
                 Perder um segmento
               </button>
               <button
                 type="button"
-                className="button"
+                className={`button ${networkDown ? "button-danger" : ""}`}
                 aria-disabled={!sending}
-                onClick={() => sending && act((current) => current.transfer.loseEverythingInTransit())}
+                onClick={() =>
+                  sending &&
+                  act(({ transfer }) => (networkDown ? transfer.bringNetworkBack() : transfer.takeNetworkDown()))
+                }
               >
-                <CloudOff aria-hidden="true" className="size-4" />
-                Derrubar a rede
+                {networkDown ? (
+                  <Cloud aria-hidden="true" className="size-4" />
+                ) : (
+                  <CloudOff aria-hidden="true" className="size-4" />
+                )}
+                {networkDown ? "Religar a rede" : "Derrubar a rede"}
               </button>
             </>
           )}
