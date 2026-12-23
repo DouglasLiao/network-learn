@@ -63,8 +63,9 @@ Os temas têm o mesmo nome em todas as pastas:
 | Enlace e Rede, no Wi-Fi | `/wifi/enlace` e `/wifi/rede` | `wifi` |
 | Aplicação, no e-mail | `/email/aplicacao` | `email` |
 | Aplicação e Transporte, na voz | `/voz/aplicacao` e `/voz/transporte` | `voice` |
+| Aplicação e Transporte, no vídeo | `/video/aplicacao` e `/video/transporte` | `video` |
 
-`content/journeys.ts` lista as jornadas. Cada uma tem suas paradas e um endereço: `/`, `/ping`, `/wifi`, `/email` ou `/voz`. As camadas em
+`content/journeys.ts` lista as jornadas. Cada uma tem suas paradas e um endereço: `/`, `/ping`, `/wifi`, `/email`, `/voz` ou `/video`. As camadas em
 que nada muda reaproveitam o simulador da jornada padrão, em `/<jornada>/<camada>`.
 
 ## Cores

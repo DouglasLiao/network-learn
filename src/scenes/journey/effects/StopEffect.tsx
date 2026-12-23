@@ -11,6 +11,8 @@ import MailPile from "./MailPile"
 import MailQueue from "./MailQueue"
 import Pulses from "./Pulses"
 import Signal from "./Signal"
+import VideoParts from "./VideoParts"
+import VideoReserve from "./VideoReserve"
 import VoiceStream from "./VoiceStream"
 
 /** Draws whichever animation a stop asked for. */
@@ -45,5 +47,9 @@ export default function StopEffect({ effect }: { effect: Effect }) {
       return <Equalizer center={effect.center} />
     case "voice":
       return <VoiceStream {...effect} />
+    case "parts":
+      return <VideoParts {...effect} />
+    case "reserve":
+      return <VideoReserve {...effect} />
   }
 }

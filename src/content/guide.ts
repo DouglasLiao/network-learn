@@ -12,7 +12,7 @@ export const GUIDE: readonly GuideTopic[] = [
   {
     icon: Route,
     title: "Escolha a jornada",
-    text: "No início, decida o que acompanhar: uma página, um ping, a entrada no Wi-Fi, um e-mail ou uma ligação. Cada jornada tem o próprio mapa, e a câmera viaja até ele.",
+    text: "No início, decida o que acompanhar: uma página, um ping, a entrada no Wi-Fi, um e-mail, uma ligação ou um vídeo. Cada jornada tem o próprio mapa, e a câmera viaja até ele.",
   },
   {
     icon: Layers,

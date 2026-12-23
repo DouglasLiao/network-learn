@@ -44,6 +44,12 @@ export type StopId =
   | "voz-rede"
   | "voz-seguranca"
   | "voz-destino"
+  | "video-inicio"
+  | "video-aplicacao"
+  | "video-transporte"
+  | "video-rede"
+  | "video-seguranca"
+  | "video-destino"
 
 /** Layers that depend on having an address and a connection already. */
 type UpperSlug = "aplicacao" | "transporte"
@@ -67,7 +73,7 @@ export type Stop = {
     href:
       | `/licoes/${LessonSlug}`
       | `/${"ping" | "wifi"}/${Exclude<LessonSlug, UpperSlug>}`
-      | `/${"email" | "voz"}/${Exclude<LessonSlug, "enlace" | "fisica">}`
+      | `/${"email" | "voz" | "video"}/${Exclude<LessonSlug, "enlace" | "fisica">}`
     /** What to do there, in one line beside the title. */
     tagline: string
     missions: readonly Mission[]

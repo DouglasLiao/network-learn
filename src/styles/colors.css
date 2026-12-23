@@ -131,4 +131,12 @@
   --color-map-voice-cable: #bd8798;
   /* Routers of the voice map: blue, the coldest color against the wine. */
   --color-map-voice-device: #4a8fb8;
+  /* Background of the video map: royal blue, like the light of a screen in a dark room. */
+  --color-map-video-ground: #101a4d;
+  /* Bases under the servers and the television. */
+  --color-map-video-plate: #2a3d8f;
+  /* Cables between the bases. */
+  --color-map-video-cable: #93a3dd;
+  /* Routers of the video map: copper, the warm opposite of the blue around them. */
+  --color-map-video-device: #b9714a;
 }

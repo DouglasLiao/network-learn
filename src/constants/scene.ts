@@ -72,6 +72,10 @@ export const EQUALIZER = { bars: 7, gap: 0.3, width: 0.18, low: 0.15, high: 1.5 
  * during another share of it.
  */
 export const VOICE = { count: 15, period: 4.5, size: 0.6, lostEvery: 5, lostAt: 0.5, fall: 0.16, arc: 4 }
+/** Parts of a video on the way: seconds of the trip, and the size of each one, which is its quality. */
+export const VIDEO_PARTS = { period: 5, sizes: [1.05, 1.05, 0.75, 0.45, 0.45, 0.75], arc: 1.6 }
+/** Parts in store: how many, their size, and the seconds to run down and to fill up again. */
+export const VIDEO_RESERVE = { count: 7, size: 0.7, drain: 5, fill: 1.2, low: 2 }
 
 /** Side of the translucent shell drawn around the packet for each header. */
 export const HEADER_SHELL_SIZE: Record<HeaderId, number> = { tcp: 0.74, ip: 0.98, eth: 1.22 }

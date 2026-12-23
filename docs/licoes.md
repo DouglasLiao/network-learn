@@ -2,9 +2,9 @@
 
 O site tem duas partes:
 
-- **Jornadas** (`/`, `/ping`, `/wifi`, `/email` e `/voz`): páginas com rolagem. A cena 3D fica ao fundo e muda a cada parada, da
+- **Jornadas** (`/`, `/ping`, `/wifi`, `/email`, `/voz` e `/video`): páginas com rolagem. A cena 3D fica ao fundo e muda a cada parada, da
   introdução à última lição. O primeiro cartão permite trocar de jornada, e a câmera viaja até o mapa dela.
-- **Simuladores** (`/licoes/...`, `/ping/...`, `/wifi/...`, `/email/...` e `/voz/...`): uma tela por lição, aberta pelo botão "Explorar no simulador" ou pelo
+- **Simuladores** (`/licoes/...`, `/ping/...`, `/wifi/...`, `/email/...`, `/voz/...` e `/video/...`): uma tela por lição, aberta pelo botão "Explorar no simulador" ou pelo
   botão da próxima lição.
 
 Todo simulador tem a mesma estrutura: a cena 3D com câmera livre, os controles, o estado da simulação,
@@ -209,3 +209,31 @@ cada pacote contra a hora de tocá-lo, e a faixa, o que foi ouvido.
 - **Sorteio fixo:** os mesmos pacotes têm azar em toda execução, para que mudar um ajuste mostre só o efeito dele.
 - **Simplificações:** espera fixa, perdas espalhadas e reenvio que custa sempre 180 ms e dá certo de primeira.
 - **Motor:** [`src/engines/voice/playout.ts`](../src/engines/voice/playout.ts)
+
+## Jornada do vídeo
+
+Fica em `/video`. O mapa mostra um servidor de origem distante e as cópias dele, uma delas perto de casa. Rede, Segurança
+e Destino usam os simuladores da jornada padrão.
+
+### Aplicação: vídeo em partes (DASH)
+
+Um vídeo de 160 s, em 40 partes, passa oito vezes mais rápido. Durante a reprodução, quem usa muda a rede e a qualidade,
+ou pula 40 s. A cena mostra cada parte a caminho, a reserva diante da TV e a imagem mais ou menos nítida. O gráfico mostra
+a reserva ao longo do tempo, e a faixa, a qualidade e o fim de cada parte.
+
+- **Missões:** fazer o vídeo travar; atravessar uma queda da rede sem travar, no automático; jogar fora 20 s já baixados.
+- **Escolha automática:** até 80% da taxa medida, ou 50% com menos de 10 s guardados. Desiste de uma parte que chegaria
+  tarde e a pede mais leve.
+- **Simplificações:** a rede só muda quando mandam, não há perdas e as taxas de cada qualidade são fixas.
+- **Motor:** [`src/engines/video/player.ts`](../src/engines/video/player.ts)
+
+### Transporte: conexões e distância
+
+O mesmo trecho de 40 s é baixado com uma conexão nova por parte, sempre a mesma ou todos os pedidos juntos, de um servidor
+perto, no país ou além do oceano. O gráfico separa o tempo com vídeo chegando do tempo de espera, e uma tabela guarda os
+últimos downloads.
+
+- **Missões:** usar menos da metade da rede; cortar o tempo pela metade só aproximando o servidor; usar 80% da rede de longe.
+- **Contas:** duas idas e voltas para abrir (TCP e TLS 1.3), uma por pedido e janela que começa em 10 segmentos e dobra.
+- **Simplificações:** sem perdas nem pausas entre os pedidos, e a mesma taxa de 20 Mb/s em qualquer distância.
+- **Motor:** [`src/engines/video/fetching.ts`](../src/engines/video/fetching.ts)

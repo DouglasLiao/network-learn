@@ -38,6 +38,17 @@ function PacketCore({ kind }: { kind: Core }) {
       </group>
     )
   }
+  if (kind === "screen") {
+    return (
+      <group rotation={FACING_CAMERA}>
+        <Block size={[0.66, 0.42, 0.08]} color={PALETTE.packet} glowing />
+        <mesh position={[-0.02, 0, 0.06]} rotation={[0, 0, -Math.PI / 2]} scale={[1, 1, 0.1]}>
+          <coneGeometry args={[0.13, 0.2, 3]} />
+          <meshBasicMaterial color={PALETTE.dark} />
+        </mesh>
+      </group>
+    )
+  }
   return (
     <mesh castShadow>
       {kind === "cube" && <boxGeometry args={[0.5, 0.5, 0.5]} />}
