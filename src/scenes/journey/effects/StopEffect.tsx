@@ -5,11 +5,13 @@ import type { Effect } from "../maps/types"
 import BlockedTraffic from "./BlockedTraffic"
 import Broadcast from "./Broadcast"
 import DataStream from "./DataStream"
+import Equalizer from "./Equalizer"
 import LayerFloors from "./LayerFloors"
 import MailPile from "./MailPile"
 import MailQueue from "./MailQueue"
 import Pulses from "./Pulses"
 import Signal from "./Signal"
+import VoiceStream from "./VoiceStream"
 
 /** Draws whichever animation a stop asked for. */
 export default function StopEffect({ effect }: { effect: Effect }) {
@@ -39,5 +41,9 @@ export default function StopEffect({ effect }: { effect: Effect }) {
       return <MailQueue {...effect} />
     case "pile":
       return <MailPile {...effect} />
+    case "equalizer":
+      return <Equalizer {...effect} />
+    case "voice":
+      return <VoiceStream {...effect} />
   }
 }

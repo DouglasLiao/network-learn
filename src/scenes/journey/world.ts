@@ -9,6 +9,7 @@ import { EMAIL_MAP, EMAIL_SHOTS } from "./maps/email"
 import { PAGE_MAP, PAGE_SHOTS } from "./maps/page"
 import { PING_MAP, PING_SHOTS } from "./maps/ping"
 import type { JourneyMap, Shot } from "./maps/types"
+import { VOICE_MAP, VOICE_SHOTS } from "./maps/voice"
 import { WIFI_MAP, WIFI_SHOTS } from "./maps/wifi"
 
 export const MAPS: Record<JourneyId, JourneyMap> = {
@@ -16,9 +17,10 @@ export const MAPS: Record<JourneyId, JourneyMap> = {
   ping: PING_MAP,
   wifi: WIFI_MAP,
   email: EMAIL_MAP,
+  voz: VOICE_MAP,
 }
 
-const SHOTS: Record<StopId, Shot> = { ...PAGE_SHOTS, ...PING_SHOTS, ...WIFI_SHOTS, ...EMAIL_SHOTS }
+const SHOTS: Record<StopId, Shot> = { ...PAGE_SHOTS, ...PING_SHOTS, ...WIFI_SHOTS, ...EMAIL_SHOTS, ...VOICE_SHOTS }
 
 export const shotAt = (stop: StopId) => SHOTS[stop]
 

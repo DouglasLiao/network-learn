@@ -123,4 +123,12 @@
   --color-map-email-cable: #b89a80;
   /* Post offices and routers of the e-mail map: olive, the opposite of the brown around them. */
   --color-map-email-device: #8c9a57;
+  /* Background of the voice map: wine, like the curtains of a theater. */
+  --color-map-voice-ground: #351020;
+  /* Stages of the voice map, where each side of the call stands. */
+  --color-map-voice-plate: #6d2844;
+  /* Cables between the stages. */
+  --color-map-voice-cable: #bd8798;
+  /* Routers of the voice map: blue, the coldest color against the wine. */
+  --color-map-voice-device: #4a8fb8;
 }

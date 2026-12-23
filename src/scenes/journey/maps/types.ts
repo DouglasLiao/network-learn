@@ -16,7 +16,7 @@ export type Plate = { id: string, center: Vec3 } & ({ size: readonly [number, nu
 export type Wall = { id: string, center: Vec3, size: Vec3 }
 
 /** What the headers carry, drawn at the heart of the packet. */
-export type Core = "cube" | "ball" | "crystal" | "envelope"
+export type Core = "cube" | "ball" | "crystal" | "envelope" | "bars"
 
 /** Animations that some stops add to the trip of the packet. */
 export type Effect =
@@ -38,6 +38,10 @@ export type Effect =
   | { kind: "queue", from: Vec3, to: Vec3 }
   /** Letters that pile up until someone reads them. */
   | { kind: "pile", center: Vec3 }
+  /** Bars that move with a voice. */
+  | { kind: "equalizer", center: Vec3 }
+  /** Pieces of voice, a few of which are lost for good. */
+  | { kind: "voice", from: Vec3, to: Vec3 }
 
 /**
  * A shot is how one stop of the journey is staged. Layers are not places (application,

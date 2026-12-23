@@ -8,6 +8,7 @@ import { MathUtils, type Group } from "three"
 import { HEADER_SHELL_SIZE, HIDDEN_SCALE } from "@/constants/scene"
 import { HEADERS, type HeaderId, type Stop } from "@/content/lessons"
 import { readColor } from "@/lib/colors"
+import Block from "@/scenes/shared/Block"
 import Envelope from "@/scenes/shared/Envelope"
 import { FACING_CAMERA } from "@/scenes/shared/isometric"
 import { PALETTE } from "@/scenes/shared/palette"
@@ -16,12 +17,24 @@ import type { Core } from "./maps/types"
 import { packetAt } from "./timeline"
 import { shotAt } from "./world"
 
+/** Heights of the bars that stand for a piece of sound. */
+const SOUND_BARS = [0.24, 0.5, 0.36, 0.56, 0.2]
+
 /** Heart of the packet, which tells the journeys apart. */
 function PacketCore({ kind }: { kind: Core }) {
   if (kind === "envelope") {
     return (
       <group rotation={FACING_CAMERA}>
         <Envelope color={PALETTE.packet} />
+      </group>
+    )
+  }
+  if (kind === "bars") {
+    return (
+      <group rotation={FACING_CAMERA}>
+        {SOUND_BARS.map((height, i) => (
+          <Block key={i} size={[0.08, height, 0.08]} position={[(i - 2) * 0.13, 0, 0]} color={PALETTE.packet} outlined={false} glowing />
+        ))}
       </group>
     )
   }

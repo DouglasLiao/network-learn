@@ -2,9 +2,9 @@
 
 O site tem duas partes:
 
-- **Jornadas** (`/`, `/ping`, `/wifi` e `/email`): páginas com rolagem. A cena 3D fica ao fundo e muda a cada parada, da
+- **Jornadas** (`/`, `/ping`, `/wifi`, `/email` e `/voz`): páginas com rolagem. A cena 3D fica ao fundo e muda a cada parada, da
   introdução à última lição. O primeiro cartão permite trocar de jornada, e a câmera viaja até o mapa dela.
-- **Simuladores** (`/licoes/...`, `/ping/...`, `/wifi/...` e `/email/...`): uma tela por lição, aberta pelo botão "Explorar no simulador" ou pelo
+- **Simuladores** (`/licoes/...`, `/ping/...`, `/wifi/...`, `/email/...` e `/voz/...`): uma tela por lição, aberta pelo botão "Explorar no simulador" ou pelo
   botão da próxima lição.
 
 Todo simulador tem a mesma estrutura: a cena 3D com câmera livre, os controles, o estado da simulação,
@@ -179,3 +179,9 @@ por linha, e uma tabela mostra a fila, com as tentativas e o tempo até a próxi
 - **Simplificações:** o servidor está no ar ou não, sem recusas passageiras. Não há STARTTLS nem conferência de spam. Os
   intervalos começam em 30 minutos e dobram até 4 horas.
 - **Motor:** [`src/engines/email/mail.ts`](../src/engines/email/mail.ts)
+
+## Jornada da voz
+
+Fica em `/voz`. O mapa mostra dois telefones em palcos, com um servidor SIP no alto que só apresenta um ao outro. A voz
+segue por baixo, em pedaços regulares, e os que se perdem não voltam. Rede, Segurança e Destino usam os simuladores da
+jornada padrão. Aplicação e Transporte ainda não têm simulador, então não contam no total de lições.

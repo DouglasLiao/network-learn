@@ -46,6 +46,10 @@ export const COLOR_TOKENS = [
   "map-email-plate",
   "map-email-cable",
   "map-email-device",
+  "map-voice-ground",
+  "map-voice-plate",
+  "map-voice-cable",
+  "map-voice-device",
 ] as const
 
 export type ColorToken = (typeof COLOR_TOKENS)[number]

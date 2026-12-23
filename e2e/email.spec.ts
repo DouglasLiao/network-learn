@@ -10,7 +10,7 @@ test("cada jornada tem o próprio mapa, e a cena continua a mesma entre elas", a
   // A mark on the element, which would be lost if the page created another one.
   await canvas.evaluate((element) => element.setAttribute("data-first", ""))
 
-  const landmarks = { ping: "Seu computador", wifi: "Roteador de casa", email: "Bia", pagina: "Servidor" }
+  const landmarks = { ping: "Seu computador", wifi: "Roteador de casa", email: "Bia", voz: "Beto", pagina: "Servidor" }
   for (const { id, name, href } of [...JOURNEYS.slice(1), JOURNEYS[0]]) {
     await journeys.getByRole("link", { name, exact: true }).click()
     await expect(page).toHaveURL(href)

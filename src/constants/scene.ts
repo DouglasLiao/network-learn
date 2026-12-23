@@ -65,6 +65,13 @@ export const PULSE_SPEED = 4.5
 export const BROADCAST = { period: 3.2, travel: 1.7, size: 0.55 }
 /** Letters in line and in a pile. Each turn lasts some seconds, and a share of it is spent moving. */
 export const MAIL = { waiting: 6, piled: 6, turn: 1.1, step: 0.4, size: 1.5, fallHeight: 2.6 }
+/** Bars of a voice: how many, how far apart, and between which heights they move. */
+export const EQUALIZER = { bars: 7, gap: 0.3, width: 0.18, low: 0.15, high: 1.5 }
+/**
+ * Pieces of voice on the way, with the seconds of the trip. One in every `lostEvery` falls at a share of the way,
+ * during another share of it.
+ */
+export const VOICE = { count: 15, period: 4.5, size: 0.6, lostEvery: 5, lostAt: 0.5, fall: 0.16, arc: 4 }
 
 /** Side of the translucent shell drawn around the packet for each header. */
 export const HEADER_SHELL_SIZE: Record<HeaderId, number> = { tcp: 0.74, ip: 0.98, eth: 1.22 }
