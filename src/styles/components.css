@@ -136,6 +136,23 @@
     color: var(--color-night);
   }
 
+  /* Guide of the journey. `display` stays out of here, or the closed popover would show. */
+  .guide {
+    width: min(34rem, 100vw - 1.5rem);
+    max-height: calc(100svh - 1.5rem);
+    margin: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 2px solid var(--color-ink);
+    background: var(--color-panel);
+    padding: 1.5rem;
+    color: var(--color-ink);
+  }
+
+  .guide::backdrop {
+    background: color-mix(in srgb, var(--color-night) 75%, transparent);
+  }
+
   .button {
     display: inline-flex;
     align-items: center;
@@ -361,6 +378,15 @@
       border: solid var(--color-night);
       border-width: 0.6rem 0;
       background: color-mix(in srgb, var(--layer) 35%, var(--color-night));
+    }
+
+    /* The start is not part of the progress, so it is a button of its own. */
+    .lesson-link-home {
+      display: grid;
+      place-items: center;
+      width: 1.75rem;
+      border: 2px solid var(--layer);
+      background: var(--color-panel);
     }
   }
 }

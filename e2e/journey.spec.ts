@@ -19,6 +19,35 @@ test("a rolagem marca a lição atual e o botão abre o simulador dela", async (
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Destino")
 })
 
+test("o botão Início volta ao começo da jornada", async ({ page }) => {
+  await page.goto("/#rede")
+  const stops = page.getByRole("navigation", { name: "Lições" }).getByRole("link")
+  await expect(stops).toHaveText(["Início", ...LESSONS.map(({ name }) => name)])
+
+  await stops.first().click()
+  await expect(page).toHaveURL("/#inicio")
+  await expect(stops.first()).toHaveAttribute("aria-current", "step")
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport()
+})
+
+test("o guia abre pelos dois botões e fecha pelo teclado e pelo botão", async ({ page }) => {
+  await page.goto("/")
+  const guide = page.getByRole("dialog", { name: "Como funciona" })
+  const openers = page.getByRole("button", { name: "Como funciona" })
+  await expect(openers).toHaveCount(2)
+  await expect(guide).toBeHidden()
+
+  await openers.first().click()
+  await expect(guide).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(guide).toBeHidden()
+  await expect(openers.first()).toBeFocused()
+
+  await openers.last().click()
+  await guide.getByRole("button", { name: "Fechar guia" }).click()
+  await expect(guide).toBeHidden()
+})
+
 test("cada lição leva à próxima, e a última volta à jornada", async ({ page }) => {
   await page.goto("/licoes/aplicacao")
   for (const [i, { id, name }] of LESSONS.entries()) {

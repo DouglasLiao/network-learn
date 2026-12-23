@@ -1,8 +1,16 @@
 import AxeBuilder from "@axe-core/playwright"
+import type { Page } from "@playwright/test"
 
 import { LESSONS } from "@/content/lessons"
 
 import { expect, test } from "./fixtures"
+
+const violationsIn = async (page: Page) => {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
+    .analyze()
+  return violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))
+}
 
 const PATHS = ["/", ...LESSONS.flatMap(({ explore }) => (explore ? [explore.href] : []))]
 
@@ -11,12 +19,17 @@ for (const path of PATHS) {
     await page.goto(path)
     await expect(page.locator("canvas")).toBeVisible()
 
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
-      .analyze()
-    expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([])
+    expect(await violationsIn(page)).toEqual([])
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(overflow).toBeLessThanOrEqual(0)
   })
 }
+
+test("o guia da jornada é acessível e cabe na tela", async ({ page }) => {
+  await page.goto("/")
+  await page.getByRole("button", { name: "Como funciona" }).first().click()
+  const guide = page.getByRole("dialog", { name: "Como funciona" })
+  await expect(guide).toBeInViewport({ ratio: 1 })
+  expect(await violationsIn(page)).toEqual([])
+})

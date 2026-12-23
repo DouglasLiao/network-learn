@@ -13,6 +13,10 @@ executar e uma tabela de dados com indicações de leitura.
 
 Uma lição conta como concluída quando as três missões são cumpridas. A jornada mostra o total.
 
+O menu da jornada começa por "Início", que volta à introdução. O botão "Como funciona", no primeiro cartão e
+junto do menu, abre um guia de uso da página. Os textos dele ficam em
+[`src/content/guide.ts`](../src/content/guide.ts).
+
 ## 1. Aplicação
 
 Escolha um site e um caminho, abra a página e acompanhe cada mensagem: consultas ao DNS, abertura do TCP,

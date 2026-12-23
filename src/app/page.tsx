@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
+import Guide, { GuideButton } from "@/components/journey/Guide"
 import HeaderStrip from "@/components/journey/HeaderStrip"
 import JourneyStage from "@/components/journey/JourneyStage"
 import { STOPS } from "@/content/lessons"
@@ -35,6 +36,7 @@ export default function Home() {
                   </Heading>
                   <p className="mt-4 leading-relaxed text-ink-soft lg:text-lg">{body}</p>
                   {i > 0 && <HeaderStrip headers={headers} />}
+                  {i === 0 && <GuideButton className="mt-5 w-full" />}
                   {explore && (
                     <Link href={explore.href} className="button button-primary mt-5 w-full">
                       Explorar no simulador
@@ -47,6 +49,8 @@ export default function Home() {
           )
         })}
       </main>
+
+      <Guide />
     </>
   )
 }

@@ -43,7 +43,7 @@ export const INTRO: Stop = {
   title: "O que acontece depois do clique",
   body: "Você abre uma página e ela aparece. Nesse intervalo, seus dados foram embrulhados, roteados, convertidos em sinal e desembrulhados do outro lado. Role para acompanhar o pacote.",
   headers: [],
-  color: "packet",
+  color: "ink",
 }
 
 /** Lesson order follows Kurose & Ross (top-down); depth follows Forouzan. */

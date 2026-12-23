@@ -9,3 +9,6 @@ export const MAX_FRAME_TIME = 0.1
 
 /** Pixels taken by the missions panel over the stage, margins included. */
 export const MISSIONS_PANEL_WIDTH = 300
+
+/** Element id that links the guide of the journey to the buttons that open it. */
+export const GUIDE_ID = "guia"
