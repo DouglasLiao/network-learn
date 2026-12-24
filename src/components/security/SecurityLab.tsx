@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import dynamic from "next/dynamic"
+import { useTranslations } from "next-intl"
 import { Check, RotateCcw, TriangleAlert } from "lucide-react"
 
 import Figure from "@/components/lesson/Figure"
@@ -26,7 +27,6 @@ import { usePlaying } from "@/hooks/usePlaying"
 import { completeMission } from "@/lib/progress"
 
 import { CipherControls, CipherSteps, EveView } from "./CipherPanels"
-import { describeDecision } from "./describe-decision"
 import RuleList from "./RuleList"
 import SpyView from "./SpyView"
 
@@ -34,9 +34,11 @@ const CipherStage = dynamic(() => import("@/scenes/lessons/CipherStage"), { ssr:
 const SecurityStage = dynamic(() => import("@/scenes/lessons/SecurityStage"), { ssr: false })
 
 export default function SecurityLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const t = useTranslations("security.lab")
+  const common = useTranslations("common.lesson")
   const [mode, setMode] = useState<SecurityMode>("firewall")
   const ciphers = mode === "ciphers"
-  const courier = useCourier(ciphers)
+  const courier = useCourier(ciphers, t("ciphers.firstMessage"))
   const { playing, togglePlaying } = usePlaying()
   const { perimeter, state, configure } = usePerimeter(playing && !ciphers)
   const { settings, lastDecision, attacksAllowed, wantedDenied, correctStreak } = state
@@ -48,8 +50,10 @@ export default function SecurityLab({ missions, tabs }: { missions: readonly Mis
     if (by !== null && typeof by === "object" && by.port !== "any") completeMission("seguranca-porta")
   }, [lastDecision])
 
-  const decision = describeDecision(state)
-  const activeId = lastDecision && typeof lastDecision.by === "object" ? lastDecision.by.id : null
+  const by = lastDecision?.by
+  const rule = typeof by === "object" ? by : null
+  const reason = rule ? t("decision.rule", { number: rules.indexOf(rule) + 1 }) : t(`decision.${by === "connection" ? by : "default"}`)
+  const legend = (ciphers ? CIPHER_LEGEND : SECURITY_LEGEND).map(({ id, color }) => ({ color, label: t(`legend.${id}`) }))
 
   return (
     <LabLayout
@@ -57,22 +61,22 @@ export default function SecurityLab({ missions, tabs }: { missions: readonly Mis
       tabs={tabs}
       details={
         ciphers ? (
-          <Panel label="O que Eva vê" className="p-4">
+          <Panel label={t("eveSees")} className="p-4">
             <EveView courier={courier} />
           </Panel>
         ) : (
-          <Panel label="Resultado" className="p-4">
+          <Panel label={t("result")} className="p-4">
             <dl className="mb-3 flex gap-6">
-              <Figure label="Ataques que entraram" value={String(attacksAllowed)} />
-              <Figure label="Legítimos barrados" value={String(wantedDenied)} />
-              <Figure label={`Acertos, de ${FULL_ROUND}`} value={String(Math.min(correctStreak, FULL_ROUND))} />
+              <Figure label={t("attacksIn")} value={String(attacksAllowed)} />
+              <Figure label={t("wantedDenied")} value={String(wantedDenied)} />
+              <Figure label={t("correct", { total: FULL_ROUND })} value={String(Math.min(correctStreak, FULL_ROUND))} />
             </dl>
             <SpyView encrypted={webPort === 443} />
           </Panel>
         )
       }
     >
-      <LessonStage missions={missions} legend={ciphers ? CIPHER_LEGEND : SECURITY_LEGEND}>
+      <LessonStage missions={missions} legend={legend}>
         {(stage) =>
           ciphers ? (
             <CipherStage courier={courier.delivery} {...stage} />
@@ -82,8 +86,13 @@ export default function SecurityLab({ missions, tabs }: { missions: readonly Mis
         }
       </LessonStage>
 
-      <Panel label="Controles" className="flex flex-wrap items-end gap-x-4 gap-y-2 p-3">
-        <ModeSwitch label="Experimento" options={SECURITY_MODES} value={mode} onChange={setMode} />
+      <Panel label={common("controls")} className="flex flex-wrap items-end gap-x-4 gap-y-2 p-3">
+        <ModeSwitch
+          label={t("experiment")}
+          options={SECURITY_MODES.map((id) => ({ id, label: t(`modes.${id}`) }))}
+          value={mode}
+          onChange={setMode}
+        />
         {ciphers ? (
           <CipherControls courier={courier} />
         ) : (
@@ -91,7 +100,7 @@ export default function SecurityLab({ missions, tabs }: { missions: readonly Mis
             <PlayButton playing={playing} onToggle={togglePlaying} />
             <button type="button" className="button" onClick={() => configure(INITIAL_SETTINGS)}>
               <RotateCcw aria-hidden="true" className="size-4" />
-              Reiniciar
+              {common("restart")}
             </button>
             <div>
               <label className="flex min-h-6 cursor-pointer items-center gap-2">
@@ -101,7 +110,7 @@ export default function SecurityLab({ missions, tabs }: { missions: readonly Mis
                   checked={webPort === 443}
                   onChange={({ target }) => configure({ webPort: target.checked ? 443 : 80 })}
                 />
-                Site com HTTPS
+                {t("https")}
               </label>
               <label className="flex min-h-6 cursor-pointer items-center gap-2">
                 <input
@@ -110,7 +119,7 @@ export default function SecurityLab({ missions, tabs }: { missions: readonly Mis
                   checked={stateful}
                   onChange={({ target }) => configure({ stateful: target.checked })}
                 />
-                Firewall lembra conexões
+                {t("stateful")}
               </label>
             </div>
           </>
@@ -119,27 +128,32 @@ export default function SecurityLab({ missions, tabs }: { missions: readonly Mis
       </Panel>
 
       {ciphers ? (
-        <Panel label="Mensagem">
+        <Panel label={t("message")}>
           <CipherSteps courier={courier} />
         </Panel>
       ) : (
-        <Panel label="Regras do firewall">
+        <Panel label={t("firewallRules")}>
           <p className="mb-2 flex min-h-6 flex-wrap items-center gap-x-2 text-sm">
-            {decision ? (
+            {lastDecision ? (
               <>
-                {decision.correct ? (
+                {lastDecision.correct ? (
                   <Check aria-hidden="true" className="size-4 text-done" />
                 ) : (
                   <TriangleAlert aria-hidden="true" className="size-4 text-danger-soft" />
                 )}
-                <strong>{decision.title}</strong>
-                <span className="text-ink-soft">{decision.result}</span>
+                <strong>
+                  {t("decision.title", {
+                    flow: t(`flows.${lastDecision.flow}`),
+                    port: String(lastDecision.packet.destinationPort),
+                  })}
+                </strong>
+                <span className="text-ink-soft">{t(`decision.${lastDecision.action}`, { reason })}</span>
               </>
             ) : (
-              <span className="text-ink-soft">Esperando o próximo pacote chegar ao firewall.</span>
+              <span className="text-ink-soft">{t("waiting")}</span>
             )}
           </p>
-          <RuleList rules={rules} activeId={activeId} onChange={(next) => configure({ rules: next })} />
+          <RuleList rules={rules} activeId={rule?.id ?? null} onChange={(next) => configure({ rules: next })} />
         </Panel>
       )}
     </LabLayout>

@@ -1,31 +1,32 @@
 "use client"
 
 import { useState } from "react"
+import { useTranslations } from "next-intl"
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react"
 
 import { ACTIONS, DESTINATIONS, INITIAL_DRAFT, MAX_RULES, PORTS, SOURCES } from "@/constants/security"
-import { shadowOf, type Action, type DestinationFilter, type Rule, type SourceFilter } from "@/engines/security/policy"
+import { shadowOf, type Rule } from "@/engines/security/policy"
 
-import { describeRule } from "./describe-decision"
-
-function Choice<T extends string>({
+function Choice<T extends string | number>({
   label,
   value,
   options,
+  nameOf,
   onChange,
 }: {
   label: string
   value: T
-  options: Record<T, string>
+  options: readonly T[]
+  nameOf: (option: T) => string
   onChange: (value: T) => void
 }) {
   return (
     <label className="control">
       {label}
-      <select value={value} onChange={({ target }) => onChange(target.value as T)}>
-        {(Object.entries(options) as [T, string][]).map(([option, text]) => (
+      <select value={value} onChange={({ target }) => onChange(options[target.selectedIndex])}>
+        {options.map((option) => (
           <option key={option} value={option}>
-            {text}
+            {nameOf(option)}
           </option>
         ))}
       </select>
@@ -42,6 +43,7 @@ type RuleListProps = {
 
 /** The firewall policy, in the order it is checked, and a form to extend it. */
 export default function RuleList({ rules, activeId, onChange }: RuleListProps) {
+  const t = useTranslations("security.lab.rules")
   const [draft, setDraft] = useState(INITIAL_DRAFT)
   const full = rules.length === MAX_RULES
 
@@ -55,7 +57,7 @@ export default function RuleList({ rules, activeId, onChange }: RuleListProps) {
       <ol className="space-y-1 text-sm lg:h-36 lg:overflow-y-auto">
         {rules.map((rule, i) => {
           const shadow = shadowOf(rules, i)
-          const name = `regra ${i + 1}`
+          const number = i + 1
           return (
             <li
               key={rule.id}
@@ -63,16 +65,21 @@ export default function RuleList({ rules, activeId, onChange }: RuleListProps) {
             >
               <span className="font-semibold tabular-nums">{i + 1}</span>
               <span className="min-w-0 flex-1 py-0.5">
-                {describeRule(rule)}
+                {t("rule", {
+                  action: t(`actions.${rule.action}`),
+                  source: t(`sources.${rule.source}`),
+                  destination: t(`destinations.${rule.destination}`),
+                  port: rule.port === "any" ? t("allPorts") : t("onePort", { port: String(rule.port) }),
+                })}
                 {shadow && (
-                  <span className="block text-xs text-packet">{`Nunca é usada: a regra ${rules.indexOf(shadow) + 1} decide antes`}</span>
+                  <span className="block text-xs text-packet">{t("shadowed", { number: rules.indexOf(shadow) + 1 })}</span>
                 )}
               </span>
               <span className="flex shrink-0">
                 <button
                   type="button"
                   className="step-button"
-                  aria-label={`Subir ${name}`}
+                  aria-label={t("up", { number })}
                   disabled={i === 0}
                   onClick={() => swapWithNext(i - 1)}
                 >
@@ -81,7 +88,7 @@ export default function RuleList({ rules, activeId, onChange }: RuleListProps) {
                 <button
                   type="button"
                   className="step-button"
-                  aria-label={`Descer ${name}`}
+                  aria-label={t("down", { number })}
                   disabled={i === rules.length - 1}
                   onClick={() => swapWithNext(i)}
                 >
@@ -90,7 +97,7 @@ export default function RuleList({ rules, activeId, onChange }: RuleListProps) {
                 <button
                   type="button"
                   className="step-button"
-                  aria-label={`Apagar ${name}`}
+                  aria-label={t("remove", { number })}
                   onClick={() => onChange(rules.filter(({ id }) => id !== rule.id))}
                 >
                   <X aria-hidden="true" className="size-4" />
@@ -99,44 +106,41 @@ export default function RuleList({ rules, activeId, onChange }: RuleListProps) {
             </li>
           )
         })}
-        <li className="list-none px-2 text-ink-soft">O que nenhuma regra citar é bloqueado.</li>
+        <li className="list-none px-2 text-ink-soft">{t("default")}</li>
       </ol>
 
-      <div role="group" aria-label="Nova regra" className="grid grid-cols-2 content-start gap-2">
+      <div role="group" aria-label={t("new")} className="grid grid-cols-2 content-start gap-2">
         <Choice
-          label="Ação"
+          label={t("action")}
           value={draft.action}
           options={ACTIONS}
-          onChange={(action: Action) => setDraft({ ...draft, action })}
+          nameOf={(option) => t(`actions.${option}`)}
+          onChange={(action) => setDraft({ ...draft, action })}
         />
         <Choice
-          label="De"
+          label={t("from")}
           value={draft.source}
           options={SOURCES}
-          onChange={(source: SourceFilter) => setDraft({ ...draft, source })}
+          nameOf={(option) => t(`sources.${option}`)}
+          onChange={(source) => setDraft({ ...draft, source })}
         />
         <Choice
-          label="Para"
+          label={t("to")}
           value={draft.destination}
           options={DESTINATIONS}
-          onChange={(destination: DestinationFilter) => setDraft({ ...draft, destination })}
+          nameOf={(option) => t(`destinations.${option}`)}
+          onChange={(destination) => setDraft({ ...draft, destination })}
         />
-        <label className="control">
-          Porta
-          <select
-            value={draft.port}
-            onChange={({ target }) => setDraft({ ...draft, port: PORTS[target.selectedIndex].value })}
-          >
-            {PORTS.map(({ value, label }) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Choice
+          label={t("port")}
+          value={draft.port}
+          options={PORTS}
+          nameOf={(option) => t(`ports.${option}`)}
+          onChange={(port) => setDraft({ ...draft, port })}
+        />
         <button type="button" className="button col-span-2" aria-disabled={full} onClick={add}>
           <Plus aria-hidden="true" className="size-4" />
-          {full ? "Limite de regras" : "Acrescentar regra"}
+          {t(full ? "full" : "add")}
         </button>
       </div>
     </div>

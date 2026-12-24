@@ -17,24 +17,41 @@ export type LoadMessage = {
   step: StepId
   from: PlaceId
   to: PlaceId
-  title: string
+  text: ExchangeText
   /** Milliseconds from one end to the other. */
   duration: number
 }
 
-type Exchange = readonly [place: Exclude<PlaceId, "client">, question: string, answer: string]
+/** What each message says. */
+export type ExchangeText =
+  | "discover"
+  | "offer"
+  | "request"
+  | "acknowledge"
+  | "who-has"
+  | "is-at"
+  | "query"
+  | "answer"
+  | "syn"
+  | "syn-ack"
+  | "client-hello"
+  | "server-hello"
+  | "get"
+  | "ok"
+
+type Exchange = readonly [place: Exclude<PlaceId, "client">, question: ExchangeText, answer: ExchangeText]
 
 /** Questions and answers of each step, in the order in which a page needs them. */
 const EXCHANGES: Record<StepId, readonly Exchange[]> = {
   dhcp: [
-    ["router", "Descoberta, para todos: há um servidor DHCP?", "Oferta: use este endereço"],
-    ["router", "Pedido: aceito o endereço", "Confirmação, com máscara, roteador e DNS"],
+    ["router", "discover", "offer"],
+    ["router", "request", "acknowledge"],
   ],
-  arp: [["router", "Para todos: quem tem o IP do roteador?", "Sou eu, e este é meu MAC"]],
-  dns: [["dns", "Qual é o IP de loja.example?", "É 192.0.2.10"]],
-  tcp: [["web", "SYN: quero abrir uma conexão", "SYN-ACK: aceito"]],
-  tls: [["web", "Cifras que aceito e minha parte da chave", "Minha parte, certificado e assinatura"]],
-  http: [["web", "GET / HTTP/1.1", "200 OK, com a página"]],
+  arp: [["router", "who-has", "is-at"]],
+  dns: [["dns", "query", "answer"]],
+  tcp: [["web", "syn", "syn-ack"]],
+  tls: [["web", "client-hello", "server-hello"]],
+  http: [["web", "get", "ok"]],
 }
 
 function skips({ joined, resolved, connected }: Conditions, step: StepId) {
@@ -60,8 +77,8 @@ export function loadPage(conditions: Conditions) {
     for (const [place, question, answer] of EXCHANGES[id]) {
       const oneWay = roundTripTo(place, conditions) / 2
       const thinking = id === "http" ? SERVER_TIME : 0
-      messages.push({ step: id, from: "client", to: place, title: question, duration: oneWay })
-      messages.push({ step: id, from: place, to: "client", title: answer, duration: oneWay + thinking })
+      messages.push({ step: id, from: "client", to: place, text: question, duration: oneWay })
+      messages.push({ step: id, from: place, to: "client", text: answer, duration: oneWay + thinking })
       now += 2 * oneWay + thinking
     }
     return { id, start, duration: now - start, skipped: false }

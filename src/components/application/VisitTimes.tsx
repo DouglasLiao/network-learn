@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl"
+
 import { PHASES, VISITS_SHOWN } from "@/constants/application"
 import type { FinishedVisit } from "@/hooks/useBrowser"
 import { cssColor } from "@/lib/colors"
@@ -6,16 +8,17 @@ const total = ({ time }: FinishedVisit) => time.dns + time.tcp + time.http
 
 /** Where the time of the latest visits went. Bars share one scale. */
 export default function VisitTimes({ visits }: { visits: readonly FinishedVisit[] }) {
+  const t = useTranslations("application.lab.times")
   const latest = visits.slice(-VISITS_SHOWN).reverse()
   const longest = Math.max(...latest.map(total))
 
   return (
     <table className="w-full text-sm tabular-nums">
-      <caption className="mb-2 text-left font-display text-lg font-semibold">Tempo das últimas visitas, em ms</caption>
+      <caption className="mb-2 text-left font-display text-lg font-semibold">{t("title")}</caption>
       <thead>
         <tr className="text-xs text-ink-soft">
           <th scope="col" className="text-left font-normal">
-            Endereço
+            {t("address")}
           </th>
           {PHASES.map(({ id, label, color }) => (
             <th key={id} scope="col" className="w-13 text-right font-normal">
@@ -24,7 +27,7 @@ export default function VisitTimes({ visits }: { visits: readonly FinishedVisit[
             </th>
           ))}
           <th scope="col" className="w-12 text-right font-normal">
-            Total
+            {t("total")}
           </th>
         </tr>
       </thead>
@@ -32,7 +35,7 @@ export default function VisitTimes({ visits }: { visits: readonly FinishedVisit[
         <tbody>
           <tr>
             <td colSpan={5} className="py-3 text-ink-soft">
-              Abra uma página para medir.
+              {t("empty")}
             </td>
           </tr>
         </tbody>

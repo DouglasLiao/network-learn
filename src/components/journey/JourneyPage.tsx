@@ -15,6 +15,7 @@ import StopPanel from "./StopPanel"
 /** One packet followed from end to end: a section per stop, over the map. */
 export default function JourneyPage({ id: journeyId }: { id: JourneyId }) {
   const t = useTranslations("common")
+  const texts = useTranslations("stops")
   const { stops, payload: usualPayload, skipped, headerNames } = journeyById(journeyId)
 
   return (
@@ -23,7 +24,7 @@ export default function JourneyPage({ id: journeyId }: { id: JourneyId }) {
 
       {/* Clicks and drags outside the panels belong to the scene behind. */}
       <main className="pointer-events-none relative z-10">
-        {stops.map(({ id, layer, title, body, headers, payload = usualPayload, color, explore }, i) => {
+        {stops.map(({ id, layer, headers, payload = usualPayload, color, explore }, i) => {
           const Heading = i === 0 ? "h1" : "h2"
           const heading = (
             <Heading
@@ -32,7 +33,7 @@ export default function JourneyPage({ id: journeyId }: { id: JourneyId }) {
                 i === 0 ? "text-4xl lg:text-5xl" : "mt-2 text-3xl lg:text-4xl"
               }`}
             >
-              {title}
+              {texts(`${id}.title`)}
             </Heading>
           )
           return (
@@ -47,7 +48,7 @@ export default function JourneyPage({ id: journeyId }: { id: JourneyId }) {
                 aside={i === 0 && <GuideButton journey={journeyId} />}
               >
                 {i > 0 && heading}
-                <p className="mt-4 leading-relaxed text-ink-soft lg:text-lg">{body}</p>
+                <p className="mt-4 leading-relaxed text-ink-soft lg:text-lg">{texts(`${id}.body`)}</p>
                 {i > 0 && <HeaderStrip headers={headers} payload={payload} skipped={skipped} names={headerNames} />}
                 {i === 0 && <JourneySwitch current={journeyId} />}
                 {explore && (

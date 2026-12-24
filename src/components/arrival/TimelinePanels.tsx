@@ -1,23 +1,23 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { Play, RotateCcw } from "lucide-react"
 import { useRef } from "react"
 
 import Figure from "@/components/lesson/Figure"
 import { FIRST_VISIT, ROUND_TRIP_RANGE, SHUFFLED_STEPS, STEP_IDS, STEPS } from "@/constants/page-load"
 import { loadPage, type Conditions } from "@/engines/arrival/page-load"
+import { TAGS } from "@/content/rich"
 import type { PageLoad } from "@/hooks/usePageLoad"
 import { completeMission } from "@/lib/progress"
 
 const FIRST_TOTAL = loadPage(FIRST_VISIT).total
 
-const SHORTCUTS: readonly { id: keyof Omit<Conditions, "roundTrip">, label: string }[] = [
-  { id: "joined", label: "Já estava na rede" },
-  { id: "resolved", label: "IP na memória" },
-  { id: "connected", label: "Conexão aberta" },
-]
+const SHORTCUTS = ["joined", "resolved", "connected"] as const satisfies readonly (keyof Conditions)[]
 
 export function TimelineControls({ load }: { load: PageLoad }) {
+  const t = useTranslations("arrival.lab.timeline")
+  const common = useTranslations("common.lesson")
   const { complete, replay, restart } = load
 
   return (
@@ -29,11 +29,11 @@ export function TimelineControls({ load }: { load: PageLoad }) {
         onClick={() => complete && replay()}
       >
         <Play aria-hidden="true" className="size-4" />
-        Reproduzir
+        {t("play")}
       </button>
       <button type="button" className="button" onClick={restart}>
         <RotateCcw aria-hidden="true" className="size-4" />
-        Reiniciar
+        {common("restart")}
       </button>
     </div>
   )
@@ -41,6 +41,7 @@ export function TimelineControls({ load }: { load: PageLoad }) {
 
 /** What can be different in the next visit. */
 function ConditionControls({ load: { conditions, change } }: { load: PageLoad }) {
+  const t = useTranslations("arrival.lab.timeline")
   const update = (next: Partial<Conditions>) => {
     if (change(next) <= FIRST_TOTAL / 2) completeMission("destino-metade")
   }
@@ -48,9 +49,7 @@ function ConditionControls({ load: { conditions, change } }: { load: PageLoad })
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
       <label className="control">
-        <span>
-          Ida e volta ao servidor: <strong>{conditions.roundTrip} ms</strong>
-        </span>
+        <span>{t.rich("roundTrip", { ...TAGS, value: conditions.roundTrip })}</span>
         <input
           type="range"
           {...ROUND_TRIP_RANGE}
@@ -58,7 +57,7 @@ function ConditionControls({ load: { conditions, change } }: { load: PageLoad })
           onChange={({ target }) => update({ roundTrip: target.valueAsNumber })}
         />
       </label>
-      {SHORTCUTS.map(({ id, label }) => (
+      {SHORTCUTS.map((id) => (
         <label key={id} className="flex min-h-9 cursor-pointer items-center gap-2 text-sm">
           <input
             type="checkbox"
@@ -66,7 +65,7 @@ function ConditionControls({ load: { conditions, change } }: { load: PageLoad })
             checked={conditions[id]}
             onChange={({ target }) => update({ [id]: target.checked })}
           />
-          {label}
+          {t(`shortcuts.${id}`)}
         </label>
       ))}
     </div>
@@ -75,26 +74,27 @@ function ConditionControls({ load: { conditions, change } }: { load: PageLoad })
 
 /** The pieces that are not in their place yet, or what is happening once they all are. */
 export function TimelineSteps({ load }: { load: PageLoad }) {
+  const t = useTranslations("arrival.lab.timeline")
   const { placed, mistake, complete, current, place, total } = load
   const statusRef = useRef<HTMLDivElement>(null)
   const done = STEP_IDS.slice(0, placed)
   const last = done.at(-1)
   const title = current
-    ? `${STEPS[current.step].name}: ${current.title}`
-    : mistake
-      ? `${STEPS[mistake].name} ainda não`
+    ? `${STEPS[current.step].name}: ${t(`messages.${current.text}`)}`
+    : mistake && mistake !== "dhcp"
+      ? t("status.notYet", { step: STEPS[mistake].name })
       : complete
-        ? "Do clique à página"
-        : "Monte a linha do tempo"
+        ? t("status.complete")
+        : t("status.build")
   const detail = current
-    ? `Dentro do quadro: ${STEPS[current.step].stack}.`
-    : mistake
-      ? STEPS[mistake].needs
+    ? t("status.inside", { stack: STEPS[current.step].stack })
+    : mistake && mistake !== "dhcp"
+      ? t(`needs.${mistake}`)
       : complete
-        ? `${total} ms. Mude a distância e o que já estava pronto, e veja o que some.`
+        ? t("status.completeDetail", { total })
         : last
-          ? `${STEPS[last].name} no lugar. O que vem depois?`
-          : "O computador acabou de ser ligado, e alguém clicou num link. O que precisa acontecer primeiro?"
+          ? t("status.placed", { step: STEPS[last].name })
+          : t("status.start")
 
   return (
     <>
@@ -124,7 +124,7 @@ export function TimelineSteps({ load }: { load: PageLoad }) {
                 >
                   <span className="text-left">
                     {inPlace ? `${position + 1}. ${STEPS[id].name}` : STEPS[id].name}
-                    <span className="block text-xs font-normal">{STEPS[id].does}</span>
+                    <span className="block text-xs font-normal">{t(`does.${id}`)}</span>
                   </span>
                 </button>
               </li>
@@ -138,6 +138,7 @@ export function TimelineSteps({ load }: { load: PageLoad }) {
 
 /** One bar per step, on the same scale of time as the first visit, so that what was saved shows. */
 export function TimelineChart({ load }: { load: PageLoad }) {
+  const t = useTranslations("arrival.lab")
   const { steps, total, placed, current } = load
   const scale = Math.max(FIRST_TOTAL, total)
   const shown = steps.slice(0, placed)
@@ -147,11 +148,14 @@ export function TimelineChart({ load }: { load: PageLoad }) {
   return (
     <>
       <dl className="mb-3 flex gap-6">
-        <Figure label="Total, em ms" value={String(elapsed)} />
-        <Figure label="Primeira visita" value={String(FIRST_TOTAL)} />
-        <Figure label="Etapas" value={`${shown.filter(({ skipped }) => !skipped).length} de ${STEP_IDS.length}`} />
+        <Figure label={t("timeline.chart.total")} value={String(elapsed)} />
+        <Figure label={t("timeline.chart.firstVisit")} value={String(FIRST_TOTAL)} />
+        <Figure
+          label={t("steps")}
+          value={t("ofTotal", { done: shown.filter(({ skipped }) => !skipped).length, total: STEP_IDS.length })}
+        />
       </dl>
-      <h2 className="mb-2 font-display text-lg font-semibold">Onde o tempo foi gasto</h2>
+      <h2 className="mb-2 font-display text-lg font-semibold">{t("timeline.chart.title")}</h2>
       <ol className="space-y-1 text-sm">
         {STEP_IDS.map((id, i) => {
           const step = shown[i]
@@ -167,14 +171,14 @@ export function TimelineChart({ load }: { load: PageLoad }) {
                 )}
               </span>
               <span className={`text-right tabular-nums ${step?.duration === slowest ? "font-semibold" : "text-ink-soft"}`}>
-                {!step ? "" : step.skipped ? "pulada" : `${step.duration} ms`}
+                {!step ? "" : step.skipped ? t("timeline.chart.skipped") : `${step.duration} ms`}
               </span>
             </li>
           )
         })}
       </ol>
       <p className="mt-2 text-xs text-ink-soft">
-        {placed === 0 ? "Cada etapa no lugar aparece aqui." : "A etapa mais lenta está em destaque. Cada ida e volta conta."}
+        {t(`timeline.chart.${placed === 0 ? "empty" : "slowest"}`)}
       </p>
     </>
   )

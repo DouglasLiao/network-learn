@@ -1,0 +1,260 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "No destino, o caminho se inverte. Cada camada confere o cabeçalho que é dela, retira e entrega o resto para a de cima. Nenhuma precisa entender o que as outras escreveram.",
+      "title1": "Como cada camada sabe a quem entregar",
+      "text2": "Todo cabeçalho tem um campo que aponta para o próximo passo:",
+      "title2": "Recusar também é uma resposta",
+      "text3": "As camadas de baixo costumam descartar em silêncio, e quem resolve é o TCP do outro lado, ao reenviar. As de cima avisam: o TCP com um RST, o HTTP com um código como 404 ou 400.",
+      "text4": "Isso ajuda a achar problemas reais. Se a conexão é recusada na hora, a máquina existe, mas a porta está fechada. Se nada responde, o pacote se perdeu ou um firewall o descartou.",
+      "title3": "Um clique, seis conversas",
+      "text5": "Num computador recém-ligado, abrir uma página depende de uma corrente. Cada elo precisa do anterior:",
+      "item1": "<strong>DHCP:</strong> o computador ganha um IP e descobre quem são o roteador e o servidor DNS.",
+      "item2": "<strong>ARP:</strong> troca o IP do roteador pelo MAC, para conseguir sair da rede local.",
+      "item3": "<strong>DNS:</strong> troca o nome do site pelo IP.",
+      "item4": "<strong>TCP:</strong> abre a conexão com esse IP.",
+      "item5": "<strong>TLS:</strong> confere o servidor e combina a chave.",
+      "item6": "<strong>HTTP:</strong> enfim, o pedido.",
+      "text6": "Quase todo o tempo é espera por idas e voltas. Por isso a segunda visita é rápida: o endereço está na memória, e a conexão pode ainda estar aberta. E por isso existem as CDNs, que põem uma cópia do site perto de você.",
+      "title4": "E a volta",
+      "text7": "A resposta percorre tudo de novo, no sentido contrário: ganha cabeçalhos, vira sinal, atravessa a rede e é desembrulhada no seu computador. Uma página comum repete isso centenas de vezes.",
+      "title5": "O que o simulador simplifica",
+      "text8": "O pedido cabe em um só pacote e chega sem TLS. Os bytes, porém, são de verdade: os cabeçalhos seguem o formato real, e o FCS e os checksums são calculados sobre eles.",
+      "text9": "Na linha do tempo, uma etapa só começa quando a outra termina, e a página é um arquivo só. Os tempos são típicos, não medidos."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "Três conferências, três alcances",
+      "text1": "Parece repetição, mas cada uma pega um erro diferente. O FCS protege o cabo. Se um roteador estraga os dados na memória, ele calcula um FCS novo sobre o erro, e só o checksum do TCP percebe.",
+      "text2": "Essa é a ideia do <strong>argumento fim a fim</strong>: só as pontas podem garantir que tudo chegou certo. O que o meio do caminho faz é ganhar desempenho.",
+      "title2": "Quanto custa cada etapa",
+      "text3": "O QUIC, base do HTTP/3, junta a abertura da conexão e a do TLS numa só ida e volta. Em visitas seguintes, o pedido pode ir já na primeira mensagem.",
+      "title3": "O checksum da Internet",
+      "item1": "Some o conteúdo em blocos de 16 bits, com o campo do checksum valendo zero.",
+      "item2": "O que passar de 16 bits volta e é somado de novo.",
+      "item3": "Inverta todos os bits do resultado.",
+      "text4": "Quem recebe soma tudo, com o checksum incluído. Se nada mudou, o resultado final é zero. A conta é rápida e mais fraca que um CRC: trocar dois blocos de lugar, por exemplo, não muda a soma."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "Medir a linha do tempo",
+      "text1": "O <code>curl</code> informa quando cada etapa terminou, em segundos desde o início:",
+      "text2": "A diferença entre duas linhas é o tempo da etapa. No navegador, a aba Rede das ferramentas de desenvolvedor mostra o mesmo em barras.",
+      "title2": "Conferir um cabeçalho",
+      "text3": "O checksum de um cabeçalho IPv4, calculado e depois conferido:",
+      "title3": "Na sua máquina",
+      "text4": "O Wireshark mostra a mesma informação com uma interface parecida com a desta lição: cada camada pode ser aberta, e os bytes dela ficam em destaque."
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 1.5, 3.3 e 5.7, “Um dia na vida de uma solicitação de página Web”",
+      "item2": "Forouzan, 4ª ed.: capítulos 2 e 10",
+      "item3": "<link>RFC 2131</link>, o DHCP",
+      "item4": "<link>RFC 1071</link>, o checksum da Internet",
+      "item5": "<link>RFC 1122</link>, o que um computador deve fazer com cada pacote"
+    },
+    "facts": {
+      "checks": [
+        ["FCS", "Quadro inteiro. Refeito a cada enlace."],
+        ["Checksum do IP", "Só o cabeçalho IP. Refeito a cada roteador."],
+        ["Checksum do TCP", "Cabeçalho, dados e endereços. Vai de ponta a ponta."]
+      ],
+      "nextSteps": [
+        ["Tipo, na Ethernet", "0x0800 entrega ao IPv4"],
+        ["Protocolo, no IP", "6 entrega ao TCP, 17 ao UDP"],
+        ["Porta, no TCP", "80 entrega ao servidor web"],
+        ["Host, no HTTP", "Escolhe o site dentro do servidor"]
+      ],
+      "specs": [
+        ["Ethernet", "14 bytes na frente e 4 no fim"],
+        ["IPv4 sem opções", "20 bytes"],
+        ["TCP sem opções", "20 bytes"],
+        ["Total por pacote", "58 bytes de cabeçalhos"],
+        ["Maior dado por pacote", "1460 bytes, com MTU de 1500"],
+        ["Aproveitamento", "96% num pacote cheio"]
+      ],
+      "stepCosts": [
+        ["DHCP", "2 idas e voltas na rede local"],
+        ["ARP", "1 ida e volta na rede local"],
+        ["DNS", "De 1 ida e volta a várias, conforme a memória"],
+        ["TCP", "1 ida e volta até o servidor"],
+        ["TLS 1.3", "1 ida e volta. No 1.2, eram 2"],
+        ["HTTP", "1 ida e volta, mais o trabalho do servidor"]
+      ]
+    }
+  },
+  "lab": {
+    "modes": {
+      "inspection": "Abrir o pacote",
+      "timeline": "Linha do tempo"
+    },
+    "layers": {
+      "eth": "Enlace",
+      "ip": "Rede",
+      "tcp": "Transporte",
+      "http": "Aplicação"
+    },
+    "places": {
+      "client": "Você",
+      "router": "Roteador",
+      "dns": "DNS",
+      "web": "Servidor web"
+    },
+    "message": "Mensagem",
+    "experiment": "Experimento",
+    "times": "Tempos",
+    "frameBytes": "Bytes do quadro",
+    "steps": "Etapas",
+    "inspection": "Inspeção",
+    "streak": "Acertos seguidos",
+    "solved": "Situações resolvidas",
+    "layersSolved": "Camadas",
+    "ofTotal": "{done} de {total}",
+    "packet": "Pacote {number}, camada de {layer}",
+    "compare": "Compare o pacote com o que o servidor sabe. Um campo errado basta para recusar.",
+    "next": "Próximo pacote",
+    "open": "Tudo confere, abrir",
+    "table": {
+      "field": "Campo",
+      "value": "No pacote",
+      "reference": "O que o servidor sabe",
+      "action": "Ação",
+      "refuse": "Recusar",
+      "refuseBy": "Recusar por {field}",
+      "absent": "(ausente)"
+    },
+    "fields": {
+      "eth-destination": {
+        "name": "MAC de destino",
+        "reference": "Minha placa: {expected}"
+      },
+      "eth-type": {
+        "name": "Tipo",
+        "reference": "{expected} é IPv4"
+      },
+      "eth-check": {
+        "name": "FCS",
+        "reference": "A conta dá {expected}"
+      },
+      "ip-destination": {
+        "name": "IP de destino",
+        "reference": "Meu IP: {expected}"
+      },
+      "ip-protocol": {
+        "name": "Protocolo",
+        "reference": "{expected} é TCP"
+      },
+      "ip-check": {
+        "name": "Checksum",
+        "reference": "A conta dá {expected}"
+      },
+      "tcp-port": {
+        "name": "Porta de destino",
+        "reference": "Aberta: {expected}"
+      },
+      "tcp-sequence": {
+        "name": "Sequência",
+        "reference": "Próxima esperada: {expected}"
+      },
+      "tcp-check": {
+        "name": "Checksum",
+        "reference": "A conta dá {expected}"
+      },
+      "http-request": {
+        "name": "Pedido",
+        "reference": "Método e versão aceitos"
+      },
+      "http-path": {
+        "name": "Caminho",
+        "reference": "Existem: {expected}"
+      },
+      "http-host": {
+        "name": "Host",
+        "reference": "Meu site: {expected}"
+      }
+    },
+    "outcome": {
+      "delivered": "Pedido entregue",
+      "deliveredDetail": "Todas as camadas conferem. O servidor responde 200 com a página.",
+      "wasGood": "Esse pacote estava bom",
+      "wasGoodDetail": "Todos os campos conferiam. O cliente vai ter que enviar de novo.",
+      "right": "Isso mesmo: o problema estava em {field}, na camada de {layer}",
+      "wrong": "Não era isso: o problema estava em {field}, na camada de {layer}"
+    },
+    "consequences": {
+      "other-machine": "A placa de rede ignora o quadro: ele é de outra máquina.",
+      "frame-check": "Algum bit mudou no último cabo. O servidor descarta sem avisar. Sem o ACK, o TCP do cliente acaba reenviando.",
+      "other-address": "Este servidor não é roteador, então não repassa pacotes dos outros. Ele descarta.",
+      "header-checksum": "O cabeçalho IP mudou dentro de algum roteador. O servidor descarta sem avisar. Sem o ACK, o TCP do cliente acaba reenviando.",
+      "closed-port": "Nenhum programa escuta nessa porta. O servidor responde com RST, que encerra a tentativa.",
+      "duplicate": "Esses dados já chegaram antes. O TCP joga fora a cópia e repete o ACK {sequence}.",
+      "segment-checksum": "Os dados mudaram dentro de um roteador, onde o FCS não protege. O servidor descarta sem avisar. Sem o ACK, o TCP do cliente acaba reenviando.",
+      "missing-page": "O pacote chegou perfeito, mas a página não existe. O servidor responde 404.",
+      "missing-host": "O HTTP/1.1 exige o Host. O servidor responde 400, pedido inválido."
+    },
+    "dump": {
+      "title": "Os {count} bytes do quadro",
+      "highlight": "Em destaque, os da camada de {layer}.",
+      "label": "Conteúdo do quadro em hexadecimal, com {count} bytes"
+    },
+    "timeline": {
+      "play": "Reproduzir",
+      "roundTrip": "Ida e volta ao servidor: <strong>{value} ms</strong>",
+      "shortcuts": {
+        "joined": "Já estava na rede",
+        "resolved": "IP na memória",
+        "connected": "Conexão aberta"
+      },
+      "does": {
+        "dhcp": "Ganha um endereço IP",
+        "arp": "Acha o MAC do roteador",
+        "dns": "Troca o nome pelo IP",
+        "tcp": "Abre a conexão",
+        "tls": "Combina a chave",
+        "http": "Pede a página"
+      },
+      "needs": {
+        "arp": "Para perguntar pelo roteador, o computador precisa saber qual é o IP dele. Quem conta?",
+        "dns": "Aqui, o servidor DNS fica fora da rede local. O pacote precisa sair pelo roteador, e falta o MAC dele.",
+        "tcp": "Abrir conexão com quem? Ainda falta o IP do site.",
+        "tls": "O TLS viaja dentro de uma conexão, e ela ainda não existe.",
+        "http": "O pedido vai cifrado, e a chave ainda não foi combinada."
+      },
+      "messages": {
+        "discover": "Descoberta, para todos: há um servidor DHCP?",
+        "offer": "Oferta: use este endereço",
+        "request": "Pedido: aceito o endereço",
+        "acknowledge": "Confirmação, com máscara, roteador e DNS",
+        "who-has": "Para todos: quem tem o IP do roteador?",
+        "is-at": "Sou eu, e este é meu MAC",
+        "query": "Qual é o IP de loja.example?",
+        "answer": "É 192.0.2.10",
+        "syn": "SYN: quero abrir uma conexão",
+        "syn-ack": "SYN-ACK: aceito",
+        "client-hello": "Cifras que aceito e minha parte da chave",
+        "server-hello": "Minha parte, certificado e assinatura",
+        "get": "GET / HTTP/1.1",
+        "ok": "200 OK, com a página"
+      },
+      "status": {
+        "notYet": "{step} ainda não",
+        "complete": "Do clique à página",
+        "build": "Monte a linha do tempo",
+        "inside": "Dentro do quadro: {stack}.",
+        "completeDetail": "{total} ms. Mude a distância e o que já estava pronto, e veja o que some.",
+        "placed": "{step} no lugar. O que vem depois?",
+        "start": "O computador acabou de ser ligado, e alguém clicou num link. O que precisa acontecer primeiro?"
+      },
+      "chart": {
+        "total": "Total, em ms",
+        "firstVisit": "Primeira visita",
+        "title": "Onde o tempo foi gasto",
+        "skipped": "pulada",
+        "empty": "Cada etapa no lugar aparece aqui.",
+        "slowest": "A etapa mais lenta está em destaque. Cada ida e volta conta."
+      }
+    }
+  }
+}

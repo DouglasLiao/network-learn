@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl"
+
 import { ROUTERS, type RouterId } from "@/constants/routing"
 import type { Vector } from "@/engines/routing/distance-vector"
 
@@ -8,6 +10,7 @@ type VectorTableProps = {
 
 /** One row per exchange, with what each router believes. Shows the latest ones, as many as Dijkstra has steps. */
 export default function VectorTable({ rounds, destination }: VectorTableProps) {
+  const t = useTranslations("routing.lab")
   const routers = ROUTERS.filter((id) => id !== destination)
   const first = Math.max(0, rounds.length - ROUTERS.length)
   return (
@@ -15,7 +18,7 @@ export default function VectorTable({ rounds, destination }: VectorTableProps) {
       <thead>
         <tr className="text-ink-muted">
           <th scope="col" className="w-20 pb-1 text-left font-normal">
-            Rodada
+            {t("round")}
           </th>
           {routers.map((id) => (
             <th key={id} scope="col" className="pb-1 font-normal">

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import dynamic from "next/dynamic"
+import { useTranslations } from "next-intl"
 import { Cloud, CloudOff, FastForward, PackageX, RotateCcw, Send } from "lucide-react"
 
 import Figure from "@/components/lesson/Figure"
@@ -12,13 +13,14 @@ import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import { FILE_SIZES, MAX_LOSS_PERCENT, RECEIVER_WINDOW_RANGE, TRANSPORT_LEGEND } from "@/constants/transport"
 import type { Mission } from "@/content/lessons"
+import { TAGS } from "@/content/rich"
 import { OPENING, type ConnectionSnapshot } from "@/engines/transport/connection"
-import type { TcpEvent, TcpSnapshot } from "@/engines/transport/simulation"
+import type { TcpEvent } from "@/engines/transport/simulation"
+import { useDecimal } from "@/hooks/useDecimal"
 import { usePlaying } from "@/hooks/usePlaying"
 import { useTcpConnection } from "@/hooks/useTcpConnection"
 import { completeMission } from "@/lib/progress"
 
-import { describeEvent, formatNumber } from "./describe-event"
 import HandshakeSteps from "./HandshakeSteps"
 import WindowChart from "./WindowChart"
 import WindowStrip from "./WindowStrip"
@@ -31,43 +33,20 @@ const MISSION_CHECKS: Record<string, (event: TcpEvent) => boolean> = {
   "tcp-timeout": ({ kind, outage }) => kind === "timeout" && outage,
 }
 
-function describePhase({ phase, base, cwnd, receiverWindow, networkDown, outage }: TcpSnapshot) {
-  if (networkDown) {
-    return { name: "Rede fora do ar", detail: "Nada chega. A cada timeout, a espera até a próxima tentativa dobra." }
-  }
-  if (outage) {
-    return { name: "Rede de volta", detail: "O remetente não sabe disso: só tenta de novo quando a espera acabar." }
-  }
-  if (phase === "fast-recovery") {
-    return { name: "Recuperação rápida", detail: `O segmento ${base} foi reenviado. Falta o ACK dele.` }
-  }
-  const limited = cwnd >= receiverWindow ? " Agora quem limita o envio é o destinatário." : ""
-  return phase === "slow-start"
-    ? { name: "Partida lenta", detail: `Cada ACK soma 1 à janela, que dobra a cada RTT.${limited}` }
-    : { name: "Prevenção de congestionamento", detail: `A janela cresce cerca de 1 segmento por RTT.${limited}` }
-}
+type StateId = "down" | "back" | "recovery" | "slowStart" | "avoidance" | "closing" | "finished" | "opening"
 
-const STEP_LABELS = ["Enviar SYN", "Responder SYN-ACK", "Confirmar com ACK"]
-
-function describeState({ state, opened, now, control, transfer }: ConnectionSnapshot) {
-  if (state === "open") return describePhase(transfer)
-  if (state === "closing") {
-    return { name: "Encerramento", detail: `O arquivo chegou inteiro. ${control?.flags ?? "FIN"} a caminho.` }
-  }
-  if (state === "finished") {
-    const { size, retransmissions } = transfer
-    return {
-      name: "Arquivo entregue",
-      detail: `${size} segmentos em ${formatNumber(now)} RTTs, com ${retransmissions} ${retransmissions === 1 ? "reenvio" : "reenvios"}.`,
-    }
-  }
-  return {
-    name: "Abertura da conexão",
-    detail: opened === 0 ? "Nenhum dado segue antes destas três mensagens." : `${opened} de ${OPENING.length} mensagens chegaram.`,
-  }
+function stateOf({ state, transfer }: ConnectionSnapshot): StateId {
+  if (state === "closing" || state === "finished") return state
+  if (state !== "open") return "opening"
+  if (transfer.networkDown) return "down"
+  if (transfer.outage) return "back"
+  return ({ "fast-recovery": "recovery", "slow-start": "slowStart", "congestion-avoidance": "avoidance" } as const)[transfer.phase]
 }
 
 export default function TransportLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const t = useTranslations("transport.lab")
+  const common = useTranslations("common.lesson")
+  const decimal = useDecimal()
   const { playing, togglePlaying, play } = usePlaying()
   const [lossPercent, setLossPercent] = useState(0)
   const { connection, snapshot, fileSize, act, configure, restart } = useTcpConnection({ playing })
@@ -86,7 +65,17 @@ export default function TransportLab({ missions, tabs }: { missions: readonly Mi
     if (openedByHand) completeMission(HANDSHAKE_MISSION)
   }, [openedByHand])
 
-  const phase = describeState(snapshot)
+  const current = stateOf(snapshot)
+  const growing = current === "slowStart" || current === "avoidance"
+  const detail = t(`states.${current}.detail`, {
+    segment: transfer.base,
+    flags: snapshot.control?.flags ?? "FIN",
+    size: transfer.size,
+    time: decimal(snapshot.now),
+    count: transfer.retransmissions,
+    opened,
+    total: OPENING.length,
+  })
   const lastEvent = events.at(-1)
 
   return (
@@ -94,22 +83,22 @@ export default function TransportLab({ missions, tabs }: { missions: readonly Mi
       missions={missions}
       tabs={tabs}
       details={
-        <Panel label="Gráfico" className="p-4">
+        <Panel label={t("chart")} className="p-4">
           <dl className="mb-3 flex flex-wrap gap-x-6 gap-y-2">
-            <Figure label="Janela (cwnd)" value={formatNumber(transfer.cwnd)} />
-            <Figure label="Confirmados" value={`${transfer.base}/${transfer.size}`} />
-            <Figure label="Reenvios" value={String(transfer.retransmissions)} />
-            <Figure label="Tempo, em RTTs" value={formatNumber(snapshot.now)} />
+            <Figure label={t("window")} value={decimal(transfer.cwnd)} />
+            <Figure label={t("acknowledged")} value={`${transfer.base}/${transfer.size}`} />
+            <Figure label={t("retransmissions")} value={String(transfer.retransmissions)} />
+            <Figure label={t("time")} value={decimal(snapshot.now)} />
           </dl>
           <WindowChart snapshot={transfer} />
         </Panel>
       }
     >
-      <LessonStage missions={missions} legend={TRANSPORT_LEGEND}>
+      <LessonStage missions={missions} legend={TRANSPORT_LEGEND.map(({ id, color }) => ({ color, label: t(`legend.${id}`) }))}>
         {(stage) => <TransportStage connection={connection} control={snapshot.control} {...stage} />}
       </LessonStage>
 
-      <Panel label="Controles" className="flex flex-wrap items-end gap-x-3 gap-y-3 p-3">
+      <Panel label={common("controls")} className="flex flex-wrap items-end gap-x-3 gap-y-3 p-3">
         <div className="flex flex-wrap gap-1.5">
           {opening ? (
             <>
@@ -123,7 +112,7 @@ export default function TransportLab({ missions, tabs }: { missions: readonly Mi
                 }}
               >
                 <Send aria-hidden="true" className="size-4" />
-                {STEP_LABELS[opened]}
+                {t(`opening.step${opened as 0 | 1 | 2}`)}
               </button>
               <button
                 type="button"
@@ -135,7 +124,7 @@ export default function TransportLab({ missions, tabs }: { missions: readonly Mi
                 }}
               >
                 <FastForward aria-hidden="true" className="size-4" />
-                Abrir e enviar
+                {t("openAtOnce")}
               </button>
             </>
           ) : (
@@ -147,7 +136,7 @@ export default function TransportLab({ missions, tabs }: { missions: readonly Mi
                 onClick={() => canLose && act((current) => current.transfer.loseNextSegment())}
               >
                 <PackageX aria-hidden="true" className="size-4" />
-                Perder um segmento
+                {t("lose")}
               </button>
               <button
                 type="button"
@@ -163,30 +152,28 @@ export default function TransportLab({ missions, tabs }: { missions: readonly Mi
                 ) : (
                   <CloudOff aria-hidden="true" className="size-4" />
                 )}
-                {networkDown ? "Religar a rede" : "Derrubar a rede"}
+                {t(networkDown ? "bringBack" : "takeDown")}
               </button>
             </>
           )}
           <PlayButton playing={playing} onToggle={togglePlaying} />
           <button type="button" className="button" onClick={() => restart()}>
             <RotateCcw aria-hidden="true" className="size-4" />
-            Reiniciar
+            {common("restart")}
           </button>
         </div>
         <label className="control">
-          Arquivo
+          {t("file")}
           <select value={fileSize} onChange={({ target }) => restart(Number(target.value))}>
-            {FILE_SIZES.map(({ size, label }) => (
+            {FILE_SIZES.map(({ size, amount, unit }) => (
               <option key={size} value={size}>
-                {label}
+                {`${decimal(amount)} ${unit}`}
               </option>
             ))}
           </select>
         </label>
         <label className="control">
-          <span>
-            Janela do destinatário: <strong>{transfer.receiverWindow}</strong>
-          </span>
+          <span>{t.rich("receiverWindow", { value: transfer.receiverWindow, ...TAGS })}</span>
           <input
             type="range"
             {...RECEIVER_WINDOW_RANGE}
@@ -195,9 +182,7 @@ export default function TransportLab({ missions, tabs }: { missions: readonly Mi
           />
         </label>
         <label className="control">
-          <span>
-            Perda aleatória: <strong>{lossPercent}%</strong>
-          </span>
+          <span>{t.rich("loss", { value: lossPercent, ...TAGS })}</span>
           <input
             type="range"
             min={0}
@@ -212,14 +197,14 @@ export default function TransportLab({ missions, tabs }: { missions: readonly Mi
         <SpeedSelect />
       </Panel>
 
-      <Panel label="Estado da conexão">
+      <Panel label={t("state")}>
         <div className="mb-3 flex flex-wrap items-baseline gap-x-3">
-          <h2 className="font-display text-xl font-semibold">{phase.name}</h2>
-          <p className="text-sm text-ink-soft">{phase.detail}</p>
+          <h2 className="font-display text-xl font-semibold">{t(`states.${current}.name`)}</h2>
+          <p className="text-sm text-ink-soft">{growing && transfer.cwnd >= transfer.receiverWindow ? `${detail} ${t("states.limited")}` : detail}</p>
         </div>
         {opening ? <HandshakeSteps snapshot={snapshot} /> : <WindowStrip snapshot={transfer} />}
         <p className="sr-only" aria-live="polite">
-          {lastEvent && describeEvent(lastEvent)}
+          {lastEvent && t(`events.${lastEvent.kind}`, { seq: lastEvent.seq })}
         </p>
       </Panel>
     </LabLayout>

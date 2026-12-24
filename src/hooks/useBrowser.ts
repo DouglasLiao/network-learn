@@ -2,7 +2,7 @@ import { useState } from "react"
 
 import { EMPTY_MEMORY } from "@/constants/application"
 import { Playback } from "@/engines/application/playback"
-import { visit, type Path, type Visit } from "@/engines/application/visit"
+import { visit, type Addresses, type Path, type Visit } from "@/engines/application/visit"
 
 import { useAnimationLoop } from "./useAnimationLoop"
 import { useReducedMotion } from "./useReducedMotion"
@@ -35,8 +35,8 @@ export function useBrowser() {
 
   useAnimationLoop(playing, (elapsed) => playback.advance(elapsed), show)
 
-  const open = (host: string, path: Path) => {
-    const next = visit(host, path, session.memory, session.now)
+  const open = (host: string, path: Path, addresses: Addresses) => {
+    const next = visit(host, path, session.memory, session.now, addresses)
     playback.start(next.visit.messages)
     // With reduced motion, the reader steps through the messages instead.
     if (reducedMotion) playback.goTo(0)

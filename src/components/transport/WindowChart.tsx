@@ -1,11 +1,12 @@
 "use client"
 
 import { useState, type PointerEvent } from "react"
+import { useTranslations } from "next-intl"
 
 import { CHART, CHART_MIN_TOP, CHART_SPAN } from "@/constants/transport"
+import { TAGS } from "@/content/rich"
 import type { Sample, TcpSnapshot } from "@/engines/transport/simulation"
-
-import { describeEvent, formatNumber } from "./describe-event"
+import { useDecimal } from "@/hooks/useDecimal"
 
 const { width, height, plot } = CHART
 
@@ -14,6 +15,8 @@ const sampleAt = (history: readonly Sample[], time: number) =>
   history.findLast((sample) => sample.time <= time) ?? history[0]
 
 export default function WindowChart({ snapshot }: { snapshot: TcpSnapshot }) {
+  const t = useTranslations("transport.lab")
+  const decimal = useDecimal()
   const { now, history, events } = snapshot
   const [hoverRatio, setHoverRatio] = useState<number | null>(null)
 
@@ -46,19 +49,19 @@ export default function WindowChart({ snapshot }: { snapshot: TcpSnapshot }) {
   return (
     <figure>
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <span className="font-display text-lg font-semibold">Janela ao longo do tempo</span>
+        <span className="font-display text-lg font-semibold">{t("history.title")}</span>
         <span className="flex gap-3 text-xs text-ink-soft">
           <span className="flex items-center gap-1.5">
             <svg width="16" height="4" aria-hidden="true">
               <path d="M0 2H16" className="stroke-chart-orange" strokeWidth="2" />
             </svg>
-            Janela (cwnd)
+            {t("window")}
           </span>
           <span className="flex items-center gap-1.5">
             <svg width="16" height="4" aria-hidden="true">
               <path d="M0 2H16" className="stroke-ink-muted" strokeWidth="1.5" strokeDasharray="6 4" />
             </svg>
-            Limiar (ssthresh)
+            {t("history.threshold")}
           </span>
         </span>
       </figcaption>
@@ -67,7 +70,10 @@ export default function WindowChart({ snapshot }: { snapshot: TcpSnapshot }) {
         <svg
           viewBox={`0 0 ${width} ${height}`}
           role="img"
-          aria-label={`Janela de congestionamento em ${formatNumber(snapshot.cwnd)} segmentos e limiar em ${formatNumber(snapshot.ssthresh)}. Os acontecimentos estão na tabela a seguir.`}
+          aria-label={t("history.summary", {
+            window: decimal(snapshot.cwnd),
+            threshold: decimal(snapshot.ssthresh),
+          })}
           className="w-full touch-pan-y"
           onPointerMove={onPointerMove}
           onPointerLeave={() => setHoverRatio(null)}
@@ -106,38 +112,34 @@ export default function WindowChart({ snapshot }: { snapshot: TcpSnapshot }) {
             className="pointer-events-none absolute top-0 border border-ink/30 bg-night px-2 py-1 text-xs"
             style={hoverRatio! > 0.5 ? { left: "2rem" } : { right: "0.5rem" }}
           >
-            <p className="text-ink-muted">RTT {formatNumber(hoverTime)}</p>
-            <p>
-              <strong>{formatNumber(hovered.cwnd)}</strong> janela
-            </p>
-            <p>
-              <strong>{formatNumber(hovered.ssthresh)}</strong> limiar
-            </p>
+            <p className="text-ink-muted">RTT {decimal(hoverTime)}</p>
+            <p>{t.rich("history.windowAt", { value: decimal(hovered.cwnd), ...TAGS })}</p>
+            <p>{t.rich("history.thresholdAt", { value: decimal(hovered.ssthresh), ...TAGS })}</p>
           </div>
         )}
       </div>
       <p className="text-xs text-ink-soft">
-        Segmentos por tempo, em RTTs. <span aria-hidden="true">◆</span> retransmissão rápida,{" "}
+        {t("history.axes")} <span aria-hidden="true">◆</span> {t("history.fastRetransmit")},{" "}
         <span aria-hidden="true">✕</span> timeout.
       </p>
 
       <details className="mt-2 text-sm">
-        <summary className="cursor-pointer py-0.5 text-ink-soft">Acontecimentos</summary>
+        <summary className="cursor-pointer py-0.5 text-ink-soft">{t("history.events")}</summary>
         <div className="mt-2 max-h-32 overflow-y-auto">
           <table className="w-full text-left text-xs">
             <thead className="text-ink-muted">
               <tr>
                 <th className="pr-2 font-normal">RTT</th>
-                <th className="font-normal">O que houve</th>
-                <th className="text-right font-normal">Janela</th>
+                <th className="font-normal">{t("history.what")}</th>
+                <th className="text-right font-normal">{t("history.window")}</th>
               </tr>
             </thead>
             <tbody>
               {events.toReversed().map((event) => (
                 <tr key={event.id} className="border-t border-ink/15 align-top">
-                  <td className="py-1 pr-2 tabular-nums">{formatNumber(event.time)}</td>
-                  <td className="py-1">{describeEvent(event)}</td>
-                  <td className="py-1 text-right tabular-nums">{formatNumber(event.cwnd)}</td>
+                  <td className="py-1 pr-2 tabular-nums">{decimal(event.time)}</td>
+                  <td className="py-1">{t(`events.${event.kind}`, { seq: event.seq })}</td>
+                  <td className="py-1 text-right tabular-nums">{decimal(event.cwnd)}</td>
                 </tr>
               ))}
             </tbody>

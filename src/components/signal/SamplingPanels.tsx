@@ -1,51 +1,48 @@
+import { useTranslations } from "next-intl"
+
+import EventText from "@/components/lesson/EventText"
 import Figure from "@/components/lesson/Figure"
 import { SAMPLED_TIME, SAMPLING_RATE_RANGE, SIGNAL_FREQUENCY_RANGE } from "@/constants/signal"
+import { TAGS } from "@/content/rich"
 import { isFaithful, rebuiltFrequency, sampleTimes, waveAt, type Sampling } from "@/engines/signal/sampling"
+import { useDecimal } from "@/hooks/useDecimal"
 
 import WaveChart from "./WaveChart"
 
-export function describeSampling(sampling: Sampling) {
+/** Whether the samples are enough to rebuild the signal. */
+export function SamplingResult({ sampling }: { sampling: Sampling }) {
+  const t = useTranslations("signal.lab.sampling")
   const { signal, rate } = sampling
-  if (isFaithful(sampling)) {
-    return { name: "Sinal recuperado", detail: `São mais de duas amostras por ciclo. Só uma onda de ${signal} kHz passa por elas.` }
-  }
   const rebuilt = Math.abs(rebuiltFrequency(sampling))
-  if (rate === 2 * signal) {
-    return { name: "Bem no limite", detail: "Duas amostras por ciclo podem cair todas no zero. É preciso um pouco mais." }
-  }
-  return {
-    name: "Sinal errado",
-    detail:
-      rebuilt === 0
-        ? "Todas as amostras têm o mesmo valor. A onda some."
-        : `Uma onda de ${rebuilt} kHz passa pelos mesmos pontos, e é ela que o destinatário reconstrói.`,
-  }
+  const id = isFaithful(sampling) ? "faithful" : rate === 2 * signal ? "limit" : rebuilt === 0 ? "flat" : "alias"
+  return <EventText name={t(`${id}.name`)} detail={t(`${id}.detail`, { signal, rebuilt })} />
 }
 
 export function SamplingDetails({ sampling }: { sampling: Sampling }) {
+  const t = useTranslations("signal.lab.sampling")
+  const decimal = useDecimal()
   const { signal, rate } = sampling
   return (
     <>
       <dl className="mb-3 flex gap-6">
-        <Figure label="Amostras por ciclo" value={(rate / signal).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} />
-        <Figure label="Nyquist pede mais de" value={`${2 * signal} mil/s`} />
-        <Figure label="Reconstruído" value={`${Math.abs(rebuiltFrequency(sampling))} kHz`} />
+        <Figure label={t("perCycle")} value={decimal(rate / signal)} />
+        <Figure label={t("nyquist")} value={t("thousand", { value: 2 * signal })} />
+        <Figure label={t("rebuilt")} value={`${Math.abs(rebuiltFrequency(sampling))} kHz`} />
       </dl>
-      <h2 className="font-display text-lg font-semibold">Quanto isso custa em bits</h2>
+      <h2 className="font-display text-lg font-semibold">{t("cost")}</h2>
       <p className="mt-1 text-sm text-ink-soft">
-        {`Com 8 bits por amostra, esta escolha gera ${rate * 8} kb/s. O telefone usa 8 mil amostras por segundo, para voz de até 4 kHz: 64 kb/s.`}
+        {t("costDetail", { rate: rate * 8 })}
       </p>
     </>
   )
 }
 
 export function SamplingControls({ sampling, onChange }: { sampling: Sampling, onChange: (next: Sampling) => void }) {
+  const t = useTranslations("signal.lab.sampling")
   return (
     <>
       <label className="control">
-        <span>
-          Sinal: <strong>{sampling.signal} kHz</strong>
-        </span>
+        <span>{t.rich("signal", { value: sampling.signal, ...TAGS })}</span>
         <input
           type="range"
           {...SIGNAL_FREQUENCY_RANGE}
@@ -54,9 +51,7 @@ export function SamplingControls({ sampling, onChange }: { sampling: Sampling, o
         />
       </label>
       <label className="control">
-        <span>
-          Amostras: <strong>{sampling.rate} mil/s</strong>
-        </span>
+        <span>{t.rich("samples", { value: sampling.rate, ...TAGS })}</span>
         <input
           type="range"
           {...SAMPLING_RATE_RANGE}
@@ -69,10 +64,11 @@ export function SamplingControls({ sampling, onChange }: { sampling: Sampling, o
 }
 
 export function SamplingChart({ sampling }: { sampling: Sampling }) {
+  const t = useTranslations("signal.lab.sampling")
   const rebuilt = rebuiltFrequency(sampling)
   return (
     <WaveChart
-      label={`Sinal de ${sampling.signal} kHz e o sinal de ${Math.abs(rebuilt)} kHz reconstruído das amostras`}
+      label={t("chart", { signal: sampling.signal, rebuilt: Math.abs(rebuilt) })}
       curves={[
         { valueAt: (t) => waveAt(sampling.signal, t * SAMPLED_TIME), className: "stroke-chart-amber" },
         { valueAt: (t) => waveAt(rebuilt, t * SAMPLED_TIME), className: "stroke-chart-teal", dashed: true },

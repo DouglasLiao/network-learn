@@ -1,40 +1,43 @@
+import { useTranslations } from "next-intl"
+
 import Figure from "@/components/lesson/Figure"
 import { SLOT_MICROSECONDS } from "@/constants/link"
 import type { MediumState } from "@/engines/link/shared-medium"
-
-const inMicroseconds = (slots: number) =>
-  (slots * SLOT_MICROSECONDS).toLocaleString("pt-BR", { maximumFractionDigits: 1 })
+import { useDecimal } from "@/hooks/useDecimal"
 
 /** What each station drew after each collision, and the totals. */
 export default function BackoffPanel({ state }: { state: MediumState }) {
+  const t = useTranslations("link.lab")
+  const decimal = useDecimal()
+  const inMicroseconds = (slots: number) => decimal(slots * SLOT_MICROSECONDS)
   const { collisions, delivered, waited, draws } = state
   return (
     <>
       <dl className="mb-3 flex gap-6">
-        <Figure label="Entregues" value={String(delivered)} />
-        <Figure label="Colisões" value={String(collisions)} />
-        <Figure label="Recuo total, em µs" value={inMicroseconds(waited)} />
+        <Figure label={t("delivered")} value={String(delivered)} />
+        <Figure label={t("collisions")} value={String(collisions)} />
+        <Figure label={t("backoff.wait")} value={inMicroseconds(waited)} />
       </dl>
-      <h2 className="font-display text-lg font-semibold">Sorteios do recuo</h2>
+      <h2 className="font-display text-lg font-semibold">{t("backoff.title")}</h2>
       {draws.length === 0 ? (
         <p className="mt-1 text-sm text-ink-soft">
-          Depois de uma colisão, cada computador sorteia quanto esperar. O sorteio aparece aqui.
+          {t("backoff.empty")}
         </p>
       ) : (
         <table className="mt-1 w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-ink-muted">
               <th scope="col" className="font-normal">
-                Quem
+                {t("backoff.who")}
               </th>
               <th scope="col" className="font-normal">
-                Colisão
+                {t("backoff.collision")}
               </th>
               <th scope="col" className="font-normal">
-                Sorteou
+                {t("backoff.drew")}
               </th>
               <th scope="col" className="font-normal">
-                Espera
+                {t("backoff.waits")}
               </th>
             </tr>
           </thead>
@@ -44,8 +47,8 @@ export default function BackoffPanel({ state }: { state: MediumState }) {
                 <th scope="row" className="py-0.5 text-left">
                   {station}
                 </th>
-                <td>{`${attempt}ª`}</td>
-                <td>{`${slots}, de 0 a ${most}`}</td>
+                <td>{t("backoff.attempt", { attempt })}</td>
+                <td>{t("backoff.range", { slots, most })}</td>
                 <td className="tabular-nums">{`${inMicroseconds(slots)} µs`}</td>
               </tr>
             ))}
@@ -53,7 +56,7 @@ export default function BackoffPanel({ state }: { state: MediumState }) {
         </table>
       )}
       <p className="mt-2 text-xs text-ink-soft">
-        {`Cada unidade vale ${inMicroseconds(1)} µs: a ida e volta no maior cabo permitido, a 10 Mb/s.`}
+        {t("backoff.slot", { time: inMicroseconds(1) })}
       </p>
     </>
   )

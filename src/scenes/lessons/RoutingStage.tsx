@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef } from "react"
+import { useTranslations } from "next-intl"
 import { Color } from "three"
 
 import { HOST, LOST_VISIBLE_FOR, ROUTERS, SERVER, type RouterId } from "@/constants/routing"
@@ -94,6 +95,7 @@ export default function RoutingStage({
   onSelect,
   ...stage
 }: RoutingStageProps) {
+  const t = useTranslations("routing.lab")
   const elementsRef = useRef<AnchoredElements>({})
   const packetLabelsRef = useRef<HTMLDivElement>(null)
   const [host, server] = [HOST, SERVER].map((id) => positionOf(id, { source, destination }))
@@ -111,7 +113,7 @@ export default function RoutingStage({
           }}
           type="button"
           aria-pressed={id === selectedId}
-          aria-label={`Enlace ${a}–${b}, ${up ? `custo ${cost}` : "fora do ar"}`}
+          aria-label={t(up ? "linkUp" : "linkDown", { link: `${a}–${b}`, cost })}
           onClick={() => onSelect(id)}
           className="link-cost"
           data-up={up}

@@ -2,18 +2,24 @@ import { describe, expect, it } from "vitest"
 
 import { MAP_SPACING } from "@/constants/scene"
 import { JOURNEYS } from "@/content/journeys"
+import names from "@/messages/pt-BR/maps.json"
 
 import { MAPS, placeOf, shotAt } from "./world"
 
 const RIGHT = [Math.SQRT1_2, -Math.SQRT1_2]
 
-describe.each(JOURNEYS)("mapa de $name", ({ id, stops }) => {
+describe.each(JOURNEYS)("mapa de $id", ({ id, stops }) => {
   const map = MAPS[id]
 
   it("só liga e nomeia dispositivos que existem", () => {
-    const names = Object.keys(map.nodes)
-    expect(names).toEqual(expect.arrayContaining(map.links.flat()))
-    for (const stop of stops) expect(names).toEqual(expect.arrayContaining([...shotAt(stop.id).focus]))
+    const nodes = Object.keys(map.nodes)
+    expect(nodes).toEqual(expect.arrayContaining(map.links.flat()))
+    for (const stop of stops) expect(nodes).toEqual(expect.arrayContaining([...shotAt(stop.id).focus]))
+  })
+
+  it("tem um nome para cada legenda", () => {
+    const tags = stops.flatMap((stop) => (shotAt(stop.id).tags ?? []).map((tag) => tag.id))
+    expect(Object.keys(names[id])).toEqual([...Object.keys(map.nodes), ...tags])
   })
 
   it("cabe no espaço entre dois mapas", () => {

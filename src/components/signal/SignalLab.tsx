@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import dynamic from "next/dynamic"
+import { useFormatter, useTranslations } from "next-intl"
 import { Send, Unplug, Waypoints } from "lucide-react"
 
 import Figure from "@/components/lesson/Figure"
@@ -15,20 +16,18 @@ import {
   DISTANCE_RANGE,
   INITIAL_RADIO,
   INITIAL_SAMPLING,
+  LEGENDS,
   LINE_CODES,
   MODULATED_BITS,
   NOISE_RANGE,
-  RADIO_LEGEND,
   RATE_SCALE,
   SAMPLED_TIME,
-  SAMPLING_LEGEND,
-  SCHEME_TEXT,
   SIGNAL_BITS,
-  SIGNAL_LEGEND,
   SIGNAL_MODES,
   type SignalMode,
 } from "@/constants/signal"
 import type { Mission } from "@/content/lessons"
+import { TAGS } from "@/content/rich"
 import { bitRate, capacity, signalToNoise, toDecibels } from "@/engines/signal/channel"
 import type { LineCode } from "@/engines/signal/line-codes"
 import { modulate } from "@/engines/signal/modulation"
@@ -40,14 +39,15 @@ import { completeMission } from "@/lib/progress"
 import Oscilloscope from "./Oscilloscope"
 import { ModulatedWave, RadioControls, RadioDetails } from "./RadioPanels"
 import RateLimit from "./RateLimit"
-import { describeSampling, SamplingChart, SamplingControls, SamplingDetails } from "./SamplingPanels"
+import { SamplingChart, SamplingControls, SamplingDetails, SamplingResult } from "./SamplingPanels"
 
 const SignalStage = dynamic(() => import("@/scenes/lessons/SignalStage"), { ssr: false })
 const WaveStage = dynamic(() => import("@/scenes/lessons/WaveStage"), { ssr: false })
 
-const LEGENDS = { cable: SIGNAL_LEGEND, sampling: SAMPLING_LEGEND, modulation: RADIO_LEGEND }
-
 export default function SignalLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const t = useTranslations("signal.lab")
+  const common = useTranslations("common.lesson")
+  const format = useFormatter()
   const [mode, setMode] = useState<SignalMode>("cable")
   const { playing, togglePlaying } = usePlaying()
   const { line, state, configure, sendAgain } = useSignalLine(playing && mode === "cable")
@@ -68,22 +68,22 @@ export default function SignalLab({ missions, tabs }: { missions: readonly Missi
     else if (sawAlias) completeMission("fisica-nyquist")
   }
 
-  const samplingResult = describeSampling(sampling)
+  const legend = LEGENDS[mode].map(({ id, color }) => ({ color, label: t(`legend.${id}`) }))
 
   return (
     <LabLayout
       missions={missions}
       tabs={tabs}
       details={
-        <Panel label="Medidas" className="p-4">
+        <Panel label={t("measures")} className="p-4">
           {mode === "sampling" && <SamplingDetails sampling={sampling} />}
           {mode === "modulation" && <RadioDetails radio={radio} />}
           {mode === "cable" && (
             <>
               <dl className="mb-3 flex gap-6">
-                <Figure label="Sinal/ruído, em dB" value={Math.round(toDecibels(signalToNoise(config))).toString()} />
-                <Figure label="Bits enviados" value={bitsSent.toLocaleString("pt-BR")} />
-                <Figure label="Bits errados" value={bitErrors.toLocaleString("pt-BR")} />
+                <Figure label={t("snrInDb")} value={Math.round(toDecibels(signalToNoise(config))).toString()} />
+                <Figure label={t("bitsSent")} value={format.number(bitsSent)} />
+                <Figure label={t("bitErrors")} value={format.number(bitErrors)} />
               </dl>
               <RateLimit rate={bitRate(config) / 1e6} limit={capacity(config) / 1e6} scale={RATE_SCALE} />
             </>
@@ -91,7 +91,7 @@ export default function SignalLab({ missions, tabs }: { missions: readonly Missi
         </Panel>
       }
     >
-      <LessonStage missions={missions} legend={LEGENDS[mode]}>
+      <LessonStage missions={missions} legend={legend}>
         {(stage) => {
           if (mode === "cable") return <SignalStage line={line} {...stage} />
           if (mode === "modulation") {
@@ -100,7 +100,7 @@ export default function SignalLab({ missions, tabs }: { missions: readonly Missi
                 key="modulation"
                 wave={(progress) => modulate(radio.scheme, MODULATED_BITS, progress)}
                 travelling={playing}
-                medium="Rádio"
+                medium={t("nodes.radio")}
                 {...stage}
               />
             )
@@ -114,33 +114,36 @@ export default function SignalLab({ missions, tabs }: { missions: readonly Missi
                 at: time / SAMPLED_TIME,
                 value: waveAt(sampling.signal, time),
               }))}
-              medium={`${sampling.rate} mil amostras por segundo`}
+              medium={t("nodes.samples", { rate: sampling.rate })}
               {...stage}
             />
           )
         }}
       </LessonStage>
 
-      <Panel label="Controles" className="flex flex-wrap items-end gap-3 p-3">
-        <ModeSwitch label="Experimento" options={SIGNAL_MODES} value={mode} onChange={setMode} />
+      <Panel label={common("controls")} className="flex flex-wrap items-end gap-3 p-3">
+        <ModeSwitch
+          label={t("experiment")}
+          options={SIGNAL_MODES.map((id) => ({ id, label: t(`modes.${id}`) }))}
+          value={mode}
+          onChange={setMode}
+        />
         {mode === "sampling" && <SamplingControls sampling={sampling} onChange={changeSampling} />}
         {mode === "modulation" && <RadioControls radio={radio} onChange={setRadio} />}
         {mode === "cable" && (
           <>
             <label className="control">
-              Código
+              {t("code")}
               <select value={config.code} onChange={({ target }) => configure({ code: target.value as LineCode })}>
-                {Object.entries(LINE_CODES).map(([code, { name }]) => (
+                {LINE_CODES.map((code) => (
                   <option key={code} value={code}>
-                    {name}
+                    {t(`codes.${code}.name`)}
                   </option>
                 ))}
               </select>
             </label>
             <label className="control">
-              <span>
-                Distância: <strong>{config.distance} m</strong>
-              </span>
+              <span>{t.rich("distance", { value: config.distance, ...TAGS })}</span>
               <input
                 type="range"
                 {...DISTANCE_RANGE}
@@ -150,7 +153,7 @@ export default function SignalLab({ missions, tabs }: { missions: readonly Missi
             </label>
             <label className="control">
               <span>
-                Ruído: <strong>{config.noise.toLocaleString("pt-BR", { minimumFractionDigits: 2 })} V</strong>
+                {t.rich("noise", { value: format.number(config.noise, { minimumFractionDigits: 2 }), ...TAGS })}
               </span>
               <input
                 type="range"
@@ -169,7 +172,7 @@ export default function SignalLab({ missions, tabs }: { missions: readonly Missi
               ) : (
                 <Waypoints aria-hidden="true" className="size-4" />
               )}
-              {config.repeater ? "Tirar repetidor" : "Pôr repetidor"}
+              {t(config.repeater ? "removeRepeater" : "addRepeater")}
             </button>
           </>
         )}
@@ -177,35 +180,34 @@ export default function SignalLab({ missions, tabs }: { missions: readonly Missi
         {mode === "cable" && !playing && (
           <button type="button" className="button" onClick={sendAgain}>
             <Send aria-hidden="true" className="size-4" />
-            Enviar
+            {common("send")}
           </button>
         )}
         <SpeedSelect inline />
       </Panel>
 
-      <Panel label="Osciloscópio">
+      <Panel label={t("oscilloscope")}>
         {mode === "sampling" && (
           <>
             <div aria-live="polite" className="mb-2 flex flex-wrap items-baseline gap-x-3">
-              <h2 className="font-display text-xl font-semibold">{samplingResult.name}</h2>
-              <p className="text-sm text-ink-soft">{samplingResult.detail}</p>
+              <SamplingResult sampling={sampling} />
             </div>
             <SamplingChart sampling={sampling} />
           </>
         )}
         {mode === "modulation" && (
           <>
-            <p className="mb-2 text-sm text-ink-soft">{SCHEME_TEXT[radio.scheme].detail}</p>
+            <p className="mb-2 text-sm text-ink-soft">{t(`schemes.${radio.scheme}.detail`)}</p>
             <ModulatedWave scheme={radio.scheme} />
           </>
         )}
         {mode === "cable" && (
           <>
             <p className="mb-2 text-sm text-ink-soft">
-              {LINE_CODES[config.code].detail} Os traços embaixo do sinal recebido marcam onde o destinatário mede a tensão.
+              {`${t(`codes.${config.code}.detail`)} ${t("marks")}`}
             </p>
             <Oscilloscope bits={SIGNAL_BITS} config={config} transmission={transmission} />
-            <p className="sr-only">{`Nesta transmissão, ${transmission.errors.length} de ${SIGNAL_BITS.length} bits chegaram errados.`}</p>
+            <p className="sr-only">{t("result", { errors: transmission.errors.length, total: SIGNAL_BITS.length })}</p>
           </>
         )}
       </Panel>

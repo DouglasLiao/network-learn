@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import { INITIAL_CAESAR_KEY, INITIAL_MESSAGE } from "@/constants/security"
+import { INITIAL_CAESAR_KEY } from "@/constants/security"
 import { seal, type CipherId, type Envelope } from "@/engines/security/ciphers"
 import { Delivery } from "@/engines/security/delivery"
 
@@ -9,10 +9,10 @@ import { useAnimationLoop } from "./useAnimationLoop"
 const NOWHERE = { arrived: false, copied: false }
 
 /** Alice's message: how she closes it, where it is and what Bob and Eve did with it. */
-export function useCourier(active: boolean) {
+export function useCourier(active: boolean, firstMessage: string) {
   const [delivery] = useState(() => new Delivery())
   const [draft, setDraft] = useState({
-    message: INITIAL_MESSAGE,
+    message: firstMessage,
     cipher: "caesar" as CipherId,
     caesarKey: INITIAL_CAESAR_KEY,
   })

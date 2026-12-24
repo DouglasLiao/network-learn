@@ -1,0 +1,737 @@
+{
+  "inicio": {
+    "title": "What happens after the click",
+    "body": "You open a page and it appears. In between, your data was wrapped, routed, turned into a signal and unwrapped on the other side. Scroll to follow the packet."
+  },
+  "aplicacao": {
+    "title": "The browser writes a request",
+    "body": "First, DNS translates the name of the site into an IP address. Then the browser builds an HTTP request: a text that says which resource it wants and from which server. There is still nothing about how to get there.",
+    "tagline": "Open a page and follow each message.",
+    "missions": {
+      "aplicacao-atalho": {
+        "goal": "Open a page without asking the root",
+        "hint": "The resolver keeps what it learns. Visit two similar addresses."
+      },
+      "aplicacao-copia": {
+        "goal": "Get a 304 response",
+        "hint": "The browser keeps what it has downloaded. Open the same address again."
+      },
+      "aplicacao-vencido": {
+        "goal": "Make the resolver renew an expired address",
+        "hint": "Addresses are valid for 5 minutes. Let the time pass and go back to the same site."
+      }
+    }
+  },
+  "transporte": {
+    "title": "TCP promises to deliver everything, in order",
+    "body": "TCP numbers the bytes, waits for acknowledgments and resends whatever gets lost. The conversation is end to end: the routers on the way only forward. Ports say which program the data belongs to.",
+    "tagline": "Open the connection, lose segments and watch TCP react.",
+    "missions": {
+      "tcp-aperto-de-mao": {
+        "goal": "Open the connection, one message at a time",
+        "hint": "There are three: SYN, SYN-ACK and ACK. Use the yellow button."
+      },
+      "tcp-retransmissao-rapida": {
+        "goal": "Make the window drop by half",
+        "hint": "Lose a segment while at least four are in flight."
+      },
+      "tcp-timeout": {
+        "goal": "Force a timeout by taking the network down",
+        "hint": "Take the network down, wait for the timeout and bring it back up. The window starts over at 1."
+      }
+    }
+  },
+  "rede": {
+    "title": "Each router picks only the next hop",
+    "body": "The IP header carries the source and destination addresses. Each router looks at its table and decides which neighbor to forward to. None of them needs to know the whole path.",
+    "tagline": "Change the links and watch the route rebuild itself.",
+    "missions": {
+      "rede-desvio": {
+        "goal": "Find another lowest-cost route without taking anything down",
+        "hint": "In link state, make a link on the route more expensive or a detour cheaper."
+      },
+      "rede-vetor": {
+        "goal": "Rebuild the route with distance vector",
+        "hint": "Switch the algorithm and step through the rounds until the table stops changing."
+      },
+      "rede-ttl": {
+        "goal": "Trap a packet in a loop until its TTL runs out",
+        "hint": "Still in distance vector, take down both links of G and follow a packet."
+      }
+    }
+  },
+  "enlace": {
+    "title": "A frame only lasts until the next neighbor",
+    "body": "To cross each link, the datagram travels inside a new frame. Here the switch reads the destination MAC address and sends the frame only through the right port. The CRC at the end gives away corrupted bits.",
+    "tagline": "Send frames, watch the switch learn and cause collisions.",
+    "missions": {
+      "enlace-tabela": {
+        "goal": "Make the switch learn where every MAC is",
+        "hint": "It only notes who sends. All four have to talk."
+      },
+      "enlace-corrompido": {
+        "goal": "Flip a bit and watch the CRC catch it",
+        "hint": "Flip a bit in “Noise on the cable” and send the frame."
+      },
+      "enlace-colisao": {
+        "goal": "Cause a collision and wait for both frames to arrive",
+        "hint": "On the shared cable, force the collision and watch the backoff draw."
+      }
+    }
+  },
+  "fisica": {
+    "title": "On the cable, everything becomes a signal",
+    "body": "The medium knows nothing about addresses or protocols. It carries changes in voltage, light or radio waves that stand for bits. Noise and attenuation limit distance and speed.",
+    "tagline": "Stretch the cable and see how far the signal holds.",
+    "missions": {
+      "fisica-nyquist": {
+        "goal": "Ruin a signal with too few samples, then recover it",
+        "hint": "In Sampling, go down to two per cycle or fewer. Then go back up."
+      },
+      "fisica-limite": {
+        "goal": "Go past Shannon's limit on the cable",
+        "hint": "Stretch the cable or raise the noise until the rate in use is above the limit."
+      },
+      "fisica-codigos": {
+        "goal": "Find a cable where NRZ fails and Manchester works",
+        "hint": "Try 140 m. Send with NRZ until it fails, then change only the code, until you get three in a row right."
+      }
+    }
+  },
+  "seguranca": {
+    "title": "Not every packet may pass",
+    "body": "The firewall compares each packet with its rules and drops what is not allowed. TLS, in turn, encrypts the application data: whoever is on the path sees the addresses, but cannot read the content.",
+    "tagline": "Stop attacks at the firewall and hide messages from Eve.",
+    "missions": {
+      "seguranca-porta": {
+        "goal": "Stop an attack with a port rule",
+        "hint": "Block port 22 or 5432. A new rule goes in at the end: move it above the one that allows everything."
+      },
+      "seguranca-cesar": {
+        "goal": "Break the Caesar cipher by brute force",
+        "hint": "In Ciphers, encrypt and intercept. Eve tries all 25 keys. Pick the one that makes sense."
+      },
+      "seguranca-chave-publica": {
+        "goal": "Send a secret that only Bob can read",
+        "hint": "Use Bob's public key, let Eve intercept it, and decrypt."
+      }
+    }
+  },
+  "destino": {
+    "title": "The server unwraps it and answers",
+    "body": "Each layer removes the header meant for it, until only the original request is left. The server processes it, builds the response, and everything starts again in the opposite direction.",
+    "tagline": "Open the packet and build the path from click to page.",
+    "missions": {
+      "destino-entrega": {
+        "goal": "Open a good packet all the way to HTTP",
+        "hint": "Compare the two columns. If everything matches, open the layer."
+      },
+      "destino-ordem": {
+        "goal": "Build the timeline of the click",
+        "hint": "In Timeline, put the six steps in order. Each one depends on the one before."
+      },
+      "destino-metade": {
+        "goal": "Cut the total time in half",
+        "hint": "With the timeline built, see what could be ready beforehand, and how far away the server is."
+      }
+    }
+  },
+  "ping-inicio": {
+    "title": "Is anybody there?",
+    "body": "Ping asks a computer whether it answers and measures how long the reply takes. It is the first tool for anyone looking for a fault in the network. Scroll to follow the question and the answer."
+  },
+  "ping-pilha": {
+    "title": "Two layers sit this one out",
+    "body": "Ping uses neither TCP nor UDP, so there is no port and no connection. There is no ping server on the other side either. The request is an ICMP message, which the operating system puts straight into an IP packet."
+  },
+  "ping-rede": {
+    "title": "ICMP is the voice of the network itself",
+    "body": "The Protocol field of IP carries the number 1, which means ICMP. Routers forward a ping like any other packet. If the TTL runs out or there is no path, they answer in place of the destination, also in ICMP.",
+    "tagline": "Send a ping, limit the TTL and find out who is on the path.",
+    "missions": {
+      "ping-ttl": {
+        "goal": "Make a router answer",
+        "hint": "In Ping, lower the TTL until the request dies before the server."
+      },
+      "ping-rota": {
+        "goal": "Discover the path to the shop",
+        "hint": "In Traceroute, trace the route to the end. One of the routers will not introduce itself."
+      },
+      "ping-calado": {
+        "goal": "Find a server that is up but ignores ping",
+        "hint": "In Ping, change the target. If it does not answer, test port 443."
+      }
+    }
+  },
+  "ping-enlace": {
+    "title": "Before the ping, a question",
+    "body": "Ping comes with an IP, but the Ethernet frame needs a MAC address. The computer asks everyone on the network who has that IP, using ARP, and only the owner answers. Without an answer, the ping does not even leave.",
+    "tagline": "Find out whose MAC it is before the ping leaves.",
+    "missions": {
+      "ping-arp-lembranca": {
+        "goal": "Ping a neighbor without needing ARP",
+        "hint": "The ARP answer is remembered. Ping the TV or the phone again in less than a minute."
+      },
+      "ping-arp-roteador": {
+        "goal": "Reach two sites with a single ARP question",
+        "hint": "Ping the two outside addresses, one after the other, and see whose MAC is in the table."
+      },
+      "ping-arp-desligada": {
+        "goal": "Get two different messages from the same switched-off TV",
+        "hint": "Ping the TV, switch it off and ping again. Then wait for the table to forget and repeat."
+      }
+    }
+  },
+  "ping-fisica": {
+    "title": "Bits do not know what they carry",
+    "body": "On the cable, a ping and a video are the same kind of signal. Ping time adds up sending the bits, which depends on the rate, and the trip, which depends on the distance: in fiber, every 1,000 km adds about 10 ms.",
+    "tagline": "Change the distance, the rate and the path, and see what weighs most.",
+    "missions": {
+      "ping-tempo-taxa": {
+        "goal": "Raise the rate 10 times and barely change the ping",
+        "hint": "Over 1,000 km of fiber, compare 10 Mb/s with 100 Mb/s. Change only the rate."
+      },
+      "ping-tempo-saida": {
+        "goal": "Find a ping whose bits take longer to leave than to travel",
+        "hint": "Combine a low rate with a large packet, or put the server very close."
+      },
+      "ping-tempo-continente": {
+        "goal": "Go to another continent, 10,000 km away, and back in under 90 ms",
+        "hint": "Fiber cannot do it, at any rate. Look for a path where the signal moves faster."
+      }
+    }
+  },
+  "ping-seguranca": {
+    "title": "Silence does not mean it is down",
+    "body": "Many firewalls drop ICMP so as not to reveal which computers exist. The site opens, but the ping does not come back. Blocking everything has a price: the network's error messages are lost too.",
+    "tagline": "Filter ICMP and find out what breaks along with it.",
+    "missions": {
+      "ping-filtro-trava": {
+        "goal": "Make a page open and then freeze",
+        "hint": "Block the packet too big warning and test the heavy page."
+      },
+      "ping-filtro-limite": {
+        "goal": "Hold back a flood without silencing the server",
+        "hint": "Between allowing and blocking the echo request, there is a middle ground."
+      },
+      "ping-filtro-equilibrio": {
+        "goal": "Hide the network without breaking the page or traceroute",
+        "hint": "With the same rules, pass three tests: sweep, heavy page and traceroute."
+      }
+    }
+  },
+  "ping-destino": {
+    "title": "It is the system that answers",
+    "body": "The message stops at the operating system and never reaches a program. The system swaps the addresses, changes the type from 8 to 0, redoes the checksum and returns the same data. The reply travels all the way back.",
+    "tagline": "Build the ping reply, field by field.",
+    "missions": {
+      "ping-resposta": {
+        "goal": "Build a reply that ping accepts",
+        "hint": "Three things change between the request and the reply. The rest comes back the same."
+      },
+      "ping-soma": {
+        "goal": "Be refused only because of the checksum",
+        "hint": "Get everything right except the checksum."
+      },
+      "ping-estranho": {
+        "goal": "Send a reply nobody was waiting for",
+        "hint": "Change the identifier and leave the rest right."
+      }
+    }
+  },
+  "wifi-inicio": {
+    "title": "Before the first click",
+    "body": "You choose the network, type the password and that is it. In between, your computer found a radio, proved it knows the password without saying it and asked for an address it did not have yet. Scroll to follow along."
+  },
+  "wifi-fisica": {
+    "title": "The air belongs to everyone",
+    "body": "There is no cable to your computer. The router spreads radio waves and announces the network about ten times per second. Everything nearby hears it, including those who should not. Distance, walls and neighbors decide the speed.",
+    "tagline": "Walk around the house and find out what brings the speed down.",
+    "missions": {
+      "wifi-longe": {
+        "goal": "Find a place where 2.4 GHz beats 5 GHz",
+        "hint": "Choose 2.4 GHz and move away. Each wall takes more from the higher band."
+      },
+      "wifi-perto": {
+        "goal": "Go past 550 Mb/s with a wall in the way",
+        "hint": "Only the widest channel gets there. Stay right behind the first wall."
+      },
+      "wifi-canal": {
+        "goal": "Share the channel, suffer noise and escape the neighbor",
+        "hint": "In 2.4 GHz and without moving, use channel 6, one right next to it and one far away."
+      }
+    }
+  },
+  "wifi-enlace": {
+    "title": "Find, introduce yourself and prove it",
+    "body": "The computer looks for the network, introduces itself and joins the router's list. Then four messages prove that both know the same password and create a new key. There is still no IP address.",
+    "tagline": "Join the network and see what an eavesdropper can find out.",
+    "missions": {
+      "wifi-entrar": {
+        "goal": "Join the network with the right password",
+        "hint": "There are ten messages. The key is only born in the last four."
+      },
+      "wifi-recusa": {
+        "goal": "See when the wrong password shows up",
+        "hint": "Change one letter in the typed password and connect again."
+      },
+      "wifi-lista": {
+        "goal": "Choose a password that Eve cannot find out",
+        "hint": "Connect and try Eve's list with the weak password. Then do the same with the strong one."
+      }
+    }
+  },
+  "wifi-seguranca": {
+    "title": "The password never goes through the air",
+    "body": "Each side computes the key on its own and sends only a proof. But someone who recorded everything may find out the password later. In WPA2, that opens the old recording. In WPA3, it does not. And a fake network can have the same name.",
+    "tagline": "See what an old recording and a fake network reveal.",
+    "missions": {
+      "wifi-gravacao": {
+        "goal": "Watch an old recording open in WPA2",
+        "hint": "Use the network while Eve records you joining. Then tell her the password."
+      },
+      "wifi-sigilo": {
+        "goal": "Tell Eve the password without opening the recording",
+        "hint": "She must have recorded everything, even you joining. Change only the protection of the network."
+      },
+      "wifi-gemea": {
+        "goal": "Fall for the twin network and refuse the fake bank",
+        "hint": "In Twin network, open the site with HTTPS while Eve pretends to be it. Read the warning."
+      }
+    }
+  },
+  "wifi-rede": {
+    "title": "With no address, all you can do is shout",
+    "body": "Now there is a link, but there is no IP. The computer asks everyone who hands out addresses, signing as 0.0.0.0. The router offers one, with an expiry time, and says who the way out is and who the DNS is.",
+    "tagline": "Hand out the addresses of the house until they run out.",
+    "missions": {
+      "wifi-endereco": {
+        "goal": "Get an address",
+        "hint": "Turn a device on and follow the messages."
+      },
+      "wifi-volta": {
+        "goal": "Rejoin the network in two messages",
+        "hint": "Turn a device off and on again before the time runs out."
+      },
+      "wifi-esgotado": {
+        "goal": "Run out of addresses and fix it",
+        "hint": "Turn on too many devices. Then turn one off and wait for its time to expire."
+      }
+    }
+  },
+  "wifi-destino": {
+    "title": "Ready for the first click",
+    "body": "With a link, a key, an address, a way out and DNS, the network fades from view and the internet appears. The first question usually goes to DNS. If one of these pieces is missing, the signal is still full, and nothing opens.",
+    "tagline": "Connected, no internet: find the fault.",
+    "missions": {
+      "wifi-prova": {
+        "goal": "Find a fault with evidence",
+        "hint": "Test from near to far. Only accuse when one suspect is left."
+      },
+      "wifi-dois-testes": {
+        "goal": "Prove a fault with two tests at most",
+        "hint": "Start with a test from the middle of the path, such as the outside ping or the name."
+      },
+      "wifi-tres-defeitos": {
+        "goal": "Prove three different faults",
+        "hint": "Once one is solved, ask for another fault. Each leaves its own mark on the tests."
+      }
+    }
+  },
+  "email-inicio": {
+    "title": "The message that knows how to wait",
+    "body": "You send an email, and Bia's phone is off. It still arrives: two servers keep the message until the next step is possible. Scroll to follow along."
+  },
+  "email-aplicacao": {
+    "title": "A conversation between servers",
+    "body": "Your program hands the message to your server, which puts it in a queue. The server asks DNS who receives Bia's email and talks to that server in SMTP: lines of text, answered with numbers.",
+    "tagline": "Send messages, take the server down and watch the queue work.",
+    "missions": {
+      "email-entrega": {
+        "goal": "Deliver a message to Bia",
+        "hint": "Send to the right address, with her server up."
+      },
+      "email-fila": {
+        "goal": "Make a message wait and arrive later",
+        "hint": "Take Bia's server down and send. Then bring it back up and let the time pass."
+      },
+      "email-devolucao": {
+        "goal": "Get a message returned to you",
+        "hint": "Get the address wrong. Or leave Bia's server down for five days."
+      }
+    }
+  },
+  "email-transporte": {
+    "title": "One connection per stretch",
+    "body": "TCP links your computer to your server. Another, separate connection links the two servers through port 25. If it drops halfway, nothing is lost: the sender keeps the message until it hears that the other side has it.",
+    "tagline": "Cut the connection and see who still has the message.",
+    "missions": {
+      "email-corte-cedo": {
+        "goal": "Cut early and deliver a single copy",
+        "hint": "Cut before the final dot. Then go on to the end."
+      },
+      "email-duplicada": {
+        "goal": "Make the message arrive twice",
+        "hint": "There is only one moment for it: right after the final dot, before the 250."
+      },
+      "email-corte-tardio": {
+        "goal": "Cut without repeating or delaying anything",
+        "hint": "Start over and wait for the 250. Only the goodbye is left."
+      }
+    }
+  },
+  "email-rede": {
+    "title": "Routers do not keep letters",
+    "body": "DNS says which servers receive for Bia's domain and in which order to try them. On the way there, the message travels in ordinary packets. With no way out, a router drops the packet; it is the server that keeps the message for days.",
+    "tagline": "Change the MX records and follow the message.",
+    "missions": {
+      "email-reserva": {
+        "goal": "Deliver through the second on the list",
+        "hint": "Take correio1 down, or cut the shop's cable, and send."
+      },
+      "email-empate": {
+        "goal": "Split between two servers that are up",
+        "hint": "Give both the same priority and send several."
+      },
+      "email-sem-mx": {
+        "goal": "Deliver without any MX",
+        "hint": "Delete the MX records and send. What is left is the address of the domain itself."
+      }
+    }
+  },
+  "email-seguranca": {
+    "title": "Anyone can sign as they please",
+    "body": "SMTP accepts whatever sender it is told. So Bia's server checks in DNS who may send for that domain and whether the signature matches. What does not pass may become spam or not get in at all.",
+    "tagline": "Forge a sender and see which proofs give it away.",
+    "missions": {
+      "email-falsa-barrada": {
+        "goal": "Stop a forgery that passes SPF",
+        "hint": "Put caza.example only on Eve's envelope, and a policy that refuses."
+      },
+      "email-encaminhada": {
+        "goal": "Deliver one that SPF fails",
+        "hint": "Forward a message from Ana. The signature saves it."
+      },
+      "email-honesta-barrada": {
+        "goal": "See an honest one be stopped",
+        "hint": "Break both of Ana's proofs, with a firm policy."
+      }
+    }
+  },
+  "email-destino": {
+    "title": "The mailbox waits for its owner",
+    "body": "SMTP only pushes, and it ends at Bia's server. When she turns her phone on, another protocol, IMAP, fetches what has arrived. The message stays on the server, so it also appears on her computer.",
+    "tagline": "Read, archive and delete on two screens, with IMAP and with POP3.",
+    "missions": {
+      "email-duas-telas": {
+        "goal": "Read it on one device and see it read on the other",
+        "hint": "With IMAP, use the open envelope beside the message."
+      },
+      "email-sem-rede": {
+        "goal": "Change something offline and synchronize",
+        "hint": "Still with IMAP, turn off a device's network, change a message and turn it back on."
+      },
+      "email-sumiu": {
+        "goal": "Make one go missing from a device",
+        "hint": "With the POP3 that downloads and deletes, fetch on one device and then on the other."
+      }
+    }
+  },
+  "voz-inicio": {
+    "title": "Better lost than late",
+    "body": "In a call over the internet, your voice is cut into pieces and sent right away. If one gets lost, nobody sends it again: by the time it arrived, the conversation would be on another sentence. Scroll to follow along."
+  },
+  "voz-aplicacao": {
+    "title": "First, make it ring",
+    "body": "SIP finds Beto and makes his phone ring. Your invitation goes through a server, which knows where he is now. When he answers, both have already agreed on the sound format and where to send it.",
+    "tagline": "Call Beto, answer, decline and follow each message.",
+    "missions": {
+      "voz-atender": {
+        "goal": "Complete a call",
+        "hint": "Call and, when it rings, answer for Beto."
+      },
+      "voz-mudou": {
+        "goal": "Talk to Beto in two places",
+        "hint": "Hang up, move his phone somewhere else and call the same name again."
+      },
+      "voz-formato": {
+        "goal": "Make the call fail for lack of a format",
+        "hint": "Choose a phone for Beto that knows neither Opus nor G.711."
+      }
+    }
+  },
+  "voz-transporte": {
+    "title": "No going back for it",
+    "body": "Voice goes over UDP, usually one packet every 20 ms. RTP puts a number and the time of the sound in each one. With that, the receiver notices what is missing and plays everything at the right pace, but asks for nothing back.",
+    "tagline": "Adjust loss, variation and delay, and see how much of the speech survives.",
+    "missions": {
+      "voz-limpa": {
+        "goal": "Get a good call with 40 ms or more of variation",
+        "hint": "In RTP mode, without a copy, raise the delay until the late ones arrive in time."
+      },
+      "voz-copia": {
+        "goal": "Hear 97% of the speech with 10% loss or more",
+        "hint": "Use the mode with a copy. The copy travels in the next packet and needs a little more delay."
+      },
+      "voz-tcp": {
+        "goal": "Watch retransmission ruin the conversation",
+        "hint": "In TCP mode, set 5% loss or more, with a short delay. Less than 90% of the speech should arrive in time."
+      }
+    }
+  },
+  "voz-rede": {
+    "title": "Each packet in its own time",
+    "body": "Packets leave at the same pace, but wait in router queues, behind downloads and videos. Each one finds a queue of a different size and arrives out of step: that is jitter. IP promises no deadline at all.",
+    "tagline": "Put voice and a download on the same output and decide who goes first.",
+    "missions": {
+      "voz-rede-variacao": {
+        "goal": "Make the download spread your voice by 40 ms or more",
+        "hint": "In the single queue, choose a slower link and press play."
+      },
+      "voz-rede-prioridade": {
+        "goal": "Give your voice priority and still make it wait more than 20 ms",
+        "hint": "With a single call. What has started to leave does not stop: find the link where 1500 bytes take longest."
+      },
+      "voz-rede-metade": {
+        "goal": "Find when half and half is not enough for voice",
+        "hint": "Each call needs 80 kb/s. Make the sum go past half the link, until you lose 5% of the voice."
+      }
+    }
+  },
+  "voz-seguranca": {
+    "title": "Who else is on the line?",
+    "body": "Without encryption, whoever is on the path records the packets and hears the conversation. SRTP encrypts the sound in each one. There is another obstacle: many firewalls block whatever arrives uninvited, and the voice from the other side may not get in.",
+    "tagline": "Open a way through the routers and see what a spy hears.",
+    "missions": {
+      "voz-seguranca-caminho": {
+        "goal": "Make yourselves heard both ways, without a relay",
+        "hint": "Call with the address seen by STUN. The first packet is blocked, but it opens the door: keep trying."
+      },
+      "voz-seguranca-repasse": {
+        "goal": "Find the network where STUN fails and fix it",
+        "hint": "With Beto's strict NAT, try talking from both sides. Then swap the address for the relay's."
+      },
+      "voz-seguranca-ritmo": {
+        "goal": "Identify an encrypted sentence by size alone",
+        "hint": "In Who is listening, use SRTP with a variable rate. Each syllable is a hill in the strip of sizes."
+      }
+    }
+  },
+  "voz-destino": {
+    "title": "Wait a little to sound good",
+    "body": "Beto's phone holds the packets for a moment, to give the late ones time. Too little delay cuts the speech; too much makes people talk over each other. It measures the network all the time and adjusts the delay in the pauses, without anyone noticing.",
+    "tagline": "Let the delay follow the network and disguise the missing pieces.",
+    "missions": {
+      "voz-destino-fixa": {
+        "goal": "With a fixed delay, hear 90% of the speech on a network that worsens and recovers",
+        "hint": "Raise the delay until it covers the storm. Note the average delay."
+      },
+      "voz-destino-adaptada": {
+        "goal": "Hear the same 90% with an average delay of at most 220 ms",
+        "hint": "No fixed delay can do it. Use the adaptive one, with 4 deviations and medium or short memory."
+      },
+      "voz-destino-disfarce": {
+        "goal": "Disguise the scattered loss and see the loss in a row show",
+        "hint": "Two calls repeating the previous sound, one for each kind of loss. A calm network helps you see it."
+      }
+    }
+  },
+  "video-inicio": {
+    "title": "The film arrives in pieces",
+    "body": "A film on the internet is not a single file. It is hundreds of segments of a few seconds, each one ready in several qualities. Your TV asks for one at a time, a little before it needs it. Scroll to follow along."
+  },
+  "video-aplicacao": {
+    "title": "The one watching is the one choosing",
+    "body": "The server only delivers files over HTTP. The player decides: it reads the list of segments, measures the network at every download and asks for the next one in the best quality that arrives in time. That is the idea behind DASH.",
+    "tagline": "Change the network during the video and watch the quality adapt.",
+    "missions": {
+      "video-trava": {
+        "goal": "Make the video stall",
+        "hint": "Lock a quality that needs more than the network gives."
+      },
+      "video-adapta": {
+        "goal": "Get through a network drop without stalling",
+        "hint": "In Automatic, lower the network to 2 Mb/s halfway, raise it again and reach the end."
+      },
+      "video-pulo": {
+        "goal": "Throw away 20 s of downloaded video",
+        "hint": "Wait for the buffer to fill and skip ahead."
+      }
+    }
+  },
+  "video-transporte": {
+    "title": "Resending is worth it",
+    "body": "Here, unlike in a call, there are seconds to spare: TCP resends what gets lost and the picture does not break. The cost is another one. Each new connection starts slowly, and each request waits for a round trip.",
+    "tagline": "Download the same video in several ways and compare the times.",
+    "missions": {
+      "video-desperdicio": {
+        "goal": "Use less than half of the network",
+        "hint": "Combine everything that slows it down: a distant server, short segments and a new connection for each."
+      },
+      "video-perto": {
+        "goal": "Cut the time in half without changing the requests",
+        "hint": "Repeat a slow download with the server closer. Everything else stays the same."
+      },
+      "video-longe": {
+        "goal": "Use 80% of the network with the server across the ocean",
+        "hint": "If you cannot shorten the trip, travel fewer times."
+      }
+    }
+  },
+  "video-rede": {
+    "title": "The film is already near you",
+    "body": "Crossing the world for every request would be slow and expensive. So a CDN keeps copies of the film on servers in many cities. Usually it is DNS that answers with the address of a nearby server.",
+    "tagline": "Ask a CDN for films and find out where each one comes from.",
+    "missions": {
+      "video-rede-copia": {
+        "goal": "Get a film without bothering the origin",
+        "hint": "The first time, the server fetches the film and keeps a copy. Ask again."
+      },
+      "video-rede-descarte": {
+        "goal": "Bring back a film that was discarded",
+        "hint": "Each server keeps two films. Ask for three different ones and go back to the first."
+      },
+      "video-rede-longe": {
+        "goal": "Be served from far away with a closer server free",
+        "hint": "The CDN does not see you. It sees the resolver that asked."
+      }
+    }
+  },
+  "video-seguranca": {
+    "title": "Encrypted, but not invisible",
+    "body": "With HTTPS, your provider does not see which film you are watching. It sees the server's address, the time and the size of each segment. Studies have recognized the film from this sequence of sizes alone.",
+    "tagline": "Recognize an encrypted film by its sizes. Then hide it.",
+    "missions": {
+      "video-tamanhos-filme": {
+        "goal": "Recognize a film without padding",
+        "hint": "Watch, compare with each film in the catalog and only accuse when a single one fits."
+      },
+      "video-tamanhos-enchimento": {
+        "goal": "Recognize a film despite the padding",
+        "hint": "Try multiples of 1 MB. You may need to see more segments."
+      },
+      "video-tamanhos-iguais": {
+        "goal": "Leave the observer in doubt to the end",
+        "hint": "Only sizes that are all equal say nothing. See how much it costs."
+      }
+    }
+  },
+  "video-destino": {
+    "title": "The pictures come out of the buffer",
+    "body": "The buffer covers the network's hiccups, and the TV takes each picture from it. Few frames come whole. The others only say what changed, and do not open without their neighbors. That makes the video smaller, but an error spreads.",
+    "tagline": "Open the video frame by frame and see which depends on which.",
+    "missions": {
+      "video-quadros-ordem": {
+        "goal": "Open a whole group that has B frames",
+        "hint": "Start with the I. A B only opens after the I or P on each side."
+      },
+      "video-quadros-pulo": {
+        "goal": "Skip to frame 20 opening at most 5",
+        "hint": "Start over from the nearest I before it. Open only what you need."
+      },
+      "video-quadros-estrago": {
+        "goal": "Ruin 12 pictures with a single frame, and only one with another",
+        "hint": "In Damage, compare an I with a B."
+      }
+    }
+  },
+  "vpn-inicio": {
+    "title": "A packet inside another",
+    "body": "You are in a café and need a server that only exists on the company network. The VPN seals your packet inside another one, encrypted, and sends it to the company's door. Scroll to follow along."
+  },
+  "vpn-aplicacao": {
+    "title": "The programs notice nothing",
+    "body": "The browser asks for the page as always. What changes is who translates the names: the company's DNS knows addresses that the public one does not. If the question escapes the tunnel, the café learns which site you looked for.",
+    "tagline": "Choose who translates the names and see who finds out.",
+    "missions": {
+      "vpn-dois-enderecos": {
+        "goal": "Get two addresses for the same name",
+        "hint": "Open the company's www twice. Change only who translates."
+      },
+      "vpn-vazamento": {
+        "goal": "Leak a name with everything in the VPN",
+        "hint": "Put all traffic in the tunnel, but ask the café's DNS."
+      },
+      "vpn-dividido": {
+        "goal": "Open the intranet without the café knowing, and the newspaper without the company knowing",
+        "hint": "With the same settings for both visits. A single DNS will not do."
+      }
+    }
+  },
+  "vpn-transporte": {
+    "title": "One TCP inside the other",
+    "body": "TCP links your computer to the internal server and does not see the tunnel in between. The tunnel usually runs over UDP, which resends nothing. If it is TCP too, both try to repair the same loss, and each gets in the other's way.",
+    "tagline": "Download through both tunnels and see what each loss causes.",
+    "missions": {
+      "vpn-empate": {
+        "goal": "Make the two tunnels almost tie",
+        "hint": "Without losses, download over UDP and then over TCP."
+      },
+      "vpn-em-dobro": {
+        "goal": "Make 10% of the files go through the tunnel twice",
+        "hint": "Over TCP, with losses and four downloads. There are 48 parts."
+      },
+      "vpn-colapso": {
+        "goal": "Make the tunnel over TCP take twice as long",
+        "hint": "Compare the two with four downloads and the same loss, of 2% or more."
+      }
+    }
+  },
+  "vpn-rede": {
+    "title": "Two destination addresses",
+    "body": "The inner packet goes to the internal server. The outer one goes only as far as the company's gateway, and it is the only one the routers read. There the wrapper comes off, and the original goes on as if it had been born in the office.",
+    "tagline": "Turn the tunnel on and compare the addresses inside and outside.",
+    "missions": {
+      "vpn-tunel": {
+        "goal": "Reach the internal server",
+        "hint": "Its address is private. Send the packet through the VPN."
+      },
+      "vpn-desvio": {
+        "goal": "Talk to the company through the tunnel and to the site outside it",
+        "hint": "With “Company only” in the VPN, send a packet to each destination."
+      },
+      "vpn-tamanho": {
+        "goal": "Go over the link's limit and make it fit",
+        "hint": "Through the tunnel, a 1500-byte packet does not pass. Make it smaller and send it again."
+      }
+    }
+  },
+  "vpn-seguranca": {
+    "title": "Encrypting is not enough",
+    "body": "ESP encrypts the original packet and adds a value that gives away any change. It also carries a number: if someone records a packet and sends it again, the gateway notices the repetition and drops it.",
+    "tagline": "Be Eve: alter, replay and delay packets.",
+    "missions": {
+      "vpn-leitura": {
+        "goal": "Read a packet that cannot be altered",
+        "hint": "AH signs, but does not hide. With it, have Eve alter one."
+      },
+      "vpn-repeticao": {
+        "goal": "See a perfect copy be stopped",
+        "hint": "With AH or ESP, send a packet and replay it."
+      },
+      "vpn-janela": {
+        "goal": "Make a good packet arrive too old",
+        "hint": "With AH or ESP, Eve holds one, you send 8 more, and she lets it go."
+      }
+    }
+  },
+  "vpn-destino": {
+    "title": "The tunnel ends at the door",
+    "body": "The gateway checks, decrypts and delivers the original packet. From there to the server, the VPN no longer protects anything: whoever is inside the company can see it. That is why HTTPS is still worth it.",
+    "tagline": "Be the gateway: open, check and decide who gets in.",
+    "missions": {
+      "vpn-entrega": {
+        "goal": "Open the wrapper and deliver a good packet",
+        "hint": "The packet's SPI points to the right agreement. Use its key."
+      },
+      "vpn-intruso": {
+        "goal": "Stop a packet encrypted with a legitimate key",
+        "hint": "Open it and compare the inner addresses with those in the agreement."
+      },
+      "vpn-ultimo-trecho": {
+        "goal": "Hide from the colleague what they have already read",
+        "hint": "Deliver a packet with HTTP. Then another with HTTPS."
+      }
+    }
+  }
+}

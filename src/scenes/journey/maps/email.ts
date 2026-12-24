@@ -5,13 +5,13 @@ import type { Vec3 } from "@/scenes/shared/types"
 import type { JourneyMap, MapNode, Shot } from "./types"
 
 const NODES = {
-  ana: { label: "Você", kind: "laptop", position: onScreen(-17.6, 2.6) },
-  outbox: { label: "Seu servidor de e-mail", kind: "mail-server", position: onScreen(-10, -1.4) },
-  dns: { label: "DNS", kind: "server", position: onScreen(-3.4, -5.4), scale: 0.65 },
-  hopA: { label: "Provedor A", kind: "core-router", position: onScreen(-3.6, 2.4) },
-  hopB: { label: "Provedor B", kind: "core-router", position: onScreen(3, -1.4) },
-  inbox: { label: "Servidor da Bia", kind: "mail-server", position: onScreen(10.4, 2) },
-  bia: { label: "Bia", kind: "phone", position: onScreen(17.6, -1.4), scale: 1.2 },
+  ana: { kind: "laptop", position: onScreen(-17.6, 2.6) },
+  outbox: { kind: "mail-server", position: onScreen(-10, -1.4) },
+  dns: { kind: "server", position: onScreen(-3.4, -5.4), scale: 0.65 },
+  hopA: { kind: "core-router", position: onScreen(-3.6, 2.4) },
+  hopB: { kind: "core-router", position: onScreen(3, -1.4) },
+  inbox: { kind: "mail-server", position: onScreen(10.4, 2) },
+  bia: { kind: "phone", position: onScreen(17.6, -1.4), scale: 1.2 },
 } as const satisfies Record<string, MapNode>
 
 type NodeId = keyof typeof NODES

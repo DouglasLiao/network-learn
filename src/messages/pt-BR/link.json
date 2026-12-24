@@ -1,0 +1,204 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "A camada de enlace leva dados entre dois vizinhos: do seu computador ao roteador, de um roteador ao seguinte. A cada salto, o datagrama sai de um quadro e entra em outro, com novos endereços MAC.",
+      "title1": "Como o switch aprende",
+      "text2": "Ninguém preenche a tabela dele. Para cada quadro que chega inteiro, o switch faz duas coisas:",
+      "item1": "<strong>Anota a origem:</strong> se o quadro de A entrou pela porta 1, A está na porta 1.",
+      "item2": "<strong>Procura o destino:</strong> se está na tabela, usa só aquela porta. Se não está, envia por todas as outras.",
+      "text3": "Quem recebe um quadro que não é seu apenas o ignora.",
+      "title2": "Por que dois endereços",
+      "text4": "O IP diz em que rede o computador está, e muda quando ele muda de rede. O MAC identifica a placa e só tem uso dentro da rede local. O IP de destino vale até o fim da viagem; o MAC de destino vale até o próximo vizinho.",
+      "title3": "Quando o meio é compartilhado",
+      "text5": "Com switch, cada computador tem seu próprio cabo, e não há colisões. Na Ethernet antiga, todos dividiam um cabo só. Dois sinais juntos se estragam, e escutar antes não basta: o sinal do outro pode ainda estar a caminho.",
+      "text6": "A saída era o CSMA/CD: perceber a colisão, parar, avisar e tentar de novo depois de um tempo sorteado. No Wi-Fi, o aparelho não consegue ouvir uma colisão enquanto transmite. Por isso ele sorteia a espera antes de falar (CSMA/CA).",
+      "title4": "O que o simulador simplifica",
+      "text7": "O quadro daqui tem 8 bits de dados e 4 de CRC, e o ruído só atinge o primeiro cabo. Numa rede real, o computador de destino também confere o CRC, e o switch esquece endereços que ficam muito tempo sem aparecer. No cabo compartilhado, o sinal anda devagar para dar tempo de ver, mas as proporções são as da norma."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "O quadro Ethernet",
+      "title2": "CRC em três passos",
+      "item1": "Os dois lados combinam um gerador. Aqui ele é 10011.",
+      "item2": "Quem envia acrescenta bits aos dados até que a divisão pelo gerador dê resto zero.",
+      "item3": "Quem recebe refaz a divisão. Se sobrar resto, algum bit mudou no caminho.",
+      "text1": "A conta não tem “vai um”: subtrair é fazer XOR, o que é simples de montar em hardware. Um erro só escapa quando os bits trocados formam um múltiplo do gerador.",
+      "text2": "O CRC detecta, mas não corrige. Na Ethernet, o quadro ruim some em silêncio. Quem reenvia, se for o caso, é uma camada de cima, como o TCP.",
+      "title3": "CSMA/CD em cinco passos",
+      "item4": "Escute. Se o cabo está ocupado, espere ficar livre.",
+      "item5": "Envie e continue escutando.",
+      "item6": "Se ouvir outro sinal, pare e envie um reforço de 32 bits, para que todos percebam a colisão.",
+      "item7": "Na colisão de número n, sorteie de 0 a 2ⁿ − 1 e espere esse tanto de unidades.",
+      "item8": "Volte ao começo. Após 16 tentativas, desista.",
+      "text3": "O sorteio dobra porque muitas colisões seguidas indicam muita gente querendo falar. É também por isso que um quadro tem no mínimo 64 bytes: ele precisa durar uma ida e volta no cabo, ou o remetente terminaria sem saber da colisão.",
+      "title4": "ARP: do IP ao MAC",
+      "item9": "O computador pergunta a todos, em broadcast: quem tem este IP?",
+      "item10": "O dono do endereço responde só a quem perguntou, com o seu MAC.",
+      "item11": "A resposta fica guardada por um tempo, para não perguntar a cada pacote.",
+      "text4": "Se o destino está em outra rede, a pergunta é pelo MAC do roteador. O IPv6 usa o NDP no lugar do ARP."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "Uma colisão e seus recuos",
+      "text1": "A e D começam juntos. Os dois ouvem o choque, enviam o sinal de reforço e sorteiam. Se tirarem o mesmo número, colidem outra vez, agora com o dobro de opções:",
+      "title2": "O CRC em Python",
+      "text2": "O módulo <code>zlib</code> do Python calcula o mesmo CRC-32 da Ethernet. Um bit trocado basta para o valor mudar:",
+      "text3": "O CRC protege contra ruído, não contra ataques. Quem altera o quadro de propósito pode recalcular o CRC. Para isso existem os códigos de autenticação, como os usados no TLS.",
+      "title3": "Na sua máquina"
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "CSMA/CD a 10 Mb/s",
+      "title2": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 5.2 a 5.4 e 6.3",
+      "item2": "Forouzan, 4ª ed.: capítulos 10 a 15, e o 21 para o ARP",
+      "item3": "<link>RFC 826</link>, o ARP",
+      "item4": "<link>RFC 894</link>, o IP sobre Ethernet",
+      "item5": "IEEE 802.3, a norma da Ethernet"
+    },
+    "facts": {
+      "csmaCd": [
+        ["Unidade de espera", "51,2 µs, o tempo de 512 bits"],
+        ["Sinal de reforço", "32 bits, para todos notarem"],
+        ["Sorteio", "De 0 a 2ⁿ − 1, após n colisões"],
+        ["Limite do sorteio", "De 0 a 1023, a partir da 10ª"],
+        ["Desistência", "Após 16 tentativas"]
+      ],
+      "frameParts": [
+        ["Destino", "6 bytes", "MAC de quem deve ficar com o quadro. Vem primeiro para o switch decidir cedo."],
+        ["Origem", "6 bytes", "MAC de quem enviou. É com ele que o switch aprende."],
+        ["Tipo", "2 bytes", "O que vem dentro: 0x0800 é IPv4, 0x86DD é IPv6, 0x0806 é ARP."],
+        ["Dados", "46 a 1500 bytes", "O datagrama. Se for curto demais, recebe um enchimento até 46 bytes."],
+        ["FCS", "4 bytes", "O CRC-32 calculado sobre todos os campos anteriores."]
+      ],
+      "specs": [
+        ["Endereço MAC", "48 bits, em hexadecimal"],
+        ["Broadcast", "FF:FF:FF:FF:FF:FF"],
+        ["Quadro Ethernet", "64 a 1518 bytes, sem o preâmbulo"],
+        ["MTU", "1500 bytes de dados"],
+        ["CRC da Ethernet", "32 bits"],
+        ["Tabela do switch", "Costuma esquecer em 300 s"]
+      ]
+    }
+  },
+  "lab": {
+    "modes": {
+      "switch": "Switch",
+      "bus": "Cabo compartilhado"
+    },
+    "legend": {
+      "frame": "Quadro",
+      "damaged": "Com erro",
+      "ignored": "Ignorado",
+      "collision": "Colisão"
+    },
+    "status": {
+      "idle": "ouvindo",
+      "waiting": "na espera",
+      "sending": "enviando",
+      "jamming": "colisão!",
+      "backing-off": "em recuo"
+    },
+    "outcomes": {
+      "delivered": "recebeu",
+      "delivered-corrupted": "recebeu com erro",
+      "ignored": "ignorou"
+    },
+    "port": "porta {port}",
+    "network": "Rede",
+    "from": "De",
+    "to": "Para",
+    "everyone": "Todos (broadcast)",
+    "send": "Enviar quadro",
+    "forceCollision": "Forçar colisão",
+    "restartTable": "Reiniciar tabela MAC",
+    "collisions": "Colisões",
+    "errorCheck": "Verificação de erros",
+    "delivered": "Entregues",
+    "flooded": "Enviados a todas as portas",
+    "rejected": "Descartados",
+    "cableState": "Estado do cabo",
+    "switchTable": "Tabela do switch",
+    "portName": "Porta {port}",
+    "unknown": "desconhecido",
+    "queue": "{queued} na fila, {attempts, plural, =0 {# colisões} one {# colisão} other {# colisões}}",
+    "events": {
+      "empty": {
+        "name": "Tabela vazia",
+        "detail": "O switch ainda não sabe quem está em cada porta."
+      },
+      "rejected": {
+        "name": "Quadro descartado",
+        "detail": "O CRC acusou erro. O switch nem aproveitou o endereço de origem."
+      },
+      "forwarded": {
+        "name": "Saiu por uma só porta",
+        "detail": "A tabela diz que {destination} está na porta {port}."
+      },
+      "broadcast": {
+        "name": "Quadro para todos",
+        "detail": "Saiu por todas as portas, menos a de {source}."
+      },
+      "flooded": {
+        "name": "Destino desconhecido",
+        "detail": "{destination} não está na tabela. O quadro saiu por todas as portas, menos a de {source}."
+      }
+    },
+    "cable": {
+      "jamming": {
+        "name": "Colisão",
+        "detail": "{who} {count, plural, one {parou de enviar e avisa} other {pararam de enviar e avisam}} a todos com o sinal de reforço."
+      },
+      "together": {
+        "name": "Dois ao mesmo tempo",
+        "detail": "{who} ouviram o cabo livre. Ninguém percebeu ainda."
+      },
+      "sending": {
+        "name": "{who} está enviando",
+        "detail": "Todos no cabo ouvem o quadro."
+      },
+      "others": "{who} {count, plural, one {espera} other {esperam}} o cabo ficar livre.",
+      "backingOff": {
+        "name": "Esperando para tentar de novo",
+        "detail": "Cada um sorteou um tempo. Quem tirou o menor vai primeiro."
+      },
+      "busy": {
+        "name": "Cabo ocupado",
+        "detail": "{who} ainda {count, plural, one {ouve um sinal passando, e espera} other {ouvem um sinal passando, e esperam}}."
+      },
+      "free": {
+        "name": "Cabo livre",
+        "start": "Antes de enviar, cada computador escuta. Mesmo assim, dois podem começar juntos.",
+        "resent": "Os quadros que colidiram foram reenviados.",
+        "arrived": "O quadro chegou inteiro."
+      }
+    },
+    "backoff": {
+      "wait": "Recuo total, em µs",
+      "title": "Sorteios do recuo",
+      "empty": "Depois de uma colisão, cada computador sorteia quanto esperar. O sorteio aparece aqui.",
+      "who": "Quem",
+      "collision": "Colisão",
+      "drew": "Sorteou",
+      "waits": "Espera",
+      "attempt": "{attempt}ª",
+      "range": "{slots}, de 0 a {most}",
+      "slot": "Cada unidade vale {time} µs: a ida e volta no maior cabo permitido, a 10 Mb/s."
+    },
+    "crc": {
+      "title": "Ruído no cabo",
+      "undo": "Desfazer trocas",
+      "bits": "Bits do quadro. Escolha um para trocar o valor dele",
+      "dataBit": "Bit {position}, dado, valor {value}",
+      "crcBit": "Bit {position}, CRC, valor {value}",
+      "data": "Dados (a letra G)",
+      "remainder": "Resto da divisão por {generator}: <code>{remainder}</code>.",
+      "rejected": "Sobrou resto, então o switch descarta o quadro.",
+      "unnoticed": "O resto é zero mesmo com bits trocados. O erro passa despercebido.",
+      "accepted": "O resto é zero, então o quadro é aceito.",
+      "show": "Ver a conta",
+      "division": "Divisão passo a passo"
+    }
+  }
+}

@@ -1,22 +1,23 @@
-import { HTTP_VIEW, HTTPS_VIEW } from "@/constants/security"
+import { useTranslations } from "next-intl"
+
+import { SEALED_LOGIN } from "@/constants/security"
 
 /** What someone in the middle of the way can read from the visitor's login. */
 export default function SpyView({ encrypted }: { encrypted: boolean }) {
+  const t = useTranslations("security.lab.spy")
   return (
     <>
-      <h2 className="font-display text-lg font-semibold">O que o espião lê no login</h2>
+      <h2 className="font-display text-lg font-semibold">{t("title")}</h2>
       <pre
         tabIndex={0}
         role="region"
-        aria-label="Pacote visto pelo espião"
+        aria-label={t("packet")}
         className="mt-2 h-38 overflow-auto bg-night p-2 font-mono text-xs leading-4"
       >
-        {encrypted ? HTTPS_VIEW : HTTP_VIEW}
+        {encrypted ? `${t("https")}\n\n${SEALED_LOGIN}` : t("http")}
       </pre>
       <p aria-live="polite" className="mt-2 text-sm text-ink-soft">
-        {encrypted
-          ? "Ele ainda sabe quem fala com quem, mas não o que dizem."
-          : "O HTTP viaja em texto puro. A senha está na última linha."}
+        {t(encrypted ? "encrypted" : "plain")}
       </p>
     </>
   )

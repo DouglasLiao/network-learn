@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import dynamic from "next/dynamic"
+import { useTranslations } from "next-intl"
 import { ChevronLeft, ChevronRight, ChevronsRight, Clock, Globe, Pause, Play, RotateCcw } from "lucide-react"
 
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
@@ -20,10 +21,12 @@ import VisitTimes from "./VisitTimes"
 const ApplicationStage = dynamic(() => import("@/scenes/lessons/ApplicationStage"), { ssr: false })
 
 export default function ApplicationLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const t = useTranslations("application.lab")
+  const common = useTranslations("common.lesson")
   const browser = useBrowser()
   const { memory, now, visits, playback, messages, index, loading, playing } = browser
   const [host, setHost] = useState(SITES[0])
-  const [path, setPath] = useState<Path>("/")
+  const [path, setPath] = useState<Path>("home")
 
   useEffect(() => {
     const last = visits.at(-1)
@@ -37,12 +40,20 @@ export default function ApplicationLab({ missions, tabs }: { missions: readonly 
   const finished = messages.length > 0 && !current
   const shown = current ?? messages.at(-1)
   const title = finished
-    ? `Visita concluída com a resposta ${visits.at(-1)?.statuses.at(-1)}`
-    : (current?.title ?? "Escolha um endereço e abra a página")
+    ? t("finished", { status: String(visits.at(-1)?.statuses.at(-1)) })
+    : current
+      ? t(`titles.${current.title}`, current.names)
+      : t("start")
+  const addresses = {
+    home: t("paths.home"),
+    photo: t("paths.photo"),
+    old: t("paths.old"),
+    gone: t("paths.gone"),
+  }
 
   const open = () => {
     // The memory only changes at the end of a visit, so another one cannot start before that.
-    if (!loading) browser.open(host, path)
+    if (!loading) browser.open(host, path, addresses)
   }
 
   return (
@@ -50,7 +61,7 @@ export default function ApplicationLab({ missions, tabs }: { missions: readonly 
       missions={missions}
       tabs={tabs}
       details={
-        <Panel label="Tempo e memória" className="p-4">
+        <Panel label={t("timeAndMemory")} className="p-4">
           <VisitTimes visits={visits} />
           <MemoryList memory={memory} now={now} />
         </Panel>
@@ -60,9 +71,9 @@ export default function ApplicationLab({ missions, tabs }: { missions: readonly 
         {(stage) => <ApplicationStage playback={playback} current={current} {...stage} />}
       </LessonStage>
 
-      <Panel label="Controles" className="flex flex-wrap items-end gap-3 p-3">
+      <Panel label={common("controls")} className="flex flex-wrap items-end gap-3 p-3">
         <label className="control">
-          Site
+          {t("site")}
           <select value={host} onChange={({ target }) => setHost(target.value)}>
             {SITES.map((option) => (
               <option key={option}>{option}</option>
@@ -70,16 +81,18 @@ export default function ApplicationLab({ missions, tabs }: { missions: readonly 
           </select>
         </label>
         <label className="control">
-          Caminho
+          {t("path")}
           <select value={path} onChange={({ target }) => setPath(target.value as Path)}>
             {PATHS.map((option) => (
-              <option key={option}>{option}</option>
+              <option key={option} value={option}>
+                {addresses[option]}
+              </option>
             ))}
           </select>
         </label>
         <button type="button" className="button button-primary" aria-disabled={loading} onClick={open}>
           <Globe aria-hidden="true" className="size-4" />
-          Abrir página
+          {t("open")}
         </button>
         <button
           type="button"
@@ -88,16 +101,16 @@ export default function ApplicationLab({ missions, tabs }: { missions: readonly 
           onClick={() => !loading && browser.wait(ADDRESS_TTL)}
         >
           <Clock aria-hidden="true" className="size-4" />
-          Passar 5 min
+          {t("wait")}
         </button>
         <button type="button" className="button" onClick={browser.reset}>
           <RotateCcw aria-hidden="true" className="size-4" />
-          Reiniciar
+          {common("restart")}
         </button>
         <SpeedSelect />
       </Panel>
 
-      <Panel label="Mensagem">
+      <Panel label={t("message")}>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <h2 aria-live="polite" className="font-display text-xl font-semibold">
             {title}
@@ -106,7 +119,7 @@ export default function ApplicationLab({ missions, tabs }: { missions: readonly 
             <button
               type="button"
               className="step-button"
-              aria-label={playing ? "Pausar" : "Continuar"}
+              aria-label={common(playing ? "pause" : "resume")}
               disabled={!current}
               onClick={() => browser.setPlaying(!playing)}
             >
@@ -115,19 +128,19 @@ export default function ApplicationLab({ missions, tabs }: { missions: readonly 
             <button
               type="button"
               className="step-button"
-              aria-label="Mensagem anterior"
+              aria-label={t("previous")}
               disabled={index === 0}
               onClick={() => browser.goTo(index - 1)}
             >
               <ChevronLeft aria-hidden="true" className="size-4" />
             </button>
             <span className="min-w-14 text-center tabular-nums">
-              {messages.length > 0 && `${Math.min(index + 1, messages.length)} de ${messages.length}`}
+              {messages.length > 0 && t("position", { index: Math.min(index + 1, messages.length), total: messages.length })}
             </span>
             <button
               type="button"
               className="step-button"
-              aria-label="Próxima mensagem"
+              aria-label={t("next")}
               disabled={!current}
               onClick={() => browser.goTo(index + 1)}
             >
@@ -136,7 +149,7 @@ export default function ApplicationLab({ missions, tabs }: { missions: readonly 
             <button
               type="button"
               className="step-button"
-              aria-label="Ir para o fim"
+              aria-label={t("end")}
               disabled={!current}
               onClick={() => browser.goTo(messages.length)}
             >
@@ -147,10 +160,11 @@ export default function ApplicationLab({ missions, tabs }: { missions: readonly 
         <pre
           tabIndex={0}
           role="region"
-          aria-label="Conteúdo da mensagem"
+          aria-label={t("contentOf")}
           className="h-28 overflow-auto bg-night p-2 font-mono text-xs leading-4"
         >
           {shown?.content}
+          {shown?.title === "accept" && `\n\n${t("ackLater")}`}
         </pre>
       </Panel>
     </LabLayout>

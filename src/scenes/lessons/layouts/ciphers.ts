@@ -7,11 +7,11 @@ type PersonId = Leg["from"] | Leg["to"]
 export const VIEW: View = { width: 19, height: 13 }
 export const PARCEL = { height: 1.5, size: 0.75 }
 
-export const PEOPLE: Record<PersonId, { label: string, kind: DeviceKind, position: Vec3 }> = {
-  alice: { label: "Alice", kind: "laptop", position: onScreen(-7, -1.6) },
-  router: { label: "Roteador", kind: "core-router", position: onScreen(0, -1.6) },
-  bob: { label: "Bob", kind: "laptop", position: onScreen(7, -1.6) },
-  eve: { label: "Eva", kind: "laptop", position: onScreen(0, 3.4) },
+export const PEOPLE: Record<PersonId, { kind: DeviceKind, position: Vec3 }> = {
+  alice: { kind: "laptop", position: onScreen(-7, -1.6) },
+  router: { kind: "core-router", position: onScreen(0, -1.6) },
+  bob: { kind: "laptop", position: onScreen(7, -1.6) },
+  eve: { kind: "laptop", position: onScreen(0, 3.4) },
 }
 export const PERSON_IDS = Object.keys(PEOPLE) as PersonId[]
 

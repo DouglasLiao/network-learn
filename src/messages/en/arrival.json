@@ -1,0 +1,260 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "At the destination, the path is reversed. Each layer checks its own header, removes it and hands the rest to the layer above. None of them needs to understand what the others wrote.",
+      "title1": "How each layer knows who to deliver to",
+      "text2": "Every header has a field that points to the next step:",
+      "title2": "Refusing is also an answer",
+      "text3": "The lower layers usually drop things silently, and it is the TCP on the other side that fixes it, by resending. The upper ones say so: TCP with an RST, HTTP with a code such as 404 or 400.",
+      "text4": "This helps to find real problems. If the connection is refused right away, the machine exists, but the port is closed. If nothing answers, the packet was lost or a firewall dropped it.",
+      "title3": "One click, six conversations",
+      "text5": "On a computer that has just been turned on, opening a page depends on a chain. Each link needs the one before it:",
+      "item1": "<strong>DHCP:</strong> the computer gets an IP and finds out who the router and the DNS server are.",
+      "item2": "<strong>ARP:</strong> turns the router’s IP into its MAC, to be able to leave the local network.",
+      "item3": "<strong>DNS:</strong> turns the name of the site into its IP.",
+      "item4": "<strong>TCP:</strong> opens the connection to that IP.",
+      "item5": "<strong>TLS:</strong> checks the server and agrees on the key.",
+      "item6": "<strong>HTTP:</strong> at last, the request.",
+      "text6": "Almost all of the time is spent waiting for round trips. That is why the second visit is fast: the address is in memory, and the connection may still be open. And that is why CDNs exist, to put a copy of the site close to you.",
+      "title4": "And the way back",
+      "text7": "The response goes through it all again, in the opposite direction: it gains headers, becomes a signal, crosses the network and is unwrapped on your computer. An ordinary page repeats this hundreds of times.",
+      "title5": "What the simulator simplifies",
+      "text8": "The request fits in a single packet and arrives without TLS. The bytes, however, are real: the headers follow the real format, and the FCS and the checksums are calculated over them.",
+      "text9": "On the timeline, one step only starts when the other ends, and the page is a single file. The times are typical, not measured."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "Three checks, three scopes",
+      "text1": "It looks like repetition, but each one catches a different error. The FCS protects the cable. If a router corrupts the data in its memory, it calculates a new FCS over the error, and only the TCP checksum notices.",
+      "text2": "This is the idea of the <strong>end-to-end argument</strong>: only the ends can guarantee that everything arrived correctly. What the middle of the path does is improve performance.",
+      "title2": "How much each step costs",
+      "text3": "QUIC, the basis of HTTP/3, combines opening the connection and TLS in a single round trip. On later visits, the request can already go in the first message.",
+      "title3": "The Internet checksum",
+      "item1": "Add up the content in blocks of 16 bits, with the checksum field set to zero.",
+      "item2": "Whatever goes beyond 16 bits wraps around and is added again.",
+      "item3": "Invert all the bits of the result.",
+      "text4": "The receiver adds everything up, including the checksum. If nothing changed, the final result is zero. The calculation is fast and weaker than a CRC: swapping two blocks, for example, does not change the sum."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "Measuring the timeline",
+      "text1": "<code>curl</code> reports when each step ended, in seconds since the start:",
+      "text2": "The difference between two lines is the time of the step. In the browser, the Network tab of the developer tools shows the same thing as bars.",
+      "title2": "Checking a header",
+      "text3": "The checksum of an IPv4 header, calculated and then checked:",
+      "title3": "On your machine",
+      "text4": "Wireshark shows the same information in an interface similar to the one in this lesson: each layer can be opened, and its bytes are highlighted."
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 1.5, 3.3 and 5.7, “A Day in the Life of a Web Page Request”",
+      "item2": "Forouzan, 4th ed.: chapters 2 and 10",
+      "item3": "<link>RFC 2131</link>, DHCP",
+      "item4": "<link>RFC 1071</link>, the Internet checksum",
+      "item5": "<link>RFC 1122</link>, what a computer must do with each packet"
+    },
+    "facts": {
+      "checks": [
+        ["FCS", "Whole frame. Redone at each link."],
+        ["IP checksum", "Only the IP header. Redone at each router."],
+        ["TCP checksum", "Header, data and addresses. Goes from end to end."]
+      ],
+      "nextSteps": [
+        ["Type, in Ethernet", "0x0800 hands over to IPv4"],
+        ["Protocol, in IP", "6 hands over to TCP, 17 to UDP"],
+        ["Port, in TCP", "80 hands over to the web server"],
+        ["Host, in HTTP", "Chooses the site inside the server"]
+      ],
+      "specs": [
+        ["Ethernet", "14 bytes in front and 4 at the end"],
+        ["IPv4 without options", "20 bytes"],
+        ["TCP without options", "20 bytes"],
+        ["Total per packet", "58 bytes of headers"],
+        ["Most data per packet", "1460 bytes, with an MTU of 1500"],
+        ["Efficiency", "96% in a full packet"]
+      ],
+      "stepCosts": [
+        ["DHCP", "2 round trips on the local network"],
+        ["ARP", "1 round trip on the local network"],
+        ["DNS", "From 1 round trip to several, depending on the memory"],
+        ["TCP", "1 round trip to the server"],
+        ["TLS 1.3", "1 round trip. In 1.2, it was 2"],
+        ["HTTP", "1 round trip, plus the server’s work"]
+      ]
+    }
+  },
+  "lab": {
+    "modes": {
+      "inspection": "Open the packet",
+      "timeline": "Timeline"
+    },
+    "layers": {
+      "eth": "Link",
+      "ip": "Network",
+      "tcp": "Transport",
+      "http": "Application"
+    },
+    "places": {
+      "client": "You",
+      "router": "Router",
+      "dns": "DNS",
+      "web": "Web server"
+    },
+    "message": "Message",
+    "experiment": "Experiment",
+    "times": "Times",
+    "frameBytes": "Frame bytes",
+    "steps": "Steps",
+    "inspection": "Inspection",
+    "streak": "Correct in a row",
+    "solved": "Situations solved",
+    "layersSolved": "Layers",
+    "ofTotal": "{done} of {total}",
+    "packet": "Packet {number}, {layer} layer",
+    "compare": "Compare the packet with what the server knows. One wrong field is enough to refuse it.",
+    "next": "Next packet",
+    "open": "It all matches, open",
+    "table": {
+      "field": "Field",
+      "value": "In the packet",
+      "reference": "What the server knows",
+      "action": "Action",
+      "refuse": "Refuse",
+      "refuseBy": "Refuse because of {field}",
+      "absent": "(missing)"
+    },
+    "fields": {
+      "eth-destination": {
+        "name": "Destination MAC",
+        "reference": "My card: {expected}"
+      },
+      "eth-type": {
+        "name": "Type",
+        "reference": "{expected} is IPv4"
+      },
+      "eth-check": {
+        "name": "FCS",
+        "reference": "The calculation gives {expected}"
+      },
+      "ip-destination": {
+        "name": "Destination IP",
+        "reference": "My IP: {expected}"
+      },
+      "ip-protocol": {
+        "name": "Protocol",
+        "reference": "{expected} is TCP"
+      },
+      "ip-check": {
+        "name": "Checksum",
+        "reference": "The calculation gives {expected}"
+      },
+      "tcp-port": {
+        "name": "Destination port",
+        "reference": "Open: {expected}"
+      },
+      "tcp-sequence": {
+        "name": "Sequence",
+        "reference": "Next expected: {expected}"
+      },
+      "tcp-check": {
+        "name": "Checksum",
+        "reference": "The calculation gives {expected}"
+      },
+      "http-request": {
+        "name": "Request",
+        "reference": "Method and version accepted"
+      },
+      "http-path": {
+        "name": "Path",
+        "reference": "These exist: {expected}"
+      },
+      "http-host": {
+        "name": "Host",
+        "reference": "My site: {expected}"
+      }
+    },
+    "outcome": {
+      "delivered": "Request delivered",
+      "deliveredDetail": "Every layer matches. The server answers 200 with the page.",
+      "wasGood": "That packet was good",
+      "wasGoodDetail": "Every field matched. The client will have to send it again.",
+      "right": "That’s right: the problem was in {field}, in the {layer} layer",
+      "wrong": "Not quite: the problem was in {field}, in the {layer} layer"
+    },
+    "consequences": {
+      "other-machine": "The network card ignores the frame: it belongs to another machine.",
+      "frame-check": "Some bit changed on the last cable. The server drops it silently. Without the ACK, the client’s TCP ends up resending.",
+      "other-address": "This server is not a router, so it does not forward packets meant for others. It drops them.",
+      "header-checksum": "The IP header changed inside some router. The server drops it silently. Without the ACK, the client’s TCP ends up resending.",
+      "closed-port": "No program is listening on that port. The server answers with RST, which ends the attempt.",
+      "duplicate": "This data has already arrived. TCP throws the copy away and repeats ACK {sequence}.",
+      "segment-checksum": "The data changed inside a router, where the FCS gives no protection. The server drops it silently. Without the ACK, the client’s TCP ends up resending.",
+      "missing-page": "The packet arrived in perfect shape, but the page does not exist. The server answers 404.",
+      "missing-host": "HTTP/1.1 requires the Host. The server answers 400, bad request."
+    },
+    "dump": {
+      "title": "The {count} bytes of the frame",
+      "highlight": "Highlighted: those of the {layer} layer.",
+      "label": "Contents of the frame in hexadecimal, {count} bytes"
+    },
+    "timeline": {
+      "play": "Play",
+      "roundTrip": "Round trip to the server: <strong>{value} ms</strong>",
+      "shortcuts": {
+        "joined": "Already on the network",
+        "resolved": "IP in memory",
+        "connected": "Open connection"
+      },
+      "does": {
+        "dhcp": "Gets an IP address",
+        "arp": "Finds the router’s MAC",
+        "dns": "Turns the name into the IP",
+        "tcp": "Opens the connection",
+        "tls": "Agrees on the key",
+        "http": "Asks for the page"
+      },
+      "needs": {
+        "arp": "To ask about the router, the computer needs to know its IP. Who tells it?",
+        "dns": "Here, the DNS server is outside the local network. The packet has to leave through the router, and its MAC is missing.",
+        "tcp": "Open a connection to whom? The site’s IP is still missing.",
+        "tls": "TLS travels inside a connection, and there is none yet.",
+        "http": "The request goes encrypted, and the key has not been agreed on yet."
+      },
+      "messages": {
+        "discover": "Discover, to everyone: is there a DHCP server?",
+        "offer": "Offer: use this address",
+        "request": "Request: I accept the address",
+        "acknowledge": "Acknowledgment, with mask, router and DNS",
+        "who-has": "To everyone: who has the router’s IP?",
+        "is-at": "I do, and this is my MAC",
+        "query": "What is the IP of loja.example?",
+        "answer": "It is 192.0.2.10",
+        "syn": "SYN: I want to open a connection",
+        "syn-ack": "SYN-ACK: accepted",
+        "client-hello": "Ciphers I accept and my part of the key",
+        "server-hello": "My part, certificate and signature",
+        "get": "GET / HTTP/1.1",
+        "ok": "200 OK, with the page"
+      },
+      "status": {
+        "notYet": "{step} not yet",
+        "complete": "From click to page",
+        "build": "Build the timeline",
+        "inside": "Inside the frame: {stack}.",
+        "completeDetail": "{total} ms. Change the distance and what was ready beforehand, and see what disappears.",
+        "placed": "{step} in place. What comes next?",
+        "start": "The computer has just been turned on, and someone clicked a link. What has to happen first?"
+      },
+      "chart": {
+        "total": "Total, in ms",
+        "firstVisit": "First visit",
+        "title": "Where the time went",
+        "skipped": "skipped",
+        "empty": "Each step in place appears here.",
+        "slowest": "The slowest step is highlighted. Every round trip counts."
+      }
+    }
+  }
+}

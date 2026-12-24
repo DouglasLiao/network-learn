@@ -1,14 +1,15 @@
 import LessonPage from "@/components/lesson/LessonPage"
 import SecurityLab from "@/components/security/SecurityLab"
-import { SECURITY_TABS } from "@/content/security/tabs"
+import { securityTabs } from "@/content/security/tabs"
 import { pageMetadata } from "@/i18n/page-metadata"
 
 export const generateMetadata = () => pageMetadata("seguranca")
 
-export default function SecurityPage() {
+export default async function SecurityPage() {
+  const tabs = await securityTabs()
   return (
-    <LessonPage id="seguranca">
-      {(missions) => <SecurityLab missions={missions} tabs={SECURITY_TABS} />}
+    <LessonPage id="seguranca" theme="security">
+      {(missions) => <SecurityLab missions={missions} tabs={tabs} />}
     </LessonPage>
   )
 }

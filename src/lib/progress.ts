@@ -50,4 +50,4 @@ export function completeMission(id: string) {
 }
 
 export const isLessonComplete = ({ explore }: Stop, completed: ReadonlySet<string>) =>
-  explore !== undefined && explore.missions.every(({ id }) => completed.has(id))
+  explore !== undefined && explore.missions.every((id) => completed.has(id))

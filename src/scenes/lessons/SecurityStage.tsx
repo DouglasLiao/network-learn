@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef } from "react"
+import { useTranslations } from "next-intl"
 import { Color } from "three"
 
 import { DROP_VISIBLE_FOR } from "@/constants/security"
@@ -32,9 +33,10 @@ function drawTravelers({ travelers }: Perimeter, place: PlaceCube) {
 
 /** The Internet on the left, the company on the right, and one gate between them. */
 export default function SecurityStage({ perimeter, ...stage }: StageProps & { perimeter: Perimeter }) {
+  const t = useTranslations("security.lab.nodes")
   const elementsRef = useRef<AnchoredElements>({})
 
-  const labels = NODE_IDS.map((id) => ({ id, text: NODES[id].label }))
+  const labels = NODE_IDS.map((id) => ({ id, text: t(id) }))
 
   return (
     <FreeCameraStage view={VIEW} overlay={<StageLabels elementsRef={elementsRef} labels={labels} />} {...stage}>

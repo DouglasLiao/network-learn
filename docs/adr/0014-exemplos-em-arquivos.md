@@ -17,4 +17,6 @@ mostra exatamente o que está no arquivo. Os scripts têm funções pequenas, co
 
 - O exemplo mostrado é o mesmo que foi executado. Rodar é `python <arquivo>`, sem instalar nada.
 - Ficaram mais longos que as versões soltas. Em troca, mostram como organizar um script.
+- Com o site em dois idiomas, cada exemplo tem uma versão em `examples/pt-BR` e outra em `examples/en`, e as duas são
+  executadas antes de publicar.
 - Alguns acessam sites reais, então ficam fora dos testes automáticos.

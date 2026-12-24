@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef } from "react"
+import { useTranslations } from "next-intl"
 import { Color } from "three"
 
 import { PHASES } from "@/constants/application"
@@ -43,10 +44,11 @@ type ApplicationStageProps = StageProps & {
 
 /** Everyone who takes part in a visit: the DNS servers on the right, the site at the bottom. */
 export default function ApplicationStage({ playback, current, ...stage }: ApplicationStageProps) {
+  const t = useTranslations("application.lab.nodes")
   const elementsRef = useRef<AnchoredElements>({})
   const isTalking = (id: NodeId) => id === current?.from || id === current?.to
 
-  const labels = NODE_IDS.map((id) => ({ id, text: NODES[id].label, settled: !current || isTalking(id) }))
+  const labels = NODE_IDS.map((id) => ({ id, text: t(id), settled: !current || isTalking(id) }))
 
   return (
     <FreeCameraStage view={VIEW} overlay={<StageLabels elementsRef={elementsRef} labels={labels} current={current} />} {...stage}>

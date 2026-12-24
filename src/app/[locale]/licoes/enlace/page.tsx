@@ -1,14 +1,15 @@
 import LessonPage from "@/components/lesson/LessonPage"
 import LinkLab from "@/components/link/LinkLab"
-import { LINK_TABS } from "@/content/link/tabs"
+import { linkTabs } from "@/content/link/tabs"
 import { pageMetadata } from "@/i18n/page-metadata"
 
 export const generateMetadata = () => pageMetadata("enlace")
 
-export default function LinkPage() {
+export default async function LinkPage() {
+  const tabs = await linkTabs()
   return (
-    <LessonPage id="enlace">
-      {(missions) => <LinkLab missions={missions} tabs={LINK_TABS} />}
+    <LessonPage id="enlace" theme="link">
+      {(missions) => <LinkLab missions={missions} tabs={tabs} />}
     </LessonPage>
   )
 }

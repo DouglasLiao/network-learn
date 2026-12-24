@@ -1,0 +1,183 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "A camada de rede leva um datagrama de um computador a outro, passando por roteadores que não se conhecem todos. São dois trabalhos diferentes.",
+      "item1": "<strong>Repasse:</strong> olhar o destino, consultar a tabela e mandar para o vizinho certo. Acontece a cada pacote, em cada roteador.",
+      "item2": "<strong>Roteamento:</strong> preencher essas tabelas. Acontece quando a rede muda.",
+      "text2": "Ninguém guarda o caminho inteiro: a tabela diz só qual é o próximo salto.",
+      "title1": "Dois jeitos de achar a rota",
+      "item3": "<strong>Estado de enlace:</strong> cada roteador conta a todos quanto custam seus enlaces. Com o mapa completo, cada um calcula sozinho os menores caminhos com o algoritmo de Dijkstra.",
+      "item4": "<strong>Vetor de distâncias:</strong> cada roteador conta só aos vizinhos a que distância acha que está de cada destino. Todos repetem isso até ninguém ter novidade.",
+      "text3": "O primeiro exige mais memória e mensagens para toda a rede, mas reage rápido. O segundo é mais simples, e paga por isso quando um enlace cai.",
+      "title2": "Por que surge um laço",
+      "text4": "Quando G some, D perde a rota, mas ainda ouve de C: “eu chego lá”. Só que C passava por D. Um aponta para o outro, e a distância sobe a cada rodada até passar do limite. É a <strong>contagem até o infinito</strong>. Enquanto isso, os pacotes giram, e só o TTL os tira da rede.",
+      "title3": "O custo é uma escolha",
+      "text5": "Quem administra a rede define os custos. No OSPF, é comum dar custo menor aos enlaces mais rápidos. O caminho mais barato pode ter mais saltos.",
+      "title4": "O que o simulador simplifica",
+      "text6": "Em estado de enlace, as tabelas mudam na hora. Numa rede real, o aviso leva um tempo para se espalhar, e laços curtos também acontecem. No vetor de distâncias, as trocas são todas ao mesmo tempo, em rodadas, e o limite é 64. No RIP, é 16.",
+      "text7": "O TTL começa em 8 para o laço caber na tela, e o aviso ICMP volta pelo caminho que o pacote fez."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "Dijkstra em três passos",
+      "item1": "Comece na origem, com custo 0. Todo o resto está a uma distância infinita.",
+      "item2": "Fixe o roteador mais próximo que ainda não foi fixado. A distância dele não muda mais.",
+      "item3": "Veja se passar por ele barateia o caminho até os vizinhos. Repita até fixar todos.",
+      "title2": "Vetor de distâncias em três passos",
+      "item4": "Anote quanto custa chegar a cada vizinho.",
+      "item5": "Receba o vetor de cada um e some o custo do enlace até ele.",
+      "item6": "Fique com a menor soma. Se algo mudou, avise os vizinhos.",
+      "title3": "O cabeçalho IPv4",
+      "text1": "Cada linha tem 32 bits. Escolha um campo para ver o que ele faz.",
+      "name1": "Campos do cabeçalho IPv4",
+      "title4": "Do próximo salto ao quadro",
+      "text2": "A tabela dá o endereço IP do próximo roteador, mas o enlace só entende endereços MAC. O ARP faz essa ponte: pergunta a todos na rede local quem tem aquele IP e guarda a resposta. O IP de destino não muda no caminho. O MAC muda a cada salto.",
+      "title5": "Fragmentação",
+      "text3": "Cada enlace tem um tamanho máximo, a MTU. Um datagrama de 4.000 bytes não passa numa MTU de 1.500, e o roteador o divide em três. Cada parte leva seu próprio cabeçalho de 20 bytes:",
+      "text4": "O deslocamento conta blocos de 8 bytes: 1.480 ÷ 8 = 185. Só o destino remonta. Se uma parte se perde, o datagrama inteiro se perde, e por isso os sistemas atuais descobrem a menor MTU do caminho antes. No IPv6, roteadores não fragmentam.",
+      "title6": "ICMP, o mensageiro dos erros",
+      "text5": "Quando descarta um pacote por TTL zerado ou por falta de rota, o roteador costuma avisar a origem com uma mensagem ICMP: tipo 11, tempo excedido, ou tipo 3, destino inalcançável."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "Como o traceroute funciona",
+      "text1": "Ele envia pacotes com TTL 1, 2, 3 e assim por diante. Cada um morre um roteador adiante, e o aviso ICMP conta onde foi:",
+      "text2": "O botão Traceroute faz o mesmo no simulador. No seu computador, use <code>traceroute</code> no Linux e no macOS, ou <code>tracert</code> no Windows. Um asterisco quer dizer que aquele roteador não respondeu.",
+      "title2": "Qual linha da tabela vale",
+      "text3": "Tabelas reais guardam blocos de endereços, não computadores. Quando mais de um bloco serve, vence o <strong>prefixo mais longo</strong>, o mais específico:",
+      "text4": "A rede <code>0.0.0.0/0</code> contém todos os endereços. É a rota padrão, usada quando nada mais específico serve."
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Faixas privadas",
+      "text1": "Podem se repetir em qualquer rede interna. Para sair à internet, passam por um NAT.",
+      "title2": "TTL inicial mais comum",
+      "title3": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 4.3 a 4.6",
+      "item2": "Forouzan, 4ª ed.: capítulos 19 a 22",
+      "item3": "<link>RFC 791</link>, o IPv4",
+      "item4": "<link>RFC 8200</link>, o IPv6",
+      "item5": "<link>RFC 792</link>, o ICMP",
+      "item6": "<link>RFC 1918</link>, as faixas privadas",
+      "item7": "<link>RFC 2328</link>, o OSPF"
+    },
+    "facts": {
+      "algorithmsCompared": [
+        ["O que cada um sabe", "Estado de enlace: o mapa inteiro. Vetor: só o que os vizinhos dizem"],
+        ["Mensagens", "Estado de enlace: para todos, quando algo muda. Vetor: só para os vizinhos"],
+        ["Notícia ruim", "Estado de enlace: todos recalculam. Vetor: pode criar laços e contar até o infinito"],
+        ["Usado por", "Estado de enlace: OSPF. Vetor: RIP"]
+      ],
+      "fragments": [
+        ["1º fragmento", "1.480 bytes de dados, deslocamento 0, há mais"],
+        ["2º fragmento", "1.480 bytes de dados, deslocamento 185, há mais"],
+        ["3º fragmento", "1.020 bytes de dados, deslocamento 370, é o último"]
+      ],
+      "initialTtls": [
+        ["Linux e macOS", "64"],
+        ["Windows", "128"],
+        ["Máximo", "255, porque o campo tem 8 bits"]
+      ],
+      "ipv4Fields": [
+        ["Versão", "Vale 4 no IPv4."],
+        ["Tam.", "Tamanho do cabeçalho em palavras de 32 bits. Sem opções, vale 5 (20 bytes)."],
+        ["Serviço", "Marca a prioridade do pacote e permite avisar sobre congestionamento (DSCP e ECN)."],
+        ["Tamanho total", "Cabeçalho mais dados, em bytes. O máximo é 65.535."],
+        ["Identificação", "Agrupa os fragmentos de um mesmo datagrama."],
+        ["Flags", "Dizem se o datagrama pode ser fragmentado e se ainda há fragmentos depois deste."],
+        ["Deslocamento", "Posição deste fragmento no datagrama original, em blocos de 8 bytes."],
+        ["TTL", "Cada roteador subtrai 1. Ao chegar a zero, o pacote é descartado. Impede que ele circule para sempre."],
+        ["Protocolo", "Quem recebe o conteúdo no destino: 6 é TCP, 17 é UDP, 1 é ICMP."],
+        ["Checksum", "Protege só o cabeçalho. É recalculado a cada salto, porque o TTL muda. O IPv6 o eliminou."],
+        ["Endereço de origem", "Quem enviou. Um NAT no caminho pode trocá-lo pelo endereço público da rede."],
+        ["Endereço de destino", "Para onde vai. É com ele que cada roteador consulta sua tabela."]
+      ],
+      "privateRanges": [
+        ["10.0.0.0/8", "16.777.216 endereços"],
+        ["172.16.0.0/12", "1.048.576 endereços"],
+        ["192.168.0.0/16", "65.536 endereços"]
+      ],
+      "specs": [
+        ["Endereço IPv4", "32 bits"],
+        ["Endereço IPv6", "128 bits"],
+        ["Cabeçalho IPv4", "20 a 60 bytes"],
+        ["Cabeçalho IPv6", "40 bytes, fixo"],
+        ["OSPF", "Estado de enlace, usa Dijkstra"],
+        ["RIP", "Vetor de distâncias, até 15 saltos"],
+        ["BGP", "Entre provedores, segue políticas"]
+      ]
+    }
+  },
+  "lab": {
+    "algorithms": {
+      "link-state": "Estado de enlace",
+      "distance-vector": "Vetor de distâncias"
+    },
+    "legend": {
+      "packet": "Pacote e rota atual",
+      "icmp": "Aviso ICMP",
+      "down": "Fora do ar ou perdido"
+    },
+    "algorithmPanel": "Algoritmo de roteamento",
+    "algorithm": "Algoritmo",
+    "hops": "Saltos",
+    "cost": "Custo",
+    "rounds": "Rodadas",
+    "steps": "Passos",
+    "delivered": "Entregues",
+    "lost": "Perdidos",
+    "expired": "TTL zerado",
+    "distanceTo": "Distância até {router}",
+    "dijkstraFrom": "Dijkstra a partir de {router}",
+    "converged": "Convergiu em {rounds, plural, =0 {# rodadas} one {# rodada} other {# rodadas}}",
+    "nextRound": "Próxima rodada",
+    "previousStep": "Passo anterior",
+    "nextStep": "Próximo passo",
+    "stepOf": "Passo {step} de {total}",
+    "vectorNote": "Cada célula traz a distância em que o roteador acredita e o vizinho que a anunciou.",
+    "stateNote": "Cada célula traz o menor custo conhecido e por qual vizinho ele chega.",
+    "settled": "Fixado",
+    "step": "Passo",
+    "round": "Rodada",
+    "advance": "Avançar pacote",
+    "traceroute": "Traceroute",
+    "source": "Origem",
+    "destination": "Destino",
+    "link": "Enlace",
+    "costOf": "Custo: <strong>{cost}</strong>",
+    "takeDown": "Derrubar {link}",
+    "bringBack": "Religar {link}",
+    "traceTitle": "Traceroute de {source} a {destination}",
+    "backToTables": "Voltar às tabelas",
+    "traceDone": "Traceroute concluído.",
+    "tables": "Tabelas de repasse",
+    "whoToWhom": "Quem repassa para quem",
+    "nextHopOnly": "Cada roteador guarda só o próximo salto até {destination}.",
+    "forwardsTo": "repassa para",
+    "drops": "descarta",
+    "linkUp": "Enlace {link}, custo {cost}",
+    "linkDown": "Enlace {link}, fora do ar",
+    "route": {
+      "arrives": "Rota: {path}, custo {cost}",
+      "loops": "Laço: {path}, e tudo de novo",
+      "unknown": "{at} ainda não sabe por onde ir",
+      "none": "Sem rota: o roteador {at} descarta os pacotes",
+      "noneFrom": "Sem rota a partir de {at}"
+    },
+    "events": {
+      "delivered": "Um pacote chegou ao servidor.",
+      "expired": "O TTL chegou a zero em {at}: pacote descartado, e um aviso ICMP volta à origem.",
+      "unreachable": "{at} não tem rota: pacote descartado, e um aviso ICMP volta à origem.",
+      "lost": "Um pacote se perdeu no enlace que caiu."
+    },
+    "trace": {
+      "waiting": "aguardando",
+      "lost": "sem resposta",
+      "expired": "tempo excedido",
+      "unreachable": "destino inalcançável",
+      "arrived": "chegou",
+      "server": "servidor"
+    }
+  }
+}

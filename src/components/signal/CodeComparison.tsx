@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl"
+
 import { COMPARED_BYTE, SAMPLES_PER_SYMBOL } from "@/constants/signal"
 import { CODECS, type LineCode } from "@/engines/signal/line-codes"
 
@@ -10,13 +12,14 @@ const ROWS: readonly { code: LineCode, name: string, className: string }[] = [
 
 /** The same byte in the two codes, one under the other. */
 export default function CodeComparison() {
+  const t = useTranslations("signal.lab")
   return (
     <div
       role="img"
-      aria-label={`O byte ${COMPARED_BYTE} em NRZ e em Manchester`}
+      aria-label={t("comparison", { byte: COMPARED_BYTE })}
       className="my-3 grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-2 gap-y-1.5 text-sm"
     >
-      <span>Bits</span>
+      <span>{t("trace.bits")}</span>
       <BitRow bits={COMPARED_BYTE} />
       {ROWS.map(({ code, name, className }) => (
         <div key={code} className="contents">

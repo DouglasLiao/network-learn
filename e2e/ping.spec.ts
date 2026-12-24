@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test"
 
 import { journeyById } from "@/content/journeys"
 
-import { button, expect, expectMissions, LAYER_NAMES, region, test } from "./fixtures"
+import { button, expect, expectMissions, LAYER_NAMES, region, STOP_TEXTS, test } from "./fixtures"
 
 const { stops } = journeyById("ping")
 const lessons = stops.filter(({ explore }) => explore)
@@ -21,7 +21,7 @@ test("o seletor troca de jornada, e cada uma rola pelas próprias paradas", asyn
     await menu.nth(i).click()
     await expect(page).toHaveURL(`/ping#${stops[i].id}`)
     await expect(menu.nth(i)).toHaveAttribute("aria-current", "step")
-    await expect(page.getByRole("heading", { name: stops[i].title })).toBeInViewport()
+    await expect(page.getByRole("heading", { name: STOP_TEXTS[stops[i].id].title })).toBeInViewport()
   }
 
   await menu.first().click()

@@ -127,3 +127,9 @@ export const TOO_BIG_STEPS = [
   ["3", "Ele responde com o tipo 3, código 4, e o tamanho que cabe"],
   ["4", "O servidor passa a usar esse tamanho"],
 ] as const
+
+export const INITIAL_TTLS = [
+  ["Linux e macOS", "64"],
+  ["Windows", "128"],
+  ["Máximo", "255, porque o campo tem 8 bits"],
+] as const

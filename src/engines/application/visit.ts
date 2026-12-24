@@ -5,18 +5,43 @@ import { ADDRESS_TTL, DELAYS, RESOURCES, WEB_IP, ZONE_TTL } from "@/constants/ap
 export type NodeId = "client" | "resolver" | "root" | "tld" | "authoritative" | "web"
 export type Phase = "dns" | "tcp" | "http"
 
+/** What happens in a message. The interface has a sentence for each. */
+export type TitleId =
+  | "ask"
+  | "known"
+  | "askRoot"
+  | "rootReferral"
+  | "askTld"
+  | "tldReferral"
+  | "askDomain"
+  | "address"
+  | "deliver"
+  | "connect"
+  | "accept"
+  | "validate"
+  | "request"
+  | "moved"
+  | "missing"
+  | "unchanged"
+  | "content"
+
 export type Message = {
   from: NodeId
   to: NodeId
   phase: Phase
-  title: string
+  title: TitleId
+  /** Zones named by the title. */
+  names?: { tld: string, domain: string }
   /** What travels, close to what tools such as dig and curl show. */
   content: string
   /** Simulated time from one end to the other, in milliseconds. */
   duration: number
 }
 
-export type Path = "/" | "/foto.jpg" | "/antiga" | "/sumiu"
+/** Each page of the site answers in a different way. */
+export type Path = "home" | "photo" | "old" | "gone"
+/** Address of each page, which changes with the language. */
+export type Addresses = Readonly<Record<Path, string>>
 
 /** What each side remembers between visits. Times are in simulated seconds. */
 export type Memory = Readonly<{
@@ -51,16 +76,16 @@ function lookUp(host: string, memory: Memory, now: number): Lookup {
   const question = `${host}.  IN  A  ?`
   const answer = (ttl: number) => `${host}.  ${ttl}  IN  A  ${WEB_IP}`
   const messages: Message[] = []
-  const say = (from: NodeId, to: NodeId, title: string, content: string) => {
+  const say = (from: NodeId, to: NodeId, title: TitleId, content: string) => {
     const other = from === "client" || (from === "resolver" && to !== "client") ? to : from
-    messages.push({ from, to, phase: "dns", title, content, duration: DELAYS[other as keyof typeof DELAYS] })
+    messages.push({ from, to, phase: "dns", title, names: { tld, domain }, content, duration: DELAYS[other as keyof typeof DELAYS] })
   }
 
-  say("client", "resolver", "O computador pergunta ao resolvedor", question)
+  say("client", "resolver", "ask", question)
 
   const known = memory.addresses[host]
   if (known && isValid(known.expiresAt, now)) {
-    say("resolver", "client", "O resolvedor já sabia a resposta", answer(known.expiresAt - now))
+    say("resolver", "client", "known", answer(known.expiresAt - now))
     return { messages, memory, askedRoot: false, renewed: false }
   }
 
@@ -68,64 +93,65 @@ function lookUp(host: string, memory: Memory, now: number): Lookup {
   const knowsDomain = isValid(zones[domain], now)
   const askedRoot = !knowsDomain && !isValid(zones[tld], now)
   if (askedRoot) {
-    say("resolver", "root", "O resolvedor pergunta a um servidor raiz", question)
-    say("root", "resolver", `A raiz só indica quem cuida de .${tld}`, `${tld}.  ${ZONE_TTL}  IN  NS  a.nic.${tld}.`)
+    say("resolver", "root", "askRoot", question)
+    say("root", "resolver", "rootReferral", `${tld}.  ${ZONE_TTL}  IN  NS  a.nic.${tld}.`)
     zones[tld] = now + ZONE_TTL
   }
   if (!knowsDomain) {
-    say("resolver", "tld", `O resolvedor pergunta ao servidor de .${tld}`, question)
-    say(
-      "tld",
-      "resolver",
-      `O servidor de .${tld} indica quem cuida de ${domain}`,
-      `${domain}.  ${ZONE_TTL}  IN  NS  ns1.${domain}.`,
-    )
+    say("resolver", "tld", "askTld", question)
+    say("tld", "resolver", "tldReferral", `${domain}.  ${ZONE_TTL}  IN  NS  ns1.${domain}.`)
     zones[domain] = now + ZONE_TTL
   }
-  say("resolver", "authoritative", `O resolvedor pergunta ao servidor de ${domain}`, question)
-  say("authoritative", "resolver", "O servidor autoritativo dá o endereço", answer(ADDRESS_TTL))
-  say("resolver", "client", "O resolvedor entrega o endereço e guarda uma cópia", answer(ADDRESS_TTL))
+  say("resolver", "authoritative", "askDomain", question)
+  say("authoritative", "resolver", "address", answer(ADDRESS_TTL))
+  say("resolver", "client", "deliver", answer(ADDRESS_TTL))
 
   const addresses = { ...memory.addresses, [host]: { ip: WEB_IP, expiresAt: now + ADDRESS_TTL } }
   return { messages, memory: { ...memory, addresses, zones }, askedRoot, renewed: known !== undefined }
 }
 
 /** Asks for one path and returns what the server answers to it. */
-function request(host: string, path: Path, copy: string | undefined) {
+function request(host: string, path: Path, copy: string | undefined, addresses: Addresses) {
   const condition = copy ? `\nIf-None-Match: ${copy}` : ""
   const ask: Message = {
     from: "client",
     to: "web",
     phase: "http",
-    title: copy ? "O navegador pergunta se a cópia ainda vale" : "O navegador faz o pedido",
-    content: `GET ${path} HTTP/1.1\nHost: ${host}${condition}`,
+    title: copy ? "validate" : "request",
+    content: `GET ${addresses[path]} HTTP/1.1\nHost: ${host}${condition}`,
     duration: DELAYS.web,
   }
-  const reply = (status: number, title: string, content: string, transfer = 0) => {
+  const reply = (status: number, title: TitleId, content: string, transfer = 0) => {
     const message: Message = { from: "web", to: "client", phase: "http", title, content, duration: DELAYS.web + transfer }
     return { status, messages: [ask, message] }
   }
 
-  if (path === "/antiga") {
-    return reply(301, "O servidor diz que a página mudou de lugar", "HTTP/1.1 301 Moved Permanently\nLocation: /")
+  if (path === "old") {
+    return reply(301, "moved", `HTTP/1.1 301 Moved Permanently\nLocation: ${addresses.home}`)
   }
-  if (path === "/sumiu") {
-    return reply(404, "O servidor não achou a página", "HTTP/1.1 404 Not Found\nContent-Type: text/html")
+  if (path === "gone") {
+    return reply(404, "missing", "HTTP/1.1 404 Not Found\nContent-Type: text/html")
   }
   const { type, length, etag, body, transfer } = RESOURCES[path]
   if (copy === etag) {
-    return reply(304, "A cópia ainda vale, então nada é reenviado", `HTTP/1.1 304 Not Modified\nETag: ${etag}`)
+    return reply(304, "unchanged", `HTTP/1.1 304 Not Modified\nETag: ${etag}`)
   }
   return reply(
     200,
-    "O servidor envia o conteúdo",
+    "content",
     `HTTP/1.1 200 OK\nContent-Type: ${type}\nContent-Length: ${length}\nETag: ${etag}\n\n${body}`,
     transfer,
   )
 }
 
 /** Works out everything that travels in a visit, and what is remembered after it. */
-export function visit(host: string, path: Path, before: Memory, now: number): { visit: Visit, memory: Memory } {
+export function visit(
+  host: string,
+  path: Path,
+  before: Memory,
+  now: number,
+  addresses: Addresses,
+): { visit: Visit, memory: Memory } {
   const { messages, memory, askedRoot, renewed } = lookUp(host, before, now)
   const statuses: number[] = []
   const copies = { ...memory.copies }
@@ -135,27 +161,27 @@ export function visit(host: string, path: Path, before: Memory, now: number): { 
       from: "client",
       to: "web",
       phase: "tcp",
-      title: "O computador pede para abrir a conexão",
-      content: `SYN  →  ${WEB_IP}, porta 80`,
+      title: "connect",
+      content: `SYN  →  ${WEB_IP}:80`,
       duration: DELAYS.web,
     },
     {
       from: "web",
       to: "client",
       phase: "tcp",
-      title: "O servidor aceita a conexão",
-      content: "SYN-ACK\n\nO ACK que falta segue junto com o pedido HTTP.",
+      title: "accept",
+      content: "SYN-ACK",
       duration: DELAYS.web,
     },
   )
 
   let next: Path | null = path
   while (next) {
-    const { status, messages: exchange }: ReturnType<typeof request> = request(host, next, copies[host + next])
+    const { status, messages: exchange }: ReturnType<typeof request> = request(host, next, copies[host + addresses[next]], addresses)
     messages.push(...exchange)
     statuses.push(status)
-    if (status === 200) copies[host + next] = RESOURCES[next as keyof typeof RESOURCES].etag
-    next = status === 301 ? "/" : null
+    if (status === 200) copies[host + addresses[next]] = RESOURCES[next as keyof typeof RESOURCES].etag
+    next = status === 301 ? "home" : null
   }
 
   const time = { dns: 0, tcp: 0, http: 0 }

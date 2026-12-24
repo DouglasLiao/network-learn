@@ -6,13 +6,13 @@ export const VIEW: View = { width: 19, height: 15.5 }
 export const SERVER_SCALE = 0.55
 export const MESSAGE = { height: 1.2, size: 0.75 }
 
-export const NODES: Record<NodeId, { label: string, position: Vec3 }> = {
-  client: { label: "Seu computador", position: onScreen(-6.6, 2.4) },
-  resolver: { label: "Resolvedor", position: onScreen(-1.6, -2) },
-  root: { label: "Raiz", position: onScreen(6.4, -3.8) },
-  tld: { label: "Domínio de topo", position: onScreen(6.4, 0.4) },
-  authoritative: { label: "Autoritativo", position: onScreen(6.4, 4.6) },
-  web: { label: "Servidor web", position: onScreen(0.6, 4.6) },
+export const NODES: Record<NodeId, { position: Vec3 }> = {
+  client: { position: onScreen(-6.6, 2.4) },
+  resolver: { position: onScreen(-1.6, -2) },
+  root: { position: onScreen(6.4, -3.8) },
+  tld: { position: onScreen(6.4, 0.4) },
+  authoritative: { position: onScreen(6.4, 4.6) },
+  web: { position: onScreen(0.6, 4.6) },
 }
 export const NODE_IDS = Object.keys(NODES) as NodeId[]
 

@@ -1,7 +1,9 @@
-import { CELL_LEGEND, STRIP_CELLS, STRIP_PAST_CELLS } from "@/constants/transport"
+import { useTranslations } from "next-intl"
+
+import { CELL_STATES, STRIP_CELLS, STRIP_PAST_CELLS } from "@/constants/transport"
 import type { TcpSnapshot } from "@/engines/transport/simulation"
 
-type CellState = (typeof CELL_LEGEND)[number]["state"] | "outside"
+type CellState = (typeof CELL_STATES)[number] | "outside"
 
 function senderState(seq: number, { base, nextSeq, window, size }: TcpSnapshot): CellState {
   if (seq >= size) return "outside"
@@ -18,17 +20,22 @@ function receiverState(seq: number, { expected, buffered }: TcpSnapshot): CellSt
 
 /** Sequence space seen from both ends. The sender's window slides as ACKs arrive. */
 export default function WindowStrip({ snapshot }: { snapshot: TcpSnapshot }) {
+  const t = useTranslations("transport.lab.strip")
   const first = Math.max(0, snapshot.base - STRIP_PAST_CELLS)
   const segments = Array.from({ length: STRIP_CELLS }, (_, i) => first + i)
   const rows = [
-    { label: "Remetente", stateOf: senderState },
-    { label: "Destinatário", stateOf: receiverState },
+    { label: t("sender"), stateOf: senderState },
+    { label: t("receiver"), stateOf: receiverState },
   ]
 
   return (
     <figure>
       <p className="sr-only">
-        {`Segmentos até ${snapshot.base} confirmados; ${snapshot.inFlight} sem confirmação; ${snapshot.buffered.length} guardados fora de ordem no destinatário.`}
+        {t("summary", {
+          base: snapshot.base,
+          inFlight: snapshot.inFlight,
+          buffered: snapshot.buffered.length,
+        })}
       </p>
       <div aria-hidden="true" className="space-y-1 overflow-x-auto">
         {rows.map(({ label, stateOf }) => (
@@ -45,10 +52,10 @@ export default function WindowStrip({ snapshot }: { snapshot: TcpSnapshot }) {
         ))}
       </div>
       <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-soft">
-        {CELL_LEGEND.map(({ state, label }) => (
+        {CELL_STATES.map((state) => (
           <span key={state} className="flex items-center gap-1.5">
             <span data-state={state} className="segment size-3 flex-none" aria-hidden="true" />
-            {label}
+            {t(state)}
           </span>
         ))}
       </figcaption>

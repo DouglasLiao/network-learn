@@ -1,0 +1,183 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "The network layer takes a datagram from one computer to another, through routers that do not all know each other. These are two different jobs.",
+      "item1": "<strong>Forwarding:</strong> look at the destination, check the table and send it to the right neighbor. It happens for every packet, at every router.",
+      "item2": "<strong>Routing:</strong> fill in those tables. It happens when the network changes.",
+      "text2": "Nobody keeps the whole path: the table only says which hop comes next.",
+      "title1": "Two ways to find the route",
+      "item3": "<strong>Link state:</strong> each router tells all the others how much its links cost. With the complete map, each one works out the shortest paths by itself with Dijkstra’s algorithm.",
+      "item4": "<strong>Distance vector:</strong> each router tells only its neighbors how far it thinks it is from each destination. They all repeat this until nobody has any news.",
+      "text3": "The first needs more memory and messages to the whole network, but reacts quickly. The second is simpler, and pays for it when a link goes down.",
+      "title2": "Why a loop appears",
+      "text4": "When G disappears, D loses its route, but still hears from C: “I can get there”. Except that C went through D. Each points to the other, and the distance grows every round until it passes the limit. This is <strong>counting to infinity</strong>. Meanwhile, packets go round and round, and only the TTL takes them off the network.",
+      "title3": "The cost is a choice",
+      "text5": "Whoever runs the network sets the costs. In OSPF, faster links usually get a lower cost. The cheapest path may have more hops.",
+      "title4": "What the simulator simplifies",
+      "text6": "With link state, the tables change instantly. In a real network, the news takes a while to spread, and short loops also happen. With distance vector, everyone exchanges at the same time, in rounds, and the limit is 64. In RIP, it is 16.",
+      "text7": "The TTL starts at 8 so that the loop fits on the screen, and the ICMP notice returns along the path the packet took."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "Dijkstra in three steps",
+      "item1": "Start at the source, with cost 0. Everything else is infinitely far away.",
+      "item2": "Fix the nearest router that is not fixed yet. Its distance will not change again.",
+      "item3": "See whether going through it makes the path to its neighbors cheaper. Repeat until all are fixed.",
+      "title2": "Distance vector in three steps",
+      "item4": "Write down the cost to reach each neighbor.",
+      "item5": "Receive the vector of each one and add the cost of the link to it.",
+      "item6": "Keep the smallest sum. If anything changed, tell your neighbors.",
+      "title3": "The IPv4 header",
+      "text1": "Each row has 32 bits. Choose a field to see what it does.",
+      "name1": "Fields of the IPv4 header",
+      "title4": "From the next hop to the frame",
+      "text2": "The table gives the IP address of the next router, but the link only understands MAC addresses. ARP bridges the two: it asks everyone on the local network who has that IP and stores the answer. The destination IP does not change along the way. The MAC changes at every hop.",
+      "title5": "Fragmentation",
+      "text3": "Each link has a maximum size, the MTU. A 4,000-byte datagram does not fit through an MTU of 1,500, so the router splits it into three. Each part carries its own 20-byte header:",
+      "text4": "The offset counts blocks of 8 bytes: 1,480 ÷ 8 = 185. Only the destination puts the parts together. If one is lost, the whole datagram is lost, which is why current systems find out the smallest MTU of the path beforehand. In IPv6, routers do not fragment.",
+      "title6": "ICMP, the messenger of errors",
+      "text5": "When it drops a packet because the TTL reached zero or there is no route, a router usually tells the source with an ICMP message: type 11, time exceeded, or type 3, destination unreachable."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "How traceroute works",
+      "text1": "It sends packets with TTL 1, 2, 3 and so on. Each one dies one router further along, and the ICMP notice says where it happened:",
+      "text2": "The Traceroute button does the same in the simulator. On your computer, use <code>traceroute</code> on Linux and macOS, or <code>tracert</code> on Windows. An asterisk means that the router did not answer.",
+      "title2": "Which row of the table counts",
+      "text3": "Real tables store blocks of addresses, not computers. When more than one block fits, the <strong>longest prefix</strong>, the most specific one, wins:",
+      "text4": "The network <code>0.0.0.0/0</code> contains every address. It is the default route, used when nothing more specific fits."
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Private ranges",
+      "text1": "They can be repeated in any internal network. To reach the internet, they go through a NAT.",
+      "title2": "Most common initial TTL",
+      "title3": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 4.3 to 4.6",
+      "item2": "Forouzan, 4th ed.: chapters 19 to 22",
+      "item3": "<link>RFC 791</link>, IPv4",
+      "item4": "<link>RFC 8200</link>, IPv6",
+      "item5": "<link>RFC 792</link>, ICMP",
+      "item6": "<link>RFC 1918</link>, the private ranges",
+      "item7": "<link>RFC 2328</link>, OSPF"
+    },
+    "facts": {
+      "algorithmsCompared": [
+        ["What each one knows", "Link state: the whole map. Vector: only what the neighbors say"],
+        ["Messages", "Link state: to everyone, when something changes. Vector: only to neighbors"],
+        ["Bad news", "Link state: everyone recalculates. Vector: can create loops and count to infinity"],
+        ["Used by", "Link state: OSPF. Vector: RIP"]
+      ],
+      "fragments": [
+        ["1st fragment", "1,480 bytes of data, offset 0, more to come"],
+        ["2nd fragment", "1,480 bytes of data, offset 185, more to come"],
+        ["3rd fragment", "1,020 bytes of data, offset 370, the last one"]
+      ],
+      "initialTtls": [
+        ["Linux and macOS", "64"],
+        ["Windows", "128"],
+        ["Maximum", "255, because the field has 8 bits"]
+      ],
+      "ipv4Fields": [
+        ["Version", "It is 4 in IPv4."],
+        ["Len.", "Length of the header in 32-bit words. Without options, it is 5 (20 bytes)."],
+        ["Service", "Marks the packet’s priority and can warn about congestion (DSCP and ECN)."],
+        ["Total length", "Header plus data, in bytes. The maximum is 65,535."],
+        ["Identification", "Groups the fragments of the same datagram."],
+        ["Flags", "Say whether the datagram may be fragmented and whether there are more fragments after this one."],
+        ["Offset", "Position of this fragment in the original datagram, in blocks of 8 bytes."],
+        ["TTL", "Each router subtracts 1. When it reaches zero, the packet is dropped. It keeps packets from going round forever."],
+        ["Protocol", "Who receives the content at the destination: 6 is TCP, 17 is UDP, 1 is ICMP."],
+        ["Checksum", "Protects only the header. It is recalculated at every hop, because the TTL changes. IPv6 removed it."],
+        ["Source address", "Who sent it. A NAT on the way may replace it with the public address of the network."],
+        ["Destination address", "Where it is going. This is what each router looks up in its table."]
+      ],
+      "privateRanges": [
+        ["10.0.0.0/8", "16,777,216 addresses"],
+        ["172.16.0.0/12", "1,048,576 addresses"],
+        ["192.168.0.0/16", "65,536 addresses"]
+      ],
+      "specs": [
+        ["IPv4 address", "32 bits"],
+        ["IPv6 address", "128 bits"],
+        ["IPv4 header", "20 to 60 bytes"],
+        ["IPv6 header", "40 bytes, fixed"],
+        ["OSPF", "Link state, uses Dijkstra"],
+        ["RIP", "Distance vector, up to 15 hops"],
+        ["BGP", "Between providers, follows policies"]
+      ]
+    }
+  },
+  "lab": {
+    "algorithms": {
+      "link-state": "Link state",
+      "distance-vector": "Distance vector"
+    },
+    "legend": {
+      "packet": "Packet and current route",
+      "icmp": "ICMP notice",
+      "down": "Down or lost"
+    },
+    "algorithmPanel": "Routing algorithm",
+    "algorithm": "Algorithm",
+    "hops": "Hops",
+    "cost": "Cost",
+    "rounds": "Rounds",
+    "steps": "Steps",
+    "delivered": "Delivered",
+    "lost": "Lost",
+    "expired": "TTL ran out",
+    "distanceTo": "Distance to {router}",
+    "dijkstraFrom": "Dijkstra from {router}",
+    "converged": "Converged in {rounds, plural, one {# round} other {# rounds}}",
+    "nextRound": "Next round",
+    "previousStep": "Previous step",
+    "nextStep": "Next step",
+    "stepOf": "Step {step} of {total}",
+    "vectorNote": "Each cell has the distance the router believes in and the neighbor that announced it.",
+    "stateNote": "Each cell has the lowest known cost and the neighbor it comes through.",
+    "settled": "Fixed",
+    "step": "Step",
+    "round": "Round",
+    "advance": "Move packet",
+    "traceroute": "Traceroute",
+    "source": "Source",
+    "destination": "Destination",
+    "link": "Link",
+    "costOf": "Cost: <strong>{cost}</strong>",
+    "takeDown": "Take down {link}",
+    "bringBack": "Bring back {link}",
+    "traceTitle": "Traceroute from {source} to {destination}",
+    "backToTables": "Back to the tables",
+    "traceDone": "Traceroute finished.",
+    "tables": "Forwarding tables",
+    "whoToWhom": "Who forwards to whom",
+    "nextHopOnly": "Each router stores only the next hop to {destination}.",
+    "forwardsTo": "forwards to",
+    "drops": "drops",
+    "linkUp": "Link {link}, cost {cost}",
+    "linkDown": "Link {link}, down",
+    "route": {
+      "arrives": "Route: {path}, cost {cost}",
+      "loops": "Loop: {path}, and all over again",
+      "unknown": "{at} does not know which way to go yet",
+      "none": "No route: router {at} drops the packets",
+      "noneFrom": "No route from {at} on"
+    },
+    "events": {
+      "delivered": "A packet reached the server.",
+      "expired": "The TTL reached zero at {at}: packet dropped, and an ICMP notice goes back to the source.",
+      "unreachable": "{at} has no route: packet dropped, and an ICMP notice goes back to the source.",
+      "lost": "A packet was lost on the link that went down."
+    },
+    "trace": {
+      "waiting": "waiting",
+      "lost": "no answer",
+      "expired": "time exceeded",
+      "unreachable": "destination unreachable",
+      "arrived": "arrived",
+      "server": "server"
+    }
+  }
+}

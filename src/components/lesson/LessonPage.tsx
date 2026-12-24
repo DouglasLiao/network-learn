@@ -1,11 +1,13 @@
 import type { CSSProperties, ReactNode } from "react"
-import { useTranslations } from "next-intl"
+import { NextIntlClientProvider } from "next-intl"
+import { getMessages, getTranslations } from "next-intl/server"
 import { ArrowLeft, ArrowRight } from "lucide-react"
 
 import LanguageSwitch from "@/components/LanguageSwitch"
 import LocaleLink from "@/components/LocaleLink"
 import { journeyOf } from "@/content/journeys"
 import type { Mission, StopId } from "@/content/lessons"
+import type { LessonTheme, SiteMessages } from "@/i18n/messages"
 import { cssColor } from "@/lib/colors"
 
 import LayerMenu from "./LayerMenu"
@@ -13,17 +15,29 @@ import SpeedProvider from "./SpeedProvider"
 
 type LessonPageProps = {
   id: StopId
+  /** Messages of the lesson, of which only the ones of the lab go to the browser. */
+  theme?: LessonTheme
   children: (missions: readonly Mission[]) => ReactNode
 }
 
 /** Full-screen lesson: title bar with the way back, then the lab. */
-export default function LessonPage({ id, children }: LessonPageProps) {
-  const t = useTranslations("common")
+export default async function LessonPage({ id, theme, children }: LessonPageProps) {
+  const t = await getTranslations("common")
+  const texts = await getTranslations("stops")
+  const messages = await getMessages()
   const journey = journeyOf(id)
   // The start is a stop too, so the position in the list is the number of the lesson.
   const index = journey.stops.findIndex((stop) => stop.id === id)
   const { layer, color, explore } = journey.stops[index]
   const next = journey.stops[index + 1]
+  // The types do not know which missions belong to a stop. A missing text would break the build.
+  const textOf = (key: string) => texts(`${id}.${key}` as "aplicacao.tagline")
+  const missions = (explore?.missions ?? []).map((mission) => ({
+    id: mission,
+    goal: textOf(`missions.${mission}.goal`),
+    hint: textOf(`missions.${mission}.hint`),
+  }))
+  const sent = { common: messages.common, ...(theme && { [theme]: { lab: messages[theme].lab } }) }
 
   return (
     <main className="flex min-h-svh flex-col lg:h-svh" style={{ "--ground": cssColor(journey.ground) } as CSSProperties}>
@@ -38,7 +52,7 @@ export default function LessonPage({ id, children }: LessonPageProps) {
           </span>
           {t(`layers.${layer}`)}
         </h1>
-        <p className="text-ink-soft max-lg:hidden">{explore?.tagline}</p>
+        <p className="text-ink-soft max-lg:hidden">{textOf("tagline")}</p>
         <div className="ml-auto flex flex-wrap gap-1.5">
           <LayerMenu journey={journey.id} layer={layer} />
           {next?.explore && (
@@ -51,7 +65,9 @@ export default function LessonPage({ id, children }: LessonPageProps) {
           <LanguageSwitch path={explore?.href ?? journey.href} />
         </div>
       </header>
-      <SpeedProvider>{children(explore?.missions ?? [])}</SpeedProvider>
+      <NextIntlClientProvider messages={sent as unknown as SiteMessages}>
+        <SpeedProvider>{children(missions)}</SpeedProvider>
+      </NextIntlClientProvider>
     </main>
   )
 }

@@ -1,14 +1,15 @@
 import LessonPage from "@/components/lesson/LessonPage"
 import SignalLab from "@/components/signal/SignalLab"
-import { SIGNAL_TABS } from "@/content/signal/tabs"
+import { signalTabs } from "@/content/signal/tabs"
 import { pageMetadata } from "@/i18n/page-metadata"
 
 export const generateMetadata = () => pageMetadata("fisica")
 
-export default function PhysicalPage() {
+export default async function PhysicalPage() {
+  const tabs = await signalTabs()
   return (
-    <LessonPage id="fisica">
-      {(missions) => <SignalLab missions={missions} tabs={SIGNAL_TABS} />}
+    <LessonPage id="fisica" theme="signal">
+      {(missions) => <SignalLab missions={missions} tabs={tabs} />}
     </LessonPage>
   )
 }

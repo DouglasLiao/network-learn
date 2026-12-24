@@ -1,0 +1,737 @@
+{
+  "inicio": {
+    "title": "O que acontece depois do clique",
+    "body": "Você abre uma página e ela aparece. Nesse intervalo, seus dados foram embrulhados, roteados, convertidos em sinal e desembrulhados do outro lado. Role para acompanhar o pacote."
+  },
+  "aplicacao": {
+    "title": "O navegador escreve um pedido",
+    "body": "Primeiro o DNS traduz o nome do site em um endereço IP. Depois o navegador monta uma requisição HTTP: um texto que diz qual recurso quer e de qual servidor. Ainda não há nada sobre como chegar lá.",
+    "tagline": "Abra uma página e siga cada mensagem.",
+    "missions": {
+      "aplicacao-atalho": {
+        "goal": "Abra uma página sem consultar a raiz",
+        "hint": "O resolvedor guarda o que aprende. Visite dois endereços parecidos."
+      },
+      "aplicacao-copia": {
+        "goal": "Receba uma resposta 304",
+        "hint": "O navegador guarda o que já baixou. Abra o mesmo endereço outra vez."
+      },
+      "aplicacao-vencido": {
+        "goal": "Faça o resolvedor renovar um endereço vencido",
+        "hint": "Endereços valem 5 minutos. Deixe o tempo passar e volte ao mesmo site."
+      }
+    }
+  },
+  "transporte": {
+    "title": "O TCP promete entregar tudo, em ordem",
+    "body": "O TCP numera os bytes, espera confirmações e reenvia o que se perder. A conversa é de ponta a ponta: os roteadores do caminho apenas repassam. As portas dizem a qual programa os dados pertencem.",
+    "tagline": "Abra a conexão, perca segmentos e veja o TCP reagir.",
+    "missions": {
+      "tcp-aperto-de-mao": {
+        "goal": "Abra a conexão, uma mensagem por vez",
+        "hint": "São três: SYN, SYN-ACK e ACK. Use o botão amarelo."
+      },
+      "tcp-retransmissao-rapida": {
+        "goal": "Faça a janela cair pela metade",
+        "hint": "Perca um segmento quando houver pelo menos quatro em trânsito."
+      },
+      "tcp-timeout": {
+        "goal": "Force um timeout derrubando a rede",
+        "hint": "Derrube a rede, espere o timeout e religue. A janela recomeça em 1."
+      }
+    }
+  },
+  "rede": {
+    "title": "Cada roteador escolhe só o próximo salto",
+    "body": "O cabeçalho IP leva os endereços de origem e destino. Cada roteador consulta sua tabela e decide para qual vizinho repassar. Nenhum deles precisa conhecer o caminho inteiro.",
+    "tagline": "Mude os enlaces e veja a rota se refazer.",
+    "missions": {
+      "rede-desvio": {
+        "goal": "Ache outra rota de menor custo, sem derrubar nada",
+        "hint": "Em estado de enlace, encareça um enlace da rota ou barateie um desvio."
+      },
+      "rede-vetor": {
+        "goal": "Refaça a rota por vetor de distâncias",
+        "hint": "Troque o algoritmo e avance as rodadas até a tabela parar de mudar."
+      },
+      "rede-ttl": {
+        "goal": "Prenda um pacote num laço até o TTL zerar",
+        "hint": "Ainda em vetor de distâncias, derrube os dois enlaces de G e siga um pacote."
+      }
+    }
+  },
+  "enlace": {
+    "title": "O quadro só vale até o próximo vizinho",
+    "body": "Para cruzar cada enlace, o datagrama viaja dentro de um quadro novo. Aqui o switch lê o endereço MAC de destino e envia o quadro só pela porta certa. O CRC no final denuncia bits corrompidos.",
+    "tagline": "Envie quadros, veja o switch aprender e cause colisões.",
+    "missions": {
+      "enlace-tabela": {
+        "goal": "Faça o switch aprender onde está cada MAC",
+        "hint": "Ele só anota quem envia. Todos os quatro precisam falar."
+      },
+      "enlace-corrompido": {
+        "goal": "Troque um bit e veja o CRC denunciar",
+        "hint": "Troque um bit em “Ruído no cabo” e envie o quadro."
+      },
+      "enlace-colisao": {
+        "goal": "Cause uma colisão e espere os dois quadros chegarem",
+        "hint": "No cabo compartilhado, force a colisão e veja o sorteio do recuo."
+      }
+    }
+  },
+  "fisica": {
+    "title": "No cabo, tudo vira sinal",
+    "body": "O meio não entende endereços nem protocolos. Ele carrega variações de tensão, luz ou ondas de rádio que representam bits. Ruído e atenuação limitam a distância e a velocidade.",
+    "tagline": "Estique o cabo e veja até onde o sinal resiste.",
+    "missions": {
+      "fisica-nyquist": {
+        "goal": "Estrague um sinal com poucas amostras e recupere",
+        "hint": "Em Amostragem, desça até duas por ciclo ou menos. Depois suba de novo."
+      },
+      "fisica-limite": {
+        "goal": "Passe do limite de Shannon no cabo",
+        "hint": "Estique o cabo ou aumente o ruído até a taxa usada ficar maior que o limite."
+      },
+      "fisica-codigos": {
+        "goal": "Ache um cabo em que o NRZ erra e o Manchester acerta",
+        "hint": "Tente 140 m. Envie em NRZ até errar e troque só o código, até três acertos seguidos."
+      }
+    }
+  },
+  "seguranca": {
+    "title": "Nem todo pacote pode passar",
+    "body": "O firewall compara cada pacote com suas regras e descarta o que não foi permitido. Já o TLS cifra os dados da aplicação: quem está no caminho vê os endereços, mas não lê o conteúdo.",
+    "tagline": "Barre ataques no firewall e esconda mensagens de Eva.",
+    "missions": {
+      "seguranca-porta": {
+        "goal": "Barre um ataque com uma regra de porta",
+        "hint": "Bloqueie a porta 22 ou a 5432. A regra nova entra no fim: suba-a acima da que permite tudo."
+      },
+      "seguranca-cesar": {
+        "goal": "Quebre a cifra de César por força bruta",
+        "hint": "Em Cifras, cifre e intercepte. Eva testa as 25 chaves. Escolha a que faz sentido."
+      },
+      "seguranca-chave-publica": {
+        "goal": "Mande um segredo que só Bob consegue ler",
+        "hint": "Use a chave pública de Bob, deixe Eva interceptar e decifre."
+      }
+    }
+  },
+  "destino": {
+    "title": "O servidor desembrulha e responde",
+    "body": "Cada camada remove o cabeçalho que lhe cabe, até sobrar o pedido original. O servidor processa, monta a resposta e tudo recomeça no sentido contrário.",
+    "tagline": "Abra o pacote e monte o caminho do clique à página.",
+    "missions": {
+      "destino-entrega": {
+        "goal": "Abra um pacote bom até o HTTP",
+        "hint": "Compare as duas colunas. Se tudo confere, abra a camada."
+      },
+      "destino-ordem": {
+        "goal": "Monte a linha do tempo do clique",
+        "hint": "Em Linha do tempo, ponha as seis etapas em ordem. Cada uma depende da anterior."
+      },
+      "destino-metade": {
+        "goal": "Corte o tempo total pela metade",
+        "hint": "Com a linha montada, veja o que pode já estar pronto, e a que distância fica o servidor."
+      }
+    }
+  },
+  "ping-inicio": {
+    "title": "Tem alguém aí?",
+    "body": "O ping pergunta a um computador se ele responde e mede quanto a resposta demora. É a primeira ferramenta de quem procura um defeito na rede. Role para acompanhar a pergunta e a resposta."
+  },
+  "ping-pilha": {
+    "title": "Duas camadas ficam de fora",
+    "body": "O ping não usa TCP nem UDP, então não há porta nem conexão. Também não há um servidor de ping do outro lado. O pedido é uma mensagem ICMP, que o sistema operacional coloca direto dentro de um pacote IP."
+  },
+  "ping-rede": {
+    "title": "O ICMP é a voz da própria rede",
+    "body": "O campo Protocolo do IP leva o número 1, que quer dizer ICMP. Os roteadores repassam o ping como qualquer pacote. Se o TTL zera ou falta caminho, eles respondem no lugar do destino, também em ICMP.",
+    "tagline": "Dê um ping, limite o TTL e descubra quem está no caminho.",
+    "missions": {
+      "ping-ttl": {
+        "goal": "Faça um roteador responder",
+        "hint": "Em Ping, baixe o TTL até o pedido morrer antes do servidor."
+      },
+      "ping-rota": {
+        "goal": "Descubra o caminho até a loja",
+        "hint": "Em Traceroute, trace a rota até o fim. Um dos roteadores não vai se apresentar."
+      },
+      "ping-calado": {
+        "goal": "Ache um servidor no ar que ignora o ping",
+        "hint": "Em Ping, troque o alvo. Se ele não responder, teste a porta 443."
+      }
+    }
+  },
+  "ping-enlace": {
+    "title": "Antes do ping, uma pergunta",
+    "body": "O ping traz um IP, mas o quadro Ethernet precisa de um endereço MAC. O computador pergunta a todos da rede quem tem aquele IP, por ARP, e só o dono responde. Sem resposta, o ping nem sai.",
+    "tagline": "Descubra de quem é o MAC antes de o ping sair.",
+    "missions": {
+      "ping-arp-lembranca": {
+        "goal": "Dê um ping num vizinho sem precisar do ARP",
+        "hint": "A resposta do ARP fica guardada. Repita o ping na TV ou no celular em menos de um minuto."
+      },
+      "ping-arp-roteador": {
+        "goal": "Alcance dois sites com uma só pergunta ARP",
+        "hint": "Pingue os dois endereços de fora, um depois do outro, e veja de quem é o MAC na tabela."
+      },
+      "ping-arp-desligada": {
+        "goal": "Receba duas mensagens diferentes da mesma TV desligada",
+        "hint": "Pingue a TV, desligue-a e pingue outra vez. Depois espere a tabela esquecer e repita."
+      }
+    }
+  },
+  "ping-fisica": {
+    "title": "Os bits não sabem o que carregam",
+    "body": "No cabo, um ping e um vídeo são o mesmo tipo de sinal. O tempo do ping soma a saída dos bits, que depende da taxa, e a viagem, que depende da distância: na fibra, cada 1.000 km somam cerca de 10 ms.",
+    "tagline": "Mude a distância, a taxa e o caminho, e veja o que pesa.",
+    "missions": {
+      "ping-tempo-taxa": {
+        "goal": "Aumente a taxa 10 vezes e quase não mude o ping",
+        "hint": "Em 1.000 km de fibra, compare 10 Mb/s com 100 Mb/s. Troque só a taxa."
+      },
+      "ping-tempo-saida": {
+        "goal": "Ache um ping em que os bits demoram mais a sair que a viajar",
+        "hint": "Junte uma taxa baixa e um pacote grande, ou deixe o servidor bem perto."
+      },
+      "ping-tempo-continente": {
+        "goal": "Vá a outro continente, a 10.000 km, e volte em menos de 90 ms",
+        "hint": "Pela fibra não dá, com nenhuma taxa. Procure um caminho em que o sinal ande mais depressa."
+      }
+    }
+  },
+  "ping-seguranca": {
+    "title": "Silêncio não quer dizer fora do ar",
+    "body": "Muitos firewalls descartam o ICMP para não revelar quais computadores existem. O site abre, mas o ping não volta. Bloquear tudo cobra um preço: as mensagens de erro da rede também se perdem.",
+    "tagline": "Filtre o ICMP e descubra o que quebra junto.",
+    "missions": {
+      "ping-filtro-trava": {
+        "goal": "Faça uma página abrir e travar",
+        "hint": "Bloqueie o aviso de pacote grande e teste a página pesada."
+      },
+      "ping-filtro-limite": {
+        "goal": "Segure uma inundação sem calar o servidor",
+        "hint": "Entre permitir e bloquear o pedido de eco, há um meio-termo."
+      },
+      "ping-filtro-equilibrio": {
+        "goal": "Esconda a rede sem quebrar a página nem o traceroute",
+        "hint": "Com as mesmas regras, passe em três testes: varredura, página pesada e traceroute."
+      }
+    }
+  },
+  "ping-destino": {
+    "title": "Quem responde é o sistema",
+    "body": "A mensagem para no sistema operacional, sem chegar a programa nenhum. Ele troca os endereços, muda o tipo de 8 para 0, refaz a soma e devolve os mesmos dados. A resposta faz o caminho de volta.",
+    "tagline": "Monte a resposta do ping, campo por campo.",
+    "missions": {
+      "ping-resposta": {
+        "goal": "Monte uma resposta que o ping aceite",
+        "hint": "Três coisas mudam entre o pedido e a resposta. O resto volta igual."
+      },
+      "ping-soma": {
+        "goal": "Seja recusado só por causa da soma",
+        "hint": "Deixe tudo certo, menos o checksum."
+      },
+      "ping-estranho": {
+        "goal": "Mande uma resposta que ninguém esperava",
+        "hint": "Troque o identificador e deixe o resto certo."
+      }
+    }
+  },
+  "wifi-inicio": {
+    "title": "Antes do primeiro clique",
+    "body": "Você escolhe a rede, digita a senha e pronto. Nesse intervalo, seu computador achou um rádio, provou que sabe a senha sem dizê-la e pediu um endereço que ainda não tinha. Role para acompanhar."
+  },
+  "wifi-fisica": {
+    "title": "O ar é de todos",
+    "body": "Não há cabo até o seu computador. O roteador espalha ondas de rádio e anuncia a rede umas dez vezes por segundo. Tudo por perto ouve, inclusive quem não devia. Distância, paredes e vizinhos decidem a velocidade.",
+    "tagline": "Ande pela casa e descubra o que derruba a velocidade.",
+    "missions": {
+      "wifi-longe": {
+        "goal": "Ache um lugar em que 2,4 GHz vence 5 GHz",
+        "hint": "Escolha 2,4 GHz e afaste-se. Cada parede cobra mais da faixa mais alta."
+      },
+      "wifi-perto": {
+        "goal": "Passe de 550 Mb/s com uma parede no caminho",
+        "hint": "Só o canal mais largo chega lá. Fique logo depois da primeira parede."
+      },
+      "wifi-canal": {
+        "goal": "Divida o canal, sofra ruído e escape do vizinho",
+        "hint": "Em 2,4 GHz e sem sair do lugar, use o canal 6, um colado nele e um bem longe."
+      }
+    }
+  },
+  "wifi-enlace": {
+    "title": "Achar, apresentar-se e provar",
+    "body": "O computador procura a rede, se apresenta e entra para a lista do roteador. Depois, quatro mensagens provam que os dois sabem a mesma senha e criam uma chave nova. Ainda não existe endereço IP.",
+    "tagline": "Entre na rede e veja o que quem escuta consegue descobrir.",
+    "missions": {
+      "wifi-entrar": {
+        "goal": "Entre na rede com a senha certa",
+        "hint": "São dez mensagens. A chave só nasce nas quatro últimas."
+      },
+      "wifi-recusa": {
+        "goal": "Veja quando a senha errada aparece",
+        "hint": "Mude uma letra na senha digitada e conecte de novo."
+      },
+      "wifi-lista": {
+        "goal": "Escolha uma senha que Eva não descubra",
+        "hint": "Conecte e teste a lista de Eva com a senha fraca. Depois, faça o mesmo com a forte."
+      }
+    }
+  },
+  "wifi-seguranca": {
+    "title": "A senha nunca vai pelo ar",
+    "body": "Cada lado calcula a chave sozinho e manda só uma prova. Mas quem gravou tudo pode descobrir a senha depois. No WPA2, isso abre a gravação antiga. No WPA3, não. E uma rede falsa pode ter o mesmo nome.",
+    "tagline": "Veja o que uma gravação antiga e uma rede falsa revelam.",
+    "missions": {
+      "wifi-gravacao": {
+        "goal": "Veja uma gravação antiga se abrir no WPA2",
+        "hint": "Use a rede com Eva gravando a sua entrada. Depois, conte a senha a ela."
+      },
+      "wifi-sigilo": {
+        "goal": "Conte a senha a Eva sem abrir a gravação",
+        "hint": "Ela precisa ter gravado tudo, até a sua entrada. Troque só a proteção da rede."
+      },
+      "wifi-gemea": {
+        "goal": "Caia na rede gêmea e recuse o banco falso",
+        "hint": "Em Rede gêmea, abra o site com HTTPS com Eva fingindo ser ele. Leia o aviso."
+      }
+    }
+  },
+  "wifi-rede": {
+    "title": "Sem endereço, só resta gritar",
+    "body": "Agora há enlace, mas não há IP. O computador pergunta para todos quem distribui endereços, assinando 0.0.0.0. O roteador oferece um, com prazo de validade, e conta quem é a saída e quem é o DNS.",
+    "tagline": "Distribua os endereços da casa até eles acabarem.",
+    "missions": {
+      "wifi-endereco": {
+        "goal": "Consiga um endereço",
+        "hint": "Ligue um aparelho e siga as mensagens."
+      },
+      "wifi-volta": {
+        "goal": "Volte à rede em duas mensagens",
+        "hint": "Desligue um aparelho e ligue-o de novo antes de o prazo acabar."
+      },
+      "wifi-esgotado": {
+        "goal": "Esgote os endereços e resolva",
+        "hint": "Ligue aparelhos demais. Depois, desligue um e espere o prazo dele vencer."
+      }
+    }
+  },
+  "wifi-destino": {
+    "title": "Pronto para o primeiro clique",
+    "body": "Com enlace, chave, endereço, saída e DNS, a rede some de vista e a internet aparece. A primeira pergunta costuma ser ao DNS. Se uma dessas peças falta, o sinal continua cheio, e nada abre.",
+    "tagline": "Conectado, sem internet: ache o defeito.",
+    "missions": {
+      "wifi-prova": {
+        "goal": "Ache um defeito com provas",
+        "hint": "Teste de perto para longe. Só acuse quando sobrar um suspeito."
+      },
+      "wifi-dois-testes": {
+        "goal": "Prove um defeito com no máximo dois testes",
+        "hint": "Comece por um teste do meio do caminho, como o ping para fora ou o nome."
+      },
+      "wifi-tres-defeitos": {
+        "goal": "Prove três defeitos diferentes",
+        "hint": "Resolvido um, peça outro defeito. Cada um deixa uma marca própria nos testes."
+      }
+    }
+  },
+  "email-inicio": {
+    "title": "A mensagem que sabe esperar",
+    "body": "Você manda um e-mail, e o celular da Bia está desligado. Mesmo assim, ele chega: dois servidores guardam a mensagem até o próximo passo ser possível. Role para acompanhar."
+  },
+  "email-aplicacao": {
+    "title": "Uma conversa entre servidores",
+    "body": "Seu programa entrega a mensagem ao seu servidor, que a põe numa fila. Ele pergunta ao DNS quem recebe os e-mails da Bia e conversa com esse servidor em SMTP: linhas de texto, respondidas com números.",
+    "tagline": "Mande mensagens, derrube o servidor e veja a fila trabalhar.",
+    "missions": {
+      "email-entrega": {
+        "goal": "Entregue uma mensagem à Bia",
+        "hint": "Envie para o endereço certo, com o servidor dela no ar."
+      },
+      "email-fila": {
+        "goal": "Faça uma mensagem esperar e chegar depois",
+        "hint": "Derrube o servidor da Bia e envie. Depois, religue-o e deixe o tempo passar."
+      },
+      "email-devolucao": {
+        "goal": "Receba uma mensagem de volta",
+        "hint": "Erre o endereço. Ou deixe o servidor da Bia fora do ar por cinco dias."
+      }
+    }
+  },
+  "email-transporte": {
+    "title": "Uma conexão por trecho",
+    "body": "O TCP liga o seu computador ao seu servidor. Outra conexão, separada, liga os dois servidores pela porta 25. Se ela cai no meio, nada se perde: quem envia guarda a mensagem até ouvir que o outro a tem.",
+    "tagline": "Corte a conexão e veja quem ainda tem a mensagem.",
+    "missions": {
+      "email-corte-cedo": {
+        "goal": "Corte cedo e entregue uma cópia só",
+        "hint": "Corte antes do ponto final. Depois, siga até o fim."
+      },
+      "email-duplicada": {
+        "goal": "Faça a mensagem chegar duas vezes",
+        "hint": "Há um só instante para isso: logo depois do ponto final, antes do 250."
+      },
+      "email-corte-tardio": {
+        "goal": "Corte sem repetir nem atrasar nada",
+        "hint": "Recomece e espere o 250. Falta só a despedida."
+      }
+    }
+  },
+  "email-rede": {
+    "title": "Os roteadores não guardam cartas",
+    "body": "O DNS diz que servidores recebem pelo domínio da Bia e em que ordem tentar. Até lá, a mensagem viaja em pacotes comuns. Sem saída, um roteador descarta o pacote; quem guarda a mensagem por dias é o servidor.",
+    "tagline": "Mude os registros MX e siga a mensagem.",
+    "missions": {
+      "email-reserva": {
+        "goal": "Entregue pelo segundo da lista",
+        "hint": "Derrube o correio1, ou corte o cabo da loja, e envie."
+      },
+      "email-empate": {
+        "goal": "Divida entre dois servidores no ar",
+        "hint": "Dê a mesma prioridade aos dois e envie várias."
+      },
+      "email-sem-mx": {
+        "goal": "Entregue sem nenhum MX",
+        "hint": "Apague os registros MX e envie. Resta o endereço do próprio domínio."
+      }
+    }
+  },
+  "email-seguranca": {
+    "title": "Qualquer um assina como quiser",
+    "body": "O SMTP aceita o remetente que lhe disserem. Por isso, o servidor da Bia confere no DNS quem pode enviar pelo seu domínio e se a assinatura bate. O que não passa pode virar spam ou nem entrar.",
+    "tagline": "Forje um remetente e veja que provas o denunciam.",
+    "missions": {
+      "email-falsa-barrada": {
+        "goal": "Barre uma falsa que passa no SPF",
+        "hint": "Ponha caza.example só no envelope da Eva, e uma política que recuse."
+      },
+      "email-encaminhada": {
+        "goal": "Entregue uma que o SPF reprova",
+        "hint": "Encaminhe uma mensagem da Ana. A assinatura a salva."
+      },
+      "email-honesta-barrada": {
+        "goal": "Veja uma honesta ser barrada",
+        "hint": "Quebre as duas provas da Ana, com uma política firme."
+      }
+    }
+  },
+  "email-destino": {
+    "title": "A caixa espera pela dona",
+    "body": "O SMTP só empurra, e termina no servidor da Bia. Quando ela liga o celular, outro protocolo, o IMAP, busca o que chegou. A mensagem continua no servidor, por isso aparece também no computador dela.",
+    "tagline": "Leia, arquive e apague em duas telas, com IMAP e com POP3.",
+    "missions": {
+      "email-duas-telas": {
+        "goal": "Leia num aparelho e veja lida no outro",
+        "hint": "No IMAP, use o envelope aberto ao lado da mensagem."
+      },
+      "email-sem-rede": {
+        "goal": "Mude algo sem rede e sincronize",
+        "hint": "Ainda no IMAP, desligue a rede de um aparelho, mude uma mensagem e religue."
+      },
+      "email-sumiu": {
+        "goal": "Faça uma faltar num dos aparelhos",
+        "hint": "No POP3 que baixa e apaga, busque num aparelho e depois no outro."
+      }
+    }
+  },
+  "voz-inicio": {
+    "title": "Melhor perder que atrasar",
+    "body": "Numa ligação pela internet, sua voz é cortada em pedaços e enviada na hora. Se um se perde, ninguém o manda de novo: quando chegasse, a conversa já estaria em outra frase. Role para acompanhar."
+  },
+  "voz-aplicacao": {
+    "title": "Primeiro, fazer tocar",
+    "body": "O SIP encontra o Beto e faz o telefone dele tocar. Seu convite passa por um servidor, que sabe onde ele está agora. Quando ele atende, os dois já combinaram o formato do som e para onde mandá-lo.",
+    "tagline": "Ligue para o Beto, atenda, recuse e siga cada mensagem.",
+    "missions": {
+      "voz-atender": {
+        "goal": "Complete uma ligação",
+        "hint": "Ligue e, quando tocar, atenda pelo Beto."
+      },
+      "voz-mudou": {
+        "goal": "Fale com o Beto em dois lugares",
+        "hint": "Desligue, mude o telefone dele de lugar e ligue de novo para o mesmo nome."
+      },
+      "voz-formato": {
+        "goal": "Faça a ligação falhar por falta de formato",
+        "hint": "Escolha para o Beto um telefone que não conheça Opus nem G.711."
+      }
+    }
+  },
+  "voz-transporte": {
+    "title": "Sem volta para buscar",
+    "body": "A voz vai por UDP, em geral um pacote a cada 20 ms. O RTP põe em cada um um número e a hora do som. Com isso, quem recebe nota as faltas e toca tudo no ritmo certo, mas não pede nada de volta.",
+    "tagline": "Ajuste perda, variação e espera, e veja quanto da fala se salva.",
+    "missions": {
+      "voz-limpa": {
+        "goal": "Consiga uma ligação boa com 40 ms ou mais de variação",
+        "hint": "No modo RTP, sem cópia, aumente a espera até os atrasados chegarem a tempo."
+      },
+      "voz-copia": {
+        "goal": "Ouça 97% da fala com 10% de perda ou mais",
+        "hint": "Use o modo com cópia. A cópia viaja no pacote seguinte e pede um pouco mais de espera."
+      },
+      "voz-tcp": {
+        "goal": "Veja o reenvio estragar a conversa",
+        "hint": "No modo do TCP, ponha 5% de perda ou mais, com pouca espera. Menos de 90% da fala deve chegar a tempo."
+      }
+    }
+  },
+  "voz-rede": {
+    "title": "Cada pacote no seu tempo",
+    "body": "Os pacotes saem no mesmo ritmo, mas esperam nas filas dos roteadores, atrás de downloads e vídeos. Cada um acha uma fila de outro tamanho e chega fora do compasso: é o jitter. O IP não promete prazo nenhum.",
+    "tagline": "Ponha voz e download na mesma saída e decida quem passa primeiro.",
+    "missions": {
+      "voz-rede-variacao": {
+        "goal": "Faça o download espalhar sua voz em 40 ms ou mais",
+        "hint": "Na fila única, escolha um enlace mais lento e toque."
+      },
+      "voz-rede-prioridade": {
+        "goal": "Dê prioridade à sua voz e faça-a esperar mais de 20 ms",
+        "hint": "Com uma só ligação. Quem começou a sair não para: ache o enlace em que 1500 bytes demoram mais."
+      },
+      "voz-rede-metade": {
+        "goal": "Ache quando meio a meio não basta para a voz",
+        "hint": "Cada ligação pede 80 kb/s. Faça a soma passar da metade do enlace, até perder 5% da voz."
+      }
+    }
+  },
+  "voz-seguranca": {
+    "title": "Quem mais está na linha?",
+    "body": "Sem cifra, quem está no caminho grava os pacotes e ouve a conversa. O SRTP cifra o som de cada um. Há outro obstáculo: muitos firewalls barram o que chega sem convite, e a voz do outro lado pode não entrar.",
+    "tagline": "Abra caminho pelos roteadores e veja o que um espião escuta.",
+    "missions": {
+      "voz-seguranca-caminho": {
+        "goal": "Façam-se ouvir nos dois sentidos, sem repasse",
+        "hint": "Ligue com o endereço visto pelo STUN. O primeiro pacote é barrado, mas abre a porta: insista."
+      },
+      "voz-seguranca-repasse": {
+        "goal": "Ache a rede em que o STUN falha e resolva",
+        "hint": "Com o NAT exigente do Beto, tente falar dos dois lados. Depois, troque o endereço pelo do repasse."
+      },
+      "voz-seguranca-ritmo": {
+        "goal": "Descubra uma frase cifrada só pelo tamanho",
+        "hint": "Em Quem escuta, use SRTP com taxa variável. Cada sílaba é um morro na faixa dos tamanhos."
+      }
+    }
+  },
+  "voz-destino": {
+    "title": "Esperar um pouco para soar bem",
+    "body": "O telefone do Beto guarda os pacotes por um instante, para dar tempo aos atrasados. Pouca espera corta a fala; muita faz um interromper o outro. Ele mede a rede o tempo todo e acerta a espera nas pausas, sem ninguém notar.",
+    "tagline": "Deixe a espera seguir a rede e disfarce os pedaços que faltam.",
+    "missions": {
+      "voz-destino-fixa": {
+        "goal": "Com espera fixa, ouça 90% da fala numa rede que piora e melhora",
+        "hint": "Aumente a espera até cobrir a tempestade. Repare na demora média."
+      },
+      "voz-destino-adaptada": {
+        "goal": "Ouça os mesmos 90% com até 220 ms de demora média",
+        "hint": "Nenhuma espera fixa consegue. Use a adaptada, com 4 desvios e memória média ou curta."
+      },
+      "voz-destino-disfarce": {
+        "goal": "Disfarce a perda espalhada e veja a em sequência aparecer",
+        "hint": "Duas ligações com o som anterior repetido, uma para cada tipo de perda. A rede calma ajuda a ver."
+      }
+    }
+  },
+  "video-inicio": {
+    "title": "O filme chega em pedaços",
+    "body": "Um filme na internet não é um arquivo só. São centenas de partes de poucos segundos, cada uma pronta em várias qualidades. Sua TV pede uma de cada vez, um pouco antes de precisar dela. Role para acompanhar."
+  },
+  "video-aplicacao": {
+    "title": "Quem assiste é quem escolhe",
+    "body": "O servidor só entrega arquivos por HTTP. Quem decide é o tocador: ele lê a lista das partes, mede a rede a cada download e pede a próxima na melhor qualidade que chega a tempo. É a ideia do DASH.",
+    "tagline": "Mude a rede durante o vídeo e veja a qualidade se adaptar.",
+    "missions": {
+      "video-trava": {
+        "goal": "Faça o vídeo travar",
+        "hint": "Fixe uma qualidade que peça mais do que a rede dá."
+      },
+      "video-adapta": {
+        "goal": "Atravesse uma queda da rede sem travar",
+        "hint": "Em Automática, baixe a rede para 2 Mb/s no meio, suba de novo e chegue ao fim."
+      },
+      "video-pulo": {
+        "goal": "Jogue fora 20 s de vídeo já baixado",
+        "hint": "Espere a reserva encher e pule adiante."
+      }
+    }
+  },
+  "video-transporte": {
+    "title": "Reenviar vale a pena",
+    "body": "Aqui, ao contrário da ligação, há segundos de folga: o TCP reenvia o que se perde e a imagem não falha. O custo é outro. Cada conexão nova começa devagar, e cada pedido espera uma ida e volta.",
+    "tagline": "Baixe o mesmo vídeo de várias formas e compare os tempos.",
+    "missions": {
+      "video-desperdicio": {
+        "goal": "Use menos da metade da rede",
+        "hint": "Junte tudo o que atrasa: servidor longe, partes curtas e uma conexão nova para cada uma."
+      },
+      "video-perto": {
+        "goal": "Corte o tempo pela metade sem mudar os pedidos",
+        "hint": "Repita um download lento com o servidor mais perto. O resto fica igual."
+      },
+      "video-longe": {
+        "goal": "Use 80% da rede com o servidor além do oceano",
+        "hint": "Se não dá para encurtar a viagem, viaje menos vezes."
+      }
+    }
+  },
+  "video-rede": {
+    "title": "O filme já está perto de você",
+    "body": "Atravessar o mundo a cada pedido seria lento e caro. Por isso uma CDN guarda cópias do filme em servidores de muitas cidades. Em geral, é o DNS que responde com o endereço de um servidor próximo.",
+    "tagline": "Peça filmes a uma CDN e descubra de onde cada um vem.",
+    "missions": {
+      "video-rede-copia": {
+        "goal": "Receba um filme sem incomodar a origem",
+        "hint": "Na primeira vez, o servidor busca o filme e guarda uma cópia. Peça de novo."
+      },
+      "video-rede-descarte": {
+        "goal": "Traga de volta um filme que foi descartado",
+        "hint": "Cada servidor guarda dois filmes. Peça três diferentes e volte ao primeiro."
+      },
+      "video-rede-longe": {
+        "goal": "Seja atendido longe com um servidor mais perto livre",
+        "hint": "A CDN não vê você. Vê o resolvedor que perguntou."
+      }
+    }
+  },
+  "video-seguranca": {
+    "title": "Cifrado, mas não invisível",
+    "body": "Com HTTPS, seu provedor não vê a que filme você assiste. Vê o endereço do servidor, a hora e o tamanho de cada parte. Já houve estudos que reconheceram o filme só por essa sequência de tamanhos.",
+    "tagline": "Reconheça um filme cifrado pelos tamanhos. Depois, esconda-o.",
+    "missions": {
+      "video-tamanhos-filme": {
+        "goal": "Reconheça um filme sem enchimento",
+        "hint": "Observe, compare com cada filme do catálogo e só acuse quando um único servir."
+      },
+      "video-tamanhos-enchimento": {
+        "goal": "Reconheça um filme apesar do enchimento",
+        "hint": "Tente múltiplos de 1 MB. Pode ser preciso ver mais partes."
+      },
+      "video-tamanhos-iguais": {
+        "goal": "Deixe quem observa em dúvida até o fim",
+        "hint": "Só tamanhos todos iguais não dizem nada. Veja quanto custa."
+      }
+    }
+  },
+  "video-destino": {
+    "title": "Da reserva saem as imagens",
+    "body": "A reserva cobre as falhas da rede, e dela a TV tira cada imagem. Poucos quadros vêm inteiros. Os outros só dizem o que mudou, e não abrem sem os vizinhos. Assim o vídeo encolhe, mas um erro se espalha.",
+    "tagline": "Abra o vídeo quadro por quadro e veja quem depende de quem.",
+    "missions": {
+      "video-quadros-ordem": {
+        "goal": "Abra um grupo inteiro que tenha quadros B",
+        "hint": "Comece pelo I. Um B só abre depois do I ou P de cada lado."
+      },
+      "video-quadros-pulo": {
+        "goal": "Pule para o quadro 20 abrindo no máximo 5",
+        "hint": "Recomece e parta do I mais próximo antes dele. Abra só o necessário."
+      },
+      "video-quadros-estrago": {
+        "goal": "Estrague 12 imagens com um só quadro, e só uma com outro",
+        "hint": "Em Estragar, compare um I com um B."
+      }
+    }
+  },
+  "vpn-inicio": {
+    "title": "Um pacote dentro de outro",
+    "body": "Você está num café e precisa de um servidor que só existe na rede da empresa. A VPN fecha seu pacote dentro de outro, cifrado, e o manda até a porta dela. Role para acompanhar."
+  },
+  "vpn-aplicacao": {
+    "title": "Os programas não notam nada",
+    "body": "O navegador pede a página como sempre. O que muda é quem traduz os nomes: o DNS da empresa conhece endereços que o público não conhece. Se a pergunta escapa do túnel, o café fica sabendo que site você procurou.",
+    "tagline": "Escolha quem traduz os nomes e veja quem fica sabendo.",
+    "missions": {
+      "vpn-dois-enderecos": {
+        "goal": "Receba dois endereços para o mesmo nome",
+        "hint": "Abra o www da empresa duas vezes. Troque só quem traduz."
+      },
+      "vpn-vazamento": {
+        "goal": "Vaze um nome com tudo na VPN",
+        "hint": "Ponha todo o tráfego no túnel, mas pergunte ao DNS do café."
+      },
+      "vpn-dividido": {
+        "goal": "Abra a intranet sem o café saber, e o jornal sem a empresa saber",
+        "hint": "Com os mesmos ajustes nas duas visitas. Um só DNS não resolve."
+      }
+    }
+  },
+  "vpn-transporte": {
+    "title": "Um TCP dentro do outro",
+    "body": "O TCP liga seu computador ao servidor interno e não vê o túnel no meio. Em geral o túnel vai sobre UDP, que não reenvia nada. Se ele também for TCP, os dois tentam consertar a mesma perda, e um atrapalha o outro.",
+    "tagline": "Baixe pelos dois túneis e veja o que cada perda causa.",
+    "missions": {
+      "vpn-empate": {
+        "goal": "Faça os dois túneis quase empatarem",
+        "hint": "Sem perdas, baixe sobre UDP e depois sobre TCP."
+      },
+      "vpn-em-dobro": {
+        "goal": "Faça 10% dos arquivos passar duas vezes pelo túnel",
+        "hint": "Sobre TCP, com perdas e quatro downloads. São 48 partes."
+      },
+      "vpn-colapso": {
+        "goal": "Faça o túnel sobre TCP levar o dobro do tempo",
+        "hint": "Compare os dois com quatro downloads e a mesma perda, de 2% ou mais."
+      }
+    }
+  },
+  "vpn-rede": {
+    "title": "Dois endereços de destino",
+    "body": "O pacote de dentro vai para o servidor interno. O de fora vai só até o gateway da empresa, e é o único que os roteadores leem. Lá o embrulho sai, e o original segue como se tivesse nascido no escritório.",
+    "tagline": "Ligue o túnel e compare os endereços por dentro e por fora.",
+    "missions": {
+      "vpn-tunel": {
+        "goal": "Alcance o servidor interno",
+        "hint": "O endereço dele é privado. Mande o pacote pela VPN."
+      },
+      "vpn-desvio": {
+        "goal": "Fale com a empresa pelo túnel e com o site por fora",
+        "hint": "Com “Só a empresa” na VPN, envie um pacote para cada destino."
+      },
+      "vpn-tamanho": {
+        "goal": "Estoure o limite do enlace e faça caber",
+        "hint": "Pelo túnel, um pacote de 1500 bytes não passa. Diminua e envie de novo."
+      }
+    }
+  },
+  "vpn-seguranca": {
+    "title": "Cifrar não basta",
+    "body": "O ESP cifra o pacote original e junta uma conta que denuncia qualquer mudança. Leva também um número: se alguém gravar um pacote e mandar de novo, o gateway percebe a repetição e o descarta.",
+    "tagline": "Seja Eva: altere, repita e atrase pacotes.",
+    "missions": {
+      "vpn-leitura": {
+        "goal": "Leia um pacote que não dá para alterar",
+        "hint": "O AH assina, mas não esconde. Com ele, mande Eva alterar."
+      },
+      "vpn-repeticao": {
+        "goal": "Veja uma cópia perfeita ser barrada",
+        "hint": "Com AH ou ESP, envie um pacote e repita."
+      },
+      "vpn-janela": {
+        "goal": "Faça um pacote bom chegar velho demais",
+        "hint": "Com AH ou ESP, Eva segura um, você manda mais 8, e ela solta."
+      }
+    }
+  },
+  "vpn-destino": {
+    "title": "O túnel acaba na porta",
+    "body": "O gateway confere, decifra e entrega o pacote original. Daí até o servidor, a VPN não protege mais nada: quem está dentro da empresa pode ver. Por isso o HTTPS continua valendo a pena.",
+    "tagline": "Seja o gateway: abra, confira e decida quem entra.",
+    "missions": {
+      "vpn-entrega": {
+        "goal": "Abra o embrulho e entregue um pacote bom",
+        "hint": "O SPI do pacote aponta o acordo certo. Use a chave dele."
+      },
+      "vpn-intruso": {
+        "goal": "Barre um pacote cifrado com uma chave legítima",
+        "hint": "Abra e compare os endereços de dentro com os do acordo."
+      },
+      "vpn-ultimo-trecho": {
+        "goal": "Esconda do colega o que ele já leu",
+        "hint": "Entregue um pacote com HTTP. Depois, outro com HTTPS."
+      }
+    }
+  }
+}

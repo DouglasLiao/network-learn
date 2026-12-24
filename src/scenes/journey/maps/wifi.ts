@@ -4,13 +4,13 @@ import { atHeight, onScreen } from "@/scenes/shared/isometric"
 import type { JourneyMap, MapNode, Shot } from "./types"
 
 const NODES = {
-  laptop: { label: "Seu computador", kind: "laptop", position: [-5.6, 0, 2.6] },
-  router: { label: "Roteador de casa", kind: "home-router", position: [-0.4, 0, -4] },
-  phone: { label: "Celular", kind: "phone", position: [2.4, 0, 3.4] },
-  tv: { label: "TV", kind: "tv", position: [6.3, 0, -3.8] },
-  eve: { label: "Eva, do lado de fora", kind: "laptop", position: onScreen(-14, 4.2) },
-  provider: { label: "Provedor", kind: "core-router", position: onScreen(14, -3.4) },
-  internet: { label: "Internet", kind: "server", position: onScreen(19.4, 0.4) },
+  laptop: { kind: "laptop", position: [-5.6, 0, 2.6] },
+  router: { kind: "home-router", position: [-0.4, 0, -4] },
+  phone: { kind: "phone", position: [2.4, 0, 3.4] },
+  tv: { kind: "tv", position: [6.3, 0, -3.8] },
+  eve: { kind: "laptop", position: onScreen(-14, 4.2) },
+  provider: { kind: "core-router", position: onScreen(14, -3.4) },
+  internet: { kind: "server", position: onScreen(19.4, 0.4) },
 } as const satisfies Record<string, MapNode>
 
 /** A house without a roof, the street where anyone may listen, and the way out. */

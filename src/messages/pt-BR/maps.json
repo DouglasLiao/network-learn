@@ -1,0 +1,73 @@
+{
+  "pagina": {
+    "host": "Seu computador",
+    "home": "Roteador de casa",
+    "ispA": "Provedor A",
+    "ispB": "Provedor B",
+    "ispC": "Provedor C",
+    "border": "Roteador de borda",
+    "switch": "Switch",
+    "firewall": "Firewall",
+    "server": "Servidor"
+  },
+  "ping": {
+    "host": "Seu computador",
+    "home": "Roteador de casa",
+    "hopA": "Provedor",
+    "hopB": "Trânsito",
+    "hopC": "Entrada da loja",
+    "switch": "Switch",
+    "firewall": "Firewall",
+    "server": "Servidor",
+    "camada-aplicacao": "Aplicação: fora",
+    "camada-transporte": "Transporte: fora",
+    "camada-rede": "Rede: ICMP no IP",
+    "camada-enlace": "Enlace",
+    "camada-fisica": "Física"
+  },
+  "wifi": {
+    "laptop": "Seu computador",
+    "router": "Roteador de casa",
+    "phone": "Celular",
+    "tv": "TV",
+    "eve": "Eva, do lado de fora",
+    "provider": "Provedor",
+    "internet": "Internet"
+  },
+  "email": {
+    "ana": "Você",
+    "outbox": "Seu servidor de e-mail",
+    "dns": "DNS",
+    "hopA": "Provedor A",
+    "hopB": "Provedor B",
+    "inbox": "Servidor da Bia",
+    "bia": "Bia"
+  },
+  "voz": {
+    "ana": "Você",
+    "homeA": "Seu roteador",
+    "sip": "Servidor SIP",
+    "hopA": "Provedor A",
+    "hopB": "Provedor B",
+    "homeB": "Roteador do Beto",
+    "beto": "Beto"
+  },
+  "video": {
+    "origin": "Servidor de origem",
+    "hopA": "Provedor A",
+    "north": "Cópia em outro país",
+    "hopB": "Provedor B",
+    "near": "Cópia na sua cidade",
+    "home": "Roteador de casa",
+    "tv": "Sua TV"
+  },
+  "vpn": {
+    "laptop": "Você, no café",
+    "cafe": "Wi-Fi do café",
+    "hopA": "Provedor A",
+    "site": "Site público",
+    "hopB": "Provedor B",
+    "gateway": "Gateway da empresa",
+    "internal": "Servidor interno"
+  }
+}

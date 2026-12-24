@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import dynamic from "next/dynamic"
+import { useTranslations } from "next-intl"
 import { ArrowRight, Cable, ChevronLeft, ChevronRight, RotateCcw, Route, StepForward, Unplug, X } from "lucide-react"
 
 import Figure from "@/components/lesson/Figure"
@@ -13,30 +14,33 @@ import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import { INITIAL_SELECTION, MAX_COST, ROUTERS, ROUTING_LEGEND, type RouterId } from "@/constants/routing"
 import type { Mission } from "@/content/lessons"
-import { originalRoute, type Algorithm } from "@/engines/routing/network"
+import { TAGS } from "@/content/rich"
+import { originalRoute, type Algorithm, type NetworkSnapshot } from "@/engines/routing/network"
 import { usePlaying } from "@/hooks/usePlaying"
 import { useRoutedNetwork } from "@/hooks/useRoutedNetwork"
 import { completeMission } from "@/lib/progress"
 import { travelTimeFor } from "@/scenes/lessons/layouts/routing"
 
-import { describeEvent, describeRoute } from "./describe"
 import DijkstraTable from "./DijkstraTable"
 import TraceResult from "./TraceResult"
 import VectorTable from "./VectorTable"
 
 const RoutingStage = dynamic(() => import("@/scenes/lessons/RoutingStage"), { ssr: false })
 
-const ALGORITHMS: readonly { id: Algorithm, label: string }[] = [
-  { id: "link-state", label: "Estado de enlace" },
-  { id: "distance-vector", label: "Vetor de distâncias" },
-]
+const ALGORITHMS: readonly Algorithm[] = ["link-state", "distance-vector"]
+const ENDS = ["source", "destination"] as const
 
-const ENDS = [
-  { end: "source", label: "Origem" },
-  { end: "destination", label: "Destino" },
-] as const
+/** Message for where the packets go, and the router that it names. */
+function outcomeOf({ route: { path, outcome }, source, algorithm, converged }: NetworkSnapshot) {
+  const at = path[path.length - 1]
+  if (outcome === "arrives" || outcome === "loops") return { id: outcome, at } as const
+  if (algorithm === "distance-vector" && !converged) return { id: "unknown", at } as const
+  return { id: at === source ? "none" : "noneFrom", at } as const
+}
 
 export default function RoutingLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const t = useTranslations("routing.lab")
+  const common = useTranslations("common.lesson")
   const { playing, togglePlaying, play } = usePlaying()
   const { network, snapshot, act, restart } = useRoutedNetwork({ playing, travelTimeFor })
   const { links, source, destination, algorithm, steps, rounds, converged, nextHops, route, cost, trace } = snapshot
@@ -74,44 +78,47 @@ export default function RoutingLab({ missions, tabs }: { missions: readonly Miss
     act((current) => current.advancePacket())
   }
 
+  const { id: outcome, at } = outcomeOf(snapshot)
+  const selectedName = `${selected.a}–${selected.b}`
+
   return (
     <LabLayout
       missions={missions}
       tabs={tabs}
       details={
-        <Panel label="Algoritmo de roteamento" className="p-4">
+        <Panel label={t("algorithmPanel")} className="p-4">
           <ModeSwitch
-            label="Algoritmo"
-            options={ALGORITHMS}
+            label={t("algorithm")}
+            options={ALGORITHMS.map((id) => ({ id, label: t(`algorithms.${id}`) }))}
             value={algorithm}
             onChange={(id) => act((current) => current.chooseAlgorithm(id))}
             className="mb-3 grid grid-cols-2 gap-1.5"
           />
           <dl className="mb-3 grid grid-cols-3 gap-x-4 gap-y-2 sm:flex sm:justify-between">
-            <Figure label="Saltos" value={arrives ? String(route.path.length - 1) : "–"} />
-            <Figure label="Custo" value={arrives ? String(cost) : "∞"} />
+            <Figure label={t("hops")} value={arrives ? String(route.path.length - 1) : "–"} />
+            <Figure label={t("cost")} value={arrives ? String(cost) : "∞"} />
             <Figure
-              label={usesVectors ? "Rodadas" : "Passos"}
+              label={t(usesVectors ? "rounds" : "steps")}
               value={String(usesVectors ? rounds.length - 1 : steps.length)}
             />
-            <Figure label="Entregues" value={String(snapshot.delivered)} />
-            <Figure label="Perdidos" value={String(snapshot.lost)} />
-            <Figure label="TTL zerado" value={String(snapshot.expired)} />
+            <Figure label={t("delivered")} value={String(snapshot.delivered)} />
+            <Figure label={t("lost")} value={String(snapshot.lost)} />
+            <Figure label={t("expired")} value={String(snapshot.expired)} />
           </dl>
           <div className="mb-2 flex min-h-7 items-center justify-between gap-2">
             <h2 className="font-display text-lg font-semibold">
-              {usesVectors ? `Distância até ${destination}` : `Dijkstra a partir de ${source}`}
+              {usesVectors ? t("distanceTo", { router: destination }) : t("dijkstraFrom", { router: source })}
             </h2>
             {usesVectors ? (
               converged ? (
-                <span className="text-sm text-done">{`Convergiu em ${rounds.length - 1} rodadas`}</span>
+                <span className="text-sm text-done">{t("converged", { rounds: rounds.length - 1 })}</span>
               ) : (
                 <button
                   type="button"
                   className="flex cursor-pointer items-center gap-1 text-sm underline"
                   onClick={() => act((current) => current.exchange())}
                 >
-                  Próxima rodada
+                  {t("nextRound")}
                   <ChevronRight aria-hidden="true" className="size-4" />
                 </button>
               )
@@ -119,17 +126,17 @@ export default function RoutingLab({ missions, tabs }: { missions: readonly Miss
               <div className="flex items-center gap-1 text-sm">
                 <button
                   type="button"
-                  aria-label="Passo anterior"
+                  aria-label={t("previousStep")}
                   className="step-button"
                   disabled={stepIndex === 0}
                   onClick={() => setStepChoice(stepIndex - 1)}
                 >
                   <ChevronLeft aria-hidden="true" className="size-4" />
                 </button>
-                <span className="tabular-nums">{`Passo ${stepIndex + 1} de ${steps.length}`}</span>
+                <span className="tabular-nums">{t("stepOf", { step: stepIndex + 1, total: steps.length })}</span>
                 <button
                   type="button"
-                  aria-label="Próximo passo"
+                  aria-label={t("nextStep")}
                   className="step-button"
                   disabled={stepIndex === steps.length - 1}
                   onClick={() => setStepChoice(stepIndex + 1)}
@@ -145,14 +152,12 @@ export default function RoutingLab({ missions, tabs }: { missions: readonly Miss
             <DijkstraTable steps={steps} source={source} current={stepIndex} onSelect={setStepChoice} />
           )}
           <p className="mt-2 text-xs text-ink-soft">
-            {usesVectors
-              ? "Cada célula traz a distância em que o roteador acredita e o vizinho que a anunciou."
-              : "Cada célula traz o menor custo conhecido e por qual vizinho ele chega."}
+            {t(usesVectors ? "vectorNote" : "stateNote")}
           </p>
         </Panel>
       }
     >
-      <LessonStage missions={missions} legend={ROUTING_LEGEND}>
+      <LessonStage missions={missions} legend={ROUTING_LEGEND.map(({ id, color }) => ({ color, label: t(`legend.${id}`) }))}>
         {(stage) => (
           <RoutingStage
             network={network}
@@ -168,11 +173,11 @@ export default function RoutingLab({ missions, tabs }: { missions: readonly Miss
         )}
       </LessonStage>
 
-      <Panel label="Controles" className="flex flex-wrap items-end gap-3 p-3">
+      <Panel label={common("controls")} className="flex flex-wrap items-end gap-3 p-3">
         <div className="flex flex-wrap gap-1.5">
           <button type="button" className="button button-primary" onClick={advancePacket}>
             <StepForward aria-hidden="true" className="size-4" />
-            Avançar pacote
+            {t("advance")}
           </button>
           <PlayButton playing={playing} onToggle={togglePlaying} />
           <button
@@ -184,7 +189,7 @@ export default function RoutingLab({ missions, tabs }: { missions: readonly Miss
             }}
           >
             <Route aria-hidden="true" className="size-4" />
-            Traceroute
+            {t("traceroute")}
           </button>
           <button
             type="button"
@@ -195,12 +200,12 @@ export default function RoutingLab({ missions, tabs }: { missions: readonly Miss
             }}
           >
             <RotateCcw aria-hidden="true" className="size-4" />
-            Reiniciar
+            {common("restart")}
           </button>
         </div>
-        {ENDS.map(({ end, label }) => (
+        {ENDS.map((end) => (
           <label key={end} className="control">
-            {label}
+            {t(end)}
             <select
               value={snapshot[end]}
               onChange={({ target }) => act((current) => current.moveEnds({ [end]: target.value as RouterId }))}
@@ -214,7 +219,7 @@ export default function RoutingLab({ missions, tabs }: { missions: readonly Miss
           </label>
         ))}
         <label className="control">
-          Enlace
+          {t("link")}
           <select value={selected.id} onChange={({ target }) => setSelectedId(target.value)}>
             {links.map(({ id, a, b }) => (
               <option key={id} value={id}>{`${a}–${b}`}</option>
@@ -222,9 +227,7 @@ export default function RoutingLab({ missions, tabs }: { missions: readonly Miss
           </select>
         </label>
         <label className="control">
-          <span>
-            Custo: <strong>{selected.cost}</strong>
-          </span>
+          <span>{t.rich("costOf", { cost: selected.cost, ...TAGS })}</span>
           <input
             type="range"
             min={1}
@@ -244,34 +247,34 @@ export default function RoutingLab({ missions, tabs }: { missions: readonly Miss
           ) : (
             <Cable aria-hidden="true" className="size-4" />
           )}
-          {`${selected.up ? "Derrubar" : "Religar"} ${selected.a}–${selected.b}`}
+          {t(selected.up ? "takeDown" : "bringBack", { link: selectedName })}
         </button>
         <SpeedSelect />
       </Panel>
 
       {trace ? (
-        <Panel label="Traceroute">
+        <Panel label={t("traceroute")}>
           <div className="mb-3 flex items-baseline justify-between gap-3">
-            <h2 className="font-display text-xl font-semibold">{`Traceroute de ${source} a ${destination}`}</h2>
+            <h2 className="font-display text-xl font-semibold">{t("traceTitle", { source, destination })}</h2>
             <button
               type="button"
               className="flex cursor-pointer items-center gap-1 text-sm underline"
               onClick={() => act(({ traffic }) => traffic.closeTrace())}
             >
               <X aria-hidden="true" className="size-4" />
-              Voltar às tabelas
+              {t("backToTables")}
             </button>
           </div>
           <TraceResult trace={trace} />
         </Panel>
       ) : (
-        <Panel label="Tabelas de repasse">
+        <Panel label={t("tables")}>
           <div className="mb-3 flex flex-wrap items-baseline gap-x-3">
-            <h2 className="font-display text-xl font-semibold">Quem repassa para quem</h2>
+            <h2 className="font-display text-xl font-semibold">{t("whoToWhom")}</h2>
             <p className="text-sm text-ink-soft">
               {snapshot.lastEvent
-                ? describeEvent(snapshot.lastEvent)
-                : `Cada roteador guarda só o próximo salto até ${destination}.`}
+                ? t(`events.${snapshot.lastEvent.kind}`, { at: snapshot.lastEvent.at })
+                : t("nextHopOnly", { destination })}
             </p>
           </div>
           <ul className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
@@ -284,15 +287,15 @@ export default function RoutingLab({ missions, tabs }: { missions: readonly Miss
               >
                 {id}
                 <ArrowRight aria-hidden="true" className="size-3.5" />
-                <span className="sr-only">repassa para</span>
-                {nextHops[id] ?? "descarta"}
+                <span className="sr-only">{t("forwardsTo")}</span>
+                {nextHops[id] ?? t("drops")}
               </li>
             ))}
           </ul>
         </Panel>
       )}
       <p className="sr-only" aria-live="polite">
-        {trace?.done ? "Traceroute concluído." : describeRoute(snapshot)}
+        {trace?.done ? t("traceDone") : t(`route.${outcome}`, { path: route.path.join(" → "), cost, at })}
       </p>
     </LabLayout>
   )

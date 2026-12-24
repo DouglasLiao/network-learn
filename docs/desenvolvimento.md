@@ -74,26 +74,41 @@ Cores de gráficos precisam ser comparadas com as outras do grupo quanto a contr
 
 ## Exemplos em Python
 
-Ficam em `src/content/<tema>/examples` e aparecem na lição como estão no arquivo. Use só a biblioteca padrão, funções
+Ficam em `src/content/<tema>/examples/<idioma>` e aparecem na lição como estão no arquivo. Use só a biblioteca padrão, funções
 pequenas, constantes no topo e linhas curtas. Os comentários ao lado de cada `print` mostram a saída, então execute
-antes de concluir: `python src/content/routing/examples/prefixo_mais_longo.py`.
+antes de concluir: `python src/content/routing/examples/pt-BR/prefixo_mais_longo.py`.
+As duas versões fazem a mesma coisa; mudam os nomes, os comentários e a saída.
 
-Na aba, use `<CodeBlock file="nome_do_arquivo.py" code={importado} />`. Ele mostra um cartão com o nome e o número de
+O `index.ts` da pasta junta os arquivos em `EXAMPLES[idioma]`. Na aba, use `<CodeBlock {...examples.id} />`. Ele mostra um cartão com o nome e o número de
 linhas, e o código abre numa janela, com linhas numeradas e o botão de copiar. Um teste confere se o nome é o do arquivo
 importado.
+
+Ping, Wi-Fi, E-mail, Voz, Vídeo e VPN ainda têm os exemplos só em português, direto em `examples`.
+
+## Textos
+
+Cada lição tem um arquivo por idioma, `src/messages/<idioma>/<lição>.json`, com duas partes: `tabs`, lida só no servidor, e
+`lab`, que vai ao navegador com o simulador.
+
+- Motores, constantes e palcos guardam ids. O componente escreve a frase: ``t(`legend.${id}`)``.
+- Uma frase é uma mensagem só, mesmo com negrito ou código no meio (`t.rich` com `TAGS`, de `src/content/rich.tsx`).
+- Plural e números ficam com o ICU. Em português, o zero cai no singular: escreva `=0 {# reenvios}`.
+- Arquivo novo entra em `FILES`, em `src/i18n/messages.ts`. Texto que falta quebra o build.
 
 ## Criar uma lição
 
 1. Escreva o motor em `src/engines/<tema>`, sem React, com testes, e os valores fixos em `src/constants/<tema>.ts`.
-2. Em `src/content/lessons.ts`, acrescente a parada, com texto, cor, cabeçalhos, rota e três missões. Se o
+2. Em `src/content/lessons.ts`, acrescente a parada, com cor, cabeçalhos, rota e três missões. Os textos dela vão em
+   `stops.json`, e os nomes no mapa, em `maps.json`. Se o
    identificador for novo, inclua-o em `StopId` e no tipo de `href`.
 3. Em `src/scenes/journey/maps/<jornada>.ts`, defina a tomada: câmera, trajeto do pacote e destaques.
 4. Em `src/scenes/lessons`, crie o palco com `FreeCameraStage` e `StageLabels`, e o layout em `layouts`.
 5. Em `src/hooks`, ligue o motor ao React. Em `src/components/<tema>`, monte o laboratório com `LabLayout` e
    `LessonStage`, com `SpeedSelect` no fim dos controles. O motor anda por `useAnimationLoop`, que já segue a velocidade
    escolhida. Uma animação que só existe na cena usa o `speed` de `StageProps`.
-6. Em `src/content/<tema>`, escreva `tabs.tsx`, com as quatro abas, `facts.ts` e os exemplos.
-7. Em `src/app/[locale]/licoes/<rota>`, crie `page.tsx`. O título e a descrição vão em `src/messages/<idioma>/pages.json`.
+6. Escreva os textos em `src/messages/<idioma>/<lição>.json`. Em `src/content/<tema>`, monte as quatro abas em `tabs.tsx` e
+   inclua os exemplos nos dois idiomas.
+7. Em `src/app/[locale]/licoes/<rota>`, crie `page.tsx`, com o `theme` da lição em `LessonPage`. O título e a descrição vão em `src/messages/<idioma>/pages.json`.
 8. Em `e2e/lessons`, escreva o teste que cumpre as três missões.
 
 O botão da jornada, a contagem de lições e o link da próxima lição saem de `lessons.ts`.

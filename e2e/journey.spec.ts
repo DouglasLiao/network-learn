@@ -155,7 +155,7 @@ test("cada lição leva à próxima, e a última volta à jornada", async ({ pag
 })
 
 test("o progresso guardado aparece na jornada", async ({ page }) => {
-  const missions = LESSONS.flatMap(({ explore }) => explore?.missions ?? []).map(({ id }) => id)
+  const missions = LESSONS.flatMap(({ explore }) => explore?.missions ?? [])
   await page.addInitScript(
     (ids) => localStorage.setItem("redes-interativas:missoes", JSON.stringify(ids)),
     missions.slice(0, -1),

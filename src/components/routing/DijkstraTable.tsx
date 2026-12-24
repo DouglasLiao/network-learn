@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl"
+
 import { ROUTERS, type RouterId } from "@/constants/routing"
 import type { Step } from "@/engines/routing/dijkstra"
 
@@ -10,13 +12,14 @@ type DijkstraTableProps = {
 
 /** One row per step: which router was settled and the best known distances after it. */
 export default function DijkstraTable({ steps, source, current, onSelect }: DijkstraTableProps) {
+  const t = useTranslations("routing.lab")
   const targets = ROUTERS.filter((id) => id !== source)
   return (
     <table className="w-full table-fixed text-center font-mono text-xs">
       <thead>
         <tr className="text-ink-muted">
           <th scope="col" className="w-20 pb-1 text-left font-normal">
-            Fixado
+            {t("settled")}
           </th>
           {targets.map((id) => (
             <th key={id} scope="col" className="pb-1 font-normal">
@@ -37,7 +40,7 @@ export default function DijkstraTable({ steps, source, current, onSelect }: Dijk
                   onClick={() => onSelect(i)}
                   className="w-full cursor-pointer px-1.5 py-1 text-left"
                 >
-                  <span className="sr-only">Passo </span>
+                  <span className="sr-only">{`${t("step")} `}</span>
                   {i + 1}. {settled[i]}
                 </button>
               </th>

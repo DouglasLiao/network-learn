@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef } from "react"
+import { useTranslations } from "next-intl"
 import { Color } from "three"
 
 import type { Delivery } from "@/engines/security/delivery"
@@ -32,8 +33,9 @@ function drawParcels({ legs }: Delivery, place: PlaceCube) {
 
 /** Alice writes to Bob through a router where Eve is listening. */
 export default function CipherStage({ courier, ...stage }: StageProps & { courier: Delivery }) {
+  const t = useTranslations("security.lab.people")
   const elementsRef = useRef<AnchoredElements>({})
-  const labels = PERSON_IDS.map((id) => ({ id, text: PEOPLE[id].label }))
+  const labels = PERSON_IDS.map((id) => ({ id, text: t(id) }))
 
   return (
     <FreeCameraStage view={VIEW} overlay={<StageLabels elementsRef={elementsRef} labels={labels} />} {...stage}>

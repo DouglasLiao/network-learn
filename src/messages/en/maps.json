@@ -1,0 +1,73 @@
+{
+  "pagina": {
+    "host": "Your computer",
+    "home": "Home router",
+    "ispA": "Provider A",
+    "ispB": "Provider B",
+    "ispC": "Provider C",
+    "border": "Border router",
+    "switch": "Switch",
+    "firewall": "Firewall",
+    "server": "Server"
+  },
+  "ping": {
+    "host": "Your computer",
+    "home": "Home router",
+    "hopA": "Provider",
+    "hopB": "Transit",
+    "hopC": "Store entrance",
+    "switch": "Switch",
+    "firewall": "Firewall",
+    "server": "Server",
+    "camada-aplicacao": "Application: unused",
+    "camada-transporte": "Transport: unused",
+    "camada-rede": "Network: ICMP in IP",
+    "camada-enlace": "Link",
+    "camada-fisica": "Physical"
+  },
+  "wifi": {
+    "laptop": "Your computer",
+    "router": "Home router",
+    "phone": "Phone",
+    "tv": "TV",
+    "eve": "Eve, outside",
+    "provider": "Provider",
+    "internet": "Internet"
+  },
+  "email": {
+    "ana": "You",
+    "outbox": "Your mail server",
+    "dns": "DNS",
+    "hopA": "Provider A",
+    "hopB": "Provider B",
+    "inbox": "Bia’s server",
+    "bia": "Bia"
+  },
+  "voz": {
+    "ana": "You",
+    "homeA": "Your router",
+    "sip": "SIP server",
+    "hopA": "Provider A",
+    "hopB": "Provider B",
+    "homeB": "Beto’s router",
+    "beto": "Beto"
+  },
+  "video": {
+    "origin": "Origin server",
+    "hopA": "Provider A",
+    "north": "Copy in another country",
+    "hopB": "Provider B",
+    "near": "Copy in your city",
+    "home": "Home router",
+    "tv": "Your TV"
+  },
+  "vpn": {
+    "laptop": "You, at the café",
+    "cafe": "Café Wi-Fi",
+    "hopA": "Provider A",
+    "site": "Public site",
+    "hopB": "Provider B",
+    "gateway": "Company gateway",
+    "internal": "Internal server"
+  }
+}

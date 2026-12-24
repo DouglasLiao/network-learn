@@ -1,4 +1,4 @@
-import type { ColorToken, LegendItem } from "@/constants/colors"
+import type { ColorToken } from "@/constants/colors"
 
 /** What the server knows about itself and about the connection. */
 export const SERVER = {
@@ -6,9 +6,11 @@ export const SERVER = {
   ip: "192.0.2.10",
   port: 80,
   host: "loja.example",
-  paths: ["/", "/foto.jpg"],
+  paths: ["/", "/logo.png"],
   nextSequence: 1001,
 } as const
+/** Page that a request asks for and the server does not have. */
+export const MISSING_PATH = "/promo"
 
 export const DEFECTS = [
   "none",
@@ -28,16 +30,20 @@ export type Defect = (typeof DEFECTS)[number]
 export const LAYER_ORDER = ["eth", "ip", "tcp", "http"] as const
 export type LayerId = (typeof LAYER_ORDER)[number]
 
-export const LAYERS: Record<LayerId, { name: string, label: string, color: ColorToken }> = {
-  eth: { name: "Enlace", label: "Ethernet", color: "layer-link" },
-  ip: { name: "Rede", label: "IP", color: "layer-network" },
-  tcp: { name: "Transporte", label: "TCP", color: "layer-transport" },
-  http: { name: "Aplicação", label: "HTTP", color: "layer-application" },
+/** What the inspection compares, in each layer. */
+export type FieldId =
+  | `eth-${"destination" | "type" | "check"}`
+  | `ip-${"destination" | "protocol" | "check"}`
+  | `tcp-${"port" | "sequence" | "check"}`
+  | `http-${"request" | "path" | "host"}`
+
+/** The names of the protocols are the same in every language. */
+export const LAYERS: Record<LayerId, { label: string, color: ColorToken }> = {
+  eth: { label: "Ethernet", color: "layer-link" },
+  ip: { label: "IP", color: "layer-network" },
+  tcp: { label: "TCP", color: "layer-transport" },
+  http: { label: "HTTP", color: "layer-application" },
 }
-export const ARRIVAL_LEGEND: readonly LegendItem[] = LAYER_ORDER.map((id) => ({
-  color: LAYERS[id].color,
-  label: LAYERS[id].name,
-}))
 
 /** Bytes of each header, without options, and of the frame check at the end. */
 export const ETH_SIZE = 14
@@ -47,18 +53,3 @@ export const FCS_SIZE = 4
 
 /** Bytes in each line of the dump. */
 export const BYTES_PER_ROW = 16
-
-const SILENT = "O servidor descarta sem avisar. Sem o ACK, o TCP do cliente acaba reenviando."
-
-/** What a real server does about each problem, by layer and field. */
-export const CONSEQUENCES: Record<string, string> = {
-  "eth.destination": "A placa de rede ignora o quadro: ele é de outra máquina.",
-  "eth.check": `Algum bit mudou no último cabo. ${SILENT}`,
-  "ip.destination": "Este servidor não é roteador, então não repassa pacotes dos outros. Ele descarta.",
-  "ip.check": `O cabeçalho IP mudou dentro de algum roteador. ${SILENT}`,
-  "tcp.port": "Nenhum programa escuta nessa porta. O servidor responde com RST, que encerra a tentativa.",
-  "tcp.sequence": `Esses dados já chegaram antes. O TCP joga fora a cópia e repete o ACK ${SERVER.nextSequence}.`,
-  "tcp.check": `Os dados mudaram dentro de um roteador, onde o FCS não protege. ${SILENT}`,
-  "http.path": "O pacote chegou perfeito, mas a página não existe. O servidor responde 404.",
-  "http.host": "O HTTP/1.1 exige o Host. O servidor responde 400, pedido inválido.",
-}

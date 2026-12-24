@@ -1,0 +1,232 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "These are two different protections. The firewall decides <strong>what enters and leaves</strong> a network. Encryption protects <strong>what is already traveling</strong> through networks that are not yours.",
+      "title1": "How the firewall decides",
+      "item1": "Rules are read from top to bottom, and the first one that matches decides.",
+      "item2": "Here, whatever no rule mentions is blocked. Not every firewall comes that way, but it is what is recommended: something you forget gets blocked instead of let in.",
+      "item3": "Each rule should allow only what is needed: who, to where and on which port.",
+      "title2": "The problem with replies",
+      "text2": "When an employee opens a site, the reply comes from outside. A rule that allows everything from outside to reach them also allows the attacks. A stateful firewall solves this: it notes the connection that went out and accepts only its reply.",
+      "title3": "With the same key or with two",
+      "item4": "<strong>Symmetric:</strong> the same key locks and unlocks. It is fast, but Alice and Bob have to agree on it without Eve listening.",
+      "item5": "<strong>Asymmetric:</strong> each person has a pair. The public key can be handed out freely, and only the private one opens what it locked. It solves the agreement, but takes thousands of times more work.",
+      "title4": "The digital signature",
+      "text3": "Alice applies her private key, which only she has. Anyone who checks it with her public key knows two things: it was Alice, and nothing has changed. This only holds if the key really is Alice’s, and that is what a <strong>certificate</strong> vouches for. Signing does not hide the message.",
+      "title5": "What HTTPS guarantees",
+      "item6": "<strong>Confidentiality:</strong> whoever is on the path cannot read the content.",
+      "item7": "<strong>Integrity:</strong> a change made on the way is noticed.",
+      "item8": "<strong>Authenticity:</strong> the certificate proves that the server owns that name.",
+      "text4": "It does not hide the addresses, the sizes or, in general, even the name of the site. And a fake site can have HTTPS too: the padlock says who you are talking to, not whether they are honest.",
+      "title6": "What the simulator simplifies",
+      "text5": "The spy controls a router on the path. Each conversation appears as a single packet, and the replies from the company’s server are not shown. The colors tell attacks from legitimate traffic for you; the firewall does not have that information.",
+      "text6": "The RSA keys here have 12 and 13 bits, and each byte is encrypted on its own. You can follow the math, but also break it in an instant. Real systems use 2048-bit keys and mix random values into each message."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "Which key to use",
+      "text1": "Alice wants to write to Bob. The key she chooses changes what she gets:",
+      "title2": "RSA in four steps",
+      "item1": "Bob chooses two primes, p and q, and publishes n = p × q along with a number e.",
+      "item2": "With p and q he calculates d, the private part. With n alone, you would have to discover the primes.",
+      "item3": "Alice encrypts each number m with <code>c = mᵉ mod n</code>.",
+      "item4": "Bob gets it back with <code>m = cᵈ mod n</code>.",
+      "title3": "Hash: the fingerprint of data",
+      "text2": "A hash function, such as SHA-256, summarizes any file in 256 bits. Changing one letter changes the whole digest, and nobody knows how to build another file with the same one. That is why the hash is signed, not the whole message.",
+      "text3": "TLS puts it all together: public keys to start the conversation and prove who the server is, and a symmetric key for the data.",
+      "title4": "Opening TLS 1.3",
+      "item5": "The client sends the ciphers it accepts and its part of a key calculation.",
+      "item6": "The server answers with its own part. Both arrive at the same key, which never crosses the network.",
+      "item7": "The server sends its certificate and a signature, already encrypted.",
+      "item8": "The client checks that the certificate is valid for that name and was signed by an authority it trusts.",
+      "item9": "Each side sends a digest of the whole conversation, the Finished message. If anyone changed it on the way, the connection stops there.",
+      "text4": "This calculation is Diffie-Hellman. A spy sees both parts being exchanged and still cannot get the key.",
+      "title5": "Kinds of firewall"
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "Breaking Caesar",
+      "text1": "There are only 25 keys. A program tries them all and looks for a known word:",
+      "text2": "A 128-bit key has 3 × 10³⁸ possibilities. The same idea would take longer than the age of the universe.",
+      "title2": "The simulator’s RSA",
+      "title3": "Real TLS",
+      "text3": "A TLS connection in Python, with the version, the cipher and the expiry date of the certificate:",
+      "text4": "The default context checks the certificate and the name, and refuses the connection if anything is wrong. Turning that check off to make an error go away gives the spy back the chance to pose as the server.",
+      "title4": "Rules on a Linux server",
+      "text5": "The same policy as in the simulator, for the server, with ufw:",
+      "text6": "ufw already remembers connections, so the replies to what the server requests come in without a rule of their own."
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: chapter 8, sections 8.2, 8.3, 8.6 and 8.9",
+      "item2": "Forouzan, 4th ed.: chapters 30 to 32",
+      "item3": "<link>RFC 9846</link>, TLS 1.3"
+    },
+    "facts": {
+      "firewallKinds": [
+        ["Packet filter", "Looks at each packet alone: addresses, ports and protocol."],
+        ["Stateful", "Also remembers open connections, and recognizes what is a reply."],
+        ["Application", "Opens the content and understands the protocol. It is slower and, with TLS, needs to have the key."]
+      ],
+      "keyChoices": [
+        ["Bob’s public key", "Only Bob can read it. This is confidentiality"],
+        ["Alice’s private key", "Everyone can read it, and everyone knows it was her. This is a signature"],
+        ["Alice’s public key", "Only Alice could read it. Useless for Bob"]
+      ],
+      "specs": [
+        ["Current TLS", "Version 1.3, from 2018"],
+        ["Opening TLS 1.3", "1 round trip before the data"],
+        ["TLS 1.3 ciphers", "AES-GCM, AES-CCM and ChaCha20-Poly1305"],
+        ["AES key", "128, 192 or 256 bits"],
+        ["RSA key", "At least 2048 bits, 4096 to last longer"],
+        ["Elliptic curves", "256 bits are worth 3072 of RSA"],
+        ["SHA-256", "256-bit digest"],
+        ["Common ports", "22 SSH, 80 HTTP, 443 HTTPS"]
+      ]
+    }
+  },
+  "lab": {
+    "modes": {
+      "firewall": "Firewall",
+      "ciphers": "Ciphers"
+    },
+    "legend": {
+      "legitimate": "Legitimate",
+      "attack": "Attack",
+      "sealed": "Encrypted message",
+      "copy": "Eve’s copy"
+    },
+    "nodes": {
+      "visitor": "Visitor",
+      "admin": "Administrator",
+      "attacker": "Attacker",
+      "site": "Another site",
+      "router": "Spy",
+      "firewall": "Firewall",
+      "server": "Server",
+      "employee": "Employee"
+    },
+    "people": {
+      "alice": "Alice",
+      "router": "Router",
+      "bob": "Bob",
+      "eve": "Eve"
+    },
+    "experiment": "Experiment",
+    "eveSees": "What Eve sees",
+    "result": "Result",
+    "attacksIn": "Attacks let in",
+    "wantedDenied": "Legitimate blocked",
+    "correct": "Correct, out of {total}",
+    "https": "Site with HTTPS",
+    "stateful": "Firewall remembers connections",
+    "message": "Message",
+    "firewallRules": "Firewall rules",
+    "waiting": "Waiting for the next packet to reach the firewall.",
+    "decision": {
+      "title": "{flow}, port {port}",
+      "allow": "Let through: {reason}.",
+      "deny": "Blocked: {reason}.",
+      "connection": "it is the reply of a known connection",
+      "default": "no rule mentions it",
+      "rule": "rule {number}"
+    },
+    "flows": {
+      "login": "Visitor logging in to the site",
+      "brute-force": "Attacker trying SSH passwords",
+      "admin": "Administrator connecting over SSH",
+      "database": "Attacker looking for the database",
+      "browsing": "Employee opening another site",
+      "forged-reply": "Attacker pretending to be a reply",
+      "reply": "Reply from the other site to the employee"
+    },
+    "rules": {
+      "rule": "{action} from {source} to {destination}, {port}",
+      "allPorts": "all ports",
+      "onePort": "port {port}",
+      "actions": {
+        "allow": "Allow",
+        "deny": "Block"
+      },
+      "sources": {
+        "any": "anyone",
+        "admin": "administrator",
+        "company": "company"
+      },
+      "destinations": {
+        "any": "anywhere",
+        "server": "server",
+        "employee": "employee"
+      },
+      "ports": {
+        "any": "all",
+        "80": "80 (HTTP)",
+        "443": "443 (HTTPS)",
+        "22": "22 (SSH)",
+        "5432": "5432 (database)"
+      },
+      "shadowed": "Never used: rule {number} decides first",
+      "up": "Move rule {number} up",
+      "down": "Move rule {number} down",
+      "remove": "Delete rule {number}",
+      "default": "Whatever no rule mentions is blocked.",
+      "new": "New rule",
+      "action": "Action",
+      "from": "From",
+      "to": "To",
+      "port": "Port",
+      "full": "Rule limit",
+      "add": "Add rule"
+    },
+    "spy": {
+      "title": "What the spy reads in the login",
+      "packet": "Packet seen by the spy",
+      "encrypted": "The spy still knows who talks to whom, but not what they say.",
+      "plain": "HTTP travels in plain text. The password is on the last line.",
+      "http": "203.0.113.20 → 192.0.2.10, port 80\n\nPOST /login HTTP/1.1\nHost: loja.example\nContent-Type: application/x-www-form-urlencoded\nContent-Length: 27\n\nuser=ana&password=sunflower",
+      "https": "203.0.113.20 → 192.0.2.10, port 443\nSite name: loja.example"
+    },
+    "ciphers": {
+      "names": {
+        "caesar": "Caesar (agreed key)",
+        "public": "Bob’s public key",
+        "signature": "Alice’s private key"
+      },
+      "firstMessage": "Meet at the bridge at 10pm",
+      "message": "Alice’s message",
+      "with": "Encrypt with",
+      "key": "Key: <strong>{value}</strong>",
+      "seal": "Encrypt",
+      "intercept": "Intercept",
+      "open": "Decrypt",
+      "openedWith": {
+        "caesar": "With the same key as Alice.",
+        "public": "With the private key, which only Bob has.",
+        "signature": "With Alice’s public key. If it opened, she is the one who wrote it."
+      },
+      "aliceWrites": "Alice writes",
+      "stillOpen": "Still open, on her computer.",
+      "onTheWay": "On the network",
+      "sealedNote": "{original} bytes became {sealed}. Encrypting took {work} operations.",
+      "nothingSent": "Nothing has been sent yet.",
+      "bobReads": "Bob reads",
+      "openedNote": "Decrypting took {work} operations.",
+      "arrivedSealed": "It arrived, still encrypted.",
+      "nothingArrived": "Nothing has arrived yet."
+    },
+    "eve": {
+      "bobKey": "Bob’s public key",
+      "aliceKey": "Alice’s public key",
+      "title": "What Eve can read",
+      "nothing": "Nothing for now. Encrypt a message and use Intercept to give her a copy.",
+      "broken": "Broken: the key was {key}. It took 25 tries at most.",
+      "noKey": "She does not have the key, but there are only 25. Which of these lines makes sense?",
+      "wrong": "That line makes no sense. Look for another.",
+      "key": "Key {key}",
+      "public": "Bob’s public key locks, but does not unlock. The private one is missing, and it never left his computer.",
+      "signature": "Alice’s public key opens the message, and everyone has it. This proves who wrote it, but keeps no secret."
+    }
+  }
+}

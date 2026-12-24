@@ -1,4 +1,14 @@
-import { ETH_SIZE, FCS_SIZE, IP_SIZE, SERVER, TCP_SIZE, type Defect, type LayerId } from "@/constants/arrival"
+import {
+  ETH_SIZE,
+  FCS_SIZE,
+  IP_SIZE,
+  MISSING_PATH,
+  SERVER,
+  TCP_SIZE,
+  type Defect,
+  type FieldId,
+  type LayerId,
+} from "@/constants/arrival"
 
 import { crc32, internetChecksum } from "./checksums"
 
@@ -30,7 +40,7 @@ function segmentChecksum(ipHeader: Uint8Array, segment: Uint8Array) {
 
 /** Bytes of a request as they leave the last switch, with one thing wrong or nothing at all. */
 export function buildFrame(defect: Defect): Uint8Array {
-  const path = defect === "missing-page" ? "/sumiu" : "/"
+  const path = defect === "missing-page" ? MISSING_PATH : "/"
   const hostLine = defect === "missing-host" ? "" : `Host: ${SERVER.host}\r\n`
   const data = new TextEncoder().encode(`GET ${path} HTTP/1.1\r\n${hostLine}\r\n`)
 
@@ -76,11 +86,11 @@ export function buildFrame(defect: Defect): Uint8Array {
 }
 
 export type Field = {
-  id: string
-  name: string
-  value: string
+  id: FieldId
+  /** Null when the packet does not bring it. */
+  value: string | null
   /** What the server compares it with. */
-  reference: string
+  expected: string
   ok: boolean
 }
 
@@ -116,47 +126,33 @@ export function inspect(frame: Uint8Array): Record<LayerId, readonly Field[]> {
   const [method, path, version] = requestLine.split(" ")
   const host = headers.find((line) => line.startsWith("Host: "))?.slice(6)
 
-  const check = (id: string, name: string, value: string, reference: string, ok: boolean): Field => ({
+  const check = (id: FieldId, value: string | null, expected: string, ok = value === expected): Field => ({
     id,
-    name,
     value,
-    reference,
+    expected,
     ok,
   })
-  const computed = (value: number, digits: number) => `A conta dá ${hex(value, digits)}`
 
   return {
     eth: [
-      check("destination", "MAC de destino", mac, `Minha placa: ${SERVER.mac}`, mac === SERVER.mac),
-      check("type", "Tipo", hex(view.getUint16(12), 4), "0x0800 é IPv4", view.getUint16(12) === 0x0800),
-      check("check", "FCS", hex(fcs, 8), computed(computedFcs, 8), fcs === computedFcs),
+      check("eth-destination", mac, SERVER.mac),
+      check("eth-type", hex(view.getUint16(12), 4), "0x0800"),
+      check("eth-check", hex(fcs, 8), hex(computedFcs, 8)),
     ],
     ip: [
-      check("destination", "IP de destino", address, `Meu IP: ${SERVER.ip}`, address === SERVER.ip),
-      check("protocol", "Protocolo", String(ip[9]), "6 é TCP", ip[9] === 6),
-      check("check", "Checksum", hex(ipSum, 4), computed(computedIpSum, 4), ipSum === computedIpSum),
+      check("ip-destination", address, SERVER.ip),
+      check("ip-protocol", String(ip[9]), "6"),
+      check("ip-check", hex(ipSum, 4), hex(computedIpSum, 4)),
     ],
     tcp: [
-      check("port", "Porta de destino", String(port), `Aberta: ${SERVER.port}`, port === SERVER.port),
-      check(
-        "sequence",
-        "Sequência",
-        String(sequence),
-        `Próxima esperada: ${SERVER.nextSequence}`,
-        sequence === SERVER.nextSequence,
-      ),
-      check("check", "Checksum", hex(tcpSum, 4), computed(computedTcpSum, 4), tcpSum === computedTcpSum),
+      check("tcp-port", String(port), String(SERVER.port)),
+      check("tcp-sequence", String(sequence), String(SERVER.nextSequence)),
+      check("tcp-check", hex(tcpSum, 4), hex(computedTcpSum, 4)),
     ],
     http: [
-      check("request", "Pedido", `${method} ${version}`, "Método e versão aceitos", method === "GET"),
-      check(
-        "path",
-        "Caminho",
-        path,
-        `Existem: ${SERVER.paths.join(" e ")}`,
-        (SERVER.paths as readonly string[]).includes(path),
-      ),
-      check("host", "Host", host ?? "(ausente)", `Meu site: ${SERVER.host}`, host === SERVER.host),
+      check("http-request", `${method} ${version}`, "GET HTTP/1.1", method === "GET"),
+      check("http-path", path, SERVER.paths.join(", "), (SERVER.paths as readonly string[]).includes(path)),
+      check("http-host", host ?? null, SERVER.host),
     ],
   }
 }

@@ -15,7 +15,7 @@ const flatten = (tree: Tree, path = ""): [key: string, text: string][] =>
   )
 
 /** Names of the values and of the tags of a message, which must be the same in every language. */
-const parts = (text: string) => [...new Set(text.match(/\{\w+|<\w+>/g))].toSorted()
+const parts = (text: string) => [...new Set(text.match(/(?<!(?:one|two|few|many|other|=\d+) )\{\w+(?=[,}])|<\w+>/g))].toSorted()
 
 const files = readdirSync(folder(DEFAULT_LOCALE)).toSorted()
 

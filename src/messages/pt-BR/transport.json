@@ -1,0 +1,211 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "O IP não garante nada: pacotes podem sumir, repetir ou chegar fora de ordem. O TCP constrói uma entrega confiável em cima disso, usando números de sequência, confirmações (ACKs) e reenvios.",
+      "title1": "Duas janelas, dois motivos",
+      "text2": "O remetente mantém vários segmentos em trânsito sem esperar cada ACK. A quantidade é a menor entre duas janelas:",
+      "item1": "<strong>Janela do destinatário:</strong> evita afogar quem recebe. É o controle de fluxo.",
+      "item2": "<strong>Janela de congestionamento:</strong> evita afogar a rede. O remetente a estima sozinho, testando.",
+      "title2": "Nem tudo precisa do TCP",
+      "text3": "O UDP faz só o mínimo: entrega ao programa certo, sem conexão nem reenvio. Numa chamada de voz, um pedaço perdido há meio segundo já não serve, e esperar por ele atrasaria todo o resto.",
+      "title3": "Como ele percebe uma perda",
+      "item3": "<strong>Três ACKs duplicados:</strong> algo se perdeu, mas os segmentos seguintes chegam. A janela cai pela metade.",
+      "item4": "<strong>Timeout:</strong> nada volta. O sinal é mais grave, e a janela recomeça em 1.",
+      "text4": "Com uma janela de até três segmentos, perder um só já causa timeout: não há como chegarem três ACKs duplicados.",
+      "title4": "O que o simulador simplifica",
+      "text5": "Ele conta segmentos em vez de bytes, parte de uma janela de 1 segmento e usa um tempo de espera fixo. As mensagens de abertura e de encerramento nunca se perdem.",
+      "text6": "O simulador segue o TCP Reno, a versão clássica dos livros. Sistemas atuais costumam usar sucessores, como o CUBIC, padrão no Linux."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "Abertura em três passos",
+      "item1": "<strong>SYN:</strong> o cliente propõe seu número de sequência inicial.",
+      "item2": "<strong>SYN-ACK:</strong> o servidor confirma e propõe o dele.",
+      "item3": "<strong>ACK:</strong> o cliente confirma. Os dados já podem seguir.",
+      "title2": "Encerramento",
+      "item4": "<strong>FIN:</strong> quem terminou avisa que não vai enviar mais nada.",
+      "item5": "<strong>FIN-ACK:</strong> o outro lado confirma e, se também terminou, avisa junto.",
+      "item6": "<strong>ACK:</strong> a última confirmação.",
+      "text1": "São duas metades independentes. Se o outro lado ainda tiver o que enviar, ele confirma primeiro e manda o FIN depois, em quatro mensagens.",
+      "title3": "O cabeçalho do TCP",
+      "text2": "Cada linha tem 32 bits. Escolha um campo para ver o que ele faz.",
+      "name1": "Campos do cabeçalho TCP",
+      "title4": "O cabeçalho do UDP",
+      "text3": "São só 8 bytes. O TCP usa pelo menos 20.",
+      "name2": "Campos do cabeçalho UDP"
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "Um arquivo com uma perda",
+      "text1": "São seis segmentos, e o segundo some no caminho. As últimas linhas mostram o que cada lado sabe:",
+      "text2": "O destinatário repete o ACK 2, porque ainda espera o segmento 2, e guarda os que vieram depois. Com três repetições, o remetente reenvia só o que falta, e o ACK salta para 7.",
+      "title2": "Usar o TCP num programa",
+      "text3": "Um pedido HTTP sobre um socket TCP, em Python:",
+      "text4": "O laço existe porque o TCP entrega um <strong>fluxo de bytes</strong>, não mensagens. Um <code>recv</code> pode trazer só um pedaço da resposta.",
+      "text5": "Sequência, ACKs, reenvios e janelas ficam por conta do sistema operacional. No Linux, o comando <code>ss -ti</code> mostra o <code>cwnd</code> de cada conexão aberta."
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Faixas de portas",
+      "title2": "Portas comuns",
+      "title3": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 3.3 (UDP), 3.4 (entrega confiável), 3.5 (TCP), 3.6 e 3.7 (congestionamento)",
+      "item2": "Forouzan, 4ª ed.: capítulos 23 e 24",
+      "item3": "<link>RFC 9293</link>, o TCP",
+      "item4": "<link>RFC 5681</link>, controle de congestionamento",
+      "item5": "<link>RFC 6928</link>, a janela inicial de 10 segmentos",
+      "item6": "<link>RFC 768</link>, o UDP"
+    },
+    "facts": {
+      "commonPorts": [
+        ["22", "SSH"],
+        ["25", "SMTP, entre servidores de e-mail"],
+        ["53", "DNS"],
+        ["80", "HTTP"],
+        ["443", "HTTPS"]
+      ],
+      "portRanges": [
+        ["0 a 1023", "Bem conhecidas, dos serviços mais comuns"],
+        ["1024 a 49151", "Registradas por programas"],
+        ["49152 a 65535", "Dinâmicas, para uso temporário"]
+      ],
+      "specs": [
+        ["Cabeçalho", "20 a 60 bytes"],
+        ["Portas", "16 bits (0 a 65.535)"],
+        ["Número de sequência", "32 bits, conta bytes"],
+        ["Abertura", "3 mensagens: SYN, SYN-ACK, ACK"],
+        ["Encerramento", "FIN e ACK em cada sentido"],
+        ["MSS típico", "1460 bytes, na Ethernet com IPv4"],
+        ["Janela inicial", "Até 10 segmentos"],
+        ["Retransmissão rápida", "3 ACKs duplicados"],
+        ["Protocolo no IP", "6 (o UDP é 17)"],
+        ["Cabeçalho do UDP", "8 bytes, sem janela nem confirmação"]
+      ],
+      "tcpAndUdp": [
+        ["Conexão", "TCP abre antes de enviar. UDP envia direto."],
+        ["Entrega", "TCP reenvia o que se perde. UDP não percebe a perda."],
+        ["Ordem", "TCP entrega em ordem. UDP entrega como chegar."],
+        ["Ritmo", "TCP se ajusta à rede. UDP deixa isso para o programa."],
+        ["Uso comum", "TCP: páginas, e-mail, arquivos. UDP: DNS, chamadas, jogos."]
+      ],
+      "tcpFields": [
+        ["Porta de origem", "Identifica o programa que enviou. No cliente, costuma ser uma porta temporária escolhida pelo sistema."],
+        ["Porta de destino", "Identifica o programa que deve receber. HTTPS usa a 443 por padrão."],
+        ["Número de sequência", "Posição do primeiro byte deste segmento no fluxo. O TCP conta bytes; o simulador conta segmentos para simplificar."],
+        ["Número de confirmação", "Próximo byte que o destinatário espera. Confirma, de uma vez, tudo o que veio antes."],
+        ["Tam.", "Tamanho do cabeçalho em palavras de 32 bits. Vai de 5 (20 bytes) a 15 (60 bytes)."],
+        ["Res.", "Bits reservados para uso futuro."],
+        ["Flags", "Sinais de controle. SYN abre a conexão, ACK indica que a confirmação vale, FIN encerra e RST aborta."],
+        ["Janela", "Quanto o destinatário ainda consegue guardar. É o controle de fluxo: a janela do destinatário no simulador."],
+        ["Checksum", "Soma de verificação do cabeçalho, dos dados e de parte do cabeçalho IP. Detecta corrupção."],
+        ["Ponteiro urgente", "Só vale com a flag URG. Quase não é usado hoje."]
+      ],
+      "udpFields": [
+        ["Porta de origem", "Opcional: vale zero se ninguém precisar responder."],
+        ["Porta de destino", "Identifica o programa que deve receber. O DNS usa a 53."],
+        ["Tamanho", "Cabeçalho mais dados, em bytes. O mínimo é 8, só o cabeçalho."],
+        ["Checksum", "Detecta corrupção. É opcional no IPv4 e, em regra, obrigatório no IPv6."]
+      ]
+    }
+  },
+  "lab": {
+    "legend": {
+      "segment": "Segmento",
+      "retransmission": "Reenvio",
+      "ack": "ACK",
+      "control": "Abertura e fim",
+      "lost": "Perdido"
+    },
+    "nodes": {
+      "client": "Cliente",
+      "server": "Servidor"
+    },
+    "opening": {
+      "meaning0": "O cliente pede para conversar e diz de onde vai contar.",
+      "meaning1": "O servidor aceita, confirma e diz de onde ele vai contar.",
+      "meaning2": "O cliente confirma. Os dois sabem que o outro ouve.",
+      "arrived": "chegou",
+      "travelling": "a caminho",
+      "step0": "Enviar SYN",
+      "step1": "Responder SYN-ACK",
+      "step2": "Confirmar com ACK"
+    },
+    "states": {
+      "down": {
+        "name": "Rede fora do ar",
+        "detail": "Nada chega. A cada timeout, a espera até a próxima tentativa dobra."
+      },
+      "back": {
+        "name": "Rede de volta",
+        "detail": "O remetente não sabe disso: só tenta de novo quando a espera acabar."
+      },
+      "recovery": {
+        "name": "Recuperação rápida",
+        "detail": "O segmento {segment} foi reenviado. Falta o ACK dele."
+      },
+      "slowStart": {
+        "name": "Partida lenta",
+        "detail": "Cada ACK soma 1 à janela, que dobra a cada RTT."
+      },
+      "avoidance": {
+        "name": "Prevenção de congestionamento",
+        "detail": "A janela cresce cerca de 1 segmento por RTT."
+      },
+      "closing": {
+        "name": "Encerramento",
+        "detail": "O arquivo chegou inteiro. {flags} a caminho."
+      },
+      "finished": {
+        "name": "Arquivo entregue",
+        "detail": "{size} segmentos em {time} RTTs, com {count, plural, =0 {# reenvios} one {# reenvio} other {# reenvios}}."
+      },
+      "opening": {
+        "name": "Abertura da conexão",
+        "detail": "{opened, plural, =0 {Nenhum dado segue antes destas três mensagens.} other {{opened} de {total} mensagens chegaram.}}"
+      },
+      "limited": "Agora quem limita o envio é o destinatário."
+    },
+    "chart": "Gráfico",
+    "window": "Janela (cwnd)",
+    "acknowledged": "Confirmados",
+    "retransmissions": "Reenvios",
+    "time": "Tempo, em RTTs",
+    "openAtOnce": "Abrir e enviar",
+    "lose": "Perder um segmento",
+    "takeDown": "Derrubar a rede",
+    "bringBack": "Religar a rede",
+    "file": "Arquivo",
+    "receiverWindow": "Janela do destinatário: <strong>{value}</strong>",
+    "loss": "Perda aleatória: <strong>{value}%</strong>",
+    "state": "Estado da conexão",
+    "events": {
+      "congestion-avoidance": "Janela chegou ao limiar: cresce mais devagar",
+      "fast-retransmit": "Três ACKs duplicados: reenvia o segmento {seq}",
+      "recovered": "Lacuna preenchida: recuperação concluída",
+      "timeout": "Timeout do segmento {seq}: janela volta a 1"
+    },
+    "history": {
+      "title": "Janela ao longo do tempo",
+      "threshold": "Limiar (ssthresh)",
+      "summary": "Janela de congestionamento em {window} segmentos e limiar em {threshold}. Os acontecimentos estão na tabela a seguir.",
+      "windowAt": "<strong>{value}</strong> janela",
+      "thresholdAt": "<strong>{value}</strong> limiar",
+      "axes": "Segmentos por tempo, em RTTs.",
+      "fastRetransmit": "retransmissão rápida",
+      "events": "Acontecimentos",
+      "what": "O que houve",
+      "window": "Janela"
+    },
+    "strip": {
+      "sender": "Remetente",
+      "receiver": "Destinatário",
+      "summary": "Segmentos até {base} confirmados; {inFlight} sem confirmação; {buffered} guardados fora de ordem no destinatário.",
+      "confirmed": "Confirmado ou entregue",
+      "in-flight": "Enviado, sem confirmação",
+      "available": "Janela livre",
+      "buffered": "Guardado fora de ordem",
+      "missing": "Faltando"
+    }
+  }
+}

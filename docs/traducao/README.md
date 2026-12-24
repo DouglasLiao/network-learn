@@ -54,7 +54,8 @@ A lista saiu da leitura automática do código. Um texto pode ter escapado, por 
 ## Plano
 
 1. **Base (feita):** `next-intl`, rotas, seletor, títulos das páginas e os textos comuns.
-2. **Jornada da página:** introdução e sete lições, com exemplos.
+2. **Jornada da página (feita):** introdução e sete lições, com exemplos. Os textos das paradas, as missões e os nomes no
+   mapa já estão nos dois idiomas em todas as jornadas.
 3. **Ping, Wi-Fi, E-mail, Voz, Vídeo e VPN**, uma por etapa.
 4. **Conferência:** um teste que recusa chave sem tradução e texto solto no código, e a suíte do navegador nos dois idiomas.
 

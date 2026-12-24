@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import dynamic from "next/dynamic"
+import { useTranslations } from "next-intl"
 import { RotateCcw, Send, Zap } from "lucide-react"
 
 import Figure from "@/components/lesson/Figure"
@@ -19,15 +20,17 @@ import { useSwitchedLan } from "@/hooks/useSwitchedLan"
 import { completeMission } from "@/lib/progress"
 
 import BackoffPanel from "./BackoffPanel"
+import CableEvent from "./CableEvent"
 import CrcPanel from "./CrcPanel"
-import { describeEvent } from "./describe-event"
-import { describeMedium } from "./describe-medium"
 import { PortList, StationList } from "./lists"
+import SwitchEvent from "./SwitchEvent"
 
 const BusStage = dynamic(() => import("@/scenes/lessons/BusStage"), { ssr: false })
 const LinkStage = dynamic(() => import("@/scenes/lessons/LinkStage"), { ssr: false })
 
 export default function LinkLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const t = useTranslations("link.lab")
+  const common = useTranslations("common.lesson")
   const [mode, setMode] = useState<LinkMode>("switch")
   const onBus = mode === "bus"
   const bus = useSharedMedium(onBus)
@@ -54,7 +57,7 @@ export default function LinkLab({ missions, tabs }: { missions: readonly Mission
   /** The farther the two computers are, the longer they take to notice each other. */
   const forceCollision = () => bus.send(source, source === "D" ? "A" : "D")
 
-  const event = onBus ? describeMedium(bus.state) : describeEvent(lastEvent)
+  const legend = (onBus ? BUS_LEGEND : LINK_LEGEND).map(({ id, color }) => ({ color, label: t(`legend.${id}`) }))
 
   return (
     <LabLayout
@@ -62,22 +65,22 @@ export default function LinkLab({ missions, tabs }: { missions: readonly Mission
       tabs={tabs}
       details={
         onBus ? (
-          <Panel label="Colisões" className="p-4">
+          <Panel label={t("collisions")} className="p-4">
             <BackoffPanel state={bus.state} />
           </Panel>
         ) : (
-          <Panel label="Verificação de erros" className="p-4">
+          <Panel label={t("errorCheck")} className="p-4">
             <dl className="mb-3 flex gap-6">
-              <Figure label="Entregues" value={String(delivered)} />
-              <Figure label="Enviados a todas as portas" value={String(flooded)} />
-              <Figure label="Descartados" value={String(rejected)} />
+              <Figure label={t("delivered")} value={String(delivered)} />
+              <Figure label={t("flooded")} value={String(flooded)} />
+              <Figure label={t("rejected")} value={String(rejected)} />
             </dl>
             <CrcPanel error={error} onChange={setError} />
           </Panel>
         )
       }
     >
-      <LessonStage missions={missions} legend={onBus ? BUS_LEGEND : LINK_LEGEND}>
+      <LessonStage missions={missions} legend={legend}>
         {(stage) =>
           onBus ? (
             <BusStage medium={bus.medium} stations={bus.state.stations} {...stage} />
@@ -87,10 +90,15 @@ export default function LinkLab({ missions, tabs }: { missions: readonly Mission
         }
       </LessonStage>
 
-      <Panel label="Controles" className="flex flex-wrap items-end gap-3 p-3">
-        <ModeSwitch label="Rede" options={LINK_MODES} value={mode} onChange={setMode} />
+      <Panel label={common("controls")} className="flex flex-wrap items-end gap-3 p-3">
+        <ModeSwitch
+          label={t("network")}
+          options={LINK_MODES.map((id) => ({ id, label: t(`modes.${id}`) }))}
+          value={mode}
+          onChange={setMode}
+        />
         <label className="control">
-          De
+          {t("from")}
           <select value={source} onChange={({ target }) => chooseSource(target.value as HostId)}>
             {HOSTS.map((id) => (
               <option key={id}>{id}</option>
@@ -99,36 +107,35 @@ export default function LinkLab({ missions, tabs }: { missions: readonly Mission
         </label>
         {!onBus && (
           <label className="control">
-            Para
+            {t("to")}
             <select value={destination} onChange={({ target }) => setDestination(target.value as typeof destination)}>
               {HOSTS.filter((id) => id !== source).map((id) => (
                 <option key={id}>{id}</option>
               ))}
-              <option value={BROADCAST}>Todos (broadcast)</option>
+              <option value={BROADCAST}>{t("everyone")}</option>
             </select>
           </label>
         )}
         <button type="button" className="button button-primary" aria-disabled={!onBus && busy} onClick={() => (onBus ? bus.send(source) : sendFrame())}>
           <Send aria-hidden="true" className="size-4" />
-          Enviar quadro
+          {t("send")}
         </button>
         {onBus && (
           <button type="button" className="button" onClick={forceCollision}>
             <Zap aria-hidden="true" className="size-4" />
-            Forçar colisão
+            {t("forceCollision")}
           </button>
         )}
         <button type="button" className="button" onClick={onBus ? bus.restart : restartSwitch}>
           <RotateCcw aria-hidden="true" className="size-4" />
-          {onBus ? "Reiniciar" : "Reiniciar tabela MAC"}
+          {onBus ? common("restart") : t("restartTable")}
         </button>
         <SpeedSelect />
       </Panel>
 
-      <Panel label={onBus ? "Estado do cabo" : "Tabela do switch"}>
+      <Panel label={t(onBus ? "cableState" : "switchTable")}>
         <div aria-live="polite" className="mb-3 flex flex-wrap items-baseline gap-x-3">
-          <h2 className="font-display text-xl font-semibold">{event.name}</h2>
-          <p className="text-sm text-ink-soft">{event.detail}</p>
+          {onBus ? <CableEvent state={bus.state} /> : <SwitchEvent event={lastEvent} />}
         </div>
         {onBus ? <StationList stations={bus.state.stations} /> : <PortList table={table} />}
       </Panel>

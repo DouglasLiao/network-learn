@@ -9,20 +9,20 @@ import { buildFrame, inspect, layoutOf } from "./frame"
 
 /** Field that should be blamed for each defect. */
 const FAULTS: Record<Exclude<Defect, "none">, string> = {
-  "frame-check": "eth.check",
-  "other-machine": "eth.destination",
-  "header-checksum": "ip.check",
-  "other-address": "ip.destination",
-  "segment-checksum": "tcp.check",
-  "closed-port": "tcp.port",
-  duplicate: "tcp.sequence",
-  "missing-page": "http.path",
-  "missing-host": "http.host",
+  "frame-check": "eth-check",
+  "other-machine": "eth-destination",
+  "header-checksum": "ip-check",
+  "other-address": "ip-destination",
+  "segment-checksum": "tcp-check",
+  "closed-port": "tcp-port",
+  duplicate: "tcp-sequence",
+  "missing-page": "http-path",
+  "missing-host": "http-host",
 }
 
 const faultsOf = (defect: Defect) => {
   const layers = inspect(buildFrame(defect))
-  return LAYER_ORDER.flatMap((id) => layers[id].filter(({ ok }) => !ok).map((field) => `${id}.${field.id}`))
+  return LAYER_ORDER.flatMap((id) => layers[id].filter(({ ok }) => !ok).map((field) => field.id))
 }
 
 describe("checksums", () => {
@@ -83,16 +83,16 @@ describe("desk", () => {
   })
 
   it("counts refusing a good packet or opening a bad one as mistakes", () => {
-    const refused = refuse(startDesk(), "check")
+    const refused = refuse(startDesk(), "eth-check")
     expect(refused).toMatchObject({ streak: 0, solved: [], verdict: { correct: false, fault: null } })
     const second = next(solve(startDesk()))
     expect(second.defect).toBe("frame-check")
-    expect(refuse(second, "destination").verdict?.correct).toBe(false)
+    expect(refuse(second, "eth-destination").verdict?.correct).toBe(false)
     expect(accept(second)).toMatchObject({ streak: 0, verdict: { correct: false, fault: { layer: "eth" } } })
   })
 
   it("covers every defect, brings back the missed ones and then repeats", () => {
-    let state = next(refuse(startDesk(), "check"))
+    let state = next(refuse(startDesk(), "eth-check"))
     for (let i = 0; i < DEFECTS.length; i++) state = next(solve(state))
     expect([...state.solved].sort()).toEqual([...DEFECTS].sort())
     expect(state).toMatchObject({ streak: DEFECTS.length, defect: "none", number: DEFECTS.length + 2 })

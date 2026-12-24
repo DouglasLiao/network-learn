@@ -1,16 +1,12 @@
-import type { LegendItem } from "@/constants/colors"
+import type { ColorToken } from "@/constants/colors"
 import type { LineConfig } from "@/engines/signal/channel"
 import type { LineCode } from "@/engines/signal/line-codes"
 import type { Radio, SchemeId } from "@/engines/signal/modulation"
 import type { Sampling } from "@/engines/signal/sampling"
 
 /** The three experiments of the lesson. */
-export const SIGNAL_MODES = [
-  { id: "cable", label: "Cabo" },
-  { id: "sampling", label: "Amostragem" },
-  { id: "modulation", label: "Modulação" },
-] as const
-export type SignalMode = (typeof SIGNAL_MODES)[number]["id"]
+export const SIGNAL_MODES = ["cable", "sampling", "modulation"] as const
+export type SignalMode = (typeof SIGNAL_MODES)[number]
 
 /** "Go" in ASCII. */
 export const SIGNAL_BITS = "0100011101101111"
@@ -36,16 +32,21 @@ export const PAM4_LEVELS = [-1, -1 / 3, 1 / 3, 1]
 /** Seconds that a transmission takes on screen. */
 export const TIME_ON_CABLE = 2.5
 
-export const LINE_CODES: Record<LineCode, { name: string, detail: string }> = {
-  nrz: { name: "Dois níveis (NRZ)", detail: "1 é tensão alta e 0 é tensão baixa." },
-  manchester: { name: "Manchester", detail: "Todo bit tem uma mudança no meio: subir é 1, descer é 0." },
-  pam4: { name: "Quatro níveis (PAM-4)", detail: "Cada nível de tensão vale dois bits de uma vez." },
-}
+export const LINE_CODES: readonly LineCode[] = ["nrz", "manchester", "pam4"]
 
-export const SIGNAL_LEGEND: readonly LegendItem[] = [
-  { color: "layer-physical", label: "Tensão alta" },
-  { color: "layer-network", label: "Tensão baixa" },
-]
+/** Colors of each experiment. */
+export const LEGENDS = {
+  cable: [
+    { color: "layer-physical", id: "high" },
+    { color: "layer-network", id: "low" },
+  ],
+  sampling: [
+    { color: "layer-physical", id: "original" },
+    { color: "layer-network", id: "rebuilt" },
+    { color: "ink", id: "sample" },
+  ],
+  modulation: [{ color: "layer-physical", id: "modulated" }],
+} as const satisfies Record<SignalMode, readonly { color: ColorToken, id: string }[]>
 
 /** Volts from the middle to the top of each trace of the oscilloscope, and its width in SVG units. */
 export const TRACE = { range: 1.4, width: 160 }
@@ -77,17 +78,4 @@ export const CARRIER_CYCLES = 12
 export const RECEIVED_SYMBOLS = 4000
 export const DRAWN_SYMBOLS = 400
 
-export const SCHEME_TEXT: Record<SchemeId, { name: string, detail: string }> = {
-  ask: { name: "ASK, 2 amplitudes", detail: "Onda forte é 1, onda ausente é 0." },
-  fsk: { name: "FSK, 2 frequências", detail: "Onda rápida é 1, onda lenta é 0. Gasta o dobro da banda." },
-  psk: { name: "PSK, 4 fases", detail: "O ponto de partida da onda muda. Cada fase vale dois bits." },
-  qam16: { name: "QAM, 16 pontos", detail: "Muda fase e amplitude juntas. Cada ponto vale quatro bits." },
-  qam64: { name: "QAM, 64 pontos", detail: "Mais pontos no mesmo espaço. Cada um vale seis bits, e qualquer ruído confunde." },
-}
-
-export const SAMPLING_LEGEND: readonly LegendItem[] = [
-  { color: "layer-physical", label: "Sinal original" },
-  { color: "layer-network", label: "Sinal reconstruído" },
-  { color: "ink", label: "Amostra" },
-]
-export const RADIO_LEGEND: readonly LegendItem[] = [{ color: "layer-physical", label: "Onda modulada" }]
+export const SCHEME_IDS: readonly SchemeId[] = ["ask", "fsk", "psk", "qam16", "qam64"]

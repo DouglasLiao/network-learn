@@ -1,4 +1,4 @@
-import type { LegendItem } from "@/constants/colors"
+import type { ColorToken } from "@/constants/colors"
 import type { Link } from "@/engines/routing/dijkstra"
 
 export const ROUTERS = ["A", "B", "C", "D", "E", "F", "G"] as const
@@ -49,8 +49,8 @@ export const LOST_VISIBLE_FOR = 0.6
 /** World units per second. */
 export const PACKET_SPEED = 8
 
-export const ROUTING_LEGEND: readonly LegendItem[] = [
-  { color: "packet", label: "Pacote e rota atual" },
-  { color: "layer-network", label: "Aviso ICMP" },
-  { color: "danger", label: "Fora do ar ou perdido" },
-]
+export const ROUTING_LEGEND = [
+  { color: "packet", id: "packet" },
+  { color: "layer-network", id: "icmp" },
+  { color: "danger", id: "down" },
+] as const satisfies readonly { color: ColorToken, id: string }[]

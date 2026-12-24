@@ -6,14 +6,14 @@ import type { JourneyMap, MapNode, Shot } from "./types"
 
 /** The last three stand on a line along x, which is how the firewall lets packets through. */
 const NODES = {
-  host: { label: "Seu computador", kind: "laptop", position: onScreen(-17.5, 3) },
-  home: { label: "Roteador de casa", kind: "home-router", position: onScreen(-12, -0.6) },
-  hopA: { label: "Provedor", kind: "core-router", position: onScreen(-6.4, 2.6) },
-  hopB: { label: "Trânsito", kind: "core-router", position: onScreen(-0.8, -1) },
-  hopC: { label: "Entrada da loja", kind: "core-router", position: onScreen(3.6, 3) },
-  switch: { label: "Switch", kind: "switch", position: onScreen(7.4, -3.4) },
-  firewall: { label: "Firewall", kind: "firewall", position: onScreen(13, -0.6) },
-  server: { label: "Servidor", kind: "server", position: onScreen(18.2, 2) },
+  host: { kind: "laptop", position: onScreen(-17.5, 3) },
+  home: { kind: "home-router", position: onScreen(-12, -0.6) },
+  hopA: { kind: "core-router", position: onScreen(-6.4, 2.6) },
+  hopB: { kind: "core-router", position: onScreen(-0.8, -1) },
+  hopC: { kind: "core-router", position: onScreen(3.6, 3) },
+  switch: { kind: "switch", position: onScreen(7.4, -3.4) },
+  firewall: { kind: "firewall", position: onScreen(13, -0.6) },
+  server: { kind: "server", position: onScreen(18.2, 2) },
 } as const satisfies Record<string, MapNode>
 
 type NodeId = keyof typeof NODES
@@ -60,11 +60,11 @@ const AFTER_FIREWALL = between(NODES.firewall.position, NODES.server.position, 0
 const FLOOR = { base: 3, gap: 1.05 }
 /** Floors of the stack over the computer, from the top. Matches the effect that draws them. */
 export const FLOORS = [
-  { id: "aplicacao", text: "Aplicação: fora", used: false, color: "layer-application" },
-  { id: "transporte", text: "Transporte: fora", used: false, color: "layer-transport" },
-  { id: "rede", text: "Rede: ICMP no IP", used: true, color: "layer-network" },
-  { id: "enlace", text: "Enlace", used: true, color: "layer-link" },
-  { id: "fisica", text: "Física", used: true, color: "layer-physical" },
+  { id: "aplicacao", used: false, color: "layer-application" },
+  { id: "transporte", used: false, color: "layer-transport" },
+  { id: "rede", used: true, color: "layer-network" },
+  { id: "enlace", used: true, color: "layer-link" },
+  { id: "fisica", used: true, color: "layer-physical" },
 ] as const
 export const floorHeight = (i: number) => FLOOR.base + (FLOORS.length - 1 - i) * FLOOR.gap
 
@@ -90,9 +90,8 @@ export const PING_SHOTS = {
     path: [above("host", floorHeight(2) + 0.45), above("host", 2.3)],
     // The names of the floors take the place of its label.
     focus: [],
-    tags: FLOORS.map(({ id, text }, i) => ({
+    tags: FLOORS.map(({ id }, i) => ({
       id: `camada-${id}`,
-      text,
       position: atHeight(onScreen(-14.7, 3), floorHeight(i)),
     })),
     effects: [{ kind: "layers", center: NODES.host.position }],

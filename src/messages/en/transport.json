@@ -1,0 +1,211 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "IP guarantees nothing: packets can vanish, repeat or arrive out of order. TCP builds reliable delivery on top of that, using sequence numbers, acknowledgments (ACKs) and retransmissions.",
+      "title1": "Two windows, two reasons",
+      "text2": "The sender keeps several segments in transit without waiting for each ACK. How many is the smaller of two windows:",
+      "item1": "<strong>Receiver window:</strong> keeps the receiver from being flooded. This is flow control.",
+      "item2": "<strong>Congestion window:</strong> keeps the network from being flooded. The sender estimates it alone, by testing.",
+      "title2": "Not everything needs TCP",
+      "text3": "UDP does only the minimum: it delivers to the right program, with no connection and no retransmission. In a voice call, a piece lost half a second ago is no longer of any use, and waiting for it would delay everything else.",
+      "title3": "How it notices a loss",
+      "item3": "<strong>Three duplicate ACKs:</strong> something was lost, but the segments after it are arriving. The window is cut in half.",
+      "item4": "<strong>Timeout:</strong> nothing comes back. This is a more serious sign, and the window starts again at 1.",
+      "text4": "With a window of up to three segments, losing just one already causes a timeout: three duplicate ACKs cannot arrive.",
+      "title4": "What the simulator simplifies",
+      "text5": "It counts segments instead of bytes, starts with a window of 1 segment and uses a fixed timeout. The messages that open and close the connection are never lost.",
+      "text6": "The simulator follows TCP Reno, the classic version of the textbooks. Current systems usually run successors such as CUBIC, the default on Linux."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "Opening in three steps",
+      "item1": "<strong>SYN:</strong> the client proposes its initial sequence number.",
+      "item2": "<strong>SYN-ACK:</strong> the server acknowledges it and proposes its own.",
+      "item3": "<strong>ACK:</strong> the client acknowledges. Data can now flow.",
+      "title2": "Closing",
+      "item4": "<strong>FIN:</strong> whoever has finished says it will send nothing more.",
+      "item5": "<strong>FIN-ACK:</strong> the other side acknowledges and, if it has finished too, says so at the same time.",
+      "item6": "<strong>ACK:</strong> the last acknowledgment.",
+      "text1": "These are two independent halves. If the other side still has something to send, it acknowledges first and sends its FIN later, making four messages.",
+      "title3": "The TCP header",
+      "text2": "Each row has 32 bits. Choose a field to see what it does.",
+      "name1": "Fields of the TCP header",
+      "title4": "The UDP header",
+      "text3": "It is only 8 bytes. TCP uses at least 20.",
+      "name2": "Fields of the UDP header"
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "A file with one loss",
+      "text1": "There are six segments, and the second one vanishes on the way. The last lines show what each side knows:",
+      "text2": "The receiver repeats ACK 2, because it is still waiting for segment 2, and stores the ones that came after. After three repeats, the sender resends only what is missing, and the ACK jumps to 7.",
+      "title2": "Using TCP in a program",
+      "text3": "An HTTP request over a TCP socket, in Python:",
+      "text4": "The loop is there because TCP delivers a <strong>stream of bytes</strong>, not messages. One <code>recv</code> may bring only part of the response.",
+      "text5": "Sequence numbers, ACKs, retransmissions and windows are handled by the operating system. On Linux, the command <code>ss -ti</code> shows the <code>cwnd</code> of each open connection."
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Port ranges",
+      "title2": "Common ports",
+      "title3": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 3.3 (UDP), 3.4 (reliable delivery), 3.5 (TCP), 3.6 and 3.7 (congestion)",
+      "item2": "Forouzan, 4th ed.: chapters 23 and 24",
+      "item3": "<link>RFC 9293</link>, TCP",
+      "item4": "<link>RFC 5681</link>, congestion control",
+      "item5": "<link>RFC 6928</link>, the initial window of 10 segments",
+      "item6": "<link>RFC 768</link>, UDP"
+    },
+    "facts": {
+      "commonPorts": [
+        ["22", "SSH"],
+        ["25", "SMTP, between mail servers"],
+        ["53", "DNS"],
+        ["80", "HTTP"],
+        ["443", "HTTPS"]
+      ],
+      "portRanges": [
+        ["0 to 1023", "Well known, for the most common services"],
+        ["1024 to 49151", "Registered by programs"],
+        ["49152 to 65535", "Dynamic, for temporary use"]
+      ],
+      "specs": [
+        ["Header", "20 to 60 bytes"],
+        ["Ports", "16 bits (0 to 65,535)"],
+        ["Sequence number", "32 bits, counts bytes"],
+        ["Opening", "3 messages: SYN, SYN-ACK, ACK"],
+        ["Closing", "FIN and ACK in each direction"],
+        ["Typical MSS", "1460 bytes, on Ethernet with IPv4"],
+        ["Initial window", "Up to 10 segments"],
+        ["Fast retransmit", "3 duplicate ACKs"],
+        ["Protocol number in IP", "6 (UDP is 17)"],
+        ["UDP header", "8 bytes, with no window or acknowledgment"]
+      ],
+      "tcpAndUdp": [
+        ["Connection", "TCP opens one before sending. UDP just sends."],
+        ["Delivery", "TCP resends what is lost. UDP does not notice the loss."],
+        ["Order", "TCP delivers in order. UDP delivers as things arrive."],
+        ["Pace", "TCP adapts to the network. UDP leaves that to the program."],
+        ["Common uses", "TCP: pages, e-mail, files. UDP: DNS, calls, games."]
+      ],
+      "tcpFields": [
+        ["Source port", "Identifies the program that sent it. On the client, it is usually a temporary port chosen by the system."],
+        ["Destination port", "Identifies the program that should receive it. HTTPS uses 443 by default."],
+        ["Sequence number", "Position of this segment’s first byte in the stream. TCP counts bytes; the simulator counts segments to keep things simple."],
+        ["Acknowledgment number", "Next byte the receiver expects. It acknowledges everything that came before at once."],
+        ["Len.", "Length of the header in 32-bit words. It goes from 5 (20 bytes) to 15 (60 bytes)."],
+        ["Res.", "Bits reserved for future use."],
+        ["Flags", "Control signals. SYN opens the connection, ACK says that the acknowledgment is valid, FIN closes and RST aborts."],
+        ["Window", "How much the receiver can still store. This is flow control: the receiver window of the simulator."],
+        ["Checksum", "Check on the header, the data and part of the IP header. It detects corruption."],
+        ["Urgent pointer", "Only valid with the URG flag. Hardly used today."]
+      ],
+      "udpFields": [
+        ["Source port", "Optional: it is zero when nobody needs to reply."],
+        ["Destination port", "Identifies the program that should receive it. DNS uses 53."],
+        ["Length", "Header plus data, in bytes. The minimum is 8, just the header."],
+        ["Checksum", "Detects corruption. It is optional in IPv4 and, as a rule, mandatory in IPv6."]
+      ]
+    }
+  },
+  "lab": {
+    "legend": {
+      "segment": "Segment",
+      "retransmission": "Retransmission",
+      "ack": "ACK",
+      "control": "Open and close",
+      "lost": "Lost"
+    },
+    "nodes": {
+      "client": "Client",
+      "server": "Server"
+    },
+    "opening": {
+      "meaning0": "The client asks to talk and says where it will count from.",
+      "meaning1": "The server accepts, acknowledges and says where it will count from.",
+      "meaning2": "The client acknowledges. Both know that the other can hear.",
+      "arrived": "arrived",
+      "travelling": "on its way",
+      "step0": "Send SYN",
+      "step1": "Reply SYN-ACK",
+      "step2": "Confirm with ACK"
+    },
+    "states": {
+      "down": {
+        "name": "Network down",
+        "detail": "Nothing arrives. At each timeout, the wait until the next attempt doubles."
+      },
+      "back": {
+        "name": "Network back up",
+        "detail": "The sender does not know it: it only tries again when the wait is over."
+      },
+      "recovery": {
+        "name": "Fast recovery",
+        "detail": "Segment {segment} was resent. Its ACK is still missing."
+      },
+      "slowStart": {
+        "name": "Slow start",
+        "detail": "Each ACK adds 1 to the window, which doubles every RTT."
+      },
+      "avoidance": {
+        "name": "Congestion avoidance",
+        "detail": "The window grows by about 1 segment per RTT."
+      },
+      "closing": {
+        "name": "Closing",
+        "detail": "The whole file arrived. {flags} on its way."
+      },
+      "finished": {
+        "name": "File delivered",
+        "detail": "{size} segments in {time} RTTs, with {count, plural, one {# retransmission} other {# retransmissions}}."
+      },
+      "opening": {
+        "name": "Opening the connection",
+        "detail": "{opened, plural, =0 {No data goes before these three messages.} other {{opened} of {total} messages arrived.}}"
+      },
+      "limited": "Now it is the receiver that limits the sending."
+    },
+    "chart": "Chart",
+    "window": "Window (cwnd)",
+    "acknowledged": "Acknowledged",
+    "retransmissions": "Retransmissions",
+    "time": "Time, in RTTs",
+    "openAtOnce": "Open and send",
+    "lose": "Lose a segment",
+    "takeDown": "Take the network down",
+    "bringBack": "Bring the network back",
+    "file": "File",
+    "receiverWindow": "Receiver window: <strong>{value}</strong>",
+    "loss": "Random loss: <strong>{value}%</strong>",
+    "state": "Connection state",
+    "events": {
+      "congestion-avoidance": "The window reached the threshold: it grows more slowly",
+      "fast-retransmit": "Three duplicate ACKs: resends segment {seq}",
+      "recovered": "Gap filled: recovery complete",
+      "timeout": "Timeout of segment {seq}: the window goes back to 1"
+    },
+    "history": {
+      "title": "Window over time",
+      "threshold": "Threshold (ssthresh)",
+      "summary": "Congestion window at {window} segments and threshold at {threshold}. The events are in the table below.",
+      "windowAt": "<strong>{value}</strong> window",
+      "thresholdAt": "<strong>{value}</strong> threshold",
+      "axes": "Segments over time, in RTTs.",
+      "fastRetransmit": "fast retransmit",
+      "events": "Events",
+      "what": "What happened",
+      "window": "Window"
+    },
+    "strip": {
+      "sender": "Sender",
+      "receiver": "Receiver",
+      "summary": "Segments up to {base} acknowledged; {inFlight} not acknowledged; {buffered} stored out of order at the receiver.",
+      "confirmed": "Acknowledged or delivered",
+      "in-flight": "Sent, not acknowledged",
+      "available": "Free window",
+      "buffered": "Stored out of order",
+      "missing": "Missing"
+    }
+  }
+}

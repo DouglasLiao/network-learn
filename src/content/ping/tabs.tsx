@@ -1,11 +1,10 @@
 import CodeBlock from "@/components/lesson/CodeBlock"
 import FactTable from "@/components/lesson/FactTable"
 import type { Tab } from "@/components/lesson/Tabs"
-import { INITIAL_TTLS } from "@/content/routing/facts"
 
 import commandsExample from "./examples/ping.sh"
 import hopsExample from "./examples/saltos.py"
-import { DELAYS, ICMP_TYPES, PING_SPECS, TRACE_VARIANTS, UNREACHABLE_CODES } from "./facts"
+import { DELAYS, ICMP_TYPES, INITIAL_TTLS, PING_SPECS, TRACE_VARIANTS, UNREACHABLE_CODES } from "./facts"
 
 export const PING_TABS: readonly Tab[] = [
   {

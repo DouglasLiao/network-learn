@@ -1,0 +1,209 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "A camada física leva bits de uma ponta à outra de um meio. Ela não sabe o que eles significam. Seu trabalho é transformá-los em tensão, luz ou rádio, e fazer o caminho de volta na chegada.",
+      "title1": "O que estraga um sinal",
+      "item1": "<strong>Atenuação:</strong> o sinal perde força com a distância.",
+      "item2": "<strong>Ruído:</strong> o calor e os aparelhos por perto somam variações aleatórias.",
+      "item3": "<strong>Distorção:</strong> o meio trata cada frequência de um jeito, e a forma do sinal muda.",
+      "text2": "O que importa é a relação entre sinal e ruído. Amplificar não basta, porque o ruído cresce junto. O repetidor faz diferente: lê os bits e cria um sinal novo.",
+      "title2": "Mais níveis, mais bits",
+      "text3": "Com quatro níveis de tensão, cada um vale dois bits, e a taxa dobra. O preço é que os níveis ficam mais próximos, e um ruído menor já confunde.",
+      "title3": "Do som aos números",
+      "text4": "Voz e música são contínuas. Para virarem bits, alguém mede o sinal muitas vezes por segundo. O teorema de Nyquist diz quantas: mais de duas medidas por ciclo da maior frequência. Com menos, outra onda, mais lenta, passa pelos mesmos pontos, e ninguém percebe a troca.",
+      "title4": "Dois atrasos diferentes",
+      "text5": "O atraso de <strong>transmissão</strong> é o tempo para pôr todos os bits no cabo, e depende da taxa. O de <strong>propagação</strong> é o tempo de viagem, e depende da distância. Contratar uma internet mais rápida diminui só o primeiro.",
+      "title5": "O que o simulador simplifica",
+      "text6": "A perda por metro é exagerada, para o efeito caber em 200 m. O sinal tem cantos retos, sem a distorção de um cabo real, e o destinatário sabe exatamente quando medir cada símbolo. Na modulação, o canal só soma ruído, e cada hertz leva um símbolo por segundo."
+    },
+    "sinais": {
+      "label": "Sinais",
+      "title1": "De bits para tensão",
+      "item1": "<strong>NRZ:</strong> um nível para cada valor. É simples, mas uma sequência longa de bits iguais não tem mudanças, e o destinatário pode perder a contagem.",
+      "item2": "<strong>Manchester:</strong> sempre muda no meio do bit, o que mantém os relógios acertados. Em troca, gasta dois símbolos por bit.",
+      "item3": "<strong>PAM-4:</strong> quatro níveis, dois bits por símbolo. Níveis vizinhos diferem em um só bit, para que o engano mais comum estrague apenas um.",
+      "title2": "Codificação de blocos",
+      "text1": "Outra saída para as sequências longas é trocar cada bloco de bits por um maior, escolhido para ter mudanças. No 4B/5B, <code>0000</code> vira <code>11110</code>. Custa 25% a mais de símbolos, contra 100% do Manchester. A Ethernet de 1 Gb/s em fibra usa 8B/10B.",
+      "title3": "Modulação: bits numa onda",
+      "text2": "Rádio e TV a cabo não aceitam níveis de tensão parados. Os bits mudam uma onda que já está no ar:",
+      "text3": "Cada combinação de fase e amplitude é um ponto da <strong>constelação</strong>. Mais pontos levam mais bits, e ficam mais perto uns dos outros. Por isso o Wi-Fi troca de modulação quando você se afasta do roteador.",
+      "title4": "Dois limites de velocidade",
+      "item4": "<strong>Nyquist:</strong> numa banda de B hertz cabem até 2B símbolos por segundo. Com L níveis, a taxa máxima é <code>2B × log₂ L</code>.",
+      "item5": "<strong>Shannon:</strong> com ruído, a taxa sem erros não passa de <code>B × log₂(1 + S/N)</code>, seja qual for o número de níveis.",
+      "text4": "No experimento do cabo, B vale 1 MHz. Por isso o NRZ leva 2 Mb/s, o PAM-4 leva 4 Mb/s e o Manchester, 1 Mb/s.",
+      "title5": "Por onde o sinal passa"
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "Um byte, dois códigos",
+      "text1": "O mesmo byte, <code>01001011</code>. No NRZ, os dois 1 do fim formam um nível só. No Manchester, todo bit tem uma mudança no meio, e o sinal muda o dobro de vezes:",
+      "title2": "O limite em Python",
+      "text2": "O limite de Shannon para uma linha telefônica e para um canal de Wi-Fi com bom sinal:",
+      "text3": "O resultado do telefone explica por que os modems discados pararam perto de 33,6 kb/s. Os de 56 kb/s só foram possíveis porque um lado da ligação já era digital.",
+      "text4": "O Wi-Fi atual passa de 166 Mb/s porque usa canais mais largos e várias antenas ao mesmo tempo, não porque quebrou o limite."
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Fórmulas",
+      "title2": "Números para guardar",
+      "title3": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 1.2.2 e 1.4",
+      "item2": "Forouzan, 4ª ed.: capítulos 3, 4 e 5, e o 7 para os meios"
+    },
+    "facts": {
+      "formulas": [
+        ["Amostragem", "Mais de 2 × a maior frequência do sinal"],
+        ["Nyquist, sem ruído", "Taxa = 2 × B × log₂ L"],
+        ["Shannon, com ruído", "Taxa = B × log₂(1 + S/N)"],
+        ["Decibéis", "10 × log₁₀(S/N)"],
+        ["Voz no telefone", "8 mil amostras/s × 8 bits = 64 kb/s"],
+        ["Áudio de CD", "44,1 mil amostras/s, para sons de até 20 kHz"]
+      ],
+      "media": [
+        ["Par trançado", "Barato e fácil de instalar. É o cabo de rede comum, com até 100 m por trecho."],
+        ["Cabo coaxial", "Mais protegido contra interferência. Comum em TV a cabo."],
+        ["Fibra óptica", "Leva luz. Perde muito pouco e ignora interferência elétrica. Liga cidades e continentes."],
+        ["Rádio", "Dispensa cabos, mas divide o ar com todos e sofre com paredes e distância."]
+      ],
+      "modulations": [
+        ["ASK", "Muda a amplitude. Simples, mas o ruído também muda a amplitude"],
+        ["FSK", "Muda a frequência. Resiste bem, e gasta mais banda"],
+        ["PSK", "Muda a fase. Com quatro fases, são dois bits por símbolo"],
+        ["QAM", "Muda fase e amplitude. É a do Wi-Fi, do 4G, do 5G e da TV a cabo"]
+      ],
+      "specs": [
+        ["Perda de 3 dB", "Metade da potência"],
+        ["Perda de 10 dB", "Um décimo da potência"],
+        ["Velocidade na fibra", "Cerca de 200.000 km/s"],
+        ["Atraso na fibra", "5 ms a cada 1.000 km"],
+        ["Cabo de par trançado", "Até 100 m por trecho"],
+        ["Faixas do Wi-Fi", "2,4, 5 e 6 GHz"],
+        ["Ethernet a 10 Mb/s", "Código Manchester"],
+        ["Ethernet a 400 Gb/s", "PAM-4 em várias versões"]
+      ]
+    }
+  },
+  "lab": {
+    "modes": {
+      "cable": "Cabo",
+      "sampling": "Amostragem",
+      "modulation": "Modulação"
+    },
+    "legend": {
+      "high": "Tensão alta",
+      "low": "Tensão baixa",
+      "original": "Sinal original",
+      "rebuilt": "Sinal reconstruído",
+      "sample": "Amostra",
+      "modulated": "Onda modulada"
+    },
+    "nodes": {
+      "sender": "Remetente",
+      "receiver": "Destinatário",
+      "repeater": "Repetidor a {distance} m",
+      "cable": "{distance} m de cabo",
+      "radio": "Rádio",
+      "samples": "{rate} mil amostras por segundo"
+    },
+    "codes": {
+      "nrz": {
+        "name": "Dois níveis (NRZ)",
+        "detail": "1 é tensão alta e 0 é tensão baixa."
+      },
+      "manchester": {
+        "name": "Manchester",
+        "detail": "Todo bit tem uma mudança no meio: subir é 1, descer é 0."
+      },
+      "pam4": {
+        "name": "Quatro níveis (PAM-4)",
+        "detail": "Cada nível de tensão vale dois bits de uma vez."
+      }
+    },
+    "schemes": {
+      "ask": {
+        "name": "ASK, 2 amplitudes",
+        "detail": "Onda forte é 1, onda ausente é 0."
+      },
+      "fsk": {
+        "name": "FSK, 2 frequências",
+        "detail": "Onda rápida é 1, onda lenta é 0. Gasta o dobro da banda."
+      },
+      "psk": {
+        "name": "PSK, 4 fases",
+        "detail": "O ponto de partida da onda muda. Cada fase vale dois bits."
+      },
+      "qam16": {
+        "name": "QAM, 16 pontos",
+        "detail": "Muda fase e amplitude juntas. Cada ponto vale quatro bits."
+      },
+      "qam64": {
+        "name": "QAM, 64 pontos",
+        "detail": "Mais pontos no mesmo espaço. Cada um vale seis bits, e qualquer ruído confunde."
+      }
+    },
+    "measures": "Medidas",
+    "snrInDb": "Sinal/ruído, em dB",
+    "bitsSent": "Bits enviados",
+    "bitErrors": "Bits errados",
+    "experiment": "Experimento",
+    "code": "Código",
+    "distance": "Distância: <strong>{value} m</strong>",
+    "noise": "Ruído: <strong>{value} V</strong>",
+    "addRepeater": "Pôr repetidor",
+    "removeRepeater": "Tirar repetidor",
+    "oscilloscope": "Osciloscópio",
+    "marks": "Os traços embaixo do sinal recebido marcam onde o destinatário mede a tensão.",
+    "result": "Nesta transmissão, {errors} de {total} bits chegaram errados.",
+    "trace": {
+      "bits": "Bits",
+      "sent": "Enviado",
+      "received": "Recebido",
+      "read": "Lidos"
+    },
+    "comparison": "O byte {byte} em NRZ e em Manchester",
+    "constellation": "Constelação com {points} pontos",
+    "rate": {
+      "title": "Taxa e limite, em Mb/s",
+      "used": "Taxa usada",
+      "limit": "Limite de Shannon",
+      "above": "A taxa passou do limite. Nenhuma técnica evita erros aqui.",
+      "below": "A taxa cabe no limite. Se ainda houver erros, um código corretor pode resolver."
+    },
+    "radio": {
+      "bitsPerSymbol": "Bits por símbolo",
+      "wrongSymbols": "Símbolos errados",
+      "scheme": "Modulação",
+      "bandwidth": "Banda (B): <strong>{value} MHz</strong>",
+      "snr": "Sinal/ruído: <strong>{value} dB</strong>",
+      "wave": "Os bits {bits} modulados em {scheme}"
+    },
+    "sampling": {
+      "faithful": {
+        "name": "Sinal recuperado",
+        "detail": "São mais de duas amostras por ciclo. Só uma onda de {signal} kHz passa por elas."
+      },
+      "limit": {
+        "name": "Bem no limite",
+        "detail": "Duas amostras por ciclo podem cair todas no zero. É preciso um pouco mais."
+      },
+      "flat": {
+        "name": "Sinal errado",
+        "detail": "Todas as amostras têm o mesmo valor. A onda some."
+      },
+      "alias": {
+        "name": "Sinal errado",
+        "detail": "Uma onda de {rebuilt} kHz passa pelos mesmos pontos, e é ela que o destinatário reconstrói."
+      },
+      "perCycle": "Amostras por ciclo",
+      "nyquist": "Nyquist pede mais de",
+      "thousand": "{value} mil/s",
+      "rebuilt": "Reconstruído",
+      "cost": "Quanto isso custa em bits",
+      "costDetail": "Com 8 bits por amostra, esta escolha gera {rate} kb/s. O telefone usa 8 mil amostras por segundo, para voz de até 4 kHz: 64 kb/s.",
+      "signal": "Sinal: <strong>{value} kHz</strong>",
+      "samples": "Amostras: <strong>{value} mil/s</strong>",
+      "chart": "Sinal de {signal} kHz e o sinal de {rebuilt} kHz reconstruído das amostras"
+    }
+  }
+}

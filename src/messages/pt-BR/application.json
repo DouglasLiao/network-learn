@@ -1,0 +1,134 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "A camada de aplicação é onde os programas conversam. Abrir uma página usa dois protocolos dela: o DNS descobre o endereço do servidor e o HTTP pede o conteúdo.",
+      "title1": "Uma pergunta, vários servidores",
+      "text2": "Nenhum servidor conhece todos os nomes. Cada um sabe indicar quem está mais perto da resposta:",
+      "item1": "<strong>Raiz:</strong> sabe quem cuida de <code>.com</code>, <code>.org</code> e dos outros domínios de topo.",
+      "item2": "<strong>Domínio de topo:</strong> sabe quem cuida de <code>example.com</code>.",
+      "item3": "<strong>Autoritativo:</strong> tem o endereço de <code>www.example.com</code>.",
+      "text3": "Seu computador pergunta só ao resolvedor, que faz esse percurso por ele.",
+      "title2": "Guardar para não perguntar de novo",
+      "text4": "Toda resposta do DNS traz um prazo de validade, o TTL. Até ele vencer, o resolvedor responde de memória. Por isso a troca de um endereço demora a ser percebida por todos.",
+      "text5": "O navegador também guarda cópias das páginas. Quando não sabe se uma cópia ainda vale, ele pergunta. Se nada mudou, o servidor responde 304, sem enviar o conteúdo.",
+      "title3": "O HTTP não tem memória",
+      "text6": "Para o servidor, cada pedido é independente. Os sites reconhecem você com cookies: um valor que o servidor manda uma vez e o navegador devolve em todo pedido.",
+      "title4": "O que o simulador simplifica",
+      "text7": "Os tempos são inventados, mas plausíveis. Aqui a conexão fecha a cada visita e não há criptografia; na prática o navegador reaproveita conexões e quase tudo passa por HTTPS. O navegador e o sistema também guardam respostas do DNS por conta própria."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "O pedido HTTP",
+      "item1": "A primeira linha traz o método, o caminho e a versão.",
+      "item2": "Depois vêm os cabeçalhos, um por linha. Só o Host é obrigatório no HTTP/1.1.",
+      "item3": "Uma linha vazia encerra os cabeçalhos. O corpo, quando existe, vem depois dela.",
+      "text1": "O Host existe porque vários sites podem dividir o mesmo IP. No simulador, os três nomes levam à mesma máquina.",
+      "title2": "O código da resposta",
+      "title3": "Os registros do DNS",
+      "title4": "Dois jeitos de perguntar",
+      "text2": "Seu computador faz uma consulta <strong>recursiva</strong>: quer a resposta pronta. O resolvedor faz consultas <strong>iterativas</strong>: aceita uma indicação e segue para o próximo servidor."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "text1": "O mesmo pedido condicional da simulação, num servidor de verdade. Aqui a comparação é feita pela data da página, e não por uma etiqueta (ETag):",
+      "text2": "Na segunda vez, o servidor manda só os cabeçalhos.",
+      "title1": "Na sua máquina",
+      "text3": "O <code>dig</code> costuma vir em sistemas Unix ou no pacote do BIND. Nas ferramentas do navegador, a aba Rede mostra o tempo de DNS, conexão e espera de cada pedido."
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 2.1, 2.2 e 2.5",
+      "item2": "Forouzan, 4ª ed.: capítulos 25 e 27",
+      "item3": "<link>RFC 1034</link>, o DNS",
+      "item4": "<link>RFC 9110</link>, o HTTP"
+    },
+    "facts": {
+      "recordTypes": [
+        ["A", "Endereço IPv4 do nome"],
+        ["AAAA", "Endereço IPv6 do nome"],
+        ["NS", "Servidores que cuidam da zona"],
+        ["CNAME", "Apelido que aponta para outro nome"],
+        ["MX", "Servidores que recebem o e-mail do domínio"]
+      ],
+      "specs": [
+        ["DNS", "Porta 53, em geral sobre UDP"],
+        ["HTTP", "Porta 80"],
+        ["HTTPS", "Porta 443"],
+        ["Servidores raiz", "13 nomes, de A a M, com mais de mil máquinas"],
+        ["Nome completo", "Até 253 caracteres"],
+        ["HTTP/2", "Vários pedidos juntos numa conexão TCP"],
+        ["HTTP/3", "Usa QUIC, sobre UDP"]
+      ],
+      "statusClasses": [
+        ["2xx", "Deu certo. O 200 traz o conteúdo pedido."],
+        ["3xx", "Falta um passo. O 301 indica outro endereço; o 304 manda usar a cópia guardada."],
+        ["4xx", "O pedido tem um problema. O 404 diz que o recurso não existe."],
+        ["5xx", "O servidor falhou ao atender um pedido válido."]
+      ]
+    }
+  },
+  "lab": {
+    "nodes": {
+      "client": "Seu computador",
+      "resolver": "Resolvedor",
+      "root": "Raiz",
+      "tld": "Domínio de topo",
+      "authoritative": "Autoritativo",
+      "web": "Servidor web"
+    },
+    "paths": {
+      "home": "/",
+      "photo": "/foto.jpg",
+      "old": "/antiga",
+      "gone": "/sumiu"
+    },
+    "titles": {
+      "ask": "O computador pergunta ao resolvedor",
+      "known": "O resolvedor já sabia a resposta",
+      "askRoot": "O resolvedor pergunta a um servidor raiz",
+      "rootReferral": "A raiz só indica quem cuida de .{tld}",
+      "askTld": "O resolvedor pergunta ao servidor de .{tld}",
+      "tldReferral": "O servidor de .{tld} indica quem cuida de {domain}",
+      "askDomain": "O resolvedor pergunta ao servidor de {domain}",
+      "address": "O servidor autoritativo dá o endereço",
+      "deliver": "O resolvedor entrega o endereço e guarda uma cópia",
+      "connect": "O computador pede para abrir a conexão",
+      "accept": "O servidor aceita a conexão",
+      "validate": "O navegador pergunta se a cópia ainda vale",
+      "request": "O navegador faz o pedido",
+      "moved": "O servidor diz que a página mudou de lugar",
+      "missing": "O servidor não achou a página",
+      "unchanged": "A cópia ainda vale, então nada é reenviado",
+      "content": "O servidor envia o conteúdo"
+    },
+    "ackLater": "O ACK que falta segue junto com o pedido HTTP.",
+    "finished": "Visita concluída com a resposta {status}",
+    "start": "Escolha um endereço e abra a página",
+    "timeAndMemory": "Tempo e memória",
+    "site": "Site",
+    "path": "Caminho",
+    "open": "Abrir página",
+    "wait": "Passar 5 min",
+    "message": "Mensagem",
+    "previous": "Mensagem anterior",
+    "next": "Próxima mensagem",
+    "end": "Ir para o fim",
+    "position": "{index} de {total}",
+    "contentOf": "Conteúdo da mensagem",
+    "memory": {
+      "resolver": "Memória do resolvedor",
+      "browser": "Cópias no navegador",
+      "empty": "Nada guardado",
+      "zone": "Quem cuida de {zone}",
+      "address": "IP de {host}"
+    },
+    "times": {
+      "title": "Tempo das últimas visitas, em ms",
+      "address": "Endereço",
+      "total": "Total",
+      "empty": "Abra uma página para medir."
+    }
+  }
+}

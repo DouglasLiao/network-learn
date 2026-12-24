@@ -1,9 +1,10 @@
 "use client"
 
 import { useRef } from "react"
+import { useTranslations } from "next-intl"
 import { Color } from "three"
 
-import { BUS_POSITIONS, HOSTS, STATUS_TEXT } from "@/constants/link"
+import { BUS_POSITIONS, HOSTS } from "@/constants/link"
 import type { MediumState, SharedMedium } from "@/engines/link/shared-medium"
 import AnchorProjector, { type AnchoredElements } from "@/scenes/shared/AnchorProjector"
 import Block from "@/scenes/shared/Block"
@@ -38,8 +39,9 @@ type BusStageProps = StageProps & { medium: SharedMedium, stations: MediumState[
 
 /** Four computers on a single cable, as in the first Ethernet networks. */
 export default function BusStage({ medium, stations, ...stage }: BusStageProps) {
+  const t = useTranslations("link.lab.status")
   const elementsRef = useRef<AnchoredElements>({})
-  const labels = HOSTS.map((id) => ({ id, text: `${id}: ${STATUS_TEXT[stations[id].status]}` }))
+  const labels = HOSTS.map((id) => ({ id, text: `${id}: ${t(stations[id].status)}` }))
 
   return (
     <FreeCameraStage view={VIEW} overlay={<StageLabels elementsRef={elementsRef} labels={labels} />} {...stage}>

@@ -1,0 +1,209 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "The physical layer takes bits from one end of a medium to the other. It does not know what they mean. Its job is to turn them into voltage, light or radio, and to turn them back on arrival.",
+      "title1": "What damages a signal",
+      "item1": "<strong>Attenuation:</strong> the signal loses strength with distance.",
+      "item2": "<strong>Noise:</strong> heat and nearby devices add random variations.",
+      "item3": "<strong>Distortion:</strong> the medium treats each frequency differently, and the shape of the signal changes.",
+      "text2": "What matters is the ratio between signal and noise. Amplifying is not enough, because the noise grows along with the signal. A repeater works differently: it reads the bits and creates a new signal.",
+      "title2": "More levels, more bits",
+      "text3": "With four voltage levels, each one is worth two bits, and the rate doubles. The price is that the levels get closer together, and less noise is enough to confuse them.",
+      "title3": "From sound to numbers",
+      "text4": "Voice and music are continuous. To turn them into bits, something measures the signal many times per second. Nyquist’s theorem says how many: more than two samples per cycle of the highest frequency. With fewer, another, slower wave passes through the same points, and nobody notices the swap.",
+      "title4": "Two different delays",
+      "text5": "<strong>Transmission</strong> delay is the time to put all the bits on the cable, and depends on the rate. <strong>Propagation</strong> delay is the travel time, and depends on the distance. Paying for a faster connection reduces only the first.",
+      "title5": "What the simulator simplifies",
+      "text6": "The loss per meter is exaggerated, so that the effect fits in 200 m. The signal has square corners, without the distortion of a real cable, and the receiver knows exactly when to measure each symbol. In modulation, the channel only adds noise, and each hertz carries one symbol per second."
+    },
+    "sinais": {
+      "label": "Signals",
+      "title1": "From bits to voltage",
+      "item1": "<strong>NRZ:</strong> one level for each value. It is simple, but a long run of equal bits has no changes, and the receiver may lose count.",
+      "item2": "<strong>Manchester:</strong> always changes in the middle of the bit, which keeps the clocks in step. In exchange, it spends two symbols per bit.",
+      "item3": "<strong>PAM-4:</strong> four levels, two bits per symbol. Neighboring levels differ by just one bit, so that the most common mistake damages only one.",
+      "title2": "Block coding",
+      "text1": "Another way to deal with long runs is to replace each block of bits with a larger one, chosen to have changes. In 4B/5B, <code>0000</code> becomes <code>11110</code>. It costs 25% more symbols, against 100% for Manchester. 1 Gb/s Ethernet over fiber uses 8B/10B.",
+      "title3": "Modulation: bits on a wave",
+      "text2": "Radio and cable TV do not accept steady voltage levels. The bits change a wave that is already on the air:",
+      "text3": "Each combination of phase and amplitude is a point of the <strong>constellation</strong>. More points carry more bits, and sit closer to each other. That is why Wi-Fi changes its modulation when you walk away from the router.",
+      "title4": "Two speed limits",
+      "item4": "<strong>Nyquist:</strong> a band of B hertz holds up to 2B symbols per second. With L levels, the maximum rate is <code>2B × log₂ L</code>.",
+      "item5": "<strong>Shannon:</strong> with noise, the error-free rate cannot go beyond <code>B × log₂(1 + S/N)</code>, whatever the number of levels.",
+      "text4": "In the cable experiment, B is 1 MHz. So NRZ carries 2 Mb/s, PAM-4 carries 4 Mb/s and Manchester, 1 Mb/s.",
+      "title5": "What the signal travels through"
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "One byte, two codes",
+      "text1": "The same byte, <code>01001011</code>. In NRZ, the two 1s at the end form a single level. In Manchester, every bit has a change in the middle, and the signal changes twice as often:",
+      "title2": "The limit in Python",
+      "text2": "Shannon’s limit for a telephone line and for a Wi-Fi channel with a good signal:",
+      "text3": "The telephone result explains why dial-up modems stopped at around 33.6 kb/s. The 56 kb/s ones were only possible because one side of the call was already digital.",
+      "text4": "Current Wi-Fi goes beyond 166 Mb/s because it uses wider channels and several antennas at the same time, not because it broke the limit."
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Formulas",
+      "title2": "Numbers to remember",
+      "title3": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 1.2.2 and 1.4",
+      "item2": "Forouzan, 4th ed.: chapters 3, 4 and 5, and 7 for the media"
+    },
+    "facts": {
+      "formulas": [
+        ["Sampling", "More than 2 × the highest frequency of the signal"],
+        ["Nyquist, without noise", "Rate = 2 × B × log₂ L"],
+        ["Shannon, with noise", "Rate = B × log₂(1 + S/N)"],
+        ["Decibels", "10 × log₁₀(S/N)"],
+        ["Telephone voice", "8 thousand samples/s × 8 bits = 64 kb/s"],
+        ["CD audio", "44.1 thousand samples/s, for sounds up to 20 kHz"]
+      ],
+      "media": [
+        ["Twisted pair", "Cheap and easy to install. It is the usual network cable, with up to 100 m per run."],
+        ["Coaxial cable", "Better protected against interference. Common in cable TV."],
+        ["Optical fiber", "Carries light. Loses very little and ignores electrical interference. Connects cities and continents."],
+        ["Radio", "Needs no cables, but shares the air with everyone and suffers with walls and distance."]
+      ],
+      "modulations": [
+        ["ASK", "Changes the amplitude. Simple, but noise changes the amplitude too"],
+        ["FSK", "Changes the frequency. Holds up well, but uses more bandwidth"],
+        ["PSK", "Changes the phase. With four phases, that is two bits per symbol"],
+        ["QAM", "Changes phase and amplitude. Used by Wi-Fi, 4G, 5G and cable TV"]
+      ],
+      "specs": [
+        ["3 dB loss", "Half the power"],
+        ["10 dB loss", "A tenth of the power"],
+        ["Speed in fiber", "About 200,000 km/s"],
+        ["Delay in fiber", "5 ms per 1,000 km"],
+        ["Twisted-pair cable", "Up to 100 m per run"],
+        ["Wi-Fi bands", "2.4, 5 and 6 GHz"],
+        ["10 Mb/s Ethernet", "Manchester code"],
+        ["400 Gb/s Ethernet", "PAM-4 in several versions"]
+      ]
+    }
+  },
+  "lab": {
+    "modes": {
+      "cable": "Cable",
+      "sampling": "Sampling",
+      "modulation": "Modulation"
+    },
+    "legend": {
+      "high": "High voltage",
+      "low": "Low voltage",
+      "original": "Original signal",
+      "rebuilt": "Rebuilt signal",
+      "sample": "Sample",
+      "modulated": "Modulated wave"
+    },
+    "nodes": {
+      "sender": "Sender",
+      "receiver": "Receiver",
+      "repeater": "Repeater at {distance} m",
+      "cable": "{distance} m of cable",
+      "radio": "Radio",
+      "samples": "{rate} thousand samples per second"
+    },
+    "codes": {
+      "nrz": {
+        "name": "Two levels (NRZ)",
+        "detail": "1 is high voltage and 0 is low voltage."
+      },
+      "manchester": {
+        "name": "Manchester",
+        "detail": "Every bit has a change in the middle: going up is 1, going down is 0."
+      },
+      "pam4": {
+        "name": "Four levels (PAM-4)",
+        "detail": "Each voltage level is worth two bits at once."
+      }
+    },
+    "schemes": {
+      "ask": {
+        "name": "ASK, 2 amplitudes",
+        "detail": "A strong wave is 1, no wave is 0."
+      },
+      "fsk": {
+        "name": "FSK, 2 frequencies",
+        "detail": "A fast wave is 1, a slow wave is 0. It uses twice the bandwidth."
+      },
+      "psk": {
+        "name": "PSK, 4 phases",
+        "detail": "The starting point of the wave changes. Each phase is worth two bits."
+      },
+      "qam16": {
+        "name": "QAM, 16 points",
+        "detail": "Changes phase and amplitude together. Each point is worth four bits."
+      },
+      "qam64": {
+        "name": "QAM, 64 points",
+        "detail": "More points in the same space. Each one is worth six bits, and any noise confuses them."
+      }
+    },
+    "measures": "Measurements",
+    "snrInDb": "Signal/noise, in dB",
+    "bitsSent": "Bits sent",
+    "bitErrors": "Wrong bits",
+    "experiment": "Experiment",
+    "code": "Code",
+    "distance": "Distance: <strong>{value} m</strong>",
+    "noise": "Noise: <strong>{value} V</strong>",
+    "addRepeater": "Add repeater",
+    "removeRepeater": "Remove repeater",
+    "oscilloscope": "Oscilloscope",
+    "marks": "The marks under the received signal show where the receiver measures the voltage.",
+    "result": "In this transmission, {errors} of {total} bits arrived wrong.",
+    "trace": {
+      "bits": "Bits",
+      "sent": "Sent",
+      "received": "Received",
+      "read": "Read"
+    },
+    "comparison": "The byte {byte} in NRZ and in Manchester",
+    "constellation": "Constellation with {points} points",
+    "rate": {
+      "title": "Rate and limit, in Mb/s",
+      "used": "Rate in use",
+      "limit": "Shannon limit",
+      "above": "The rate is above the limit. No technique avoids errors here.",
+      "below": "The rate is within the limit. If there are still errors, an error-correcting code may fix them."
+    },
+    "radio": {
+      "bitsPerSymbol": "Bits per symbol",
+      "wrongSymbols": "Wrong symbols",
+      "scheme": "Modulation",
+      "bandwidth": "Bandwidth (B): <strong>{value} MHz</strong>",
+      "snr": "Signal/noise: <strong>{value} dB</strong>",
+      "wave": "The bits {bits} modulated in {scheme}"
+    },
+    "sampling": {
+      "faithful": {
+        "name": "Signal recovered",
+        "detail": "There are more than two samples per cycle. Only a {signal} kHz wave passes through them."
+      },
+      "limit": {
+        "name": "Right at the limit",
+        "detail": "Two samples per cycle may all fall on zero. A little more is needed."
+      },
+      "flat": {
+        "name": "Wrong signal",
+        "detail": "All the samples have the same value. The wave disappears."
+      },
+      "alias": {
+        "name": "Wrong signal",
+        "detail": "A {rebuilt} kHz wave passes through the same points, and that is the one the receiver rebuilds."
+      },
+      "perCycle": "Samples per cycle",
+      "nyquist": "Nyquist asks for more than",
+      "thousand": "{value}k/s",
+      "rebuilt": "Rebuilt",
+      "cost": "What this costs in bits",
+      "costDetail": "With 8 bits per sample, this choice produces {rate} kb/s. The telephone uses 8 thousand samples per second, for voice up to 4 kHz: 64 kb/s.",
+      "signal": "Signal: <strong>{value} kHz</strong>",
+      "samples": "Samples: <strong>{value}k/s</strong>",
+      "chart": "{signal} kHz signal and the {rebuilt} kHz signal rebuilt from the samples"
+    }
+  }
+}

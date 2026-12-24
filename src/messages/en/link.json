@@ -1,0 +1,204 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "The link layer carries data between two neighbors: from your computer to the router, from one router to the next. At each hop, the datagram leaves one frame and enters another, with new MAC addresses.",
+      "title1": "How the switch learns",
+      "text2": "Nobody fills in its table. For each frame that arrives intact, the switch does two things:",
+      "item1": "<strong>Notes the source:</strong> if A’s frame came in through port 1, A is on port 1.",
+      "item2": "<strong>Looks up the destination:</strong> if it is in the table, it uses only that port. If not, it sends the frame out of all the others.",
+      "text3": "Whoever receives a frame meant for someone else just ignores it.",
+      "title2": "Why two addresses",
+      "text4": "The IP says which network the computer is on, and changes when it moves to another network. The MAC identifies the network card and is only used inside the local network. The destination IP lasts until the end of the trip; the destination MAC lasts until the next neighbor.",
+      "title3": "When the medium is shared",
+      "text5": "With a switch, each computer has its own cable, and there are no collisions. In old Ethernet, everyone shared a single cable. Two signals at once ruin each other, and listening first is not enough: the other signal may still be on its way.",
+      "text6": "The way out was CSMA/CD: notice the collision, stop, warn the others and try again after a random time. On Wi-Fi, a device cannot hear a collision while it transmits. So it draws its random wait before speaking (CSMA/CA).",
+      "title4": "What the simulator simplifies",
+      "text7": "The frame here has 8 bits of data and 4 of CRC, and the noise only hits the first cable. In a real network, the destination computer also checks the CRC, and the switch forgets addresses that have not shown up for a long time. On the shared cable, the signal moves slowly so that you can see it, but the proportions are those of the standard."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "The Ethernet frame",
+      "title2": "CRC in three steps",
+      "item1": "Both sides agree on a generator. Here it is 10011.",
+      "item2": "The sender adds bits to the data until dividing by the generator leaves no remainder.",
+      "item3": "The receiver repeats the division. If there is a remainder, some bit changed on the way.",
+      "text1": "There is no carrying in this arithmetic: subtracting is XOR, which is easy to build in hardware. An error only slips through when the flipped bits form a multiple of the generator.",
+      "text2": "CRC detects, but does not correct. On Ethernet, a bad frame disappears silently. If anyone resends it, it is a layer above, such as TCP.",
+      "title3": "CSMA/CD in five steps",
+      "item4": "Listen. If the cable is busy, wait until it is free.",
+      "item5": "Send, and keep listening.",
+      "item6": "If you hear another signal, stop and send a 32-bit jam signal, so that everyone notices the collision.",
+      "item7": "After collision number n, draw a number from 0 to 2ⁿ − 1 and wait that many slots.",
+      "item8": "Go back to the start. After 16 attempts, give up.",
+      "text3": "The range doubles because many collisions in a row mean that many computers want to talk. It is also why a frame has at least 64 bytes: it must last for a round trip on the cable, or the sender would finish without knowing about the collision.",
+      "title4": "ARP: from IP to MAC",
+      "item9": "The computer asks everyone, by broadcast: who has this IP?",
+      "item10": "The owner of the address answers only the one who asked, with its MAC.",
+      "item11": "The answer is stored for a while, so as not to ask for every packet.",
+      "text4": "If the destination is on another network, the question is about the router’s MAC. IPv6 uses NDP instead of ARP."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "A collision and its backoffs",
+      "text1": "A and D start together. Both hear the clash, send the jam signal and draw a number. If they draw the same one, they collide again, now with twice as many options:",
+      "title2": "CRC in Python",
+      "text2": "Python’s <code>zlib</code> module calculates the same CRC-32 as Ethernet. One flipped bit is enough to change the value:",
+      "text3": "CRC protects against noise, not against attacks. Anyone who changes the frame on purpose can recalculate the CRC. That is what authentication codes are for, such as the ones used in TLS.",
+      "title3": "On your machine"
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "CSMA/CD at 10 Mb/s",
+      "title2": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 5.2 to 5.4 and 6.3",
+      "item2": "Forouzan, 4th ed.: chapters 10 to 15, and 21 for ARP",
+      "item3": "<link>RFC 826</link>, ARP",
+      "item4": "<link>RFC 894</link>, IP over Ethernet",
+      "item5": "IEEE 802.3, the Ethernet standard"
+    },
+    "facts": {
+      "csmaCd": [
+        ["Slot time", "51.2 µs, the time of 512 bits"],
+        ["Jam signal", "32 bits, so that everyone notices"],
+        ["Random draw", "From 0 to 2ⁿ − 1, after n collisions"],
+        ["Limit of the draw", "From 0 to 1023, from the 10th on"],
+        ["Giving up", "After 16 attempts"]
+      ],
+      "frameParts": [
+        ["Destination", "6 bytes", "MAC of whoever should keep the frame. It comes first so that the switch can decide early."],
+        ["Source", "6 bytes", "MAC of the sender. This is what the switch learns from."],
+        ["Type", "2 bytes", "What is inside: 0x0800 is IPv4, 0x86DD is IPv6, 0x0806 is ARP."],
+        ["Data", "46 to 1500 bytes", "The datagram. If it is too short, it is padded up to 46 bytes."],
+        ["FCS", "4 bytes", "The CRC-32 calculated over all the fields before it."]
+      ],
+      "specs": [
+        ["MAC address", "48 bits, in hexadecimal"],
+        ["Broadcast", "FF:FF:FF:FF:FF:FF"],
+        ["Ethernet frame", "64 to 1518 bytes, without the preamble"],
+        ["MTU", "1500 bytes of data"],
+        ["Ethernet CRC", "32 bits"],
+        ["Switch table", "Usually forgets after 300 s"]
+      ]
+    }
+  },
+  "lab": {
+    "modes": {
+      "switch": "Switch",
+      "bus": "Shared cable"
+    },
+    "legend": {
+      "frame": "Frame",
+      "damaged": "With an error",
+      "ignored": "Ignored",
+      "collision": "Collision"
+    },
+    "status": {
+      "idle": "listening",
+      "waiting": "waiting",
+      "sending": "sending",
+      "jamming": "collision!",
+      "backing-off": "backing off"
+    },
+    "outcomes": {
+      "delivered": "received it",
+      "delivered-corrupted": "received it with an error",
+      "ignored": "ignored it"
+    },
+    "port": "port {port}",
+    "network": "Network",
+    "from": "From",
+    "to": "To",
+    "everyone": "Everyone (broadcast)",
+    "send": "Send frame",
+    "forceCollision": "Force collision",
+    "restartTable": "Reset MAC table",
+    "collisions": "Collisions",
+    "errorCheck": "Error checking",
+    "delivered": "Delivered",
+    "flooded": "Sent to every port",
+    "rejected": "Dropped",
+    "cableState": "Cable state",
+    "switchTable": "Switch table",
+    "portName": "Port {port}",
+    "unknown": "unknown",
+    "queue": "{queued} in the queue, {attempts, plural, one {# collision} other {# collisions}}",
+    "events": {
+      "empty": {
+        "name": "Empty table",
+        "detail": "The switch does not know who is on each port yet."
+      },
+      "rejected": {
+        "name": "Frame dropped",
+        "detail": "The CRC found an error. The switch did not even use the source address."
+      },
+      "forwarded": {
+        "name": "Sent out of a single port",
+        "detail": "The table says that {destination} is on port {port}."
+      },
+      "broadcast": {
+        "name": "Frame for everyone",
+        "detail": "It went out of every port except {source}’s."
+      },
+      "flooded": {
+        "name": "Unknown destination",
+        "detail": "{destination} is not in the table. The frame went out of every port except {source}’s."
+      }
+    },
+    "cable": {
+      "jamming": {
+        "name": "Collision",
+        "detail": "{who} stopped sending and {count, plural, one {warns} other {warn}} everyone with the jam signal."
+      },
+      "together": {
+        "name": "Two at the same time",
+        "detail": "{who} heard a free cable. Nobody has noticed yet."
+      },
+      "sending": {
+        "name": "{who} is sending",
+        "detail": "Everyone on the cable hears the frame."
+      },
+      "others": "{who} {count, plural, one {is} other {are}} waiting for the cable to be free.",
+      "backingOff": {
+        "name": "Waiting to try again",
+        "detail": "Each one drew a time. Whoever drew the shortest goes first."
+      },
+      "busy": {
+        "name": "Busy cable",
+        "detail": "{who} still {count, plural, one {hears a signal going by, and waits} other {hear a signal going by, and wait}}."
+      },
+      "free": {
+        "name": "Free cable",
+        "start": "Before sending, each computer listens. Even so, two can start together.",
+        "resent": "The frames that collided were sent again.",
+        "arrived": "The frame arrived intact."
+      }
+    },
+    "backoff": {
+      "wait": "Total backoff, in µs",
+      "title": "Backoff draws",
+      "empty": "After a collision, each computer draws how long to wait. The draws appear here.",
+      "who": "Who",
+      "collision": "Collision",
+      "drew": "Drew",
+      "waits": "Waits",
+      "attempt": "{attempt, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+      "range": "{slots}, from 0 to {most}",
+      "slot": "Each slot is {time} µs: the round trip on the longest cable allowed, at 10 Mb/s."
+    },
+    "crc": {
+      "title": "Noise on the cable",
+      "undo": "Undo flips",
+      "bits": "Bits of the frame. Choose one to flip its value",
+      "dataBit": "Bit {position}, data, value {value}",
+      "crcBit": "Bit {position}, CRC, value {value}",
+      "data": "Data (the letter G)",
+      "remainder": "Remainder of the division by {generator}: <code>{remainder}</code>.",
+      "rejected": "There is a remainder, so the switch drops the frame.",
+      "unnoticed": "The remainder is zero even with flipped bits. The error goes unnoticed.",
+      "accepted": "The remainder is zero, so the frame is accepted.",
+      "show": "See the working",
+      "division": "Division step by step"
+    }
+  }
+}

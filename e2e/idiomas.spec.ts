@@ -2,7 +2,7 @@ import { test as plainTest } from "@playwright/test"
 
 import { JOURNEYS } from "@/content/journeys"
 
-import { expect, test } from "./fixtures"
+import { button, expect, region, test } from "./fixtures"
 
 const LESSON_PATHS = JOURNEYS.flatMap(({ stops }) => stops.flatMap(({ explore }) => explore?.href ?? []))
 
@@ -42,6 +42,52 @@ test("em inglês, a navegação continua em inglês", async ({ page }) => {
   await page.getByRole("navigation", { name: "Language" }).getByRole("link", { name: "Português" }).click()
   await expect(page).toHaveURL("/ping/rede")
   await expect(page.getByRole("combobox", { name: "Velocidade" })).toContainText("0,25×")
+})
+
+/** Words and letters that only Portuguese has. Names of the author and of the language stay as they are. */
+const PORTUGUESE = /[ãõçáéíóúâêôà]|(?<![\p{L}-])(de|da|dos|das|em|um|uma|para|que|os|sem|por|pela|pelo|foi|ainda|quando|rede|porta|quadro|pacote)(?![\p{L}-])/giu
+
+for (const { explore } of JOURNEYS[0].stops) {
+  if (!explore) continue
+  test(`em inglês, ${explore.href} não mostra texto em português`, async ({ page }) => {
+    await page.goto(`/en${explore.href}`)
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+    const leftovers = async () => {
+      const shown = await page.evaluate(() => {
+        const labels = [...document.querySelectorAll("main [aria-label], main [title], main [placeholder]")].flatMap(
+          (element) => ["aria-label", "title", "placeholder"].map((name) => element.getAttribute(name) ?? ""),
+        )
+        const main = document.querySelector("main")?.innerText ?? ""
+        const options = [...document.querySelectorAll("main option")].map(({ textContent }) => textContent ?? "")
+        return [main, ...options, ...labels].join("\n").split("\n")
+      })
+      return shown.filter((line) => line.match(PORTUGUESE) && !line.includes("Português"))
+    }
+    const tabs = page.getByRole("tab")
+    for (const tab of await tabs.all()) {
+      await tab.click()
+      expect(await leftovers()).toEqual([])
+    }
+    const modes = page.locator("button.mode-button")
+    for (const mode of await modes.all()) {
+      await mode.click()
+      // Long enough for the first messages of the simulation to be described.
+      for (let i = 0; i < 4; i++) {
+        await page.waitForTimeout(700)
+        expect(await leftovers()).toEqual([])
+      }
+    }
+  })
+}
+
+test("em inglês, o simulador responde em inglês e a missão conta", async ({ page }) => {
+  await page.goto("/en/licoes/destino")
+  for (let i = 0; i < 4; i++) await button(page, "It all matches, open").click()
+  await expect(region(page, "Inspection").getByRole("heading").first()).toHaveText("Request delivered")
+  await expect(page.getByRole("heading", { name: "Missions: 1 of 3" })).toBeVisible()
+  await button(page, "Next packet").click()
+  await button(page, "Refuse because of FCS").click()
+  await expect(region(page, "Inspection")).toContainText("the problem was in FCS, in the Link layer")
 })
 
 test("toda página existe nos dois idiomas e aponta para a outra", async ({ request }) => {

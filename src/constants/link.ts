@@ -1,6 +1,5 @@
-import type { LegendItem } from "@/constants/colors"
-import type { StationStatus } from "@/engines/link/shared-medium"
-import type { LanState, Outcome } from "@/engines/link/switched-lan"
+import type { ColorToken } from "@/constants/colors"
+import type { LanState } from "@/engines/link/switched-lan"
 
 /** In port order: A is on port 1. */
 export const HOSTS = ["A", "B", "C", "D"] as const
@@ -18,11 +17,8 @@ export const CABLE_TIME = 1.1
 /** Seconds that a discarded frame takes to fall out of sight. */
 export const DISCARD_VISIBLE_FOR = 0.6
 /** The two networks of the lesson. */
-export const LINK_MODES = [
-  { id: "switch", label: "Switch" },
-  { id: "bus", label: "Cabo compartilhado" },
-] as const
-export type LinkMode = (typeof LINK_MODES)[number]["id"]
+export const LINK_MODES = ["switch", "bus"] as const
+export type LinkMode = (typeof LINK_MODES)[number]
 
 /** Where each computer touches the shared cable, from one end to the other. */
 export const BUS_POSITIONS: Readonly<Record<HostId, number>> = { A: 0, B: 1 / 3, C: 2 / 3, D: 1 }
@@ -41,14 +37,6 @@ export const SLOT_SECONDS = 1.6
 /** Latest draws kept in the table. */
 export const DRAWS_SHOWN = 6
 
-export const STATUS_TEXT: Record<StationStatus, string> = {
-  idle: "ouvindo",
-  waiting: "na espera",
-  sending: "enviando",
-  jamming: "colisão!",
-  "backing-off": "em recuo",
-}
-
 /** With reduced motion, frames arrive almost at once. */
 export const REDUCED_MOTION_SPEED = 20
 
@@ -63,19 +51,13 @@ export const EMPTY_LAN: LanState = {
   undetected: 0,
 }
 
-export const LINK_LEGEND: readonly LegendItem[] = [
-  { color: "layer-link", label: "Quadro" },
-  { color: "danger", label: "Com erro" },
-  { color: "ink-muted", label: "Ignorado" },
-]
+export const LINK_LEGEND = [
+  { color: "layer-link", id: "frame" },
+  { color: "danger", id: "damaged" },
+  { color: "ink-muted", id: "ignored" },
+] as const satisfies readonly { color: ColorToken, id: string }[]
 
-export const BUS_LEGEND: readonly LegendItem[] = [
-  { color: "layer-link", label: "Quadro" },
-  { color: "danger", label: "Colisão" },
-]
-
-export const OUTCOME_TEXT: Record<Outcome, string> = {
-  delivered: "recebeu",
-  "delivered-corrupted": "recebeu com erro",
-  ignored: "ignorou",
-}
+export const BUS_LEGEND = [
+  { color: "layer-link", id: "frame" },
+  { color: "danger", id: "collision" },
+] as const satisfies readonly { color: ColorToken, id: string }[]

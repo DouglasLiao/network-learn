@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef } from "react"
+import { useTranslations } from "next-intl"
 import { Color } from "three"
 
 import type { Playback } from "@/engines/application/playback"
@@ -40,10 +41,11 @@ type TimelineStageProps = StageProps & {
 
 /** The house, the DNS server and the site, with the message that is travelling. */
 export default function TimelineStage({ playback, current, ...stage }: TimelineStageProps) {
+  const t = useTranslations("arrival.lab.places")
   const elementsRef = useRef<AnchoredElements>({})
   const labels = PLACE_IDS.map((id) => ({
     id,
-    text: PLACES[id].label,
+    text: t(id),
     settled: !current || id === current.from || id === current.to,
   }))
 

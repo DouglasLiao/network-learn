@@ -32,7 +32,7 @@ test("o botão copia o código sem os números das linhas", async ({ page }) => 
   await button(page, `Expandir código de ${FILE}`).click()
   await button(page, "Copiar").click()
   await expect(button(page, "Copiado")).toBeVisible()
-  const source = readFileSync(`src/content/transport/examples/${FILE}`, "utf8").replaceAll("\r\n", "\n").trimEnd()
+  const source = readFileSync(`src/content/transport/examples/pt-BR/${FILE}`, "utf8").replaceAll("\r\n", "\n").trimEnd()
   expect(await page.evaluate(() => (window as unknown as { copied: string[] }).copied)).toEqual([source])
 
   await button(page, "Fechar código").click()

@@ -1,15 +1,11 @@
+import { useTranslations } from "next-intl"
 import { Check } from "lucide-react"
 
 import { OPENING, type ConnectionSnapshot } from "@/engines/transport/connection"
 
-const MEANING = [
-  "O cliente pede para conversar e diz de onde vai contar.",
-  "O servidor aceita, confirma e diz de onde ele vai contar.",
-  "O cliente confirma. Os dois sabem que o outro ouve.",
-]
-
 /** The three messages that open the connection, and how far it got. */
 export default function HandshakeSteps({ snapshot }: { snapshot: ConnectionSnapshot }) {
+  const t = useTranslations("transport.lab.opening")
   const { opened, control } = snapshot
   return (
     <ol className="grid gap-2 sm:grid-cols-3">
@@ -27,16 +23,16 @@ export default function HandshakeSteps({ snapshot }: { snapshot: ConnectionSnaps
               {done && (
                 <>
                   <Check aria-hidden="true" className="size-4 text-done" strokeWidth={3} />
-                  <span className="sr-only">chegou</span>
+                  <span className="sr-only">{t("arrived")}</span>
                 </>
               )}
-              {travelling && <span className="font-sans text-xs font-normal text-ink-soft">a caminho</span>}
+              {travelling && <span className="font-sans text-xs font-normal text-ink-soft">{t("travelling")}</span>}
             </p>
             <p className="font-mono text-xs text-ink-soft">
               seq={seq}
               {ack !== null && ` ack=${ack}`}
             </p>
-            <p className="mt-1 text-ink-soft">{MEANING[i]}</p>
+            <p className="mt-1 text-ink-soft">{t(`meaning${i as 0 | 1 | 2}`)}</p>
           </li>
         )
       })}

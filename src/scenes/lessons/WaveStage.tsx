@@ -2,6 +2,7 @@
 
 import { useRef } from "react"
 import { useFrame } from "@react-three/fiber"
+import { useTranslations } from "next-intl"
 import { Color, MathUtils } from "three"
 
 import AnchorProjector, { type AnchoredElements } from "@/scenes/shared/AnchorProjector"
@@ -39,11 +40,12 @@ type WaveStageProps = StageProps & {
 
 /** Continuous waves between two computers. */
 export default function WaveStage({ wave, rebuilt, samples = [], travelling = false, medium, ...stage }: WaveStageProps) {
+  const t = useTranslations("signal.lab.nodes")
   const elementsRef = useRef<AnchoredElements>({})
   const labels = [
-    { id: "sender", text: "Remetente" },
+    { id: "sender", text: t("sender") },
     { id: "middle", text: medium },
-    { id: "receiver", text: "Destinatário" },
+    { id: "receiver", text: t("receiver") },
   ]
 
   return (

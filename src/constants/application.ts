@@ -2,7 +2,7 @@ import type { ColorToken } from "@/constants/colors"
 import type { Memory, NodeId, Path, Phase } from "@/engines/application/visit"
 
 export const SITES = ["www.example.com", "blog.example.com", "www.example.org"]
-export const PATHS: readonly Path[] = ["/", "/foto.jpg", "/antiga", "/sumiu"]
+export const PATHS: readonly Path[] = ["home", "photo", "old", "gone"]
 
 /** The three parts of a visit. */
 export const PHASES: readonly { id: Phase, label: string, color: ColorToken }[] = [
@@ -34,11 +34,11 @@ export const DELAYS: Record<Exclude<NodeId, "client">, number> = {
 
 /** What the server has to offer. `transfer` is the extra time that a large body takes, in milliseconds. */
 export const RESOURCES: Record<
-  "/" | "/foto.jpg",
+  "home" | "photo",
   { type: string, length: number, etag: string, body: string, transfer: number }
 > = {
-  "/": { type: "text/html", length: 1256, etag: '"p1"', body: "<html>…</html>", transfer: 0 },
-  "/foto.jpg": { type: "image/jpeg", length: 84_000, etag: '"f1"', body: "(bytes da imagem)", transfer: 120 },
+  home: { type: "text/html", length: 1256, etag: '"p1"', body: "<html>…</html>", transfer: 0 },
+  photo: { type: "image/jpeg", length: 84_000, etag: '"f1"', body: "JFIF…", transfer: 120 },
 }
 
 /** Seconds that a message stays on screen: longer trips last longer, but none is instantaneous. */

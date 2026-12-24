@@ -21,7 +21,7 @@ test("o menu leva à mesma camada nas outras jornadas e se fecha ao navegar", as
 })
 
 test("cada missão pertence a uma só lição", () => {
-  const ids = JOURNEYS.flatMap(({ stops }) => stops.flatMap(({ explore }) => explore?.missions.map(({ id }) => id) ?? []))
+  const ids = JOURNEYS.flatMap(({ stops }) => stops.flatMap(({ explore }) => explore?.missions ?? []))
   expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([])
 })
 

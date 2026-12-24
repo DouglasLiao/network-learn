@@ -1,9 +1,10 @@
 "use client"
 
 import { useRef } from "react"
+import { useTranslations } from "next-intl"
 import { Color } from "three"
 
-import { DISCARD_VISIBLE_FOR, HOSTS, OUTCOME_TEXT, type HostId } from "@/constants/link"
+import { DISCARD_VISIBLE_FOR, HOSTS, type HostId } from "@/constants/link"
 import { portOf } from "@/engines/link/lesson-frame"
 import type { LanFrame, Outcome, SwitchedLan } from "@/engines/link/switched-lan"
 import AnchorProjector, { type AnchoredElements } from "@/scenes/shared/AnchorProjector"
@@ -52,12 +53,13 @@ type LinkStageProps = StageProps & {
 
 /** Four computers around one switch. Labels tell what each one did with the latest frame. */
 export default function LinkStage({ lan, outcomes, ...stage }: LinkStageProps) {
+  const t = useTranslations("link.lab")
   const elementsRef = useRef<AnchoredElements>({})
   const labels = [
-    { id: "switch", text: "Switch" },
+    { id: "switch", text: t("modes.switch") },
     ...HOSTS.map((id) => {
       const outcome = outcomes[id]
-      return { id, text: `${id}: ${outcome ? OUTCOME_TEXT[outcome] : `porta ${portOf(id)}`}`, outcome }
+      return { id, text: `${id}: ${outcome ? t(`outcomes.${outcome}`) : t("port", { port: portOf(id) })}`, outcome }
     }),
   ]
 

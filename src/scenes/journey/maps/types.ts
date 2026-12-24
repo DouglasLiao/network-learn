@@ -2,7 +2,6 @@ import type { ColorToken } from "@/constants/colors"
 import type { DeviceKind, Vec3, View } from "@/scenes/shared/types"
 
 export type MapNode = {
-  label: string
   kind: DeviceKind
   position: Vec3
   scale?: number
@@ -66,8 +65,8 @@ export type Shot = {
   hop?: number
   /** Nodes with the label showing. */
   focus: readonly string[]
-  /** Labels of what is not a device. */
-  tags?: readonly { id: string, text: string, position: Vec3 }[]
+  /** Labels of what is not a device. The text of every label is in the messages, under the journey and the id. */
+  tags?: readonly { id: string, position: Vec3 }[]
   effects?: readonly Effect[]
 }
 

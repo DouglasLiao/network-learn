@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef } from "react"
+import { useTranslations } from "next-intl"
 import { Color, MathUtils } from "three"
 
 import type { ControlPacket, TcpConnection } from "@/engines/transport/connection"
@@ -66,10 +67,11 @@ type TransportStageProps = StageProps & {
 
 /** What crosses between the two hosts, from the first SYN to the last ACK. */
 export default function TransportStage({ connection, control, ...stage }: TransportStageProps) {
+  const t = useTranslations("transport.lab.nodes")
   const elementsRef = useRef<AnchoredElements>({})
   const labels = [
-    { id: "client", text: "Cliente" },
-    { id: "server", text: "Servidor" },
+    { id: "client", text: t("client") },
+    { id: "server", text: t("server") },
     { id: "control", text: control?.flags ?? "", visible: control !== null },
   ]
 

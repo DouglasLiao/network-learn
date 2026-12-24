@@ -1,0 +1,134 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "The application layer is where programs talk to each other. Opening a page uses two of its protocols: DNS finds the address of the server, and HTTP asks for the content.",
+      "title1": "One question, several servers",
+      "text2": "No server knows every name. Each one can point to someone closer to the answer:",
+      "item1": "<strong>Root:</strong> knows who looks after <code>.com</code>, <code>.org</code> and the other top-level domains.",
+      "item2": "<strong>Top-level domain:</strong> knows who looks after <code>example.com</code>.",
+      "item3": "<strong>Authoritative:</strong> has the address of <code>www.example.com</code>.",
+      "text3": "Your computer asks only the resolver, which goes all the way for it.",
+      "title2": "Remember, so as not to ask again",
+      "text4": "Every DNS answer comes with an expiry time, the TTL. Until it runs out, the resolver answers from memory. That is why it takes a while for everyone to notice that an address has changed.",
+      "text5": "The browser also keeps copies of pages. When it is not sure whether a copy is still good, it asks. If nothing has changed, the server answers 304, without sending the content.",
+      "title3": "HTTP has no memory",
+      "text6": "To the server, every request stands on its own. Sites recognize you with cookies: a value that the server sends once and the browser returns with every request.",
+      "title4": "What the simulator simplifies",
+      "text7": "The times are made up, but plausible. Here the connection closes after each visit and nothing is encrypted; in practice, the browser reuses connections and almost everything goes over HTTPS. The browser and the operating system also keep DNS answers of their own."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "The HTTP request",
+      "item1": "The first line has the method, the path and the version.",
+      "item2": "Then come the headers, one per line. Only Host is required in HTTP/1.1.",
+      "item3": "An empty line ends the headers. The body, when there is one, comes after it.",
+      "text1": "Host exists because several sites can share the same IP. In the simulator, the three names lead to the same machine.",
+      "title2": "The status code",
+      "title3": "DNS records",
+      "title4": "Two ways of asking",
+      "text2": "Your computer makes a <strong>recursive</strong> query: it wants the final answer. The resolver makes <strong>iterative</strong> queries: it accepts a referral and moves on to the next server."
+    },
+    "exemplo": {
+      "label": "Example",
+      "text1": "The same conditional request as in the simulation, sent to a real server. Here the comparison uses the date of the page, not a tag (ETag):",
+      "text2": "The second time, the server sends only the headers.",
+      "title1": "On your machine",
+      "text3": "<code>dig</code> usually comes with Unix systems or in the BIND package. In the browser’s developer tools, the Network tab shows the time each request spent on DNS, connecting and waiting."
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 2.1, 2.2 and 2.5",
+      "item2": "Forouzan, 4th ed.: chapters 25 and 27",
+      "item3": "<link>RFC 1034</link>, DNS",
+      "item4": "<link>RFC 9110</link>, HTTP"
+    },
+    "facts": {
+      "recordTypes": [
+        ["A", "IPv4 address of the name"],
+        ["AAAA", "IPv6 address of the name"],
+        ["NS", "Servers that look after the zone"],
+        ["CNAME", "Alias that points to another name"],
+        ["MX", "Servers that receive the domain’s e-mail"]
+      ],
+      "specs": [
+        ["DNS", "Port 53, usually over UDP"],
+        ["HTTP", "Port 80"],
+        ["HTTPS", "Port 443"],
+        ["Root servers", "13 names, from A to M, on more than a thousand machines"],
+        ["Full name", "Up to 253 characters"],
+        ["HTTP/2", "Many requests at once over one TCP connection"],
+        ["HTTP/3", "Uses QUIC, over UDP"]
+      ],
+      "statusClasses": [
+        ["2xx", "It worked. 200 carries the content you asked for."],
+        ["3xx", "One more step is needed. 301 gives another address; 304 says to use the stored copy."],
+        ["4xx", "There is a problem with the request. 404 says the resource does not exist."],
+        ["5xx", "The server failed to handle a valid request."]
+      ]
+    }
+  },
+  "lab": {
+    "nodes": {
+      "client": "Your computer",
+      "resolver": "Resolver",
+      "root": "Root",
+      "tld": "Top-level domain",
+      "authoritative": "Authoritative",
+      "web": "Web server"
+    },
+    "paths": {
+      "home": "/",
+      "photo": "/photo.jpg",
+      "old": "/old",
+      "gone": "/gone"
+    },
+    "titles": {
+      "ask": "The computer asks the resolver",
+      "known": "The resolver already knew the answer",
+      "askRoot": "The resolver asks a root server",
+      "rootReferral": "The root only says who looks after .{tld}",
+      "askTld": "The resolver asks the .{tld} server",
+      "tldReferral": "The .{tld} server says who looks after {domain}",
+      "askDomain": "The resolver asks the {domain} server",
+      "address": "The authoritative server gives the address",
+      "deliver": "The resolver hands over the address and keeps a copy",
+      "connect": "The computer asks to open the connection",
+      "accept": "The server accepts the connection",
+      "validate": "The browser asks whether its copy is still good",
+      "request": "The browser makes the request",
+      "moved": "The server says the page has moved",
+      "missing": "The server did not find the page",
+      "unchanged": "The copy is still good, so nothing is sent again",
+      "content": "The server sends the content"
+    },
+    "ackLater": "The missing ACK goes along with the HTTP request.",
+    "finished": "Visit finished with response {status}",
+    "start": "Choose an address and open the page",
+    "timeAndMemory": "Time and memory",
+    "site": "Site",
+    "path": "Path",
+    "open": "Open page",
+    "wait": "Skip 5 min",
+    "message": "Message",
+    "previous": "Previous message",
+    "next": "Next message",
+    "end": "Go to the end",
+    "position": "{index} of {total}",
+    "contentOf": "Message content",
+    "memory": {
+      "resolver": "Resolver memory",
+      "browser": "Copies in the browser",
+      "empty": "Nothing stored",
+      "zone": "Who looks after {zone}",
+      "address": "IP of {host}"
+    },
+    "times": {
+      "title": "Time of the latest visits, in ms",
+      "address": "Address",
+      "total": "Total",
+      "empty": "Open a page to measure."
+    }
+  }
+}

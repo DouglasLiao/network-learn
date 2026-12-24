@@ -1,3 +1,5 @@
+import { useFormatter, useTranslations } from "next-intl"
+
 import Figure from "@/components/lesson/Figure"
 import {
   MODULATED_BITS,
@@ -5,8 +7,9 @@ import {
   RADIO_RATE_SCALE,
   RADIO_SNR_RANGE,
   RECEIVED_SYMBOLS,
-  SCHEME_TEXT,
+  SCHEME_IDS,
 } from "@/constants/signal"
+import { TAGS } from "@/content/rich"
 import {
   modulate,
   radioCapacity,
@@ -23,6 +26,8 @@ import RateLimit from "./RateLimit"
 import WaveChart from "./WaveChart"
 
 export function RadioDetails({ radio }: { radio: Radio }) {
+  const t = useTranslations("signal.lab.radio")
+  const format = useFormatter()
   const readings = receive(radio, RECEIVED_SYMBOLS)
   const wrong = readings.filter((reading) => reading.wrong).length / readings.length
   return (
@@ -30,10 +35,10 @@ export function RadioDetails({ radio }: { radio: Radio }) {
       <div className="mb-3 flex items-center gap-5">
         <Constellation scheme={radio.scheme} readings={readings} />
         <dl className="space-y-3">
-          <Figure label="Bits por símbolo" value={String(SCHEMES[radio.scheme].bitsPerSymbol)} />
+          <Figure label={t("bitsPerSymbol")} value={String(SCHEMES[radio.scheme].bitsPerSymbol)} />
           <Figure
-            label="Símbolos errados"
-            value={wrong.toLocaleString("pt-BR", { style: "percent", maximumFractionDigits: 1 })}
+            label={t("wrongSymbols")}
+            value={format.number(wrong, { style: "percent", maximumFractionDigits: 1 })}
           />
         </dl>
       </div>
@@ -43,25 +48,24 @@ export function RadioDetails({ radio }: { radio: Radio }) {
 }
 
 export function RadioControls({ radio, onChange }: { radio: Radio, onChange: (next: Radio) => void }) {
+  const t = useTranslations("signal.lab")
   return (
     <>
       <label className="control">
-        Modulação
+        {t("radio.scheme")}
         <select
           value={radio.scheme}
           onChange={({ target }) => onChange({ ...radio, scheme: target.value as SchemeId })}
         >
-          {Object.entries(SCHEME_TEXT).map(([id, { name }]) => (
+          {SCHEME_IDS.map((id) => (
             <option key={id} value={id}>
-              {name}
+              {t(`schemes.${id}.name`)}
             </option>
           ))}
         </select>
       </label>
       <label className="control">
-        <span>
-          Banda (B): <strong>{radio.bandwidth} MHz</strong>
-        </span>
+        <span>{t.rich("radio.bandwidth", { value: radio.bandwidth, ...TAGS })}</span>
         <input
           type="range"
           {...RADIO_BANDWIDTH_RANGE}
@@ -70,9 +74,7 @@ export function RadioControls({ radio, onChange }: { radio: Radio, onChange: (ne
         />
       </label>
       <label className="control">
-        <span>
-          Sinal/ruído: <strong>{radio.snr} dB</strong>
-        </span>
+        <span>{t.rich("radio.snr", { value: radio.snr, ...TAGS })}</span>
         <input
           type="range"
           {...RADIO_SNR_RANGE}
@@ -85,11 +87,12 @@ export function RadioControls({ radio, onChange }: { radio: Radio, onChange: (ne
 }
 
 export function ModulatedWave({ scheme }: { scheme: SchemeId }) {
+  const t = useTranslations("signal.lab")
   return (
     <>
       <BitRow bits={MODULATED_BITS} />
       <WaveChart
-        label={`Os bits ${MODULATED_BITS} modulados em ${SCHEME_TEXT[scheme].name}`}
+        label={t("radio.wave", { bits: MODULATED_BITS, scheme: t(`schemes.${scheme}.name`) })}
         curves={[{ valueAt: (progress) => modulate(scheme, MODULATED_BITS, progress), className: "stroke-chart-amber" }]}
         divisions={MODULATED_BITS.length / SCHEMES[scheme].bitsPerSymbol}
         className="h-20"

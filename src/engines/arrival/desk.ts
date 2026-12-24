@@ -1,4 +1,4 @@
-import { DEFECTS, LAYER_ORDER, type Defect, type LayerId } from "@/constants/arrival"
+import { DEFECTS, LAYER_ORDER, type Defect, type FieldId, type LayerId } from "@/constants/arrival"
 
 import { buildFrame, inspect, type Field } from "./frame"
 
@@ -61,7 +61,7 @@ export function accept(state: DeskState): DeskState {
 }
 
 /** The reader refuses the packet because of one field of the current layer. */
-export function refuse(state: DeskState, fieldId: string): DeskState {
+export function refuse(state: DeskState, fieldId: FieldId): DeskState {
   if (state.verdict) return state
   const field = state.layers[currentLayer(state)].find(({ id }) => id === fieldId)
   return finish(state, field?.ok === false)

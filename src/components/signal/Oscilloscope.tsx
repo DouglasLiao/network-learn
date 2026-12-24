@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl"
+
 import { SAMPLES_PER_SYMBOL, TRACE } from "@/constants/signal"
 import { attenuation, type LineConfig, type Transmission } from "@/engines/signal/channel"
 import { CODECS } from "@/engines/signal/line-codes"
@@ -66,23 +68,24 @@ type OscilloscopeProps = { bits: string, config: LineConfig, transmission: Trans
 
 /** The signal at both ends of the cable, over the bits it stands for. */
 export default function Oscilloscope({ bits, config, transmission }: OscilloscopeProps) {
+  const t = useTranslations("signal.lab.trace")
   const { sent, received, decoded, errors } = transmission
   const gain = attenuation(config.repeater ? config.distance / 2 : config.distance)
 
   return (
     <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-2 gap-y-1 text-sm">
-      <span className="text-ink-soft">Bits</span>
+      <span className="text-ink-soft">{t("bits")}</span>
       <BitRow bits={bits} />
-      <span className="text-ink-soft">Enviado</span>
+      <span className="text-ink-soft">{t("sent")}</span>
       <Trace samples={sent} className="stroke-chart-amber" bits={bits.length} />
-      <span className="text-ink-soft">Recebido</span>
+      <span className="text-ink-soft">{t("received")}</span>
       <Trace
         samples={received}
         className="stroke-chart-teal"
         thresholds={CODECS[config.code].thresholds.map((level) => level * gain)}
         bits={bits.length}
       />
-      <span className="text-ink-soft">Lidos</span>
+      <span className="text-ink-soft">{t("read")}</span>
       <BitRow bits={decoded} errors={errors} />
     </div>
   )

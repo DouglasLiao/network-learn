@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl"
+
 import { BYTES_PER_ROW, LAYER_ORDER, LAYERS } from "@/constants/arrival"
 import { currentLayer, type DeskState } from "@/engines/arrival/desk"
 import { layoutOf } from "@/engines/arrival/frame"
@@ -5,6 +7,7 @@ import { cssColor } from "@/lib/colors"
 
 /** Every byte of the frame, colored by layer. The one under inspection is filled. */
 export default function HexDump({ desk }: { desk: DeskState }) {
+  const t = useTranslations("arrival.lab")
   const { frame, opened } = desk
   const current = currentLayer(desk)
   const layout = layoutOf(frame)
@@ -12,11 +15,11 @@ export default function HexDump({ desk }: { desk: DeskState }) {
 
   return (
     <>
-      <h2 className="font-display text-lg font-semibold">{`Os ${frame.length} bytes do quadro`}</h2>
-      <p className="mt-1 mb-2 text-sm text-ink-soft">{`Em destaque, os da camada de ${LAYERS[current].name}.`}</p>
+      <h2 className="font-display text-lg font-semibold">{t("dump.title", { count: frame.length })}</h2>
+      <p className="mt-1 mb-2 text-sm text-ink-soft">{t("dump.highlight", { layer: t(`layers.${current}`) })}</p>
       <div
         role="img"
-        aria-label={`Conteúdo do quadro em hexadecimal, com ${frame.length} bytes`}
+        aria-label={t("dump.label", { count: frame.length })}
         className="overflow-x-auto bg-night p-2 font-mono text-[0.6875rem] leading-5"
       >
         {Array.from({ length: Math.ceil(frame.length / BYTES_PER_ROW) }, (_, row) => (

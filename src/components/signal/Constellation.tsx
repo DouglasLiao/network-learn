@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl"
+
 import { DRAWN_SYMBOLS } from "@/constants/signal"
 import { SCHEMES, type Reading, type SchemeId } from "@/engines/signal/modulation"
 
@@ -6,11 +8,12 @@ const round = (value: number) => Number(value.toFixed(3))
 
 /** Received symbols over the points where they should have fallen. */
 export default function Constellation({ scheme, readings }: { scheme: SchemeId, readings: readonly Reading[] }) {
+  const t = useTranslations("signal.lab")
   const { points } = SCHEMES[scheme]
   return (
     <svg
       role="img"
-      aria-label={`Constelação com ${points.length} pontos`}
+      aria-label={t("constellation", { points: points.length })}
       viewBox={`${-REACH} ${-REACH} ${2 * REACH} ${2 * REACH}`}
       className="size-40 shrink-0 bg-night"
     >

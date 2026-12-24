@@ -3,12 +3,14 @@ import { describe, expect, it } from "vitest"
 import { ADDRESS_TTL, EMPTY_MEMORY, ZONE_TTL } from "@/constants/application"
 
 import { Playback } from "./playback"
-import { visit, type Memory, type Path, type Visit } from "./visit"
+import { visit, type Addresses, type Memory, type Path, type Visit } from "./visit"
+
+const ADDRESSES: Addresses = { home: "/", photo: "/foto.jpg", old: "/antiga", gone: "/sumiu" }
 
 const browse = () => {
   let memory: Memory = EMPTY_MEMORY
-  return (host: string, path: Path = "/", now = 0) => {
-    const result = visit(host, path, memory, now)
+  return (host: string, path: Path = "home", now = 0) => {
+    const result = visit(host, path, memory, now, ADDRESSES)
     memory = result.memory
     return result.visit
   }
@@ -27,8 +29,8 @@ describe("dns", () => {
   it("answers from memory until the address expires", () => {
     const open = browse()
     open("www.example.com")
-    expect(askedServers(open("www.example.com", "/", ADDRESS_TTL - 1))).toEqual(["client"])
-    const late = open("www.example.com", "/", ADDRESS_TTL)
+    expect(askedServers(open("www.example.com", "home", ADDRESS_TTL - 1))).toEqual(["client"])
+    const late = open("www.example.com", "home", ADDRESS_TTL)
     expect(askedServers(late)).toEqual(["authoritative", "client"])
     expect(late).toMatchObject({ askedRoot: false, renewed: true })
   })
@@ -43,22 +45,22 @@ describe("dns", () => {
   it("starts from the root again once the zones expire", () => {
     const open = browse()
     open("www.example.com")
-    expect(open("www.example.com", "/", ZONE_TTL).askedRoot).toBe(true)
+    expect(open("www.example.com", "home", ZONE_TTL).askedRoot).toBe(true)
   })
 })
 
 describe("http", () => {
   it("validates its copy instead of downloading again, for each address", () => {
     const open = browse()
-    expect(open("www.example.com", "/foto.jpg").time.http).toBe(220)
-    const again = open("www.example.com", "/foto.jpg")
+    expect(open("www.example.com", "photo").time.http).toBe(220)
+    const again = open("www.example.com", "photo")
     expect(again).toMatchObject({ statuses: [304], time: { http: 100 } })
     expect(again.messages.at(-2)?.content).toContain('If-None-Match: "f1"')
-    expect(open("blog.example.com", "/foto.jpg").statuses).toEqual([200])
+    expect(open("blog.example.com", "photo").statuses).toEqual([200])
   })
 
   it("follows redirects in the same connection", () => {
-    const { statuses, time, messages } = browse()("www.example.com", "/antiga")
+    const { statuses, time, messages } = browse()("www.example.com", "old")
     expect(statuses).toEqual([301, 200])
     expect(time).toMatchObject({ tcp: 100, http: 200 })
     expect(messages.at(-2)?.content).toMatch(/^GET \/ /)
@@ -66,12 +68,12 @@ describe("http", () => {
 
   it("never keeps a copy of an error", () => {
     const open = browse()
-    open("www.example.com", "/sumiu")
-    expect(open("www.example.com", "/sumiu").statuses).toEqual([404])
+    open("www.example.com", "gone")
+    expect(open("www.example.com", "gone").statuses).toEqual([404])
   })
 
   it("always alternates: each message leaves from where the last one arrived", () => {
-    const { messages } = browse()("www.example.com", "/antiga")
+    const { messages } = browse()("www.example.com", "old")
     messages.slice(1).forEach(({ from }, i) => expect(from).toBe(messages[i].to))
   })
 })

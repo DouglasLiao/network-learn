@@ -15,7 +15,8 @@ e cenas. As páginas são estáticas, e links em português já foram compartilh
 - **Idioma do link vale.** O site não redireciona pelo idioma do navegador. O seletor é um par de links.
 - **Textos:** `src/messages/<idioma>/<tema>.json`, lidos com `next-intl`. O português é a referência dos tipos, então uma
   chave que não existe quebra a verificação. Um teste recusa chave, valor ou marcação que só um idioma tenha.
-- **Peso:** o navegador recebe só `common`. Cada lição acrescenta as mensagens dela.
+- **Peso:** o navegador recebe só `common`. Cada lição tem um arquivo com `tabs`, que fica no servidor, e `lab`, que vai ao
+  navegador só naquela lição. O mapa recebe `maps`.
 - **Código sem texto:** paradas, jornadas e motores guardam identificadores. O componente escreve a frase.
 
 ## Consequências

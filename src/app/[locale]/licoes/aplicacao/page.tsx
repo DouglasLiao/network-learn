@@ -1,14 +1,15 @@
 import ApplicationLab from "@/components/application/ApplicationLab"
 import LessonPage from "@/components/lesson/LessonPage"
-import { APPLICATION_TABS } from "@/content/application/tabs"
+import { applicationTabs } from "@/content/application/tabs"
 import { pageMetadata } from "@/i18n/page-metadata"
 
 export const generateMetadata = () => pageMetadata("aplicacao")
 
-export default function ApplicationPage() {
+export default async function ApplicationPage() {
+  const tabs = await applicationTabs()
   return (
-    <LessonPage id="aplicacao">
-      {(missions) => <ApplicationLab missions={missions} tabs={APPLICATION_TABS} />}
+    <LessonPage id="aplicacao" theme="application">
+      {(missions) => <ApplicationLab missions={missions} tabs={tabs} />}
     </LessonPage>
   )
 }

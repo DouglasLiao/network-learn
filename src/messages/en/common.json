@@ -132,7 +132,10 @@
     "speed": "Speed",
     "said": "What was said",
     "nothingSaid": "Nothing yet.",
-    "field": "{name}, {bits} bits."
+    "field": "{name}, {bits} bits.",
+    "controls": "Controls",
+    "restart": "Restart",
+    "send": "Send"
   },
   "code": {
     "lines": "{count, plural, one {# line} other {# lines}}",

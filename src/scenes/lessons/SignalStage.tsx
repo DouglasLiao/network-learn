@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef } from "react"
+import { useTranslations } from "next-intl"
 import { Color, MathUtils } from "three"
 
 import { attenuation, createNoise } from "@/engines/signal/channel"
@@ -51,12 +52,13 @@ function drawWave({ progress, state: { config, transmission } }: RepeatingLine, 
 
 /** A cable with the signal drawn over it, as an oscilloscope would show it. */
 export default function SignalStage({ line, ...stage }: StageProps & { line: RepeatingLine }) {
+  const t = useTranslations("signal.lab.nodes")
   const elementsRef = useRef<AnchoredElements>({})
   const { distance, repeater } = line.state.config
   const labels = [
-    { id: "sender", text: "Remetente" },
-    { id: "middle", text: repeater ? `Repetidor a ${distance / 2} m` : `${distance} m de cabo` },
-    { id: "receiver", text: "Destinatário" },
+    { id: "sender", text: t("sender") },
+    { id: "middle", text: repeater ? t("repeater", { distance: distance / 2 }) : t("cable", { distance }) },
+    { id: "receiver", text: t("receiver") },
   ]
 
   return (

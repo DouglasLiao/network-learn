@@ -29,7 +29,7 @@ export type TraceHop = {
 
 export type Trace = { hops: readonly TraceHop[], done: boolean }
 
-export type TrafficEvent = { kind: "delivered" | "lost" | Reason, at: string }
+export type TrafficEvent = { kind: "delivered" | "lost" | Exclude<Reason, "arrived">, at: string }
 
 type TrafficOptions = {
   source: string

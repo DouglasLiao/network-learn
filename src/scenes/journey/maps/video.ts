@@ -4,13 +4,13 @@ import { atHeight, onScreen } from "@/scenes/shared/isometric"
 import type { JourneyMap, MapNode, Shot } from "./types"
 
 const NODES = {
-  origin: { label: "Servidor de origem", kind: "server", position: onScreen(-17.4, -1.6), scale: 1.05 },
-  hopA: { label: "Provedor A", kind: "core-router", position: onScreen(-10, 1.6) },
-  north: { label: "Cópia em outro país", kind: "server", position: onScreen(-5.6, -5), scale: 0.65 },
-  hopB: { label: "Provedor B", kind: "core-router", position: onScreen(-1.4, 0.4) },
-  near: { label: "Cópia na sua cidade", kind: "server", position: onScreen(5.6, 3.6), scale: 0.75 },
-  home: { label: "Roteador de casa", kind: "home-router", position: onScreen(10.4, -0.8) },
-  tv: { label: "Sua TV", kind: "tv", position: onScreen(17.2, 1.8), scale: 1.2 },
+  origin: { kind: "server", position: onScreen(-17.4, -1.6), scale: 1.05 },
+  hopA: { kind: "core-router", position: onScreen(-10, 1.6) },
+  north: { kind: "server", position: onScreen(-5.6, -5), scale: 0.65 },
+  hopB: { kind: "core-router", position: onScreen(-1.4, 0.4) },
+  near: { kind: "server", position: onScreen(5.6, 3.6), scale: 0.75 },
+  home: { kind: "home-router", position: onScreen(10.4, -0.8) },
+  tv: { kind: "tv", position: onScreen(17.2, 1.8), scale: 1.2 },
 } as const satisfies Record<string, MapNode>
 
 type NodeId = keyof typeof NODES
