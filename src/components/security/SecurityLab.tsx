@@ -9,6 +9,7 @@ import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import ModeSwitch from "@/components/lesson/ModeSwitch"
 import PlayButton from "@/components/lesson/PlayButton"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import {
   CIPHER_LEGEND,
@@ -81,7 +82,7 @@ export default function SecurityLab({ missions, tabs }: { missions: readonly Mis
         }
       </LessonStage>
 
-      <Panel label="Controles" className="flex flex-wrap items-center gap-x-4 gap-y-2 p-3">
+      <Panel label="Controles" className="flex flex-wrap items-end gap-x-4 gap-y-2 p-3">
         <ModeSwitch label="Experimento" options={SECURITY_MODES} value={mode} onChange={setMode} />
         {ciphers ? (
           <CipherControls courier={courier} />
@@ -92,26 +93,29 @@ export default function SecurityLab({ missions, tabs }: { missions: readonly Mis
               <RotateCcw aria-hidden="true" className="size-4" />
               Reiniciar
             </button>
-            <label className="flex min-h-6 cursor-pointer items-center gap-2">
-              <input
-                type="checkbox"
-                className="size-4 accent-packet"
-                checked={webPort === 443}
-                onChange={({ target }) => configure({ webPort: target.checked ? 443 : 80 })}
-              />
-              Site com HTTPS
-            </label>
-            <label className="flex min-h-6 cursor-pointer items-center gap-2">
-              <input
-                type="checkbox"
-                className="size-4 accent-packet"
-                checked={stateful}
-                onChange={({ target }) => configure({ stateful: target.checked })}
-              />
-              Firewall lembra conexões
-            </label>
+            <div>
+              <label className="flex min-h-6 cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-packet"
+                  checked={webPort === 443}
+                  onChange={({ target }) => configure({ webPort: target.checked ? 443 : 80 })}
+                />
+                Site com HTTPS
+              </label>
+              <label className="flex min-h-6 cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-packet"
+                  checked={stateful}
+                  onChange={({ target }) => configure({ stateful: target.checked })}
+                />
+                Firewall lembra conexões
+              </label>
+            </div>
           </>
         )}
+        <SpeedSelect />
       </Panel>
 
       {ciphers ? (

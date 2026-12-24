@@ -25,17 +25,18 @@ type MovingProps = {
   target: { x: number, y: number, scale: number }
   startX: number
   instant: boolean
+  speed: number
   children: ReactNode
 }
 
 /** Slides its contents to the target, slowing down as it gets there. */
-function Moving({ target, startX, instant, children }: MovingProps) {
+function Moving({ target, startX, instant, speed, children }: MovingProps) {
   const groupRef = useRef<Group>(null)
 
   useFrame((_, elapsed) => {
     const group = groupRef.current
     if (!group) return
-    const approach = (from: number, to: number) => (instant ? to : MathUtils.damp(from, to, 7, elapsed))
+    const approach = (from: number, to: number) => (instant ? to : MathUtils.damp(from, to, 7, elapsed * speed))
     group.position.set(approach(group.position.x, target.x), approach(group.position.y, target.y), 0)
     group.scale.setScalar(approach(group.scale.x, target.scale))
     group.visible = group.scale.x > 0.02
@@ -78,6 +79,7 @@ export default function ArrivalStage({ desk, reducedMotion, ...stage }: ArrivalS
               startX={CENTERS[i] - ENTRANCE}
               target={{ x: CENTERS[i], y: isRemoved(layer) ? REMOVED_HEIGHT : 0, scale: isRemoved(layer) ? 0 : 1 }}
               instant={reducedMotion}
+              speed={stage.speed}
             >
               <Block
                 size={[width, PIECE_HEIGHT, 1.7]}

@@ -8,8 +8,9 @@ import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import PlayButton from "@/components/lesson/PlayButton"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
-import { FILE_SIZES, MAX_LOSS_PERCENT, RECEIVER_WINDOW_RANGE, SPEEDS, TRANSPORT_LEGEND } from "@/constants/transport"
+import { FILE_SIZES, MAX_LOSS_PERCENT, RECEIVER_WINDOW_RANGE, TRANSPORT_LEGEND } from "@/constants/transport"
 import type { Mission } from "@/content/lessons"
 import { OPENING, type ConnectionSnapshot } from "@/engines/transport/connection"
 import type { TcpEvent, TcpSnapshot } from "@/engines/transport/simulation"
@@ -68,9 +69,8 @@ function describeState({ state, opened, now, control, transfer }: ConnectionSnap
 
 export default function TransportLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
   const { playing, togglePlaying, play } = usePlaying()
-  const [speed, setSpeed] = useState(1)
   const [lossPercent, setLossPercent] = useState(0)
-  const { connection, snapshot, fileSize, act, configure, restart } = useTcpConnection({ playing, speed })
+  const { connection, snapshot, fileSize, act, configure, restart } = useTcpConnection({ playing })
 
   const { transfer, state, opened, waiting, openedByHand } = snapshot
   const { events, networkDown } = transfer
@@ -209,16 +209,7 @@ export default function TransportLab({ missions, tabs }: { missions: readonly Mi
             }}
           />
         </label>
-        <label className="control">
-          Velocidade
-          <select value={speed} onChange={({ target }) => setSpeed(Number(target.value))}>
-            {SPEEDS.map((option) => (
-              <option key={option} value={option}>
-                {option.toLocaleString("pt-BR")}×
-              </option>
-            ))}
-          </select>
-        </label>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Estado da conexão">

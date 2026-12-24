@@ -224,3 +224,18 @@ test("Ping na Segurança: as três missões podem ser cumpridas", async ({ page 
   await run("Traceroute", "Escondida e funcionando")
   await expectMissions(page, 3)
 })
+
+test("a velocidade escolhida muda a duração da simulação", async ({ page }) => {
+  await page.goto("/ping/rede")
+  const timeAt = async (speed: string) => {
+    await page.getByRole("combobox", { name: "Velocidade" }).selectOption(speed)
+    const send = button(page, "Enviar ping")
+    const start = Date.now()
+    await send.click()
+    await expect(send).toHaveAttribute("aria-disabled", "true")
+    await expect(send).toHaveAttribute("aria-disabled", "false", { timeout: 40_000 })
+    return Date.now() - start
+  }
+  // Four times apart, with room for a slow machine.
+  expect(await timeAt("0.5")).toBeGreaterThan(2 * (await timeAt("2")))
+})

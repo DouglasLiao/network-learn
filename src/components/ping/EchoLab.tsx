@@ -7,6 +7,7 @@ import { Check, Send, TriangleAlert } from "lucide-react"
 import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import { ECHO_FIELDS, ECHO_LEGEND, type EchoFieldId } from "@/constants/ping"
 import type { Mission } from "@/content/lessons"
@@ -86,10 +87,13 @@ export default function EchoLab({ missions, tabs }: { missions: readonly Mission
             </h2>
             <p className="text-sm text-ink-soft">{detail}</p>
           </div>
-          <button type="button" className="button button-primary" aria-disabled={playing} onClick={send}>
-            <Send aria-hidden="true" className="size-4" />
-            Enviar resposta
-          </button>
+          <div className="flex flex-wrap items-end gap-3">
+            <button type="button" className="button button-primary" aria-disabled={playing} onClick={send}>
+              <Send aria-hidden="true" className="size-4" />
+              Enviar resposta
+            </button>
+            <SpeedSelect />
+          </div>
         </div>
         <div className="grid gap-x-6 text-sm sm:grid-cols-2">
           {ECHO_FIELDS.map(({ id, name, request, keep, change }) => (

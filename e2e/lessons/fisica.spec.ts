@@ -25,7 +25,7 @@ test("Física: as três missões podem ser cumpridas", async ({ page }) => {
 
   await slider(/^Distância/).fill("140")
   await send(20)
-  await page.getByRole("combobox").selectOption("manchester")
+  await page.getByRole("combobox", { name: /^Código/ }).selectOption("manchester")
   await send(20)
   await expectMissions(page, 3)
 })
@@ -36,7 +36,7 @@ test("Física: a modulação mais densa erra mais no mesmo canal", async ({ page
   const measures = region(page, "Medidas")
   await page.getByRole("slider", { name: /^Sinal\/ruído/ }).fill("15")
   await expect(measures).toContainText("0%")
-  await page.getByRole("combobox").selectOption("qam64")
+  await page.getByRole("combobox", { name: /^Modulação/ }).selectOption("qam64")
   await expect(measures).toContainText("120,0")
   await expect(measures).toContainText("A taxa passou do limite")
 })

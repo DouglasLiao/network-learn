@@ -35,7 +35,7 @@ function targetOf({ opened, ending }: DoorState): { at: Vec3, size: number, wrap
 }
 
 /** Slides to its place. A new packet gets a new one, which starts inside the tunnel. */
-function Cargo({ door, web, instant }: { door: DoorState, web: WebKind, instant: boolean }) {
+function Cargo({ door, web, instant, speed }: { door: DoorState, web: WebKind, instant: boolean, speed: number }) {
   const cargoRef = useRef<Group>(null)
   const wrappingRef = useRef<Group>(null)
   const refused = door.ending !== null && door.ending !== "delivered" && door.ending !== "intruder"
@@ -45,7 +45,7 @@ function Cargo({ door, web, instant }: { door: DoorState, web: WebKind, instant:
     const cargo = cargoRef.current
     const cover = wrappingRef.current
     if (!cargo || !cover) return
-    const approach = (from: number, to: number, ease: number) => (instant ? to : MathUtils.damp(from, to, ease, elapsed))
+    const approach = (from: number, to: number, ease: number) => (instant ? to : MathUtils.damp(from, to, ease, elapsed * speed))
     cargo.position.set(
       approach(cargo.position.x, at[0], 4),
       approach(cargo.position.y, at[1], 4),
@@ -101,7 +101,7 @@ export default function DoorStage({ labels, door, web, reducedMotion, ...stage }
         <Phone />
       </group>
       <Tube from={DOOR_STOPS.start} to={DOOR_STOPS.waiting} color={readColor(DOOR_COLORS.wrapped)} width={tunnelWidth} />
-      <Cargo key={door.count} door={door} web={web} instant={reducedMotion} />
+      <Cargo key={door.count} door={door} web={web} instant={reducedMotion} speed={stage.speed} />
     </FreeCameraStage>
   )
 }

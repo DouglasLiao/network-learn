@@ -56,15 +56,17 @@ export default function WaveStage({ wave, rebuilt, samples = [], travelling = fa
       <group position={RECEIVER} scale={SERVER_SCALE}>
         <Server />
       </group>
-      <Waves wave={wave} rebuilt={rebuilt} samples={samples} travelling={travelling} />
+      <Waves wave={wave} rebuilt={rebuilt} samples={samples} travelling={travelling} speed={stage.speed} />
     </FreeCameraStage>
   )
 }
 
-function Waves({ wave, rebuilt, samples, travelling }: Required<Pick<WaveStageProps, "wave" | "samples" | "travelling">> & { rebuilt?: Wave }) {
+type WavesProps = Required<Pick<WaveStageProps, "wave" | "samples" | "travelling" | "speed">> & { rebuilt?: Wave }
+
+function Waves({ wave, rebuilt, samples, travelling, speed }: WavesProps) {
   const travelledRef = useRef(0)
   useFrame((_, elapsed) => {
-    if (travelling) travelledRef.current = (travelledRef.current + elapsed / WAVE_TRAVEL.time) % 1
+    if (travelling) travelledRef.current = (travelledRef.current + (elapsed * speed) / WAVE_TRAVEL.time) % 1
   })
 
   const draw = (place: PlaceCube) => {

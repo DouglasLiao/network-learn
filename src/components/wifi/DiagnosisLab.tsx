@@ -7,6 +7,7 @@ import { ArrowRight } from "lucide-react"
 import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import {
   DIAGNOSIS_LEGEND,
@@ -112,7 +113,7 @@ export default function DiagnosisLab({ missions, tabs }: { missions: readonly Mi
         )}
       </LessonStage>
 
-      <Panel label="Controles" className="flex flex-wrap items-center gap-1.5 p-3">
+      <Panel label="Controles" className="flex flex-wrap items-end gap-1.5 p-3">
         {TESTS.map(({ id, label }) => (
           <button key={id} type="button" className="button" aria-disabled={busy} onClick={() => test(id)}>
             {label}
@@ -122,6 +123,7 @@ export default function DiagnosisLab({ missions, tabs }: { missions: readonly Mi
           Outro defeito
           <ArrowRight aria-hidden="true" className="size-4" />
         </button>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Diagnóstico" className="grid gap-x-6 gap-y-2 p-3 xl:grid-cols-2">

@@ -8,6 +8,7 @@ import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import ModeSwitch from "@/components/lesson/ModeSwitch"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import {
   DISTANCES,
@@ -116,6 +117,7 @@ export default function FetchLab({ missions, tabs }: { missions: readonly Missio
           <Download aria-hidden="true" className="size-4" />
           Baixar
         </button>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Download">

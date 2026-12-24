@@ -6,6 +6,7 @@ import { Eye, EyeOff, Globe } from "lucide-react"
 
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import Transcript from "@/components/lesson/Transcript"
 import {
@@ -119,6 +120,7 @@ export default function NamesLab({ missions, tabs }: { missions: readonly Missio
           <Globe aria-hidden="true" className="size-4" />
           Abrir
         </button>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Nomes" className="grid gap-x-6 gap-y-2 p-3 xl:grid-cols-2">

@@ -7,6 +7,7 @@ import { Mail as MailIcon, RotateCcw } from "lucide-react"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import ModeSwitch from "@/components/lesson/ModeSwitch"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import Transcript from "@/components/lesson/Transcript"
 import {
@@ -122,6 +123,7 @@ export default function MailboxLab({ missions, tabs }: { missions: readonly Miss
           <RotateCcw aria-hidden="true" className="size-4" />
           Recomeçar
         </button>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Caixas">

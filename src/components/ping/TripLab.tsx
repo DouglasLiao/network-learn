@@ -8,6 +8,7 @@ import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import ModeSwitch from "@/components/lesson/ModeSwitch"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import { TRIP_DISTANCES, TRIP_LEGEND, TRIP_MEDIA, TRIP_RATES, TRIP_SIZES } from "@/constants/ping"
 import type { Mission } from "@/content/lessons"
@@ -100,6 +101,7 @@ export default function TripLab({ missions, tabs }: { missions: readonly Mission
           <Send aria-hidden="true" className="size-4" />
           Enviar ping
         </button>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Tempo" className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 p-3">

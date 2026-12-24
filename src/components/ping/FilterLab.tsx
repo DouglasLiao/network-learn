@@ -5,6 +5,7 @@ import dynamic from "next/dynamic"
 
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import {
   FILTER_LEGEND,
@@ -89,12 +90,15 @@ export default function FilterLab({ missions, tabs }: { missions: readonly Missi
             </label>
           ))}
         </fieldset>
-        <div role="group" aria-label="Testes" className="flex flex-wrap gap-1.5">
-          {FILTER_TESTS.map(({ id, label }) => (
-            <button key={id} type="button" className="button" aria-disabled={playing} onClick={() => run(id)}>
-              {label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-end gap-3">
+          <div role="group" aria-label="Testes" className="flex flex-wrap gap-1.5">
+            {FILTER_TESTS.map(({ id, label }) => (
+              <button key={id} type="button" className="button" aria-disabled={playing} onClick={() => run(id)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <SpeedSelect />
         </div>
       </Panel>
 

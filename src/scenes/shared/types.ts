@@ -10,4 +10,6 @@ export type StageProps = {
   draggable: boolean
   /** Pixels on the right covered by an overlay; the scene is centered in what remains. */
   reservedRight: number
+  /** How fast to animate, as a multiple of the usual speed. */
+  speed: number
 }

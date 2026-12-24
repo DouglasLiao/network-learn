@@ -7,6 +7,7 @@ import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import ModeSwitch from "@/components/lesson/ModeSwitch"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import { BANDS, CHANNELS, COVERAGE_LEGEND, FAST_RATE, FLOOR, NEIGHBOR_CHANNEL } from "@/constants/wifi"
 import type { Mission } from "@/content/lessons"
@@ -104,6 +105,7 @@ export default function CoverageLab({ missions, tabs }: { missions: readonly Mis
             />
           </label>
         ))}
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Sinal">

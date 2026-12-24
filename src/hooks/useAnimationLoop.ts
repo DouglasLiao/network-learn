@@ -2,9 +2,12 @@ import { useEffect, useEffectEvent } from "react"
 
 import { MAX_FRAME_TIME, PANEL_REFRESH_INTERVAL } from "@/constants/interface"
 
-/** Advances a simulation in real time, in seconds, and refreshes the interface less often. */
+import { useSpeed } from "./useSpeed"
+
+/** Advances a simulation in seconds, at the speed chosen by the reader, and refreshes the interface less often. */
 export function useAnimationLoop(playing: boolean, advance: (elapsed: number) => void, refresh: () => void) {
-  const onFrame = useEffectEvent(advance)
+  const { speed } = useSpeed()
+  const onFrame = useEffectEvent((elapsed: number) => advance(elapsed * speed))
   const onRefresh = useEffectEvent(refresh)
 
   useEffect(() => {

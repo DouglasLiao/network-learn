@@ -6,6 +6,7 @@ import { Clock, Power, Send } from "lucide-react"
 
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import {
   ARP_LIFETIME,
@@ -95,6 +96,7 @@ export default function NeighborsLab({ missions, tabs }: { missions: readonly Mi
           <Clock aria-hidden="true" className="size-4" />
           Esperar 1 minuto
         </button>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Conversa" className="grid gap-x-6 gap-y-2 p-3 xl:grid-cols-2">

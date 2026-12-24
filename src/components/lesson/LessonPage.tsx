@@ -7,6 +7,7 @@ import type { Mission, StopId } from "@/content/lessons"
 import { cssColor } from "@/lib/colors"
 
 import LayerMenu from "./LayerMenu"
+import SpeedProvider from "./SpeedProvider"
 
 type LessonPageProps = {
   id: StopId
@@ -46,7 +47,7 @@ export default function LessonPage({ id, children }: LessonPageProps) {
           )}
         </div>
       </header>
-      {children(explore?.missions ?? [])}
+      <SpeedProvider>{children(explore?.missions ?? [])}</SpeedProvider>
     </main>
   )
 }

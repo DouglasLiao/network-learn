@@ -8,6 +8,7 @@ import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import ModeSwitch from "@/components/lesson/ModeSwitch"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import { ADDRESSES, ASSOCIATIONS, DOOR_LEGEND, WEB_KINDS, WEB_REQUEST } from "@/constants/vpn"
 import type { Mission } from "@/content/lessons"
@@ -185,6 +186,7 @@ export default function DoorLab({ missions, tabs }: { missions: readonly Mission
             Descartar
           </button>
         </div>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Inspeção">

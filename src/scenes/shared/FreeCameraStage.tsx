@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, type ReactNode, type RefObject } from "react"
 import { OrbitControls } from "@react-three/drei"
-import { useThree } from "@react-three/fiber"
+import { useFrame, useThree } from "@react-three/fiber"
 import { RotateCcw, RotateCw, SquareDashed, ZoomIn, ZoomOut } from "lucide-react"
 import { MathUtils, OrthographicCamera } from "three"
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib"
@@ -26,11 +26,16 @@ type CameraRigProps = StageProps & {
 }
 
 /** Free camera around the stage. Its actions are exposed for the toolbar buttons. */
-function CameraRig({ viewRef, view, draggable, reservedRight }: CameraRigProps) {
+function CameraRig({ viewRef, view, draggable, reservedRight, speed }: CameraRigProps) {
   const controlsRef = useRef<OrbitControlsImpl>(null)
   const get = useThree((state) => state.get)
   const width = useThree((state) => state.size.width)
   const height = useThree((state) => state.size.height)
+
+  // The clock moved one frame at the usual speed. Everything that moves by it, like the waves, gets the rest here.
+  useFrame(({ clock }, elapsed) => {
+    clock.elapsedTime += elapsed * (speed - 1)
+  })
 
   const reset = useCallback(() => {
     const { camera } = get()

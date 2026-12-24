@@ -8,6 +8,7 @@ import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import ModeSwitch from "@/components/lesson/ModeSwitch"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import {
   CALL_COUNTS,
@@ -126,6 +127,7 @@ export default function QueueLab({ missions, tabs }: { missions: readonly Missio
           <SkipForward aria-hidden="true" className="size-4" />
           Ir ao fim
         </button>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Fila">

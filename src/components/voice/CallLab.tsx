@@ -6,6 +6,7 @@ import { Phone, PhoneCall, PhoneOff } from "lucide-react"
 
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import Transcript from "@/components/lesson/Transcript"
 import {
@@ -133,6 +134,7 @@ export default function CallLab({ missions, tabs }: { missions: readonly Mission
             </>
           )}
         </div>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Conversa">

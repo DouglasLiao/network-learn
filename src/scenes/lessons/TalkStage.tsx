@@ -98,7 +98,7 @@ export default function TalkStage({ labels, talk: { packets, waits }, clock, pla
         rotation={FACING_CAMERA}
         color={PALETTE.dark}
       />
-      <WaitMark waits={waits} clock={clock} elementsRef={elementsRef} />
+      <WaitMark waits={waits} clock={clock} elementsRef={elementsRef} speed={stage.speed} />
       <group position={EAR_PHONE}>
         <Phone />
       </group>
@@ -108,10 +108,10 @@ export default function TalkStage({ labels, talk: { packets, waits }, clock, pla
   )
 }
 
-type WaitMarkProps = { waits: readonly number[], clock: VoiceClock, elementsRef: RefObject<AnchoredElements> }
+type WaitMarkProps = { waits: readonly number[], clock: VoiceClock, elementsRef: RefObject<AnchoredElements>, speed: number }
 
 /** Gate over the belt that slides to the wait of the sentence being spoken. */
-function WaitMark({ waits, clock, elementsRef }: WaitMarkProps) {
+function WaitMark({ waits, clock, elementsRef, speed }: WaitMarkProps) {
   const markRef = useRef<Group>(null)
 
   useFrame((_, elapsed) => {
@@ -120,9 +120,9 @@ function WaitMark({ waits, clock, elementsRef }: WaitMarkProps) {
     const phrase = Math.min(waits.length - 1, Math.floor(clock.now / PHRASE_TIME))
     const [x, y, z] = beltAt(waits[phrase], TOP)
     mark.position.set(
-      MathUtils.damp(mark.position.x, x, MARK_EASE, elapsed),
+      MathUtils.damp(mark.position.x, x, MARK_EASE, elapsed * speed),
       y,
-      MathUtils.damp(mark.position.z, z, MARK_EASE, elapsed),
+      MathUtils.damp(mark.position.z, z, MARK_EASE, elapsed * speed),
     )
   })
 

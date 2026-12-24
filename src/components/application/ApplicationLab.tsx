@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, ChevronsRight, Clock, Globe, Pause, Play, Ro
 
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import { ADDRESS_TTL, PATHS, PHASES, SITES } from "@/constants/application"
 import type { Mission } from "@/content/lessons"
@@ -93,6 +94,7 @@ export default function ApplicationLab({ missions, tabs }: { missions: readonly 
           <RotateCcw aria-hidden="true" className="size-4" />
           Reiniciar
         </button>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Mensagem">

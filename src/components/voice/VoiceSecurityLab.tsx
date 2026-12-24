@@ -7,6 +7,7 @@ import { Ear, Mic, Phone, SkipForward } from "lucide-react"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import ModeSwitch from "@/components/lesson/ModeSwitch"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import {
   CALLEE_NETWORKS,
@@ -105,6 +106,7 @@ export default function VoiceSecurityLab({ missions, tabs }: { missions: readonl
       <Panel label="Controles" className="flex flex-wrap items-end gap-3 p-3">
         <ModeSwitch label="Experimento" options={SECURITY_MODES} value={mode} onChange={setMode} />
         {spying ? <TapControls tap={tap} /> : <PathControls path={path} />}
+        <SpeedSelect />
       </Panel>
 
       <Panel label={spying ? "Ligação" : "Caminho"}>

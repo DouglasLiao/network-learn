@@ -6,6 +6,7 @@ import { Ear, Wifi } from "lucide-react"
 
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import {
   AIR_COLORS,
@@ -144,6 +145,7 @@ export default function JoinLab({ missions, tabs }: { missions: readonly Mission
           </button>
           {!valid && <p className="text-xs text-ink-soft">{`No WPA2, a senha tem pelo menos ${PASSWORD_LENGTH.min} caracteres.`}</p>}
         </div>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Conversa">

@@ -8,6 +8,7 @@ import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import ModeSwitch from "@/components/lesson/ModeSwitch"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import { BROADCAST, BUS_LEGEND, HOSTS, LINK_LEGEND, LINK_MODES, type HostId, type LinkMode } from "@/constants/link"
 import type { Mission } from "@/content/lessons"
@@ -121,6 +122,7 @@ export default function LinkLab({ missions, tabs }: { missions: readonly Mission
           <RotateCcw aria-hidden="true" className="size-4" />
           {onBus ? "Reiniciar" : "Reiniciar tabela MAC"}
         </button>
+        <SpeedSelect />
       </Panel>
 
       <Panel label={onBus ? "Estado do cabo" : "Tabela do switch"}>

@@ -7,6 +7,7 @@ import { Cable, FileX, Hourglass, Send } from "lucide-react"
 import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import Transcript from "@/components/lesson/Transcript"
 import {
@@ -126,6 +127,7 @@ export default function ExchangerLab({ missions, tabs }: { missions: readonly Mi
           <FileX aria-hidden="true" className="size-4" />
           {published ? "Apagar os MX" : "Publicar os MX"}
         </button>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Registros">

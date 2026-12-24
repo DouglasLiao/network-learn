@@ -89,7 +89,8 @@ importado.
 3. Em `src/scenes/journey/maps/<jornada>.ts`, defina a tomada: câmera, trajeto do pacote e destaques.
 4. Em `src/scenes/lessons`, crie o palco com `FreeCameraStage` e `StageLabels`, e o layout em `layouts`.
 5. Em `src/hooks`, ligue o motor ao React. Em `src/components/<tema>`, monte o laboratório com `LabLayout` e
-   `LessonStage`.
+   `LessonStage`, com `SpeedSelect` no fim dos controles. O motor anda por `useAnimationLoop`, que já segue a velocidade
+   escolhida. Uma animação que só existe na cena usa o `speed` de `StageProps`.
 6. Em `src/content/<tema>`, escreva `tabs.tsx`, com as quatro abas, `facts.ts` e os exemplos.
 7. Em `src/app/licoes/<rota>`, crie `page.tsx`, com os metadados.
 8. Em `e2e/lessons`, escreva o teste que cumpre as três missões.

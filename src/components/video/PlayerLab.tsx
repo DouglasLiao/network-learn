@@ -7,6 +7,7 @@ import { Pause, Play, RotateCcw, SkipForward } from "lucide-react"
 import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import { LEVELS, NETWORKS, PLAYER_LEGEND, SKIP_TIME, WASTE_GOAL } from "@/constants/video"
 import type { Mission } from "@/content/lessons"
@@ -102,6 +103,7 @@ export default function PlayerLab({ missions, tabs }: { missions: readonly Missi
             Recomeçar
           </button>
         </div>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Vídeo">

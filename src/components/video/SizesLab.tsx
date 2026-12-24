@@ -8,6 +8,7 @@ import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import ModeSwitch from "@/components/lesson/ModeSwitch"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import { FILMS, PADDINGS, SIZE_LEGEND, type FilmId, type PaddingBlock } from "@/constants/video"
 import type { Mission } from "@/content/lessons"
@@ -89,6 +90,7 @@ export default function SizesLab({ missions, tabs }: { missions: readonly Missio
           Observar
         </button>
         <ModeSwitch label="Comparar com" options={CATALOG} value={candidate} onChange={setCandidate} />
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Observação">

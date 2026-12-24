@@ -7,6 +7,7 @@ import { Hourglass, Power, RotateCcw } from "lucide-react"
 import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import {
   addressAt,
@@ -170,6 +171,7 @@ export default function DhcpLab({ missions, tabs }: { missions: readonly Mission
             onChange={({ target }) => resize(target.valueAsNumber)}
           />
         </label>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Conversa">

@@ -7,6 +7,7 @@ import { FastForward, RotateCcw, Scissors, StepForward } from "lucide-react"
 import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import Transcript from "@/components/lesson/Transcript"
 import { MAIL_COLORS, RELAY_LEGEND, RELAY_PLACES, type RelayPlace } from "@/constants/email"
@@ -91,6 +92,7 @@ export default function RelayLab({ missions, tabs }: { missions: readonly Missio
           <RotateCcw aria-hidden="true" className="size-4" />
           Recomeçar
         </button>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Conexão">

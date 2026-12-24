@@ -6,6 +6,7 @@ import { Send } from "lucide-react"
 
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import Transcript from "@/components/lesson/Transcript"
 import {
@@ -140,6 +141,7 @@ export default function TunnelLab({ missions, tabs }: { missions: readonly Missi
           <Send aria-hidden="true" className="size-4" />
           Enviar
         </button>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Pacote" className="grid gap-x-6 gap-y-2 p-3 xl:grid-cols-2">

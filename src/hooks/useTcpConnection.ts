@@ -9,14 +9,14 @@ const connect = (fileSize: number, options: { receiverWindow?: number, lossRate?
   new TcpConnection({ ...options, size: segmentsFor(fileSize) })
 
 /** One connection at a time. Restarting or choosing another file begins a new one, with the same settings. */
-export function useTcpConnection({ playing, speed }: { playing: boolean, speed: number }) {
+export function useTcpConnection({ playing }: { playing: boolean }) {
   const [fileSize, setFileSize] = useState(INITIAL_FILE_SIZE)
   const [connection, setConnection] = useState(() => connect(fileSize))
   const [snapshot, setSnapshot] = useState(() => connection.snapshot())
 
   useAnimationLoop(
     playing,
-    (elapsed) => connection.advance(elapsed * ROUND_TRIPS_PER_SECOND * speed),
+    (elapsed) => connection.advance(elapsed * ROUND_TRIPS_PER_SECOND),
     () => setSnapshot(connection.snapshot()),
   )
 

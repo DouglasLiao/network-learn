@@ -9,6 +9,7 @@ import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import ModeSwitch from "@/components/lesson/ModeSwitch"
 import PlayButton from "@/components/lesson/PlayButton"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import { INITIAL_SELECTION, MAX_COST, ROUTERS, ROUTING_LEGEND, type RouterId } from "@/constants/routing"
 import type { Mission } from "@/content/lessons"
@@ -245,6 +246,7 @@ export default function RoutingLab({ missions, tabs }: { missions: readonly Miss
           )}
           {`${selected.up ? "Derrubar" : "Religar"} ${selected.a}–${selected.b}`}
         </button>
+        <SpeedSelect />
       </Panel>
 
       {trace ? (

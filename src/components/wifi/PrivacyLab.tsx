@@ -7,6 +7,7 @@ import { KeyRound, ShieldAlert, Undo2, Wifi } from "lucide-react"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import ModeSwitch from "@/components/lesson/ModeSwitch"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import {
   PRIVACY_MODES,
@@ -186,6 +187,7 @@ export default function PrivacyLab({ missions, tabs }: { missions: readonly Miss
             </>
           )}
         </div>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Resultado">

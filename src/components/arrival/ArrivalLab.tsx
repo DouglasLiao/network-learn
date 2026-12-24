@@ -8,6 +8,7 @@ import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import ModeSwitch from "@/components/lesson/ModeSwitch"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import { ARRIVAL_LEGEND, DEFECTS, LAYER_ORDER, LAYERS } from "@/constants/arrival"
 import { ARRIVAL_MODES, TIMELINE_LEGEND, type ArrivalMode } from "@/constants/page-load"
@@ -75,6 +76,7 @@ export default function ArrivalLab({ missions, tabs }: { missions: readonly Miss
       <Panel label="Controles" className="flex flex-wrap items-end gap-3 p-3">
         <ModeSwitch label="Experimento" options={ARRIVAL_MODES} value={mode} onChange={setMode} />
         {onTimeline && <TimelineControls load={load} />}
+        <SpeedSelect />
       </Panel>
 
       {onTimeline ? (

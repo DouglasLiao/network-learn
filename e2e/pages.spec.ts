@@ -14,6 +14,21 @@ const violationsIn = async (page: Page) => {
 
 const PATHS = JOURNEYS.flatMap(({ href, stops }) => [href, ...stops.flatMap(({ explore }) => explore?.href ?? [])])
 
+test("todo simulador deixa escolher a velocidade sem apertar a cena", async ({ page, isMobile }) => {
+  test.slow()
+  if (!isMobile) await page.setViewportSize({ width: 1280, height: 720 })
+  for (const path of PATHS.filter((one) => one.split("/").length > 2)) {
+    await page.goto(path)
+    await expect(page.getByRole("combobox", { name: "Velocidade" }), path).toHaveValue("1")
+    // On small screens the missions are not over the stage.
+    if (isMobile) continue
+    // Controls that take too many rows squeeze the stage, until the missions cover the camera buttons.
+    const camera = await page.getByRole("toolbar", { name: "Câmera" }).boundingBox()
+    const missions = await page.getByRole("region", { name: "Simulação" }).getByRole("list").first().boundingBox()
+    expect((camera?.y ?? 0) - (missions?.y ?? 0) - (missions?.height ?? 0), path).toBeGreaterThan(12)
+  }
+})
+
 for (const path of PATHS) {
   test(`${path} é acessível e cabe na largura da tela`, async ({ page }) => {
     await page.goto(path)

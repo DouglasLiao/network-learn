@@ -29,7 +29,6 @@ export const INITIAL_FILE_SIZE = 150
 export const INITIAL_SEQUENCE = { client: 1000, server: 5000 }
 
 export const ROUND_TRIPS_PER_SECOND = 0.5
-export const SPEEDS = [0.25, 0.5, 1, 2]
 export const RECEIVER_WINDOW_RANGE = { min: 2, max: 20 }
 export const MAX_LOSS_PERCENT = 20
 

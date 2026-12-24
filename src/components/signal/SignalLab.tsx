@@ -9,6 +9,7 @@ import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import ModeSwitch from "@/components/lesson/ModeSwitch"
 import PlayButton from "@/components/lesson/PlayButton"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import {
   DISTANCE_RANGE,
@@ -179,6 +180,7 @@ export default function SignalLab({ missions, tabs }: { missions: readonly Missi
             Enviar
           </button>
         )}
+        <SpeedSelect inline />
       </Panel>
 
       <Panel label="Osciloscópio">

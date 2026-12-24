@@ -8,6 +8,7 @@ import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import ModeSwitch from "@/components/lesson/ModeSwitch"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import { DAMAGE_GOAL, FRAME_LEGEND, FRAME_MODES, GROUP_SIZES, JUMP_GOAL, type GroupSize } from "@/constants/video"
 import type { Mission } from "@/content/lessons"
@@ -98,6 +99,7 @@ export default function FramesLab({ missions, tabs }: { missions: readonly Missi
           <RotateCcw aria-hidden="true" className="size-4" />
           Recomeçar
         </button>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Quadros">

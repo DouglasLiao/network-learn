@@ -4,7 +4,7 @@ test("Enlace: as três missões podem ser cumpridas", async ({ page }) => {
   await page.goto("/licoes/enlace")
   const table = region(page, "Tabela do switch")
   const send = async (from: string) => {
-    await page.getByRole("combobox", { name: "De" }).selectOption(from)
+    await page.getByRole("combobox", { name: /^De/ }).selectOption(from)
     await expect(button(page, "Enviar quadro")).toHaveAttribute("aria-disabled", "false")
     await button(page, "Enviar quadro").click()
   }

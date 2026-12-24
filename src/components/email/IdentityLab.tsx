@@ -8,6 +8,7 @@ import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import ModeSwitch from "@/components/lesson/ModeSwitch"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import {
   IDENTITY_PLACES,
@@ -141,6 +142,7 @@ export default function IdentityLab({ missions, tabs }: { missions: readonly Mis
           <Send aria-hidden="true" className="size-4" />
           Enviar
         </button>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Conferência">

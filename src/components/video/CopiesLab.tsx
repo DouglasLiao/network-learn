@@ -7,6 +7,7 @@ import { Play } from "lucide-react"
 import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import {
   COPY_LEGEND,
@@ -126,6 +127,7 @@ export default function CopiesLab({ missions, tabs }: { missions: readonly Missi
           <Play aria-hidden="true" className="size-4" />
           Assistir
         </button>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Pedido">

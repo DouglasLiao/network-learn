@@ -8,6 +8,7 @@ import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import ModeSwitch from "@/components/lesson/ModeSwitch"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import { HEARD_LIMITS, JITTER_RANGE, LOSS_RANGE, VOICE_LEGEND, VOICE_MODES, WAIT_RANGE } from "@/constants/voice"
 import type { Mission } from "@/content/lessons"
@@ -90,6 +91,7 @@ export default function PlayoutLab({ missions, tabs }: { missions: readonly Miss
           <Play aria-hidden="true" className="size-4" />
           Tocar
         </button>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Fala">

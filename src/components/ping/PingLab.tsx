@@ -7,6 +7,7 @@ import { DoorOpen, Route, Send } from "lucide-react"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import ModeSwitch from "@/components/lesson/ModeSwitch"
+import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import {
   LOSS_RANGE,
@@ -150,6 +151,7 @@ export default function PingLab({ missions, tabs }: { missions: readonly Mission
             </>
           )}
         </div>
+        <SpeedSelect />
       </Panel>
 
       <Panel label="Conversa">
