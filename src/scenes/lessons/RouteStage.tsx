@@ -65,7 +65,7 @@ export default function RouteStage({ layout, labels, tunnel, current, playback, 
       view={view}
       overlay={
         <>
-          <StageLabels elementsRef={elementsRef} labels={labels} />
+          <StageLabels elementsRef={elementsRef} labels={labels} current={current} />
           <div ref={captionsRef} aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden" />
         </>
       }

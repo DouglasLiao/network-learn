@@ -52,7 +52,7 @@ export default function AirStage({ layout, labels, current, playback, children, 
   }
 
   return (
-    <FreeCameraStage view={VIEW} overlay={<StageLabels elementsRef={elementsRef} labels={labels} />} {...stage}>
+    <FreeCameraStage view={VIEW} overlay={<StageLabels elementsRef={elementsRef} labels={labels} current={current} />} {...stage}>
       <AnchorProjector anchors={anchors} elementsRef={elementsRef} />
       <Block size={[16.4, 0.3, 11]} position={[0, -0.15, 0]} rotation={FACING_CAMERA} color={PALETTE.plate} />
       {places.map(({ id, kind, position, scale }) => {

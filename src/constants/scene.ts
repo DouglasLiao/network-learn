@@ -34,6 +34,8 @@ export const JOURNEY_LAYOUT = {
   desktopMinWidth: 1024,
   panelWidth: 500,
   railWidth: 150,
+  /** Bar at the top of small screens. */
+  menuHeight: 48,
   /** Share of the height left for the scene on small screens. */
   mobileSceneShare: 0.46,
   /** The same with the text hidden: only the button that brings it back is left at the bottom. */
@@ -101,11 +103,15 @@ export const DEVICE_TOP: Record<DeviceKind, number> = {
   tv: 2.6,
   "mail-server": 3.1,
 }
-/** Labels of the map, in pixels: shortest stem, space around each label, and distance to the edge of the screen. */
-export const MAP_LABEL = { stem: 22, gap: 5, margin: 8 }
+/** Names of the devices, in pixels: shortest stem, space around each label, and distance to the edge of the screen. */
+export const LABEL = { stem: 22, gap: 5, margin: 8 }
 /** How fast the stem of a label grows to let the packet or another label through: higher is faster. */
-export const MAP_LABEL_EASE = 9
+export const LABEL_EASE = 9
 /** World units, on the ground, from a device to the packet that counts as being there. */
 export const ARRIVAL_DISTANCE = 1.8
 /** Half the side of the packet on the ground, in world units, at its usual size. */
 export const PACKET_REACH = 0.8
+/** How far from a device, in world units, an anchor still belongs to it, and how many frames pass between searches. */
+export const DEVICE_SEARCH = { distance: 0.05, frames: 30 }
+/** Share of the height of a device from which an anchor is over it. Lower ones are for texts on or below the device. */
+export const STANDING_LABEL = 0.8

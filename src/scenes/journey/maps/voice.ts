@@ -4,13 +4,13 @@ import { atHeight, onScreen } from "@/scenes/shared/isometric"
 import type { JourneyMap, MapNode, Shot } from "./types"
 
 const NODES = {
-  ana: { label: "Você", kind: "phone", position: onScreen(-17.4, 0.6), labelHeight: -1.4, scale: 1.3 },
-  homeA: { label: "Seu roteador", kind: "home-router", position: onScreen(-11, 3), labelHeight: 2.5 },
-  sip: { label: "Servidor SIP", kind: "server", position: onScreen(0, -4.6), labelHeight: 4.6, scale: 0.85 },
-  hopA: { label: "Provedor A", kind: "core-router", position: onScreen(-3.8, 1.6), labelHeight: 2.2 },
-  hopB: { label: "Provedor B", kind: "core-router", position: onScreen(3.8, 3.4), labelHeight: 2.2 },
-  homeB: { label: "Roteador do Beto", kind: "home-router", position: onScreen(11, 1.6), labelHeight: 2.5 },
-  beto: { label: "Beto", kind: "phone", position: onScreen(17.4, 3.4), labelHeight: -1.4, scale: 1.3 },
+  ana: { label: "Você", kind: "phone", position: onScreen(-17.4, 0.6), scale: 1.3, clearance: 2.2 },
+  homeA: { label: "Seu roteador", kind: "home-router", position: onScreen(-11, 3) },
+  sip: { label: "Servidor SIP", kind: "server", position: onScreen(0, -4.6), scale: 0.85 },
+  hopA: { label: "Provedor A", kind: "core-router", position: onScreen(-3.8, 1.6) },
+  hopB: { label: "Provedor B", kind: "core-router", position: onScreen(3.8, 3.4) },
+  homeB: { label: "Roteador do Beto", kind: "home-router", position: onScreen(11, 1.6) },
+  beto: { label: "Beto", kind: "phone", position: onScreen(17.4, 3.4), scale: 1.3, clearance: 2.2 },
 } as const satisfies Record<string, MapNode>
 
 type NodeId = keyof typeof NODES

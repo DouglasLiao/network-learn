@@ -63,7 +63,7 @@ export default function ArrivalStage({ desk, reducedMotion, ...stage }: ArrivalS
     id,
     text: label,
     visible: !isRemoved(layer),
-    settled: layer === current,
+    outcome: layer === current ? "main" : undefined,
   }))
 
   return (

@@ -4,13 +4,13 @@ import { atHeight, onScreen } from "@/scenes/shared/isometric"
 import type { JourneyMap, MapNode, Shot } from "./types"
 
 const NODES = {
-  laptop: { label: "Você, no café", kind: "laptop", position: onScreen(-17.4, 1.8), labelHeight: -1.6 },
-  cafe: { label: "Wi-Fi do café", kind: "home-router", position: onScreen(-11, -1.4), labelHeight: 3.4 },
-  hopA: { label: "Provedor A", kind: "core-router", position: onScreen(-4.2, 1.6), labelHeight: -1.5 },
-  site: { label: "Site público", kind: "server", position: onScreen(-0.6, -5), labelHeight: 3.9, scale: 0.65 },
-  hopB: { label: "Provedor B", kind: "core-router", position: onScreen(2.8, -0.8), labelHeight: 3.2 },
-  gateway: { label: "Gateway da empresa", kind: "firewall", position: onScreen(9.8, 1.8), labelHeight: 4.1 },
-  internal: { label: "Servidor interno", kind: "server", position: onScreen(17, -1), labelHeight: 4.7, scale: 0.95 },
+  laptop: { label: "Você, no café", kind: "laptop", position: onScreen(-17.4, 1.8) },
+  cafe: { label: "Wi-Fi do café", kind: "home-router", position: onScreen(-11, -1.4) },
+  hopA: { label: "Provedor A", kind: "core-router", position: onScreen(-4.2, 1.6) },
+  site: { label: "Site público", kind: "server", position: onScreen(-0.6, -5), scale: 0.65 },
+  hopB: { label: "Provedor B", kind: "core-router", position: onScreen(2.8, -0.8) },
+  gateway: { label: "Gateway da empresa", kind: "firewall", position: onScreen(9.8, 1.8) },
+  internal: { label: "Servidor interno", kind: "server", position: onScreen(17, -1), scale: 0.95 },
 } as const satisfies Record<string, MapNode>
 
 type NodeId = keyof typeof NODES

@@ -49,7 +49,7 @@ export default function ApplicationStage({ playback, current, ...stage }: Applic
   const labels = NODE_IDS.map((id) => ({ id, text: NODES[id].label, settled: !current || isTalking(id) }))
 
   return (
-    <FreeCameraStage view={VIEW} overlay={<StageLabels elementsRef={elementsRef} labels={labels} />} {...stage}>
+    <FreeCameraStage view={VIEW} overlay={<StageLabels elementsRef={elementsRef} labels={labels} current={current} />} {...stage}>
       <AnchorProjector anchors={ANCHORS} elementsRef={elementsRef} />
 
       <Block size={[18, 0.3, 24]} position={onScreen(0, 0.4, -0.15)} rotation={FACING_CAMERA} color={PALETTE.plate} />

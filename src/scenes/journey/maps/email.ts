@@ -5,13 +5,13 @@ import type { Vec3 } from "@/scenes/shared/types"
 import type { JourneyMap, MapNode, Shot } from "./types"
 
 const NODES = {
-  ana: { label: "Você", kind: "laptop", position: onScreen(-17.6, 2.6), labelHeight: -1.6 },
-  outbox: { label: "Seu servidor de e-mail", kind: "mail-server", position: onScreen(-10, -1.4), labelHeight: -1.9 },
-  dns: { label: "DNS", kind: "server", position: onScreen(-3.4, -5.4), labelHeight: 3.6, scale: 0.65 },
-  hopA: { label: "Provedor A", kind: "core-router", position: onScreen(-3.6, 2.4), labelHeight: 2.2 },
-  hopB: { label: "Provedor B", kind: "core-router", position: onScreen(3, -1.4), labelHeight: 2.2 },
-  inbox: { label: "Servidor da Bia", kind: "mail-server", position: onScreen(10.4, 2), labelHeight: -1.9 },
-  bia: { label: "Bia", kind: "phone", position: onScreen(17.6, -1.4), labelHeight: -1.4, scale: 1.2 },
+  ana: { label: "Você", kind: "laptop", position: onScreen(-17.6, 2.6) },
+  outbox: { label: "Seu servidor de e-mail", kind: "mail-server", position: onScreen(-10, -1.4) },
+  dns: { label: "DNS", kind: "server", position: onScreen(-3.4, -5.4), scale: 0.65 },
+  hopA: { label: "Provedor A", kind: "core-router", position: onScreen(-3.6, 2.4) },
+  hopB: { label: "Provedor B", kind: "core-router", position: onScreen(3, -1.4) },
+  inbox: { label: "Servidor da Bia", kind: "mail-server", position: onScreen(10.4, 2) },
+  bia: { label: "Bia", kind: "phone", position: onScreen(17.6, -1.4), scale: 1.2 },
 } as const satisfies Record<string, MapNode>
 
 type NodeId = keyof typeof NODES
@@ -66,7 +66,7 @@ export const EMAIL_SHOTS = {
   },
   "email-aplicacao": {
     target: onScreen(-12, 0.2, 1.6),
-    view: { width: 18, height: 12 },
+    view: { width: 22, height: 13 },
     path: [AT_ANA, AT_OUTBOX],
     hop: 1,
     focus: ["ana", "outbox", "dns"],

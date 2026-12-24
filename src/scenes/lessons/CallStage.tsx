@@ -65,7 +65,7 @@ export default function CallStage({ labels, place, ringing, talking, current, pl
   }
 
   return (
-    <FreeCameraStage view={CALL_VIEW} overlay={<StageLabels elementsRef={elementsRef} labels={labels} />} {...stage}>
+    <FreeCameraStage view={CALL_VIEW} overlay={<StageLabels elementsRef={elementsRef} labels={labels} current={current} />} {...stage}>
       <AnchorProjector anchors={anchors} elementsRef={elementsRef} />
       <Block size={[16.6, 0.3, 10.5]} position={[0, -0.15, 0]} rotation={FACING_CAMERA} color={PALETTE.plate} />
       <group position={CALL_SPOTS.ana.position}>

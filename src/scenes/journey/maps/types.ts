@@ -5,9 +5,9 @@ export type MapNode = {
   label: string
   kind: DeviceKind
   position: Vec3
-  /** Height at which the label floats; negative places it below the device. */
-  labelHeight: number
   scale?: number
+  /** World units over the device taken by an animation, which the label rises above. */
+  clearance?: number
 }
 
 /** Ground plate, either a rectangle or a regular shape with some sides. */

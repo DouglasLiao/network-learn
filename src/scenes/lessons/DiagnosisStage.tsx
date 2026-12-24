@@ -45,7 +45,7 @@ export default function DiagnosisStage({ labels, current, playback, ...stage }: 
   }
 
   return (
-    <FreeCameraStage view={DIAGNOSIS_VIEW} overlay={<StageLabels elementsRef={elementsRef} labels={labels} />} {...stage}>
+    <FreeCameraStage view={DIAGNOSIS_VIEW} overlay={<StageLabels elementsRef={elementsRef} labels={labels} current={current} />} {...stage}>
       <AnchorProjector anchors={ANCHORS} elementsRef={elementsRef} />
       <Block size={[17.6, 0.3, 9]} position={[0, -0.15, 0]} rotation={FACING_CAMERA} color={PALETTE.plate} />
       {DIAGNOSIS_CABLES.map(([from, to]) => (

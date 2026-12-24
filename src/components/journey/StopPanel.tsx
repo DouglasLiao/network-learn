@@ -23,7 +23,7 @@ export default function StopPanel({ heading, aside, children }: StopPanelProps) 
       className={`pointer-events-auto ${
         hidden
           ? "self-start lg:mt-auto"
-          : "w-full border-2 border-ink bg-panel p-5 max-lg:max-h-[52svh] max-lg:overflow-y-auto lg:w-[26rem] lg:p-8"
+          : "w-full border-2 border-ink bg-panel p-5 max-lg:max-h-[56svh] max-lg:overflow-y-auto lg:w-[26rem] lg:p-8"
       }`}
     >
       <div className="flex items-start justify-between gap-3">

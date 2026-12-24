@@ -6,7 +6,6 @@ import type { Group } from "three"
 import { journeyOf, JOURNEYS } from "@/content/journeys"
 import type { Stop, StopId } from "@/content/lessons"
 import AnchorProjector, { type AnchoredElements } from "@/scenes/shared/AnchorProjector"
-import { atHeight } from "@/scenes/shared/isometric"
 import { PALETTE } from "@/scenes/shared/palette"
 import SceneCanvas from "@/scenes/shared/SceneCanvas"
 import StageLabels from "@/scenes/shared/StageLabels"
@@ -14,20 +13,16 @@ import type { Vec3 } from "@/scenes/shared/types"
 
 import Director from "./Director"
 import StopEffect from "./effects/StopEffect"
+import LabelProjector from "./LabelProjector"
 import NetworkMap from "./NetworkMap"
 import Packet from "./Packet"
 import SteppingStones from "./SteppingStones"
 import { alongTheMaps, MAPS, placeOf, shotAt } from "./world"
 
-/** World position of each label that a stop may show. */
+/** World position of the labels that do not name a device. */
 function anchorsAt(stop: StopId): Record<string, Vec3> {
-  const journey = journeyOf(stop).id
-  const [x, , z] = alongTheMaps(placeOf(journey))
-  const placed = ([left, height, near]: Vec3): Vec3 => [left + x, height, near + z]
-  return Object.fromEntries([
-    ...Object.entries(MAPS[journey].nodes).map(([id, node]) => [id, placed(atHeight(node.position, node.labelHeight))]),
-    ...(shotAt(stop).tags ?? []).map(({ id, position }) => [id, placed(position)]),
-  ])
+  const [x, , z] = alongTheMaps(placeOf(journeyOf(stop).id))
+  return Object.fromEntries((shotAt(stop).tags ?? []).map(({ id, position: [left, height, near] }) => [id, [left + x, height, near + z]]))
 }
 
 /** Every map side by side, staged for the current stop of a journey. */
@@ -36,15 +31,15 @@ export default function NetworkScene({ stop, panelHidden }: { stop: Stop, panelH
   const { nodes, core } = MAPS[journey]
   const { focus, tags = [], effects = [] } = shotAt(stop.id)
   const worldRef = useRef<Group>(null)
+  const packetRef = useRef<Group>(null)
   const labelsRef = useRef<AnchoredElements>({})
+  const tagsRef = useRef<AnchoredElements>({})
   const place = alongTheMaps(placeOf(journey))
 
   const anchors = useMemo(() => anchorsAt(stop.id), [stop.id])
 
-  const labels = [
-    ...Object.entries(nodes).map(([id, { label }]) => ({ id, text: label, visible: focus.includes(id) })),
-    ...tags.map(({ id, text }) => ({ id, text })),
-  ]
+  const labels = Object.entries(nodes).map(([id, { label }]) => ({ id, text: label, visible: focus.includes(id) }))
+  const named = Object.entries(nodes).filter(([id]) => focus.includes(id))
 
   return (
     <>
@@ -52,7 +47,7 @@ export default function NetworkScene({ stop, panelHidden }: { stop: Stop, panelH
         {/* Drawn by the scene, unlike in the lessons, to change along with the trip between maps. */}
         <color attach="background" args={[PALETTE.background]} />
         <Director stop={stop.id} panelHidden={panelHidden} worldRef={worldRef} />
-        <AnchorProjector anchors={anchors} elementsRef={labelsRef} parentRef={worldRef} />
+        <AnchorProjector anchors={anchors} elementsRef={tagsRef} parentRef={worldRef} />
         <group ref={worldRef}>
           {JOURNEYS.map(({ id }) => (
             <group key={id} position={alongTheMaps(placeOf(id))} userData={{ place: placeOf(id) }}>
@@ -61,14 +56,17 @@ export default function NetworkScene({ stop, panelHidden }: { stop: Stop, panelH
           ))}
           <SteppingStones />
           <group position={place}>
-            <Packet stop={stop} core={core} />
+            <Packet stop={stop} core={core} packetRef={packetRef} />
             {effects.map((effect, i) => (
               <StopEffect key={`${stop.id}-${i}`} effect={effect} />
             ))}
           </group>
         </group>
+        <LabelProjector nodes={named} elementsRef={labelsRef} packetRef={packetRef} panelHidden={panelHidden} />
       </SceneCanvas>
-      <StageLabels elementsRef={labelsRef} labels={labels} bold={false} />
+      <StageLabels elementsRef={tagsRef} labels={tags.map(({ id, text }) => ({ id, text, settled: false }))} />
+      {/* The start has no layer, so its labels take the color of the packet. */}
+      <StageLabels elementsRef={labelsRef} labels={labels} color={stop.explore ? stop.color : "packet"} />
     </>
   )
 }

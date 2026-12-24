@@ -65,7 +65,7 @@ export default function RoutingLab({ missions, tabs }: { missions: readonly Miss
     return {
       id,
       text: `${id}: ${distance === Infinity ? "∞" : distance}`,
-      settled: usesVectors ? distance < Infinity : steps[stepIndex].settled.includes(id),
+      outcome: (usesVectors ? distance < Infinity : steps[stepIndex].settled.includes(id)) ? "main" : undefined,
     }
   })
 

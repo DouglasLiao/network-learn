@@ -5,15 +5,15 @@ import type { Vec3 } from "@/scenes/shared/types"
 import type { JourneyMap, MapNode, Shot } from "./types"
 
 const NODES = {
-  host: { label: "Seu computador", kind: "laptop", position: [-12, 0, 9], labelHeight: -1.6 },
-  home: { label: "Roteador de casa", kind: "home-router", position: [-7, 0, 9], labelHeight: 2.1 },
-  ispA: { label: "Provedor A", kind: "core-router", position: [-6.5, 0, 1.5], labelHeight: 1.6 },
-  ispB: { label: "Provedor B", kind: "core-router", position: [-1.5, 0, 3.5], labelHeight: 1.6 },
-  ispC: { label: "Provedor C", kind: "core-router", position: [-3.5, 0, -2.7], labelHeight: 1.6 },
-  border: { label: "Roteador de borda", kind: "core-router", position: [5, 0, -2], labelHeight: 1.6 },
-  switch: { label: "Switch", kind: "switch", position: [5, 0, -7], labelHeight: 1.5 },
-  firewall: { label: "Firewall", kind: "firewall", position: [14, 0, -7], labelHeight: 3.7 },
-  server: { label: "Servidor", kind: "server", position: [19, 0, -7], labelHeight: 5 },
+  host: { label: "Seu computador", kind: "laptop", position: [-12, 0, 9] },
+  home: { label: "Roteador de casa", kind: "home-router", position: [-7, 0, 9] },
+  ispA: { label: "Provedor A", kind: "core-router", position: [-6.5, 0, 1.5] },
+  ispB: { label: "Provedor B", kind: "core-router", position: [-1.5, 0, 3.5] },
+  ispC: { label: "Provedor C", kind: "core-router", position: [-3.5, 0, -2.7] },
+  border: { label: "Roteador de borda", kind: "core-router", position: [5, 0, -2] },
+  switch: { label: "Switch", kind: "switch", position: [5, 0, -7] },
+  firewall: { label: "Firewall", kind: "firewall", position: [14, 0, -7] },
+  server: { label: "Servidor", kind: "server", position: [19, 0, -7] },
 } as const satisfies Record<string, MapNode>
 
 /** From a home to a data center, across the providers. */

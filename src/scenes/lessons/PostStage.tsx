@@ -99,7 +99,7 @@ export default function PostStage<Place extends string>({
   const { spots, roads, view, plate, anchors } = layout
 
   return (
-    <FreeCameraStage view={view} overlay={<StageLabels elementsRef={elementsRef} labels={labels} />} {...stage}>
+    <FreeCameraStage view={view} overlay={<StageLabels elementsRef={elementsRef} labels={labels} current={current} />} {...stage}>
       <AnchorProjector anchors={anchors} elementsRef={elementsRef} />
       <Block size={plate} position={[0, -plate[1] / 2, 0]} rotation={FACING_CAMERA} color={PALETTE.plate} />
       {roads.map(([from, to]) => (

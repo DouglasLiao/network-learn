@@ -4,17 +4,12 @@
     background: var(--ground);
   }
 
-  /* Labels rendered over the canvas by StageLabels. */
+  /* Name of a device: a dark plate on a stem, which lights up while the packet or the message is there. */
   .node-label {
     position: absolute;
     top: 0;
     left: 0;
-    padding: 0.1rem 0.5rem;
-    background: var(--color-ink);
-    color: var(--color-night);
-    font-size: 0.875rem;
-    white-space: nowrap;
-    pointer-events: none;
+    color: var(--color-ink-muted);
     transition: opacity 0.3s;
   }
 
@@ -22,11 +17,43 @@
     opacity: 0;
   }
 
-  /* Routers not yet settled by the shortest-path algorithm. */
-  .node-label[data-settled="false"] {
+  .node-label[data-active="true"] {
+    z-index: 1;
+    color: var(--lit);
+  }
+
+  .node-label-stem {
+    position: absolute;
+    bottom: 0;
+    left: -1px;
+    width: 2px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleY(var(--stem, 0));
+    transform-origin: bottom;
+  }
+
+  .node-label-plate {
+    position: absolute;
+    border: 1px solid var(--color-ink-muted);
     background: var(--color-panel);
-    color: var(--color-ink-soft);
-    box-shadow: inset 0 0 0 1px var(--color-ink-muted);
+    padding: 0.1rem 0.5rem;
+    color: var(--color-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .node-label[data-active="true"] .node-label-plate {
+    border-color: var(--lit);
+    background: var(--lit);
+    color: var(--color-night);
+  }
+
+  /* Secondary for now: out of the conversation, or a note on the ground. */
+  .node-label[data-settled="false"]:not([data-active="true"]) .node-label-plate {
+    border-style: dotted;
+    color: var(--color-ink-muted);
   }
 
   /* Text that follows a packet. Smaller than the names of the devices, which it may cross. */
@@ -41,19 +68,41 @@
     white-space: nowrap;
   }
 
-  /* What a computer did with the latest frame. */
+  /* What a computer did with the latest frame, or the state of a place. It says more than the light of the message. */
   .node-label[data-outcome="delivered"] {
-    background: var(--color-done);
+    color: var(--color-done);
+
+    & .node-label-plate {
+      border-color: var(--color-done);
+      background: var(--color-done);
+      color: var(--color-night);
+    }
   }
 
   .node-label[data-outcome="delivered-corrupted"] {
-    background: var(--color-danger-soft);
+    color: var(--color-danger-soft);
+
+    & .node-label-plate {
+      border-color: var(--color-danger-soft);
+      background: var(--color-danger-soft);
+      color: var(--color-night);
+    }
   }
 
-  .node-label[data-outcome="ignored"] {
-    background: var(--color-panel);
+  .node-label[data-outcome="ignored"] .node-label-plate {
+    border-style: dashed;
     color: var(--color-ink-soft);
-    box-shadow: inset 0 0 0 1px var(--color-ink-muted);
+  }
+
+  /* Stands out from the others: the layer being read, or a router whose best way is already known. */
+  .node-label[data-outcome="main"] {
+    color: var(--color-ink);
+
+    & .node-label-plate {
+      border-color: var(--color-ink);
+      background: var(--color-ink);
+      color: var(--color-night);
+    }
   }
 
   /* One bit of the frame; pressed means flipped by noise. */
@@ -488,7 +537,7 @@
 
   /* On small screens the stack becomes a segmented progress bar. */
   @media (width < 64rem) {
-    .node-label {
+    .node-label-plate {
       padding-inline: 0.3rem;
       font-size: 0.75rem;
     }

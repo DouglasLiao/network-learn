@@ -89,6 +89,10 @@ Os temas têm o mesmo nome em todas as pastas:
    sobrevive à troca de página. O motivo está na [decisão 0019](adr/0019-um-mundo-com-quatro-mapas.md).
 5. `Packet.tsx` recomeça a viagem do pacote a cada parada e a repete. `timeline.ts` calcula onde ele está a partir
    do tempo, sem depender da rolagem. Na tela inicial, ele vai do computador ao servidor.
+6. `LabelProjector.tsx` mantém o nome de cada aparelho sobre uma haste e acende o de onde o pacote está. `labels.ts`, em
+   `scenes/shared`, calcula a posição: a placa não sai da tela e sobe para não cobrir o pacote nem outra placa. Os
+   simuladores usam as mesmas legendas: cada peça de `devices.tsx` informa o próprio topo, e `AnchorProjector.tsx`
+   encaixa a haste nele.
 
 ## Como um simulador se comporta
 

@@ -48,7 +48,7 @@ export default function TimelineStage({ playback, current, ...stage }: TimelineS
   }))
 
   return (
-    <FreeCameraStage view={VIEW} overlay={<StageLabels elementsRef={elementsRef} labels={labels} />} {...stage}>
+    <FreeCameraStage view={VIEW} overlay={<StageLabels elementsRef={elementsRef} labels={labels} current={current} />} {...stage}>
       <AnchorProjector anchors={ANCHORS} elementsRef={elementsRef} />
       <Block size={[19, 0.3, 17]} position={[0, -0.15, 0]} rotation={FACING_CAMERA} color={PALETTE.plate} />
       {PLACE_IDS.filter((id) => id !== "router").map((id) => (

@@ -76,7 +76,7 @@ export default function PingStage({ playback, current, target, empty = false, ..
       view={VIEW}
       overlay={
         <>
-          <StageLabels elementsRef={elementsRef} labels={labels} />
+          <StageLabels elementsRef={elementsRef} labels={labels} current={current} />
           <div ref={messageLabelsRef} aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden" />
         </>
       }

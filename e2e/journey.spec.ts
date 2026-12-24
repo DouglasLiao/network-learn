@@ -65,7 +65,7 @@ test("a jornada anima mesmo com as animações do sistema desligadas", async ({ 
   await page.goto("/")
   await expect(page.locator("canvas")).toBeVisible()
   // Labels follow the camera, so they stay in place while only the packet moves.
-  await expect(page.locator(".node-label", { hasText: "Servidor" })).toBeVisible()
+  await expect(page.locator(".node-label-plate", { hasText: "Servidor" })).toBeVisible()
   const picture = () => page.screenshot({ clip: { x: 500, y: 250, width: 600, height: 250 } })
   for (let i = 0; i < 3; i++) {
     const before = await picture()

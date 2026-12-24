@@ -29,7 +29,7 @@ test("Vídeo na Aplicação: as três missões podem ser cumpridas", async ({ pa
   const network = page.getByRole("combobox", { name: "Rede" })
   const quality = page.getByRole("combobox", { name: "Qualidade" })
   const video = region(page, "Vídeo")
-  const stored = page.locator(".node-label", { hasText: /^(2[4-9]|30) s guardados$/ })
+  const stored = page.locator(".node-label-plate", { hasText: /^(2[4-9]|30) s guardados$/ })
 
   await network.selectOption({ label: "2 Mb/s" })
   await quality.selectOption({ label: "4K, 16 Mb/s" })

@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef } from "react"
+import { useRef, type RefObject } from "react"
 import { Edges } from "@react-three/drei"
 import { useFrame } from "@react-three/fiber"
 import { MathUtils, type Group } from "three"
@@ -72,12 +72,14 @@ function PacketCore({ kind }: { kind: Core }) {
   )
 }
 
+/** `packetRef` lets the labels know where the packet is. */
+type PacketProps = { stop: Stop, core: Core, packetRef: RefObject<Group | null> }
+
 /**
  * Application data at the core, with one translucent shell per protocol header. The trip starts over at every stop,
  * so it looks the same no matter how the reader got there.
  */
-export default function Packet({ stop: { id: stop, headers }, core }: { stop: Stop, core: Core }) {
-  const packetRef = useRef<Group>(null)
+export default function Packet({ stop: { id: stop, headers }, core, packetRef }: PacketProps) {
   const tripRef = useRef({ stop, seconds: 0 })
   const shellRefs = useRef<Partial<Record<HeaderId, Group | null>>>({})
 

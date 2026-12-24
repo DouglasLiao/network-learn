@@ -1,7 +1,7 @@
 import type { ComponentType } from "react"
 import { Edges } from "@react-three/drei"
 
-import { OUTLINE_WIDTH } from "@/constants/scene"
+import { DEVICE_TOP, OUTLINE_WIDTH } from "@/constants/scene"
 
 import Block from "./Block"
 import { PALETTE } from "./palette"
@@ -211,14 +211,24 @@ function MailServer({ color = PALETTE.server }: DeviceProps) {
   )
 }
 
+/** Tells the labels where the top of the device is. */
+const withTop = (kind: DeviceKind, Body: ComponentType<DeviceProps>) =>
+  function Device(props: DeviceProps) {
+    return (
+      <group userData={{ deviceTop: DEVICE_TOP[kind] }}>
+        <Body {...props} />
+      </group>
+    )
+  }
+
 export const DEVICES: Record<DeviceKind, ComponentType<DeviceProps>> = {
-  laptop: Laptop,
-  "home-router": HomeRouter,
-  "core-router": CoreRouter,
-  switch: Switch,
-  firewall: Firewall,
-  server: Server,
-  phone: Phone,
-  tv: Television,
-  "mail-server": MailServer,
+  laptop: withTop("laptop", Laptop),
+  "home-router": withTop("home-router", HomeRouter),
+  "core-router": withTop("core-router", CoreRouter),
+  switch: withTop("switch", Switch),
+  firewall: withTop("firewall", Firewall),
+  server: withTop("server", Server),
+  phone: withTop("phone", Phone),
+  tv: withTop("tv", Television),
+  "mail-server": withTop("mail-server", MailServer),
 }

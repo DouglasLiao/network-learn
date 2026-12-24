@@ -15,7 +15,7 @@ test("cada jornada tem o próprio mapa, e a cena continua a mesma entre elas", a
     await journeys.getByRole("link", { name, exact: true }).click()
     await expect(page).toHaveURL(href)
     // It arrives from the side, and ends up between the text and the menu.
-    const label = page.locator(".node-label[data-visible=true]", { hasText: landmarks[id] }).first()
+    const label = page.locator(".node-label[data-visible=true] .node-label-plate", { hasText: landmarks[id] }).first()
     await expect.poll(async () => (await label.boundingBox())?.x ?? 0, { timeout: 15_000 }).toBeGreaterThan(460)
     await expect.poll(async () => (await label.boundingBox())?.x ?? 9999, { timeout: 15_000 }).toBeLessThan(1140)
     await expect(page.locator("canvas[data-first]")).toBeVisible()
@@ -42,7 +42,7 @@ test("as lições do e-mail seguem nele, e a volta retoma a parada", async ({ pa
   await page.getByRole("link", { name: "Jornada", exact: true }).click()
   await expect(page).toHaveURL("/email#email-destino")
   await expect(page.getByRole("heading", { name: "A caixa espera pela dona" })).toBeInViewport()
-  await expect(page.locator(".node-label[data-visible=true]", { hasText: "Servidor da Bia" })).toBeVisible()
+  await expect(page.locator(".node-label[data-visible=true] .node-label-plate", { hasText: "Servidor da Bia" })).toBeVisible()
 })
 
 test("E-mail na Aplicação: as três missões podem ser cumpridas", async ({ page }) => {
