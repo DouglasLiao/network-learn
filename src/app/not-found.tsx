@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
+import SiteFooter from "@/components/SiteFooter"
+
 export const metadata: Metadata = { title: "Página não encontrada" }
 
 export default function NotFound() {
@@ -17,6 +19,7 @@ export default function NotFound() {
         <ArrowLeft aria-hidden="true" className="size-4" />
         Voltar à jornada
       </Link>
+      <SiteFooter />
     </main>
   )
 }

@@ -3,6 +3,8 @@ import type { Vec3 } from "@/scenes/shared/types"
 
 /** Settings of every canvas. */
 export const CANVAS_DPR: [min: number, max: number] = [1, 2]
+/** Milliseconds given to the browser to bring lost graphics back, before a new canvas takes over. */
+export const CONTEXT_RECOVERY_TIME = 1000
 export const CAMERA_RANGE = { near: 0.1, far: 200 }
 /** From the point being looked at to the camera, in the isometric view. */
 export const ISOMETRIC_DIRECTION: Vec3 = [1, 0.82, 1]
@@ -34,6 +36,10 @@ export const JOURNEY_LAYOUT = {
   railWidth: 150,
   /** Share of the height left for the scene on small screens. */
   mobileSceneShare: 0.46,
+  /** The same with the text hidden: only the button that brings it back is left at the bottom. */
+  mobileFullShare: 0.86,
+  /** How fast the scene takes the area of the text when it is hidden, or gives it back: higher is faster. */
+  panelEase: 5,
 }
 /**
  * Camera of the journey between two stops. It backs away for `hold` seconds, up to `lift` of the way to showing the

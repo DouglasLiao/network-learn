@@ -31,15 +31,24 @@ export function useActiveStop(ids: readonly string[]) {
 
   useEffect(() => {
     const sections = ids.map((id) => document.getElementById(id))
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entered = entries.findLast(({ isIntersecting }) => isIntersecting)
-        if (entered) setActive(sections.findIndex((section) => section === entered.target))
-      },
-      { rootMargin: "-50% 0px" },
-    )
+    // Measured instead of read from the entries: on a slow device those of several frames arrive together, and the last
+    // section to enter may not be the one on screen.
+    const measure = () => {
+      const middle = window.innerHeight / 2
+      const shown = sections.findIndex((section) => {
+        if (!section) return false
+        const { top, bottom } = section.getBoundingClientRect()
+        return top <= middle && bottom > middle
+      })
+      if (shown >= 0) setActive(shown)
+    }
+    const observer = new IntersectionObserver(measure, { rootMargin: "-50% 0px" })
     sections.forEach((section) => section && observer.observe(section))
-    return () => observer.disconnect()
+    document.addEventListener("scrollend", measure)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener("scrollend", measure)
+    }
   }, [ids])
 
   useEffect(() => {

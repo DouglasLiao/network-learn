@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
+import SiteFooter from "@/components/SiteFooter"
 import { journeyById, type JourneyId } from "@/content/journeys"
 import { cssColor } from "@/lib/colors"
 
@@ -8,6 +9,7 @@ import Guide, { GuideButton } from "./Guide"
 import HeaderStrip from "./HeaderStrip"
 import JourneyMenu from "./JourneyMenu"
 import JourneySwitch from "./JourneySwitch"
+import StopPanel from "./StopPanel"
 
 /** One packet followed from end to end: a section per stop, over the map. */
 export default function JourneyPage({ id: journeyId }: { id: JourneyId }) {
@@ -21,26 +23,28 @@ export default function JourneyPage({ id: journeyId }: { id: JourneyId }) {
       <main className="pointer-events-none relative z-10">
         {stops.map(({ id, name, title, body, headers, payload = usualPayload, color, explore }, i) => {
           const Heading = i === 0 ? "h1" : "h2"
+          const heading = (
+            <Heading
+              id={`${id}-titulo`}
+              className={`text-balance font-display leading-[1.05] font-bold ${
+                i === 0 ? "text-4xl lg:text-5xl" : "mt-2 text-3xl lg:text-4xl"
+              }`}
+            >
+              {title}
+            </Heading>
+          )
           return (
-            <section key={id} id={id} aria-labelledby={`${id}-titulo`} className="flex min-h-svh items-end p-3 lg:items-center lg:p-12">
-              <div className="pointer-events-auto w-full border-2 border-ink bg-panel p-5 max-lg:max-h-[52svh] max-lg:overflow-y-auto lg:w-[26rem] lg:p-8">
-                {i > 0 && (
-                  <p className="mb-3 flex items-center gap-3 font-display text-lg font-semibold" style={{ color: cssColor(color) }}>
+            <section key={id} id={id} aria-labelledby={`${id}-titulo`} className="relative flex min-h-svh flex-col justify-end gap-3 p-3 lg:justify-center lg:p-12">
+              <StopPanel
+                heading={i === 0 ? heading : (
+                  <p className="flex min-h-10 items-center gap-3 font-display text-lg font-semibold" style={{ color: cssColor(color) }}>
                     <span className="flex size-8 items-center justify-center border-2 border-current">{i}</span>
                     {name}
                   </p>
                 )}
-                <div className="flex items-start justify-between gap-3">
-                  <Heading
-                    id={`${id}-titulo`}
-                    className={`text-balance font-display leading-[1.05] font-bold ${
-                      i === 0 ? "text-4xl lg:text-5xl" : "text-3xl lg:text-4xl"
-                    }`}
-                  >
-                    {title}
-                  </Heading>
-                  {i === 0 && <GuideButton journey={journeyId} />}
-                </div>
+                aside={i === 0 && <GuideButton journey={journeyId} />}
+              >
+                {i > 0 && heading}
                 <p className="mt-4 leading-relaxed text-ink-soft lg:text-lg">{body}</p>
                 {i > 0 && <HeaderStrip headers={headers} payload={payload} skipped={skipped} names={headerNames} />}
                 {i === 0 && <JourneySwitch current={journeyId} />}
@@ -50,7 +54,8 @@ export default function JourneyPage({ id: journeyId }: { id: JourneyId }) {
                     <ArrowRight aria-hidden="true" className="size-4" />
                   </Link>
                 )}
-              </div>
+              </StopPanel>
+              {i === stops.length - 1 && <SiteFooter className="lg:absolute lg:right-5 lg:bottom-5" />}
             </section>
           )
         })}

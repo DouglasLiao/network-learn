@@ -31,7 +31,7 @@ function anchorsAt(stop: StopId): Record<string, Vec3> {
 }
 
 /** Every map side by side, staged for the current stop of a journey. */
-export default function NetworkScene({ stop }: { stop: Stop }) {
+export default function NetworkScene({ stop, panelHidden }: { stop: Stop, panelHidden: boolean }) {
   const journey = journeyOf(stop.id).id
   const { nodes, core } = MAPS[journey]
   const { focus, tags = [], effects = [] } = shotAt(stop.id)
@@ -51,7 +51,7 @@ export default function NetworkScene({ stop }: { stop: Stop }) {
       <SceneCanvas>
         {/* Drawn by the scene, unlike in the lessons, to change along with the trip between maps. */}
         <color attach="background" args={[PALETTE.background]} />
-        <Director stop={stop.id} worldRef={worldRef} />
+        <Director stop={stop.id} panelHidden={panelHidden} worldRef={worldRef} />
         <AnchorProjector anchors={anchors} elementsRef={labelsRef} parentRef={worldRef} />
         <group ref={worldRef}>
           {JOURNEYS.map(({ id }) => (

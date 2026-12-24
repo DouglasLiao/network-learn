@@ -18,6 +18,8 @@ Uma lição conta como concluída quando as três missões são cumpridas. A jor
 
 O menu da jornada começa por "Início", que volta à introdução. O botão "?", ao lado do primeiro título, abre
 um guia de uso da página. Os textos dele ficam em [`src/content/guide.ts`](../src/content/guide.ts).
+O botão do olho, em cada parada, oculta o painel de texto, e a cena passa a ocupar a tela. A escolha vale para todas as
+paradas e jornadas até a página ser recarregada.
 
 ## 1. Aplicação
 

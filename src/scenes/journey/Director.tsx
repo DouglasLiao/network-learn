@@ -2,7 +2,7 @@
 
 import { useRef, type RefObject } from "react"
 import { useFrame } from "@react-three/fiber"
-import { Color, OrthographicCamera, Vector3, type Group } from "three"
+import { Color, MathUtils, OrthographicCamera, Vector3, type Group } from "three"
 
 import { MAX_FRAME_TIME } from "@/constants/interface"
 import { JOURNEY_LAYOUT, MAP_SPACING } from "@/constants/scene"
@@ -14,7 +14,7 @@ import { ISOMETRIC_OFFSET } from "@/scenes/shared/camera"
 import { Flight } from "./flight"
 import { alongTheMaps } from "./world"
 
-const { desktopMinWidth, panelWidth, railWidth, mobileSceneShare } = JOURNEY_LAYOUT
+const { desktopMinWidth, panelWidth, railWidth, mobileSceneShare, mobileFullShare, panelEase } = JOURNEY_LAYOUT
 
 const VERTICAL = new Vector3(0, 1, 0)
 const ORIGIN = new Vector3()
@@ -23,19 +23,24 @@ const right = new Vector3()
 const up = new Vector3()
 const ground = new Color()
 
+type DirectorProps = { stop: StopId, panelHidden: boolean, worldRef: RefObject<Group | null> }
+
 /**
  * Flies the camera to the shot of the current stop, framed in the area the text leaves free. Between journeys it is
  * the world that slides: the camera stays near the origin, and so do the light and its shadows.
  */
-export default function Director({ stop, worldRef }: { stop: StopId, worldRef: RefObject<Group | null> }) {
+export default function Director({ stop, panelHidden, worldRef }: DirectorProps) {
   const flightRef = useRef<Flight | null>(null)
+  /** Share of its area that the text takes, from 0 (hidden) to 1. */
+  const panelRef = useRef(panelHidden ? 0 : 1)
 
   useFrame(({ camera, size, scene }, delta) => {
     if (!(camera instanceof OrthographicCamera)) return
 
     const arriving = flightRef.current === null
     const flight = (flightRef.current ??= new Flight(stop))
-    flight.advance(stop, Math.min(delta, MAX_FRAME_TIME))
+    const step = Math.min(delta, MAX_FRAME_TIME)
+    flight.advance(stop, step)
 
     worldRef.current?.position.set(...alongTheMaps(-flight.place))
     // Maps too far to be seen cost nothing.
@@ -49,11 +54,13 @@ export default function Director({ stop, worldRef }: { stop: StopId, worldRef: R
     }
 
     const desktop = size.width >= desktopMinWidth
-    const freeWidth = desktop ? size.width - panelWidth - railWidth : size.width
-    const freeHeight = desktop ? size.height : size.height * mobileSceneShare
+    const panel = (panelRef.current = MathUtils.damp(panelRef.current, panelHidden ? 0 : 1, panelEase, step))
+    const textWidth = panelWidth * panel
+    const freeWidth = desktop ? size.width - textWidth - railWidth : size.width
+    const freeHeight = desktop ? size.height : size.height * MathUtils.lerp(mobileFullShare, mobileSceneShare, panel)
     const zoom = Math.min(freeWidth / flight.width, freeHeight / flight.height)
 
-    const shiftRight = desktop ? (panelWidth - railWidth) / 2 : 0
+    const shiftRight = desktop ? (textWidth - railWidth) / 2 : 0
     const shiftUp = (size.height - freeHeight) / 2
 
     direction.copy(ISOMETRIC_OFFSET).applyAxisAngle(VERTICAL, flight.swing)

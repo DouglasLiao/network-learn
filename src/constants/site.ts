@@ -18,3 +18,13 @@ export const SHARE_IMAGE = {
 
 /** localStorage entry with the missions already completed. */
 export const PROGRESS_STORAGE_KEY = "redes-interativas:missoes"
+
+/** Who signs the site, in the footer. */
+export const AUTHOR = {
+  name: "Douglas Liao",
+  href: "https://douglasliao.vercel.app",
+  links: [
+    { name: "LinkedIn", href: "https://www.linkedin.com/in/douglas-liao/" },
+    { name: "Código no GitHub", href: "https://github.com/DouglasLiao/network-learn" },
+  ],
+}

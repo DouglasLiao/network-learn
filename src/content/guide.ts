@@ -1,4 +1,4 @@
-import { Box, Layers, ListChecks, Mail, Mouse, Route, type LucideIcon } from "lucide-react"
+import { Box, EyeOff, Layers, ListChecks, Mail, Mouse, Route, type LucideIcon } from "lucide-react"
 
 export type GuideTopic = { icon: LucideIcon, title: string, text: string }
 
@@ -23,6 +23,11 @@ export const GUIDE: readonly GuideTopic[] = [
     icon: Mail,
     title: "Observe a mensagem",
     text: "Em cada parada, uma faixa mostra o que envolve o pedido naquele ponto. Um espaço tracejado é um cabeçalho ausente.",
+  },
+  {
+    icon: EyeOff,
+    title: "Oculte o painel",
+    text: "O olho no canto do painel esconde o texto e deixa a cena ocupar a tela. Mostrar painel traz o texto de volta.",
   },
   {
     icon: Box,

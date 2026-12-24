@@ -124,6 +124,7 @@ sequenceDiagram
 |---|---|
 | Movimento reduzido no sistema | As simulações contínuas e as visitas da Aplicação começam pausadas. Em Enlace e Destino, o movimento é quase imediato. A jornada anima do mesmo jeito |
 | WebGL indisponível | A cena some, com um aviso no lugar dela nas lições. Textos, controles e missões continuam |
+| O navegador toma os gráficos de uma cena aberta | O canvas, que ficaria branco, é escondido. Se os gráficos não voltam em 1 s, um canvas novo assume, e a simulação segue de onde estava |
 | JavaScript ainda carregando | O texto já pode ser lido. Os controles ficam inertes até responderem |
 | `localStorage` bloqueado | O progresso vale só para aquela visita |
 | Tela estreita | A lição vira uma coluna, e arrastar a cena não gira a câmera, para não prender a rolagem |

@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright"
 import { test as plainTest } from "@playwright/test"
 
 import { LESSONS } from "@/content/lessons"
@@ -100,6 +101,44 @@ test("o guia abre pelo cartão inicial e fecha pelo teclado e pelo botão", asyn
   await expect(guide).toBeHidden()
 })
 
+test("o painel se oculta em todas as paradas e volta pelo mesmo botão", async ({ page }) => {
+  await page.goto("/")
+  const hide = page.getByRole("button", { name: "Ocultar painel" })
+  const show = page.getByRole("button", { name: "Mostrar painel" })
+  const explore = page.getByRole("link", { name: "Explorar no simulador" })
+  await expect(explore).toHaveCount(LESSONS.length)
+
+  await hide.first().focus()
+  await page.keyboard.press("Enter")
+  await expect(show.first()).toBeFocused()
+  await expect(show).toHaveCount(LESSONS.length + 1)
+  await expect(hide).toHaveCount(0)
+  await expect(explore).toHaveCount(0)
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1)
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations).toEqual([])
+
+  const { id, name } = LESSONS[1]
+  const lesson = page.getByRole("navigation", { name: "Lições" }).getByRole("link", { name })
+  await lesson.click()
+  await expect(lesson).toHaveAttribute("aria-current", "step")
+  await expect(page.locator(`#${id}`).getByRole("button", { name: "Mostrar painel" })).toBeInViewport()
+
+  await page.locator(`#${id}`).getByRole("button", { name: "Mostrar painel" }).click()
+  await expect(page.locator(`#${id}`).getByRole("link", { name: "Explorar no simulador" })).toBeInViewport()
+  await expect(hide).toHaveCount(LESSONS.length + 1)
+  await expect(lesson).toHaveAttribute("aria-current", "step")
+})
+
+test("a última parada termina com a assinatura do autor", async ({ page }) => {
+  await page.goto("/")
+  await page.getByRole("navigation", { name: "Lições" }).getByRole("link").last().click()
+  const footer = page.locator("footer")
+  await expect(footer).toContainText("Feito por Douglas Liao")
+  await expect(footer).toBeInViewport({ ratio: 1 })
+  await expect(footer.getByRole("link")).toHaveCount(3)
+})
+
 test("cada lição leva à próxima, e a última volta à jornada", async ({ page }) => {
   await page.goto("/licoes/aplicacao")
   for (const [i, { id, name }] of LESSONS.entries()) {
@@ -159,3 +198,29 @@ plainTest("sem WebGL, o texto e as missões continuam disponíveis", async ({ pa
   await page.getByRole("tab", { name: "Protocolo" }).click()
   await expect(page.getByRole("heading", { name: "O quadro Ethernet" })).toBeVisible()
 })
+
+// Browsers do this when the driver restarts, the computer wakes up or too many tabs have 3D. The canvas would turn white.
+for (const path of ["/voz", "/licoes/rede"]) {
+  plainTest(`${path} volta a desenhar a cena quando o navegador perde os gráficos`, async ({ page }) => {
+    await page.goto(path)
+    const canvas = page.locator("canvas")
+    const isLost = () =>
+      canvas.evaluate((element: HTMLCanvasElement) => element.getContext("webgl2")?.isContextLost() ?? true)
+    await expect(page.getByText(path === "/voz" ? "Beto" : "G: 9", { exact: true })).toBeVisible()
+    await expect.poll(isLost).toBe(false)
+
+    for (const restores of [true, false]) {
+      await canvas.evaluate((element: HTMLCanvasElement, comesBack) => {
+        element.dataset.old = "true"
+        const control = element.getContext("webgl2")?.getExtension("WEBGL_lose_context")
+        control?.loseContext()
+        if (comesBack) setTimeout(() => control?.restoreContext(), 300)
+      }, restores)
+      await expect(canvas).toHaveCSS("visibility", "hidden")
+      await expect(canvas).toHaveCSS("visibility", "visible")
+      expect(await isLost()).toBe(false)
+      // The same canvas if the browser gave the graphics back, a new one if it did not.
+      await expect(page.locator("canvas[data-old]")).toHaveCount(restores ? 1 : 0)
+    }
+  })
+}
