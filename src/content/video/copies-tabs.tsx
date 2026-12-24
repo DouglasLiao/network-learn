@@ -75,7 +75,7 @@ export const COPIES_TABS: readonly Tab[] = [
         <p>
           O programa escolhe uma cópia pelo lugar do resolvedor. Depois, atende quatro pedidos com espaço para dois filmes:
         </p>
-        <CodeBlock code={copyExample} />
+        <CodeBlock file="cdn.py" code={copyExample} />
       </>
     ),
   },

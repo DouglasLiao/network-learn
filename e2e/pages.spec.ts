@@ -33,3 +33,11 @@ test("o guia da jornada é acessível e cabe na tela", async ({ page }) => {
   await expect(guide).toBeInViewport({ ratio: 1 })
   expect(await violationsIn(page)).toEqual([])
 })
+
+test("a janela do código é acessível e cabe na tela", async ({ page }) => {
+  await page.goto("/licoes/transporte")
+  await page.getByRole("tab", { name: "Exemplo" }).click()
+  await page.getByRole("button", { name: /^Expandir código/ }).first().click()
+  await expect(page.getByRole("dialog")).toBeInViewport({ ratio: 1 })
+  expect(await violationsIn(page)).toEqual([])
+})

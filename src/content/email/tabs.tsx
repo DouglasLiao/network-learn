@@ -80,12 +80,12 @@ export const EMAIL_TABS: readonly Tab[] = [
           O programa faz os dois papéis, e nada sai do seu computador. Troque <code>bia</code> por <code>bai</code> para ver
           a recusa:
         </p>
-        <CodeBlock code={serverExample} />
+        <CodeBlock file="correio.py" code={serverExample} />
         <h3>A mensagem por dentro</h3>
         <p>
           O SMTP nasceu para texto. Um anexo viaja como letras, em Base64, e o padrão MIME diz onde começa cada parte:
         </p>
-        <CodeBlock code={messageExample} />
+        <CodeBlock file="mensagem.py" code={messageExample} />
       </>
     ),
   },

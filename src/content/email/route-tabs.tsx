@@ -68,7 +68,7 @@ export const ROUTE_TABS: readonly Tab[] = [
           O programa ordena os registros, sorteia os empates e pula quem está fora do ar. No fim, mil mensagens para dois
           servidores iguais:
         </p>
-        <CodeBlock code={orderExample} />
+        <CodeBlock file="escolhe_mx.py" code={orderExample} />
         <h3>Num domínio de verdade</h3>
         <p>
           O comando <code>dig +short MX</code>, seguido de um domínio, mostra os registros publicados. No Windows, use{" "}

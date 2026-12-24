@@ -126,16 +126,16 @@ export const ARRIVAL_TABS: readonly Tab[] = [
         <p>
           O <code>curl</code> informa quando cada etapa terminou, em segundos desde o início:
         </p>
-        <CodeBlock code={timesExample} />
+        <CodeBlock file="tempos_do_curl.sh" code={timesExample} />
         <p>
           A diferença entre duas linhas é o tempo da etapa. No navegador, a aba Rede das ferramentas de desenvolvedor mostra o
           mesmo em barras.
         </p>
         <h3>Conferir um cabeçalho</h3>
         <p>O checksum de um cabeçalho IPv4, calculado e depois conferido:</p>
-        <CodeBlock code={checksumExample} />
+        <CodeBlock file="checksum_ipv4.py" code={checksumExample} />
         <h3>Na sua máquina</h3>
-        <CodeBlock code={commandsExample} />
+        <CodeBlock file="comandos.sh" code={commandsExample} />
         <p>
           O Wireshark mostra a mesma informação com uma interface parecida com a desta lição: cada camada pode ser aberta, e
           os bytes dela ficam em destaque.

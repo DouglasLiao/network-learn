@@ -76,7 +76,7 @@ export const RELAY_TABS: readonly Tab[] = [
           Este servidor guarda a primeira mensagem e cai sem responder. O programa que envia faz o certo, tenta de novo, e a
           caixa fica com duas. Nada sai do seu computador:
         </p>
-        <CodeBlock code={repeatedExample} />
+        <CodeBlock file="repetida.py" code={repeatedExample} />
       </>
     ),
   },

@@ -83,7 +83,7 @@ export const STACK_TABS: readonly Tab[] = [
           A rede cai por alguns segundos, e um download insiste na mesma parte. Sobre UDP, as tentativas feitas na queda se
           perdem. Sobre TCP, o túnel guarda todas e entrega uma por uma:
         </p>
-        <CodeBlock code={outageExample} />
+        <CodeBlock file="tcp_em_tcp.py" code={outageExample} />
         <p>No programa, os dois TCPs começam a contar juntos e esperam sempre os mesmos tempos.</p>
       </>
     ),

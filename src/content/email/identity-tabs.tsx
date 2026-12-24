@@ -79,7 +79,7 @@ export const IDENTITY_TABS: readonly Tab[] = [
           Primeiro, Eva passa no SPF com o próprio domínio, e o DMARC percebe. Depois, uma linha a mais no texto muda o resumo
           que o DKIM assina:
         </p>
-        <CodeBlock code={checkExample} />
+        <CodeBlock file="remetente.py" code={checkExample} />
         <h3>Nas suas mensagens</h3>
         <p>
           Procure “mostrar original” ou “ver cabeçalhos” no seu programa. A linha <code>Authentication-Results</code> traz o que

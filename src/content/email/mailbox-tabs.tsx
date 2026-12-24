@@ -67,7 +67,7 @@ export const MAILBOX_TABS: readonly Tab[] = [
           Um servidor POP3 mínimo e dois aparelhos que baixam e apagam. Tire a linha do <code>pop.dele</code> para que o segundo
           também receba. Nada sai do seu computador:
         </p>
-        <CodeBlock code={devicesExample} />
+        <CodeBlock file="dois_aparelhos.py" code={devicesExample} />
       </>
     ),
   },

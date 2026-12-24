@@ -75,10 +75,10 @@ export const DIAGNOSIS_TABS: readonly Tab[] = [
     content: (
       <>
         <h3>À mão</h3>
-        <CodeBlock code={commandsExample} />
+        <CodeBlock file="diagnostico.sh" code={commandsExample} />
         <h3>Um programa que para no defeito</h3>
         <p>Ele faz os testes em ordem. O primeiro que falha diz onde procurar:</p>
-        <CodeBlock code={probeExample} />
+        <CodeBlock file="diagnostico.py" code={probeExample} />
         <p>
           Ele não testa o roteador, porque o endereço dele muda de casa para casa. O ping também ficou de fora: em alguns
           sistemas, só o administrador pode enviá-lo.

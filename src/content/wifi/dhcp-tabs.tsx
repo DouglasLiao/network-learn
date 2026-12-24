@@ -81,10 +81,10 @@ export const DHCP_TABS: readonly Tab[] = [
     content: (
       <>
         <h3>O que o seu computador recebeu</h3>
-        <CodeBlock code={commandsExample} />
+        <CodeBlock file="dhcp.sh" code={commandsExample} />
         <h3>Para que serve a máscara</h3>
         <p>Com ela, o computador decide sozinho se o destino está perto ou se o pacote vai para a saída:</p>
-        <CodeBlock code={networkExample} />
+        <CodeBlock file="minha_rede.py" code={networkExample} />
         <p>
           Um endereço que começa com 169.254 é um bom sinal de defeito: o aparelho está ligado, mas o DHCP não respondeu.
         </p>

@@ -65,7 +65,7 @@ export const ECHO_TABS: readonly Tab[] = [
       <>
         <h3>Responder a um eco</h3>
         <p>O mesmo pedido do simulador, com os mesmos bytes:</p>
-        <CodeBlock code={echoExample} />
+        <CodeBlock file="eco.py" code={echoExample} />
         <p>
           Enviar ICMP de verdade costuma exigir permissão de administrador. Por isso o exemplo só monta e confere as mensagens.
         </p>

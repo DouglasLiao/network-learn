@@ -90,7 +90,7 @@ export const PRIVACY_TABS: readonly Tab[] = [
           No WPA2, Eva repete a conta com o que ouviu. No WPA3, cada lado usa um segredo próprio, e os dois chegam ao mesmo
           valor. Eva, não:
         </p>
-        <CodeBlock code={secrecyExample} />
+        <CodeBlock file="sigilo.py" code={secrecyExample} />
         <p>
           Descobrir <code>a</code> a partir do que foi enviado é o problema do logaritmo discreto. Com os números grandes de
           verdade, ninguém sabe resolvê-lo a tempo.

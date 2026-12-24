@@ -79,7 +79,7 @@ export const GATEWAY_TABS: readonly Tab[] = [
           O programa confere o número e a integridade, com uma chave que só os dois lados têm. Passam por ele um pacote bom, uma
           cópia, um alterado e um atrasado:
         </p>
-        <CodeBlock code={windowExample} />
+        <CodeBlock file="janela.py" code={windowExample} />
       </>
     ),
   },

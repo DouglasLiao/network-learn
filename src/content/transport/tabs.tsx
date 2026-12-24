@@ -109,14 +109,14 @@ export const TRANSPORT_TABS: readonly Tab[] = [
       <>
         <h3>Um arquivo com uma perda</h3>
         <p>São seis segmentos, e o segundo some no caminho. As últimas linhas mostram o que cada lado sabe:</p>
-        <CodeBlock code={lossExample} />
+        <CodeBlock file="envio_com_perda.py" code={lossExample} />
         <p>
           O destinatário repete o ACK 2, porque ainda espera o segmento 2, e guarda os que vieram depois. Com três
           repetições, o remetente reenvia só o que falta, e o ACK salta para 7.
         </p>
         <h3>Usar o TCP num programa</h3>
         <p>Um pedido HTTP sobre um socket TCP, em Python:</p>
-        <CodeBlock code={requestExample} />
+        <CodeBlock file="pedido_http.py" code={requestExample} />
         <p>
           O laço existe porque o TCP entrega um <strong>fluxo de bytes</strong>, não mensagens. Um <code>recv</code> pode
           trazer só um pedaço da resposta.

@@ -78,7 +78,7 @@ export const FRAMES_TABS: readonly Tab[] = [
           O programa descobre em que ordem abrir um grupo de 12 quadros e quantas imagens se perdem com um I, um P ou um B
           estragado:
         </p>
-        <CodeBlock code={frameExample} />
+        <CodeBlock file="quadros.py" code={frameExample} />
       </>
     ),
   },

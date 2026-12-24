@@ -73,7 +73,7 @@ export const PLAYER_TABS: readonly Tab[] = [
           O programa lê uma lista reduzida, com três versões de um vídeo de 12 segundos. A cada parte, a rede medida é outra, e o
           pedido muda com ela:
         </p>
-        <CodeBlock code={listExample} />
+        <CodeBlock file="lista.py" code={listExample} />
       </>
     ),
   },

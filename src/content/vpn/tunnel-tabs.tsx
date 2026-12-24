@@ -72,7 +72,7 @@ export const TUNNEL_TABS: readonly Tab[] = [
           O programa monta um pacote IP e o coloca dentro de outro, ainda sem cifra. Depois faz a conta do espaço com o ESP. O
           maior pacote que cabe tem 1438 bytes:
         </p>
-        <CodeBlock code={tunnelExample} />
+        <CodeBlock file="tunel.py" code={tunnelExample} />
       </>
     ),
   },

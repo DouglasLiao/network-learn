@@ -10,6 +10,9 @@ export const MAX_FRAME_TIME = 0.1
 /** Pixels taken by the missions panel over the stage, margins included. */
 export const MISSIONS_PANEL_WIDTH = 300
 
+/** Milliseconds that a copy button says how it went. */
+export const COPY_FEEDBACK_TIME = 2500
+
 /** Milliseconds that the journey stays at a stop before the address changes to it. */
 export const STOP_ADDRESS_DELAY = 300
 

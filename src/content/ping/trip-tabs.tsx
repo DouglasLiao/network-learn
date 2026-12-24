@@ -82,7 +82,7 @@ export const TRIP_TABS: readonly Tab[] = [
         <p>
           O mesmo cálculo do simulador, para 84 bytes. Da primeira para a segunda linha, a taxa sobe cem vezes:
         </p>
-        <CodeBlock code={delayExample} />
+        <CodeBlock file="atraso.py" code={delayExample} />
         <h3>No seu terminal</h3>
         <p>
           Compare <code>ping -c 5 example.com</code> com <code>ping -c 5 -s 1400 example.com</code>. No Windows, use{" "}

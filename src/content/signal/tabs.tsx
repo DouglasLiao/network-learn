@@ -123,7 +123,7 @@ export const SIGNAL_TABS: readonly Tab[] = [
         <CodeComparison />
         <h3>O limite em Python</h3>
         <p>O limite de Shannon para uma linha telefônica e para um canal de Wi-Fi com bom sinal:</p>
-        <CodeBlock code={pythonExample} />
+        <CodeBlock file="limite_de_shannon.py" code={pythonExample} />
         <p>
           O resultado do telefone explica por que os modems discados pararam perto de 33,6 kb/s. Os de 56 kb/s só foram
           possíveis porque um lado da ligação já era digital.

@@ -79,7 +79,7 @@ export const COVERAGE_TABS: readonly Tab[] = [
       <>
         <h3>A conta do simulador</h3>
         <p>O programa refaz o caminho do sinal até a velocidade. Mude a distância e as paredes:</p>
-        <CodeBlock code={rangeExample} />
+        <CodeBlock file="alcance.py" code={rangeExample} />
         <p>
           Com 12 metros e quatro paredes, ele mostra 58 Mb/s em 2,4 GHz e zero em 5 GHz. A 3 metros, 5 GHz ganha por 351 a 78.
         </p>

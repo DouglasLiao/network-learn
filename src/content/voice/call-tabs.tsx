@@ -82,7 +82,7 @@ export const CALL_TABS: readonly Tab[] = [
           O programa monta o texto que o seu telefone enviaria. Depois, três telefones diferentes procuram nele um formato que
           conheçam:
         </p>
-        <CodeBlock code={inviteExample} />
+        <CodeBlock file="convite.py" code={inviteExample} />
       </>
     ),
   },

@@ -121,7 +121,7 @@ export const ROUTING_TABS: readonly Tab[] = [
           Ele envia pacotes com TTL 1, 2, 3 e assim por diante. Cada um morre um roteador adiante, e o aviso ICMP conta onde
           foi:
         </p>
-        <CodeBlock code={tracerouteExample} />
+        <CodeBlock file="traceroute.py" code={tracerouteExample} />
         <p>
           O botão Traceroute faz o mesmo no simulador. No seu computador, use <code>traceroute</code> no Linux e no macOS, ou{" "}
           <code>tracert</code> no Windows. Um asterisco quer dizer que aquele roteador não respondeu.
@@ -131,7 +131,7 @@ export const ROUTING_TABS: readonly Tab[] = [
           Tabelas reais guardam blocos de endereços, não computadores. Quando mais de um bloco serve, vence o{" "}
           <strong>prefixo mais longo</strong>, o mais específico:
         </p>
-        <CodeBlock code={prefixExample} />
+        <CodeBlock file="prefixo_mais_longo.py" code={prefixExample} />
         <p>
           A rede <code>0.0.0.0/0</code> contém todos os endereços. É a rota padrão, usada quando nada mais específico serve.
         </p>

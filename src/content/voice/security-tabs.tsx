@@ -84,7 +84,7 @@ export const VOICE_SECURITY_TABS: readonly Tab[] = [
           O programa monta a pergunta de 20 bytes, faz o papel do servidor e lê a resposta. O endereço vai misturado com uma
           marca fixa (XOR), porque alguns roteadores trocavam qualquer endereço que achassem dentro do pacote:
         </p>
-        <CodeBlock code={stunExample} />
+        <CodeBlock file="stun.py" code={stunExample} />
       </>
     ),
   },

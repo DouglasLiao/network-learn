@@ -68,7 +68,7 @@ export const NAMES_TABS: readonly Tab[] = [
           O programa escolhe quem responde pelo final do nome e depois decide se a conexão vai pelo túnel. Compare o endereço de{" "}
           <code>www</code> nos dois casos:
         </p>
-        <CodeBlock code={splitExample} />
+        <CodeBlock file="nomes.py" code={splitExample} />
       </>
     ),
   },

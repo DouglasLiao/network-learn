@@ -72,7 +72,7 @@ export const SIZES_TABS: readonly Tab[] = [
           O programa simula alguém que assiste a “farol”. Com três enchimentos, mostra quanto se gasta a mais e que filmes ainda
           servem depois de cada parte:
         </p>
-        <CodeBlock code={sizeExample} />
+        <CodeBlock file="tamanhos.py" code={sizeExample} />
       </>
     ),
   },

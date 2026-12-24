@@ -77,6 +77,10 @@ Ficam em `src/content/<tema>/examples` e aparecem na lição como estão no arqu
 pequenas, constantes no topo e linhas curtas. Os comentários ao lado de cada `print` mostram a saída, então execute
 antes de concluir: `python src/content/routing/examples/prefixo_mais_longo.py`.
 
+Na aba, use `<CodeBlock file="nome_do_arquivo.py" code={importado} />`. Ele mostra um cartão com o nome e o número de
+linhas, e o código abre numa janela, com linhas numeradas e o botão de copiar. Um teste confere se o nome é o do arquivo
+importado.
+
 ## Criar uma lição
 
 1. Escreva o motor em `src/engines/<tema>`, sem React, com testes, e os valores fixos em `src/constants/<tema>.ts`.

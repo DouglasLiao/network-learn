@@ -77,7 +77,7 @@ export const FETCH_TABS: readonly Tab[] = [
           O programa sobe um servidor no seu computador e pede cinco partes de duas formas. O servidor conta quantas conexões
           recebeu:
         </p>
-        <CodeBlock code={connectionExample} />
+        <CodeBlock file="conexoes.py" code={connectionExample} />
       </>
     ),
   },

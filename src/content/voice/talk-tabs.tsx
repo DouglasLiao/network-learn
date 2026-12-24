@@ -82,7 +82,7 @@ v = (1 − u) × v + u × |r − t − d|`}
           O programa faz a conta do livro sobre cinco frases. Repare na primeira frase ruim, que ninguém ouve, e em como a
           espera demora a descer quando a rede melhora:
         </p>
-        <CodeBlock code={waitExample} />
+        <CodeBlock file="espera.py" code={waitExample} />
       </>
     ),
   },

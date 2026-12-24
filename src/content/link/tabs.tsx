@@ -114,18 +114,18 @@ export const LINK_TABS: readonly Tab[] = [
           A e D começam juntos. Os dois ouvem o choque, enviam o sinal de reforço e sorteiam. Se tirarem o mesmo número,
           colidem outra vez, agora com o dobro de opções:
         </p>
-        <CodeBlock code={backoffExample} />
+        <CodeBlock file="recuo_exponencial.py" code={backoffExample} />
         <h3>O CRC em Python</h3>
         <p>
           O módulo <code>zlib</code> do Python calcula o mesmo CRC-32 da Ethernet. Um bit trocado basta para o valor mudar:
         </p>
-        <CodeBlock code={crcExample} />
+        <CodeBlock file="crc_do_quadro.py" code={crcExample} />
         <p>
           O CRC protege contra ruído, não contra ataques. Quem altera o quadro de propósito pode recalcular o CRC. Para isso
           existem os códigos de autenticação, como os usados no TLS.
         </p>
         <h3>Na sua máquina</h3>
-        <CodeBlock code={commandsExample} />
+        <CodeBlock file="comandos.sh" code={commandsExample} />
       </>
     ),
   },

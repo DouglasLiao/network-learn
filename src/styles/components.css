@@ -177,6 +177,62 @@
     background: color-mix(in srgb, var(--color-night) 75%, transparent);
   }
 
+  /* Source code of an example. The browser hides it while closed, so `display` stays out of here too. */
+  .code-dialog {
+    width: min(56rem, 100vw - 1.5rem);
+    max-width: none;
+    max-height: calc(100svh - 1.5rem);
+    margin: auto;
+    overflow: hidden;
+    border: 2px solid var(--color-ink);
+    background: var(--color-panel);
+    color: var(--color-ink);
+  }
+
+  .code-dialog::backdrop {
+    background: color-mix(in srgb, var(--color-night) 75%, transparent);
+  }
+
+  .code-dialog .code-lines {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    margin: 0;
+    border: 0;
+    padding: 0.75rem 0;
+    counter-reset: line;
+  }
+
+  /* As wide as the longest line, so that the numbers stay in view while the code scrolls sideways. */
+  .code-dialog .code-lines code {
+    display: block;
+    width: max-content;
+    min-width: 100%;
+    font-size: 0.875rem;
+  }
+
+  .code-line {
+    display: block;
+    padding-right: 1rem;
+  }
+
+  /* The number is drawn, not written: it stays out of what is selected, copied or read aloud. */
+  .code-line::before {
+    position: sticky;
+    left: 0;
+    display: inline-block;
+    width: 3.25rem;
+    margin-right: 1rem;
+    border-right: 1px solid color-mix(in srgb, var(--color-ink) 25%, transparent);
+    background: var(--color-night);
+    padding-right: 0.75rem;
+    color: var(--color-ink-muted);
+    text-align: right;
+    counter-increment: line;
+    content: counter(line);
+    content: counter(line) / "";
+  }
+
   /* Opens under its button. Browsers without anchors show it in the middle of the screen. */
   .layer-menu {
     margin: auto;

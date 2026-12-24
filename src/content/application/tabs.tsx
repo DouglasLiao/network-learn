@@ -88,10 +88,10 @@ export const APPLICATION_TABS: readonly Tab[] = [
           O mesmo pedido condicional da simulação, num servidor de verdade. Aqui a comparação é feita pela data da página,
           e não por uma etiqueta (ETag):
         </p>
-        <CodeBlock code={pythonExample} />
+        <CodeBlock file="pedido_condicional.py" code={pythonExample} />
         <p>Na segunda vez, o servidor manda só os cabeçalhos.</p>
         <h3>Na sua máquina</h3>
-        <CodeBlock code={commandsExample} />
+        <CodeBlock file="comandos.sh" code={commandsExample} />
         <p>
           O <code>dig</code> costuma vir em sistemas Unix ou no pacote do BIND. Nas ferramentas do navegador, a aba Rede
           mostra o tempo de DNS, conexão e espera de cada pedido.

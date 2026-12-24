@@ -90,7 +90,7 @@ export const QUEUE_TABS: readonly Tab[] = [
           Dez pacotes de download chegam juntos no meio de uma ligação. O programa mede a maior espera da voz na fila única e
           com prioridade. No fim, o tempo que um pacote grande ocupa cada enlace:
         </p>
-        <CodeBlock code={queueExample} />
+        <CodeBlock file="fila.py" code={queueExample} />
       </>
     ),
   },

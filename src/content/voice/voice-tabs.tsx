@@ -83,7 +83,7 @@ export const VOICE_TABS: readonly Tab[] = [
           O programa monta pacotes RTP e os lê de volta. Pelo salto no número, quem recebe sabe que um faltou; pela hora, sabe
           de quanto silêncio foi a falta. No fim, a conta do espaço que os cabeçalhos ocupam:
         </p>
-        <CodeBlock code={packetExample} />
+        <CodeBlock file="rtp.py" code={packetExample} />
       </>
     ),
   },

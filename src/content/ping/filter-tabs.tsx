@@ -83,10 +83,10 @@ export const FILTER_TABS: readonly Tab[] = [
         <p>
           São as do simulador, com o pedido de eco limitado. A ordem importa: a última linha descarta o que sobrou.
         </p>
-        <CodeBlock code={rulesExample} />
+        <CodeBlock file="filtro_icmp.sh" code={rulesExample} />
         <p>Teste numa máquina sua, de preferência virtual. Elas exigem administrador.</p>
         <h3>O limite por dentro</h3>
-        <CodeBlock code={limitExample} />
+        <CodeBlock file="limite.py" code={limitExample} />
         <p>Passam as 5 fichas guardadas e mais as que nascem durante aquele segundo.</p>
       </>
     ),

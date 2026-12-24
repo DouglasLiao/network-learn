@@ -74,7 +74,7 @@ export const DOOR_TABS: readonly Tab[] = [
           O programa recebe pacotes já decifrados e compara os endereços com o acordo de cada SPI. Os dois do meio vêm de
           parceiros legítimos, e mesmo assim não entram:
         </p>
-        <CodeBlock code={doorExample} />
+        <CodeBlock file="porta.py" code={doorExample} />
       </>
     ),
   },

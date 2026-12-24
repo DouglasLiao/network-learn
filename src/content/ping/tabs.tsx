@@ -83,7 +83,7 @@ export const PING_TABS: readonly Tab[] = [
     content: (
       <>
         <h3>No seu terminal</h3>
-        <CodeBlock code={commandsExample} />
+        <CodeBlock file="ping.sh" code={commandsExample} />
         <p>
           O segundo comando deve trazer uma linha de um roteador do seu provedor. Se nada voltar, ele é dos que não avisam.
         </p>
@@ -92,7 +92,7 @@ export const PING_TABS: readonly Tab[] = [
           A resposta mostra o TTL que sobrou. Os sistemas começam em valores conhecidos, então dá para saber quantos roteadores
           a resposta atravessou:
         </p>
-        <CodeBlock code={hopsExample} />
+        <CodeBlock file="saltos.py" code={hopsExample} />
         <p>
           É uma estimativa do caminho de <strong>volta</strong>. O traceroute mostra o de ida.
         </p>

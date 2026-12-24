@@ -124,20 +124,20 @@ export const SECURITY_TABS: readonly Tab[] = [
       <>
         <h3>Quebrar César</h3>
         <p>São só 25 chaves. Um programa testa todas e procura uma palavra conhecida:</p>
-        <CodeBlock code={caesarExample} />
+        <CodeBlock file="cesar.py" code={caesarExample} />
         <p>Uma chave de 128 bits tem 3 × 10³⁸ possibilidades. A mesma ideia levaria mais que a idade do universo.</p>
         <h3>O RSA do simulador</h3>
-        <CodeBlock code={rsaExample} />
+        <CodeBlock file="rsa_pequeno.py" code={rsaExample} />
         <h3>TLS de verdade</h3>
         <p>Uma conexão TLS em Python, com a versão, a cifra e a validade do certificado:</p>
-        <CodeBlock code={tlsExample} />
+        <CodeBlock file="conexao_tls.py" code={tlsExample} />
         <p>
           O contexto padrão confere o certificado e o nome, e recusa a conexão se algo estiver errado. Desligar essa
           verificação para fazer um erro sumir devolve ao espião a chance de se passar pelo servidor.
         </p>
         <h3>Regras num servidor Linux</h3>
         <p>A mesma política do simulador, para o servidor, com o ufw:</p>
-        <CodeBlock code={rulesExample} />
+        <CodeBlock file="regras.sh" code={rulesExample} />
         <p>O ufw já lembra conexões, então as respostas do que o servidor pede para fora entram sem regra própria.</p>
       </>
     ),

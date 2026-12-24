@@ -76,9 +76,9 @@ export const NEIGHBOR_TABS: readonly Tab[] = [
         <p>
           O programa decide de quem é o MAC que falta e monta o quadro com a pergunta. Ele não envia nada:
         </p>
-        <CodeBlock code={arpExample} />
+        <CodeBlock file="arp.py" code={arpExample} />
         <h3>No seu terminal</h3>
-        <CodeBlock code={neighborsExample} />
+        <CodeBlock file="vizinhos.sh" code={neighborsExample} />
         <p>O último ping deve falhar com uma mensagem do seu próprio endereço. O texto muda com o sistema.</p>
       </>
     ),

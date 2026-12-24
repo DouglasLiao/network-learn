@@ -81,7 +81,7 @@ export const JOIN_TABS: readonly Tab[] = [
     content: (
       <>
         <h3>A senha vira chave</h3>
-        <CodeBlock code={keyExample} />
+        <CodeBlock file="chave_wifi.py" code={keyExample} />
         <p>
           A última linha depende do seu computador. As 4.096 voltas existem para esse número ser baixo, mas placas de vídeo
           testam centenas de milhares por segundo, ou mais. O que protege é a senha não ser previsível.
