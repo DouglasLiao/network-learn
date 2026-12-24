@@ -1,5 +1,5 @@
 import type { HeaderId } from "@/content/lessons"
-import type { Vec3 } from "@/scenes/shared/types"
+import type { DeviceKind, Vec3 } from "@/scenes/shared/types"
 
 /** Settings of every canvas. */
 export const CANVAS_DPR: [min: number, max: number] = [1, 2]
@@ -88,3 +88,24 @@ export const HEADER_SHELL_SIZE: Record<HeaderId, number> = { tcp: 0.74, ip: 0.98
 
 /** Rings that leave an antenna: how many at once, how far they reach and how long each one lasts, in seconds. */
 export const RADIO_WAVES = { count: 3, reach: 5, period: 2.4, thickness: 0.05 }
+
+/** Where the stem of a label touches each device: the top, over the center. In world units, before the scale. */
+export const DEVICE_TOP: Record<DeviceKind, number> = {
+  laptop: 1.9,
+  "home-router": 0.5,
+  "core-router": 0.82,
+  switch: 0.8,
+  firewall: 2.8,
+  server: 4.2,
+  phone: 2.2,
+  tv: 2.6,
+  "mail-server": 3.1,
+}
+/** Labels of the map, in pixels: shortest stem, space around each label, and distance to the edge of the screen. */
+export const MAP_LABEL = { stem: 22, gap: 5, margin: 8 }
+/** How fast the stem of a label grows to let the packet or another label through: higher is faster. */
+export const MAP_LABEL_EASE = 9
+/** World units, on the ground, from a device to the packet that counts as being there. */
+export const ARRIVAL_DISTANCE = 1.8
+/** Half the side of the packet on the ground, in world units, at its usual size. */
+export const PACKET_REACH = 0.8
