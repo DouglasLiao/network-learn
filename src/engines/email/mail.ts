@@ -11,6 +11,8 @@ import {
   type RecipientId,
 } from "@/constants/email"
 
+import type { PostStep } from "./step"
+
 /** A message that the server of the sender still has to deliver. */
 export type Letter = Readonly<{
   id: number
@@ -40,8 +42,7 @@ export type MailState = Readonly<{
 
 export const START: MailState = { clock: 0, online: true, sent: 0, queue: [], inbox: [], returned: [] }
 
-/** One line of a conversation, or a message handed over. */
-export type MailStep = { from: MailPlace, to: MailPlace, tone: MailTone, text: string, detail: string }
+export type MailStep = PostStep<MailPlace>
 
 export type MailTurn = { state: MailState, steps: readonly MailStep[] }
 

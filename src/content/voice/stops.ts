@@ -1,4 +1,4 @@
-import { sharedLesson, type Stop } from "@/content/lessons"
+import type { Stop } from "@/content/lessons"
 
 export const VOICE_STOPS: readonly Stop[] = [
   {
@@ -72,10 +72,30 @@ export const VOICE_STOPS: readonly Stop[] = [
     id: "voz-rede",
     name: "Rede",
     title: "Cada pacote no seu tempo",
-    body: "Os pacotes saem no mesmo ritmo, mas esperam em filas diferentes pelo caminho e chegam espaçados de outro jeito. Essa variação, o jitter, incomoda tanto quanto a perda. O IP não promete prazo nenhum.",
+    body: "Os pacotes saem no mesmo ritmo, mas esperam nas filas dos roteadores, atrás de downloads e vídeos. Cada um acha uma fila de outro tamanho e chega fora do compasso: é o jitter. O IP não promete prazo nenhum.",
     headers: ["ip", "tcp"],
     color: "layer-network",
-    explore: sharedLesson("rede", "/voz/rede"),
+    explore: {
+      href: "/voz/rede",
+      tagline: "Ponha voz e download na mesma saída e decida quem passa primeiro.",
+      missions: [
+        {
+          id: "voz-rede-variacao",
+          goal: "Faça o download espalhar sua voz em 40 ms ou mais",
+          hint: "Na fila única, escolha um enlace mais lento e toque.",
+        },
+        {
+          id: "voz-rede-prioridade",
+          goal: "Dê prioridade à sua voz e faça-a esperar mais de 20 ms",
+          hint: "Com uma só ligação. Quem começou a sair não para: ache o enlace em que 1500 bytes demoram mais.",
+        },
+        {
+          id: "voz-rede-metade",
+          goal: "Ache quando meio a meio não basta para a voz",
+          hint: "Cada ligação pede 80 kb/s. Faça a soma passar da metade do enlace, até perder 5% da voz.",
+        },
+      ],
+    },
   },
   {
     id: "voz-seguranca",
@@ -84,15 +104,55 @@ export const VOICE_STOPS: readonly Stop[] = [
     body: "Sem cifra, quem está no caminho grava os pacotes e ouve a conversa. O SRTP cifra o som de cada um. Há outro obstáculo: muitos firewalls barram o que chega sem convite, e a voz do outro lado pode não entrar.",
     headers: ["eth", "ip", "tcp"],
     color: "layer-security",
-    explore: sharedLesson("seguranca", "/voz/seguranca"),
+    explore: {
+      href: "/voz/seguranca",
+      tagline: "Abra caminho pelos roteadores e veja o que um espião escuta.",
+      missions: [
+        {
+          id: "voz-seguranca-caminho",
+          goal: "Façam-se ouvir nos dois sentidos, sem repasse",
+          hint: "Ligue com o endereço visto pelo STUN. O primeiro pacote é barrado, mas abre a porta: insista.",
+        },
+        {
+          id: "voz-seguranca-repasse",
+          goal: "Ache a rede em que o STUN falha e resolva",
+          hint: "Com o NAT exigente do Beto, tente falar dos dois lados. Depois, troque o endereço pelo do repasse.",
+        },
+        {
+          id: "voz-seguranca-ritmo",
+          goal: "Descubra uma frase cifrada só pelo tamanho",
+          hint: "Em Quem escuta, use SRTP com taxa variável. Cada sílaba é um morro na faixa dos tamanhos.",
+        },
+      ],
+    },
   },
   {
     id: "voz-destino",
     name: "Destino",
     title: "Esperar um pouco para soar bem",
-    body: "O telefone do Beto guarda os pacotes por um instante antes de tocar, para dar tempo aos atrasados. Pouca espera corta a fala; muita faz um interromper o outro. Até 150 ms no total, quase ninguém percebe.",
+    body: "O telefone do Beto guarda os pacotes por um instante, para dar tempo aos atrasados. Pouca espera corta a fala; muita faz um interromper o outro. Ele mede a rede o tempo todo e acerta a espera nas pausas, sem ninguém notar.",
     headers: [],
     color: "layer-destination",
-    explore: sharedLesson("destino", "/voz/destino"),
+    explore: {
+      href: "/voz/destino",
+      tagline: "Deixe a espera seguir a rede e disfarce os pedaços que faltam.",
+      missions: [
+        {
+          id: "voz-destino-fixa",
+          goal: "Com espera fixa, ouça 90% da fala numa rede que piora e melhora",
+          hint: "Aumente a espera até cobrir a tempestade. Repare na demora média.",
+        },
+        {
+          id: "voz-destino-adaptada",
+          goal: "Ouça os mesmos 90% com até 220 ms de demora média",
+          hint: "Nenhuma espera fixa consegue. Use a adaptada, com 4 desvios e memória média ou curta.",
+        },
+        {
+          id: "voz-destino-disfarce",
+          goal: "Disfarce a perda espalhada e veja a em sequência aparecer",
+          hint: "Duas ligações com o som anterior repetido, uma para cada tipo de perda. A rede calma ajuda a ver.",
+        },
+      ],
+    },
   },
 ]

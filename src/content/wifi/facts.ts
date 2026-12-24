@@ -31,6 +31,62 @@ export const WIFI_SPECS = [
   ["Acesso ao meio", "CSMA/CA, com confirmação de cada quadro"],
 ] as const
 
+export const RADIO_BANDS = [
+  ["2,4 GHz", "Vai mais longe. Três canais que não se cobrem: 1, 6 e 11"],
+  ["5 GHz", "Mais canais, e mais largos. Perde mais em cada parede"],
+  ["6 GHz", "Desde o Wi-Fi 6E. Canais de 160 MHz, para perto"],
+] as const
+
+export const SIGNAL_LEVELS = [
+  ["−30 dBm", "Ao lado do roteador"],
+  ["−60 dBm", "Bom para quase tudo"],
+  ["−75 dBm", "Funciona, devagar"],
+  ["−90 dBm", "Quase igual ao ruído"],
+] as const
+
+export const DECIBEL_STEPS = [
+  ["+3 dB", "O dobro da potência"],
+  ["+10 dB", "Dez vezes"],
+  ["−10 dB", "Um décimo"],
+  ["−30 dB", "Um milésimo"],
+] as const
+
+export const SAE_STEPS = [
+  ["Ponto da senha", "Os dois transformam a senha em um mesmo ponto de partida"],
+  ["Segredos", "Cada um sorteia dois números e não conta a ninguém"],
+  ["Compromisso", "Cada um manda dois resultados feitos com eles"],
+  ["Chave", "O segredo de um com o resultado do outro dá o mesmo valor nos dois lados"],
+  ["Confirmação", "Cada um prova que chegou à mesma chave"],
+] as const
+
+export const WHAT_EACH_HIDES = [
+  ["Rede aberta", "Nada"],
+  ["WPA2 com senha", "Os dados, de quem não sabe a senha"],
+  ["WPA3 com senha", "Os dados, até de quem descobrir a senha depois"],
+  ["HTTPS", "O conteúdo, do Wi-Fi até o site. O nome do site costuma aparecer"],
+] as const
+
+export const DIAGNOSIS_TESTS = [
+  ["Endereço", "O DHCP respondeu? A saída é o roteador?"],
+  ["Ping no roteador", "O rádio e a rede de casa funcionam?"],
+  ["Ping para fora", "Há caminho até a internet?"],
+  ["Nome", "O DNS traduz?"],
+  ["Página", "O site responde, e é ele mesmo?"],
+] as const
+
+export const DIAGNOSIS_COMMANDS = [
+  ["Endereço e saída", "ipconfig no Windows. ip address e ip route no Linux"],
+  ["Ping", "ping. O Linux repete até Ctrl+C"],
+  ["Nome", "nslookup, em qualquer sistema"],
+  ["Página", "curl -I mostra só o cabeçalho da resposta"],
+] as const
+
+export const PORTAL_ANSWERS = [
+  ["302", "Vá para outro endereço. É o truque mais comum dos portais"],
+  ["511", "Código criado para portais: falta se identificar na rede"],
+  ["503", "O site está no ar, mas não consegue atender agora"],
+] as const
+
 export const DHCP_FIELDS = [
   ["Portas", "UDP 67 no servidor, 68 no cliente"],
   ["Identificador da transação", "Sorteado pelo aparelho. Diz de quem é cada resposta"],

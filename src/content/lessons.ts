@@ -303,9 +303,3 @@ export const LESSONS: readonly Stop[] = [
 ]
 
 export const STOPS: readonly Stop[] = [INTRO, ...LESSONS]
-
-/** The simulator of the default journey, for the layers where another one changes nothing. */
-export function sharedLesson(id: StopId, href: NonNullable<Stop["explore"]>["href"]) {
-  const explore = LESSONS.find((lesson) => lesson.id === id)?.explore
-  return explore && { ...explore, href }
-}

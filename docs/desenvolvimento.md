@@ -95,8 +95,8 @@ O botão da jornada, a contagem de lições e o link da próxima lição saem de
 2. Registre a jornada em `src/content/journeys.ts`. O seletor, o menu e os links entre camadas saem dali.
 3. Desenhe o mapa em `src/scenes/journey/maps/<jornada>.ts`, com uma tomada por parada, e junte-o aos outros em `world.ts`.
    As cores dele entram em `colors.css`. A página da jornada fica em `src/app/(jornadas)`.
-4. Crie as rotas em `src/app/<jornada>`. Camadas em que nada muda reaproveitam o simulador e apontam a lição original em
-   `alternates.canonical`.
+4. Crie as rotas em `src/app/<jornada>`. Cada parada tem o próprio simulador; a que não tiver assunto para
+   um experimento fica sem `explore`, como Pilha, no ping.
 
 ## Endereço público
 

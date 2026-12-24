@@ -4,7 +4,7 @@ import type { PlayerSnapshot } from "@/hooks/usePlayer"
 export const formatNumber = (value: number) => value.toLocaleString("pt-BR", { maximumFractionDigits: 1 })
 
 /** What is going on with the player, for whoever watches. */
-export function describePlayer({ phase, time, network, quality, stalls, stored, parts, abandoned, discarded }: PlayerSnapshot) {
+export function describePlayer({ phase, time, network, stalls, stored, parts, abandoned, discarded }: PlayerSnapshot) {
   if (time === 0) {
     return { title: "Pronto para assistir", detail: "São 40 partes de 4 s. Mude a rede e a qualidade durante o vídeo." }
   }
@@ -16,20 +16,19 @@ export function describePlayer({ phase, time, network, quality, stalls, stored, 
           detail: "Quem assiste perdoa uma imagem pior antes de perdoar uma parada. Tente a qualidade automática.",
         }
   }
+  const loading = parts.find(({ state }) => state === "loading")
   if (phase === "stalled") {
-    return quality === "auto"
-      ? { title: "Travou", detail: `A rede dá ${formatNumber(network)} Mb/s, menos que a pior qualidade pede.` }
-      : {
-          title: "Travou",
-          detail: `${LEVELS[quality].name} pede ${LEVELS[quality].rate} Mb/s, e a rede só dá ${formatNumber(network)}.`,
-        }
+    // The network or the quality may have changed since the video stopped.
+    const level = loading && LEVELS[loading.level]
+    return level && level.rate > network
+      ? { title: "Travou", detail: `${level.name} pede ${formatNumber(level.rate)} Mb/s, e a rede só dá ${formatNumber(network)}.` }
+      : { title: "Travou", detail: "A reserva acabou. O vídeo volta quando a próxima parte chegar inteira." }
   }
   if (phase === "starting") {
     return discarded > 0
       ? { title: "Pulou, e recomeça a baixar", detail: `O que estava guardado para esses ${SKIP_TIME} s não serve mais.` }
       : { title: "Enchendo a reserva", detail: "O vídeo começa quando a primeira parte chega inteira." }
   }
-  const loading = parts.find(({ state }) => state === "loading")
   if (abandoned > 0 && stored < 8) {
     return { title: "Desistiu de uma parte pesada", detail: "Ela chegaria tarde. O tocador pediu a mesma parte em outra qualidade." }
   }

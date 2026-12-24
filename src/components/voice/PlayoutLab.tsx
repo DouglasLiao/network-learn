@@ -33,11 +33,9 @@ const SLIDERS = [
 ] as const
 
 export default function PlayoutLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
-  const { settings, clock, now, phase, packets, summary, start, configure } = usePlayout()
+  const { settings, clock, now, phase, playing, finished, packets, summary, play, configure } = usePlayout()
   const { mode, jitter, loss, wait } = settings
   const { heard, delay, rating, count } = summary
-  const playing = phase === "playing"
-  const finished = phase === "finished"
 
   useEffect(() => {
     if (!finished) return
@@ -88,7 +86,7 @@ export default function PlayoutLab({ missions, tabs }: { missions: readonly Miss
             </label>
           ))}
         </fieldset>
-        <button type="button" className="button button-primary" aria-disabled={playing} onClick={start}>
+        <button type="button" className="button button-primary" aria-disabled={playing} onClick={() => play()}>
           <Play aria-hidden="true" className="size-4" />
           Tocar
         </button>

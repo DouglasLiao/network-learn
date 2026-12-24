@@ -1,16 +1,14 @@
 import type { Metadata } from "next"
 
-import ArrivalLab from "@/components/arrival/ArrivalLab"
+import MailboxLab from "@/components/email/MailboxLab"
 import LessonPage from "@/components/lesson/LessonPage"
-import { ARRIVAL_TABS } from "@/content/arrival/tabs"
+import { MAILBOX_TABS } from "@/content/email/mailbox-tabs"
 
 export const metadata: Metadata = {
-  title: "Destino no caminho do e-mail",
-  description: "Abra os cabeçalhos de um pacote que chegou e monte a linha do tempo de uma troca.",
-  // The same simulator as in the default journey.
-  alternates: { canonical: "/licoes/destino" },
+  title: "E-mail: simulador de IMAP e POP3",
+  description: "Leia, arquive e apague mensagens em dois aparelhos e compare a caixa no servidor com a caixa baixada.",
 }
 
 export default function EmailArrivalPage() {
-  return <LessonPage id="email-destino">{(missions) => <ArrivalLab missions={missions} tabs={ARRIVAL_TABS} />}</LessonPage>
+  return <LessonPage id="email-destino">{(missions) => <MailboxLab missions={missions} tabs={MAILBOX_TABS} />}</LessonPage>
 }

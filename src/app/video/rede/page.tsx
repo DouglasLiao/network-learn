@@ -1,16 +1,14 @@
 import type { Metadata } from "next"
 
 import LessonPage from "@/components/lesson/LessonPage"
-import RoutingLab from "@/components/routing/RoutingLab"
-import { ROUTING_TABS } from "@/content/routing/tabs"
+import CopiesLab from "@/components/video/CopiesLab"
+import { COPIES_TABS } from "@/content/video/copies-tabs"
 
 export const metadata: Metadata = {
-  title: "Rede no caminho do vídeo",
-  description: "O vídeo atravessa os mesmos roteadores. Derrube um enlace e veja o caminho mudar.",
-  // The same simulator as in the default journey.
-  alternates: { canonical: "/licoes/rede" },
+  title: "Vídeo: simulador de CDN",
+  description: "Peça filmes a servidores em várias cidades e veja o DNS, as cópias e a origem trabalharem.",
 }
 
 export default function VideoNetworkPage() {
-  return <LessonPage id="video-rede">{(missions) => <RoutingLab missions={missions} tabs={ROUTING_TABS} />}</LessonPage>
+  return <LessonPage id="video-rede">{(missions) => <CopiesLab missions={missions} tabs={COPIES_TABS} />}</LessonPage>
 }

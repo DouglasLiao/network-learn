@@ -1,16 +1,14 @@
 import type { Metadata } from "next"
 
 import LessonPage from "@/components/lesson/LessonPage"
-import SecurityLab from "@/components/security/SecurityLab"
-import { SECURITY_TABS } from "@/content/security/tabs"
+import PrivacyLab from "@/components/wifi/PrivacyLab"
+import { PRIVACY_TABS } from "@/content/wifi/privacy-tabs"
 
 export const metadata: Metadata = {
-  title: "Segurança no caminho do Wi-Fi",
-  description: "Quem está perto ouve tudo. Cifre mensagens e veja o que Eva consegue ler.",
-  // The same simulator as in the default journey.
-  alternates: { canonical: "/licoes/seguranca" },
+  title: "Wi-Fi: WPA2, WPA3 e a rede falsa",
+  description: "Veja o que uma gravação antiga revela quando a senha vaza, e como o HTTPS resiste a uma rede com nome falso.",
 }
 
 export default function WifiSecurityPage() {
-  return <LessonPage id="wifi-seguranca">{(missions) => <SecurityLab missions={missions} tabs={SECURITY_TABS} />}</LessonPage>
+  return <LessonPage id="wifi-seguranca">{(missions) => <PrivacyLab missions={missions} tabs={PRIVACY_TABS} />}</LessonPage>
 }

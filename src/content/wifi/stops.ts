@@ -1,4 +1,4 @@
-import { sharedLesson, type Stop } from "@/content/lessons"
+import type { Stop } from "@/content/lessons"
 
 /** In the order in which things happen, which here goes from the bottom up. */
 export const WIFI_STOPS: readonly Stop[] = [
@@ -15,11 +15,31 @@ export const WIFI_STOPS: readonly Stop[] = [
     id: "wifi-fisica",
     name: "Física",
     title: "O ar é de todos",
-    body: "Não há cabo até o seu computador. O roteador espalha ondas de rádio, e tudo o que está por perto ouve, inclusive quem não devia. Cerca de dez vezes por segundo, ele anuncia o nome da rede.",
+    body: "Não há cabo até o seu computador. O roteador espalha ondas de rádio e anuncia a rede umas dez vezes por segundo. Tudo por perto ouve, inclusive quem não devia. Distância, paredes e vizinhos decidem a velocidade.",
     headers: ["eth"],
     payload: "Anúncio",
     color: "layer-physical",
-    explore: sharedLesson("fisica", "/wifi/fisica"),
+    explore: {
+      href: "/wifi/fisica",
+      tagline: "Ande pela casa e descubra o que derruba a velocidade.",
+      missions: [
+        {
+          id: "wifi-longe",
+          goal: "Ache um lugar em que 2,4 GHz vence 5 GHz",
+          hint: "Escolha 2,4 GHz e afaste-se. Cada parede cobra mais da faixa mais alta.",
+        },
+        {
+          id: "wifi-perto",
+          goal: "Passe de 550 Mb/s com uma parede no caminho",
+          hint: "Só o canal mais largo chega lá. Fique logo depois da primeira parede.",
+        },
+        {
+          id: "wifi-canal",
+          goal: "Divida o canal, sofra ruído e escape do vizinho",
+          hint: "Em 2,4 GHz e sem sair do lugar, use o canal 6, um colado nele e um bem longe.",
+        },
+      ],
+    },
   },
   {
     id: "wifi-enlace",
@@ -55,11 +75,31 @@ export const WIFI_STOPS: readonly Stop[] = [
     id: "wifi-seguranca",
     name: "Segurança",
     title: "A senha nunca vai pelo ar",
-    body: "Cada lado calcula a chave sozinho e manda só uma prova. Quem escuta não lê os dados, mas pode testar senhas comuns contra essa prova, sem pressa. O WPA3 fecha essa brecha. Cifras e firewall estão no simulador.",
+    body: "Cada lado calcula a chave sozinho e manda só uma prova. Mas quem gravou tudo pode descobrir a senha depois. No WPA2, isso abre a gravação antiga. No WPA3, não. E uma rede falsa pode ter o mesmo nome.",
     headers: ["eth"],
     payload: "Chave",
     color: "layer-security",
-    explore: sharedLesson("seguranca", "/wifi/seguranca"),
+    explore: {
+      href: "/wifi/seguranca",
+      tagline: "Veja o que uma gravação antiga e uma rede falsa revelam.",
+      missions: [
+        {
+          id: "wifi-gravacao",
+          goal: "Veja uma gravação antiga se abrir no WPA2",
+          hint: "Use a rede com Eva gravando a sua entrada. Depois, conte a senha a ela.",
+        },
+        {
+          id: "wifi-sigilo",
+          goal: "Conte a senha a Eva sem abrir a gravação",
+          hint: "Ela precisa ter gravado tudo, até a sua entrada. Troque só a proteção da rede.",
+        },
+        {
+          id: "wifi-gemea",
+          goal: "Caia na rede gêmea e recuse o banco falso",
+          hint: "Em Rede gêmea, abra o site com HTTPS com Eva fingindo ser ele. Leia o aviso.",
+        },
+      ],
+    },
   },
   {
     id: "wifi-rede",
@@ -94,10 +134,30 @@ export const WIFI_STOPS: readonly Stop[] = [
     id: "wifi-destino",
     name: "Destino",
     title: "Pronto para o primeiro clique",
-    body: "Com enlace, chave, endereço, saída e DNS, a rede some de vista e a internet aparece. A primeira pergunta costuma ser ao DNS. No simulador, monte a linha do tempo que vai do DHCP até a página.",
+    body: "Com enlace, chave, endereço, saída e DNS, a rede some de vista e a internet aparece. A primeira pergunta costuma ser ao DNS. Se uma dessas peças falta, o sinal continua cheio, e nada abre.",
     headers: ["eth", "ip", "tcp"],
     payload: "DNS",
     color: "layer-destination",
-    explore: sharedLesson("destino", "/wifi/destino"),
+    explore: {
+      href: "/wifi/destino",
+      tagline: "Conectado, sem internet: ache o defeito.",
+      missions: [
+        {
+          id: "wifi-prova",
+          goal: "Ache um defeito com provas",
+          hint: "Teste de perto para longe. Só acuse quando sobrar um suspeito.",
+        },
+        {
+          id: "wifi-dois-testes",
+          goal: "Prove um defeito com no máximo dois testes",
+          hint: "Comece por um teste do meio do caminho, como o ping para fora ou o nome.",
+        },
+        {
+          id: "wifi-tres-defeitos",
+          goal: "Prove três defeitos diferentes",
+          hint: "Resolvido um, peça outro defeito. Cada um deixa uma marca própria nos testes.",
+        },
+      ],
+    },
   },
 ]

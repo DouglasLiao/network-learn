@@ -165,6 +165,20 @@
     background: color-mix(in srgb, var(--color-night) 75%, transparent);
   }
 
+  /* Opens under its button. Browsers without anchors show it in the middle of the screen. */
+  .layer-menu {
+    margin: auto;
+    border: 2px solid var(--color-ink);
+    background: var(--color-panel);
+    padding: 0.5rem;
+    color: var(--color-ink);
+
+    @supports (position-area: bottom) {
+      position-area: bottom span-left;
+      margin: 0.35rem 0;
+    }
+  }
+
   .button {
     display: inline-flex;
     align-items: center;

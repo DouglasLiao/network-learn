@@ -22,6 +22,9 @@ uma mensagem espera na fila até o outro servidor atender. Em `/voz`, uma ligaç
 prefere perder um pedaço a esperar por ele. Em `/video`, a TV escolhe a qualidade de cada parte do filme. Em `/vpn`,
 um pacote viaja cifrado dentro de outro, do café até a empresa.
 
+Cada jornada tem as próprias lições. O Enlace do ping ensina o ARP; a Segurança do e-mail, como barrar um remetente falso;
+o Transporte da VPN, por que não pôr um TCP dentro de outro. São 37 simuladores ao todo.
+
 Feito com Next.js, React Three Fiber e Tailwind CSS. Não há servidor de dados nem cadastro: o
 progresso fica no navegador de quem usa.
 

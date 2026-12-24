@@ -5,7 +5,6 @@ import {
   PACKET_COUNT,
   PACKET_TIME,
   RESEND_DELAY,
-  VOICE_RATE,
   VOICE_SEED,
   type Fate,
   type VoiceMode,
@@ -79,20 +78,6 @@ export function summarize(packets: readonly VoicePacket[], { wait }: VoiceSettin
   const reaches = (limit: "good" | "bearable") => heard >= HEARD_LIMITS[limit] && delay <= DELAY_LIMITS[limit]
   const rating: Rating = reaches("good") ? "good" : reaches("bearable") ? "bearable" : "bad"
   return { heard, delay, rating, count }
-}
-
-/** Moment of the simulation being shown. */
-export class VoiceClock {
-  now = 0
-
-  restart() {
-    this.now = 0
-  }
-
-  /** Takes seconds of real time. */
-  advance(elapsed: number) {
-    this.now += elapsed * VOICE_RATE
-  }
 }
 
 /** The run ends once the last piece was heard, or should have been. */

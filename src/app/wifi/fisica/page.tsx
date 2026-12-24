@@ -1,16 +1,14 @@
 import type { Metadata } from "next"
 
 import LessonPage from "@/components/lesson/LessonPage"
-import SignalLab from "@/components/signal/SignalLab"
-import { SIGNAL_TABS } from "@/content/signal/tabs"
+import CoverageLab from "@/components/wifi/CoverageLab"
+import { COVERAGE_TABS } from "@/content/wifi/coverage-tabs"
 
 export const metadata: Metadata = {
-  title: "Física no caminho do Wi-Fi",
-  description: "O Wi-Fi leva bits por ondas de rádio. Module uma onda e veja o ruído atrapalhar.",
-  // The same simulator as in the default journey.
-  alternates: { canonical: "/licoes/fisica" },
+  title: "Wi-Fi: alcance, paredes e canais",
+  description: "Ande por uma casa, compare 2,4, 5 e 6 GHz e veja paredes e vizinhos mudarem a velocidade.",
 }
 
 export default function WifiPhysicalPage() {
-  return <LessonPage id="wifi-fisica">{(missions) => <SignalLab missions={missions} tabs={SIGNAL_TABS} />}</LessonPage>
+  return <LessonPage id="wifi-fisica">{(missions) => <CoverageLab missions={missions} tabs={COVERAGE_TABS} />}</LessonPage>
 }

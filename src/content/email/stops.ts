@@ -1,4 +1,4 @@
-import { sharedLesson, type Stop } from "@/content/lessons"
+import type { Stop } from "@/content/lessons"
 
 export const EMAIL_STOPS: readonly Stop[] = [
   {
@@ -42,28 +42,88 @@ export const EMAIL_STOPS: readonly Stop[] = [
     id: "email-transporte",
     name: "Transporte",
     title: "Uma conexão por trecho",
-    body: "O TCP liga o seu computador ao seu servidor. Outra conexão, separada, liga os dois servidores pela porta 25. Se ela cai no meio, nada se perde: a mensagem continua na fila, e o servidor tenta de novo mais tarde.",
+    body: "O TCP liga o seu computador ao seu servidor. Outra conexão, separada, liga os dois servidores pela porta 25. Se ela cai no meio, nada se perde: quem envia guarda a mensagem até ouvir que o outro a tem.",
     headers: ["tcp"],
     color: "layer-transport",
-    explore: sharedLesson("transporte", "/email/transporte"),
+    explore: {
+      href: "/email/transporte",
+      tagline: "Corte a conexão e veja quem ainda tem a mensagem.",
+      missions: [
+        {
+          id: "email-corte-cedo",
+          goal: "Corte cedo e entregue uma cópia só",
+          hint: "Corte antes do ponto final. Depois, siga até o fim.",
+        },
+        {
+          id: "email-duplicada",
+          goal: "Faça a mensagem chegar duas vezes",
+          hint: "Há um só instante para isso: logo depois do ponto final, antes do 250.",
+        },
+        {
+          id: "email-corte-tardio",
+          goal: "Corte sem repetir nem atrasar nada",
+          hint: "Recomece e espere o 250. Falta só a despedida.",
+        },
+      ],
+    },
   },
   {
     id: "email-rede",
     name: "Rede",
     title: "Os roteadores não guardam cartas",
-    body: "Entre os dois servidores, a mensagem viaja em pacotes comuns. Um roteador repassa cada pacote em instantes ou o descarta. Quem guarda a mensagem por horas ou dias é o servidor, lá na camada de aplicação.",
+    body: "O DNS diz que servidores recebem pelo domínio da Bia e em que ordem tentar. Até lá, a mensagem viaja em pacotes comuns. Sem saída, um roteador descarta o pacote; quem guarda a mensagem por dias é o servidor.",
     headers: ["ip", "tcp"],
     color: "layer-network",
-    explore: sharedLesson("rede", "/email/rede"),
+    explore: {
+      href: "/email/rede",
+      tagline: "Mude os registros MX e siga a mensagem.",
+      missions: [
+        {
+          id: "email-reserva",
+          goal: "Entregue pelo segundo da lista",
+          hint: "Derrube o correio1, ou corte o cabo da loja, e envie.",
+        },
+        {
+          id: "email-empate",
+          goal: "Divida entre dois servidores no ar",
+          hint: "Dê a mesma prioridade aos dois e envie várias.",
+        },
+        {
+          id: "email-sem-mx",
+          goal: "Entregue sem nenhum MX",
+          hint: "Apague os registros MX e envie. Resta o endereço do próprio domínio.",
+        },
+      ],
+    },
   },
   {
     id: "email-seguranca",
     name: "Segurança",
     title: "Qualquer um assina como quiser",
-    body: "O SMTP aceita o remetente que lhe disserem. Por isso, o servidor da Bia confere no DNS quem pode enviar em nome do seu domínio e se a assinatura bate. O que não passa vira spam ou nem entra.",
+    body: "O SMTP aceita o remetente que lhe disserem. Por isso, o servidor da Bia confere no DNS quem pode enviar pelo seu domínio e se a assinatura bate. O que não passa pode virar spam ou nem entrar.",
     headers: ["eth", "ip", "tcp"],
     color: "layer-security",
-    explore: sharedLesson("seguranca", "/email/seguranca"),
+    explore: {
+      href: "/email/seguranca",
+      tagline: "Forje um remetente e veja que provas o denunciam.",
+      missions: [
+        {
+          id: "email-falsa-barrada",
+          goal: "Barre uma falsa que passa no SPF",
+          hint: "Ponha caza.example só no envelope da Eva, e uma política que recuse.",
+        },
+        {
+          id: "email-encaminhada",
+          goal: "Entregue uma que o SPF reprova",
+          hint: "Encaminhe uma mensagem da Ana. A assinatura a salva.",
+        },
+        {
+          id: "email-honesta-barrada",
+          goal: "Veja uma honesta ser barrada",
+          hint: "Quebre as duas provas da Ana, com uma política firme.",
+        },
+      ],
+    },
   },
   {
     id: "email-destino",
@@ -73,6 +133,26 @@ export const EMAIL_STOPS: readonly Stop[] = [
     headers: ["eth", "ip", "tcp"],
     payload: "IMAP",
     color: "layer-destination",
-    explore: sharedLesson("destino", "/email/destino"),
+    explore: {
+      href: "/email/destino",
+      tagline: "Leia, arquive e apague em duas telas, com IMAP e com POP3.",
+      missions: [
+        {
+          id: "email-duas-telas",
+          goal: "Leia num aparelho e veja lida no outro",
+          hint: "No IMAP, use o envelope aberto ao lado da mensagem.",
+        },
+        {
+          id: "email-sem-rede",
+          goal: "Mude algo sem rede e sincronize",
+          hint: "Ainda no IMAP, desligue a rede de um aparelho, mude uma mensagem e religue.",
+        },
+        {
+          id: "email-sumiu",
+          goal: "Faça uma faltar num dos aparelhos",
+          hint: "No POP3 que baixa e apaga, busque num aparelho e depois no outro.",
+        },
+      ],
+    },
   },
 ]

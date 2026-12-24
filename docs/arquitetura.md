@@ -59,15 +59,15 @@ Os temas têm o mesmo nome em todas as pastas:
 | Física | `/licoes/fisica` | `signal` |
 | Segurança | `/licoes/seguranca` | `security` |
 | Destino | `/licoes/destino` | `arrival` |
-| Rede e Destino, no ping | `/ping/rede` e `/ping/destino` | `ping` |
-| Enlace e Rede, no Wi-Fi | `/wifi/enlace` e `/wifi/rede` | `wifi` |
-| Aplicação, no e-mail | `/email/aplicacao` | `email` |
-| Aplicação e Transporte, na voz | `/voz/aplicacao` e `/voz/transporte` | `voice` |
-| Aplicação e Transporte, no vídeo | `/video/aplicacao` e `/video/transporte` | `video` |
-| Rede e Segurança, na VPN | `/vpn/rede` e `/vpn/seguranca` | `vpn` |
+| Todas, no ping | `/ping/...` | `ping` |
+| Todas, no Wi-Fi | `/wifi/...` | `wifi` |
+| Todas, no e-mail | `/email/...` | `email` |
+| Todas, na voz | `/voz/...` | `voice` |
+| Todas, no vídeo | `/video/...` | `video` |
+| Todas, na VPN | `/vpn/...` | `vpn` |
 
-`content/journeys.ts` lista as jornadas. Cada uma tem suas paradas e um endereço: `/`, `/ping`, `/wifi`, `/email`, `/voz`, `/video` ou `/vpn`. As camadas em
-que nada muda reaproveitam o simulador da jornada padrão, em `/<jornada>/<camada>`.
+`content/journeys.ts` lista as jornadas. Cada uma tem suas paradas e um endereço: `/`, `/ping`, `/wifi`, `/email`, `/voz`,
+`/video` ou `/vpn`. Cada parada tem lição própria, em `/<jornada>/<camada>`.
 
 ## Cores
 

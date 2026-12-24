@@ -1,16 +1,14 @@
 import type { Metadata } from "next"
 
-import ArrivalLab from "@/components/arrival/ArrivalLab"
 import LessonPage from "@/components/lesson/LessonPage"
-import { ARRIVAL_TABS } from "@/content/arrival/tabs"
+import FramesLab from "@/components/video/FramesLab"
+import { FRAMES_TABS } from "@/content/video/frames-tabs"
 
 export const metadata: Metadata = {
-  title: "Destino no caminho do vídeo",
-  description: "Abra os cabeçalhos de um pacote que chegou e veja quanto tempo cada etapa toma.",
-  // The same simulator as in the default journey.
-  alternates: { canonical: "/licoes/destino" },
+  title: "Vídeo: simulador de quadros I, P e B",
+  description: "Abra um vídeo quadro por quadro, pule para o meio e veja um erro se espalhar.",
 }
 
 export default function VideoArrivalPage() {
-  return <LessonPage id="video-destino">{(missions) => <ArrivalLab missions={missions} tabs={ARRIVAL_TABS} />}</LessonPage>
+  return <LessonPage id="video-destino">{(missions) => <FramesLab missions={missions} tabs={FRAMES_TABS} />}</LessonPage>
 }

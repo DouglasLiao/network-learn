@@ -1,10 +1,12 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
-import { ArrowLeft, ArrowLeftRight, ArrowRight } from "lucide-react"
+import { ArrowLeft, ArrowRight } from "lucide-react"
 
-import { journeyOf, JOURNEYS } from "@/content/journeys"
+import { journeyOf } from "@/content/journeys"
 import type { Mission, StopId } from "@/content/lessons"
 import { cssColor } from "@/lib/colors"
+
+import LayerMenu from "./LayerMenu"
 
 type LessonPageProps = {
   id: StopId
@@ -18,14 +20,6 @@ export default function LessonPage({ id, children }: LessonPageProps) {
   const index = journey.stops.findIndex((stop) => stop.id === id)
   const { name, color, explore } = journey.stops[index]
   const next = journey.stops[index + 1]
-  /** Same layer in the other journeys, once for each simulator. */
-  const seen = new Set([explore?.missions])
-  const elsewhere = JOURNEYS.filter((other) => other !== journey).flatMap(({ id: journeyId, short, stops }) => {
-    const twin = stops.find((stop) => stop.name === name)?.explore
-    if (!twin || seen.has(twin.missions)) return []
-    seen.add(twin.missions)
-    return [{ journeyId, short, href: twin.href }]
-  })
 
   return (
     <main className="flex min-h-svh flex-col lg:h-svh">
@@ -42,12 +36,7 @@ export default function LessonPage({ id, children }: LessonPageProps) {
         </h1>
         <p className="text-ink-soft max-lg:hidden">{explore?.tagline}</p>
         <div className="ml-auto flex flex-wrap gap-1.5">
-          {elsewhere.map(({ journeyId, short, href }) => (
-            <Link key={journeyId} href={href} className="button">
-              <ArrowLeftRight aria-hidden="true" className="size-4" />
-              {`Ver ${short}`}
-            </Link>
-          ))}
+          <LayerMenu journey={journey.id} layer={name} />
           {next?.explore && (
             <Link href={next.explore.href} className="button">
               <span className="sr-only">Próxima lição: </span>

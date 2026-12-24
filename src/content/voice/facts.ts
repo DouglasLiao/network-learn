@@ -64,3 +64,68 @@ export const VOICE_NUMBERS = [
   ["150 ms", "Demora que quase ninguém percebe (ITU-T G.114)"],
   ["400 ms", "Limite para uma conversa ainda aceitável"],
 ] as const
+
+export const QUEUE_RULES = [
+  ["Fila única (FIFO)", "Sai quem chegou antes. Voz e download esperam juntos"],
+  ["Prioridade", "Sai sempre a voz, se houver. O download fica com o que sobra"],
+  ["Fila justa ponderada (WFQ)", "Cada fila tem uma parte garantida do enlace. Sobra de uma vai para a outra"],
+] as const
+
+export const PACKET_MARKS = [
+  ["DSCP 46 (EF)", "Voz: pouca espera, pouca variação e pouca perda"],
+  ["DSCP 0", "O comum: melhor esforço, sem tratamento especial"],
+] as const
+
+export const QUEUE_NUMBERS = [
+  ["23,4 ms", "1500 bytes saindo a 512 kb/s"],
+  ["12 ms", "1500 bytes saindo a 1 Mb/s"],
+  ["1,2 ms", "1500 bytes saindo a 10 Mb/s"],
+  ["1,6 ms", "Um pacote de voz G.711, com 200 bytes, a 1 Mb/s"],
+  ["480 ms", "40 pacotes de 1500 bytes à frente, a 1 Mb/s"],
+] as const
+
+export const NAT_KINDS = [
+  ["Comum", "O telefone sai sempre pela mesma porta. O endereço visto pelo STUN serve para todos"],
+  ["Exigente", "Uma porta para cada destino. Muita gente ainda o chama de NAT simétrico"],
+] as const
+
+export const PATH_TOOLS = [
+  ["STUN", "Um servidor de fora diz com que endereço e porta o seu pedido chegou"],
+  ["TURN", "Um servidor recebe a voz de um e repassa ao outro. É o último recurso"],
+  ["ICE", "Junta todos os endereços possíveis dos dois lados, testa os pares e fica com o melhor"],
+] as const
+
+export const SRTP_VIEW = [
+  ["À vista", "Endereços, portas, número, hora, fonte e tamanho"],
+  ["Cifrado", "O som. O padrão é o AES em modo contador, que não muda o tamanho"],
+  ["Protegido", "Cabeçalho e som. O selo denuncia qualquer alteração"],
+] as const
+
+export const SECURITY_NUMBERS = [
+  ["3478", "Porta do STUN e do TURN"],
+  ["20 bytes", "Pergunta STUN mais simples"],
+  ["10 bytes", "Selo que o SRTP põe em cada pacote, no padrão"],
+  ["5 min", "Tempo recomendado para o NAT guardar uma porta UDP sem uso. O mínimo são 2 min"],
+] as const
+
+export const PLAYOUT_TERMS = [
+  ["t", "Hora em que o pacote foi falado, no carimbo do RTP"],
+  ["r", "Hora em que ele chegou. O atraso é r − t"],
+  ["d", "Média móvel do atraso"],
+  ["v", "Média móvel do desvio: quanto cada atraso fugiu de d"],
+  ["u", "Peso do pacote mais novo nas médias. É a memória do simulador"],
+  ["K", "Quantos desvios de margem"],
+] as const
+
+export const HIDING_WAYS = [
+  ["Repetir", "Toca de novo o pedaço anterior. Simples, e funciona bem"],
+  ["Interpolar", "Calcula o pedaço pelo som de antes e de depois. Um pouco melhor, mais trabalhoso"],
+] as const
+
+export const PLAYOUT_NUMBERS = [
+  ["u = 0,01", "Exemplo de peso no Kurose. No simulador, é a memória longa"],
+  ["K = 4", "Exemplo de margem no Kurose"],
+  ["150 ms", "Demora que quase ninguém percebe"],
+  ["5 a 100 ms", "Duração de um fonema. Falta desse tamanho já é difícil de disfarçar"],
+  ["15%", "Perda até onde o disfarce costuma dar conta"],
+] as const

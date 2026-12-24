@@ -40,7 +40,8 @@ export const CALL_TABS: readonly Tab[] = [
         <h3>O que o simulador simplifica</h3>
         <p>
           Os dois usam o mesmo servidor, sem pedir senha, e os telefones têm endereços públicos. Com NAT ou firewall no
-          caminho, eles precisam de ajuda para se alcançar, e às vezes a voz passa por um intermediário.
+          caminho, eles precisam de ajuda para se alcançar, e às vezes a voz passa por um intermediário. É o assunto de
+          Segurança.
         </p>
       </>
     ),

@@ -79,7 +79,11 @@ export default function MailLab({ missions, tabs }: { missions: readonly Mission
         {(stage) => (
           <MailStage
             labels={labels}
-            piles={{ ana: mail.returned.length, outbox: mail.queue.length, inbox: mail.inbox.length }}
+            piles={[
+              { at: "ana", letters: mail.returned.map(() => "danger") },
+              { at: "outbox", letters: mail.queue.map(() => undefined) },
+              { at: "inbox", letters: mail.inbox.map(() => undefined) },
+            ]}
             current={current}
             playback={playback}
             {...stage}

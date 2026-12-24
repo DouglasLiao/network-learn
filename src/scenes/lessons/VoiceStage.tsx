@@ -3,8 +3,9 @@
 import { useRef } from "react"
 import { Color, MathUtils } from "three"
 
-import { FATES, PACKET_TIME, VOICE_RATE } from "@/constants/voice"
-import type { VoiceClock, VoicePacket } from "@/engines/voice/playout"
+import { FATES, PACKET_TIME } from "@/constants/voice"
+import type { VoiceClock } from "@/engines/voice/clock"
+import type { VoicePacket } from "@/engines/voice/playout"
 import { readColor } from "@/lib/colors"
 import AnchorProjector, { type AnchoredElements } from "@/scenes/shared/AnchorProjector"
 import Block from "@/scenes/shared/Block"
@@ -60,7 +61,7 @@ export default function VoiceStage({ labels, packets, clock, playing, ...stage }
       if (way < (dropped ? TRIP.lostAt : 1)) {
         place(along(way), TRIP.size, ON_THE_WAY)
       } else if (dropped) {
-        const { drop } = fallen(((way - TRIP.lostAt) * (arrives - sent)) / VOICE_RATE, 1)
+        const { drop } = fallen(((way - TRIP.lostAt) * (arrives - sent)) / clock.rate, 1)
         const [x, y, z] = along(TRIP.lostAt)
         if (drop < y) place([x, y - drop, z], TRIP.size, COLORS.lost)
       }

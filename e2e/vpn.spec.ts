@@ -81,3 +81,107 @@ test("VPN na Segurança: as três missões podem ser cumpridas", async ({ page }
   await expect(gateway).toContainText("Um pacote bom ficou de fora", { timeout: 20_000 })
   await expectMissions(page, 3)
 })
+
+test("VPN na Aplicação: as três missões podem ser cumpridas", async ({ page }) => {
+  await page.goto("/vpn/aplicacao")
+  const names = region(page, "Nomes")
+  const choose = (name: string, label: string) => page.getByRole("combobox", { name, exact: true }).selectOption({ label })
+  const visit = async (site: string, outcome: string) => {
+    await choose("Site", site)
+    await button(page, "Abrir").click()
+    await expect(names).toContainText(outcome, { timeout: 30_000 })
+  }
+
+  // The public DNS does not know the internal name, and the café still learned it.
+  await visit("intranet.empresa.example", "O nome não foi encontrado")
+  await expect(names.getByRole("row", { name: /Café/ })).toContainText("Sabe o nome, pela pergunta")
+  await visit("www.empresa.example", "Abriu a versão pública")
+  await visit("jornal.example", "Abriu sem passar pela empresa")
+  await expectMissions(page, 0)
+
+  await choose("Quem traduz", "Dividido")
+  await visit("www.empresa.example", "Abriu o servidor interno")
+  await expectMissions(page, 1)
+  await visit("jornal.example", "Abriu sem passar pela empresa")
+  await expectMissions(page, 2)
+
+  await choose("Pela VPN", "Tudo")
+  await choose("Quem traduz", "DNS da empresa")
+  await visit("jornal.example", "O café não viu nada")
+  await expectMissions(page, 2)
+  await choose("Quem traduz", "DNS do café")
+  await visit("jornal.example", "O nome vazou")
+  await expectMissions(page, 3)
+})
+
+test("VPN no Transporte: as três missões podem ser cumpridas", async ({ page }) => {
+  await page.goto("/vpn/transporte")
+  const download = region(page, "Download")
+  const run = async (carrier: string, outcome: string | RegExp) => {
+    await button(page, carrier).click()
+    await expect(download).toContainText("Pronto para baixar")
+    await button(page, "Baixar").click()
+    await expect(download).toContainText(outcome, { timeout: 45_000 })
+  }
+
+  await run("Sobre TCP", /Pronto em \d/)
+  await expectMissions(page, 0)
+  await run("Sobre UDP", "Quase um empate")
+  await expectMissions(page, 1)
+
+  // With a single download, the losses hurt both tunnels alike.
+  await page.getByRole("slider", { name: /^Perda/ }).fill("2")
+  await button(page, "1 download").click()
+  await run("Sobre TCP", /Pronto em \d/)
+  await run("Sobre UDP", "Quase um empate")
+  await expectMissions(page, 1)
+
+  await button(page, "4 downloads").click()
+  await run("Sobre TCP", /% dos arquivos passou duas vezes/)
+  await expectMissions(page, 2)
+  await run("Sobre UDP", /Sobre TCP, [\d,]+ vezes mais lento/)
+  await expectMissions(page, 3)
+})
+
+test("VPN no Destino: as três missões podem ser cumpridas", async ({ page }) => {
+  await page.goto("/vpn/destino")
+  const inspection = region(page, "Inspeção")
+  const tryKey = (partner: string) => button(page, `Usar a chave de ${partner}`).click()
+
+  await expect(button(page, "Entregar")).toHaveAttribute("aria-disabled", "true")
+  await tryKey("Filial")
+  await expect(inspection).toContainText("Essa chave não serve")
+  await tryKey("Notebook da Ana")
+  await expect(inspection).toContainText("10.8.0.7")
+  await button(page, "Entregar").click()
+  await expect(inspection).toContainText("Entregue, e lido no caminho")
+  await expect(region(page, "Rede interna")).toContainText("GET /salarios")
+  await expectMissions(page, 1)
+
+  // Letting the forged packet in is a mistake, and does not count.
+  const forged = async (decision: string, outcome: string) => {
+    await button(page, "Próximo pacote").click()
+    await tryKey("Filial")
+    await button(page, decision).click()
+    await expect(inspection).toContainText(outcome)
+  }
+  await forged("Entregar", "Esse não podia entrar")
+  await expectMissions(page, 1)
+
+  await button(page, "Próximo pacote").click()
+  await tryKey("Notebook da Ana")
+  await tryKey("Filial")
+  await expect(button(page, "Entregar")).toHaveAttribute("aria-disabled", "true")
+  await button(page, "Descartar").click()
+  await expect(inspection).toContainText("Nenhum acordo tem esse SPI")
+
+  await button(page, "Site com HTTPS").click()
+  await forged("Entregar", "Entregue, e fechado até o fim")
+  await expectMissions(page, 2)
+
+  await button(page, "Próximo pacote").click()
+  await tryKey("Notebook da Ana")
+  await button(page, "Descartar").click()
+  await expect(inspection).toContainText("não dava direito a esse destino")
+  await expectMissions(page, 3)
+})

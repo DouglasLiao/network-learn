@@ -107,7 +107,7 @@ export const PING_TABS: readonly Tab[] = [
         <FactTable rows={PING_SPECS} />
         <h3>Do que é feito o RTT</h3>
         <FactTable rows={DELAYS} />
-        <p>Um servidor a 5.000 km nunca responde em menos de 50 ms, por melhor que seja a rede.</p>
+        <p>Por fibra, um servidor a 5.000 km nunca responde em menos de 50 ms, por melhor que seja a rede.</p>
         <h3>TTL inicial mais comum</h3>
         <FactTable rows={INITIAL_TTLS} />
         <h3>Um traceroute para cada sistema</h3>

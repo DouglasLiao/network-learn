@@ -1,16 +1,14 @@
 import type { Metadata } from "next"
 
-import ApplicationLab from "@/components/application/ApplicationLab"
 import LessonPage from "@/components/lesson/LessonPage"
-import { APPLICATION_TABS } from "@/content/application/tabs"
+import NamesLab from "@/components/vpn/NamesLab"
+import { NAMES_TABS } from "@/content/vpn/names-tabs"
 
 export const metadata: Metadata = {
-  title: "Aplicação por dentro da VPN",
-  description: "Os programas não notam o túnel. Abra uma página e siga cada mensagem de DNS e HTTP.",
-  // The same simulator as in the default journey.
-  alternates: { canonical: "/licoes/aplicacao" },
+  title: "VPN: quem traduz os nomes",
+  description: "Abra sites internos e públicos com o DNS do café, o da empresa ou os dois, e veja quem fica sabendo de cada nome.",
 }
 
 export default function VpnApplicationPage() {
-  return <LessonPage id="vpn-aplicacao">{(missions) => <ApplicationLab missions={missions} tabs={APPLICATION_TABS} />}</LessonPage>
+  return <LessonPage id="vpn-aplicacao">{(missions) => <NamesLab missions={missions} tabs={NAMES_TABS} />}</LessonPage>
 }

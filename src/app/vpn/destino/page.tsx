@@ -1,16 +1,14 @@
 import type { Metadata } from "next"
 
-import ArrivalLab from "@/components/arrival/ArrivalLab"
 import LessonPage from "@/components/lesson/LessonPage"
-import { ARRIVAL_TABS } from "@/content/arrival/tabs"
+import DoorLab from "@/components/vpn/DoorLab"
+import { DOOR_TABS } from "@/content/vpn/door-tabs"
 
 export const metadata: Metadata = {
-  title: "Destino do túnel",
-  description: "Abra os cabeçalhos de um pacote que chegou e veja quanto tempo cada etapa toma.",
-  // The same simulator as in the default journey.
-  alternates: { canonical: "/licoes/destino" },
+  title: "VPN: na porta da empresa",
+  description: "Seja o gateway: abra cada embrulho, decida o que pode entrar e veja o que ainda se lê depois que o túnel acaba.",
 }
 
 export default function VpnArrivalPage() {
-  return <LessonPage id="vpn-destino">{(missions) => <ArrivalLab missions={missions} tabs={ARRIVAL_TABS} />}</LessonPage>
+  return <LessonPage id="vpn-destino">{(missions) => <DoorLab missions={missions} tabs={DOOR_TABS} />}</LessonPage>
 }

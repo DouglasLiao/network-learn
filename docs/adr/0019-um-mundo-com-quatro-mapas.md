@@ -25,4 +25,4 @@ Cada mapa é um arquivo de dados em `src/scenes/journey/maps`: dispositivos, cab
 - Uma jornada mais adiante no menu fica à direita. Voltar para uma anterior leva a câmera para a esquerda.
 - Os mapas distantes ficam ocultos, então a cena parada custa o mesmo que antes.
 - Criar uma jornada passa a exigir um mapa e quatro cores, além das paradas.
-- As lições seguem com as cores de sempre, porque são compartilhadas entre as jornadas.
+- As lições seguem com as cores de sempre, iguais em todas as jornadas.

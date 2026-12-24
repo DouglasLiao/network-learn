@@ -1,6 +1,6 @@
 # 0018. Uma página por jornada
 
-- **Situação:** aceita
+- **Situação:** aceita. A parte sobre repetir simuladores foi substituída pela [0020](0020-licoes-proprias-em-cada-jornada.md)
 - **Data:** 23/12/2026
 
 ## Contexto

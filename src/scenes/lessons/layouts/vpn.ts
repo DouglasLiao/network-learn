@@ -1,4 +1,4 @@
-import type { SpyPlace, TunnelPlace } from "@/constants/vpn"
+import type { DoorPlace, NamePlace, SpyPlace, TunnelPlace } from "@/constants/vpn"
 import { onScreen } from "@/scenes/shared/isometric"
 import type { DeviceKind, Vec3, View } from "@/scenes/shared/types"
 
@@ -56,3 +56,67 @@ export const SPY_LAYOUT: RouteLayout<SpyPlace> = {
   ],
   tunnel: ["you", "eve", "gateway"],
 }
+
+/** The tunnel goes over the café, which is where the names leak when they stay out of it. */
+export const NAMES_LAYOUT: RouteLayout<NamePlace> = {
+  view: { width: 21, height: 13 },
+  ground: [20, 14],
+  spots: {
+    you: { kind: "laptop", position: onScreen(-8, 0.4), scale: 0.8, labelHeight: -1.3 },
+    cafe: { kind: "home-router", position: onScreen(-3, 2.2), scale: 0.9, labelHeight: 2.6 },
+    gateway: { kind: "firewall", position: onScreen(-1, -1.6), scale: 0.7, labelHeight: 3.2 },
+    office: { kind: "server", position: onScreen(3.4, -2.6), scale: 0.45, labelHeight: 3 },
+    public: { kind: "server", position: onScreen(1.8, 2.8), scale: 0.45, labelHeight: -1 },
+    internal: { kind: "server", position: onScreen(7.8, -1), scale: 0.6, labelHeight: 3.4 },
+    site: { kind: "server", position: onScreen(7, 2.2), scale: 0.5, labelHeight: -1.2 },
+  },
+  roads: [
+    ["you", "cafe"],
+    ["you", "gateway"],
+    ["cafe", "public"],
+    ["cafe", "site"],
+    ["gateway", "office"],
+    ["gateway", "internal"],
+    ["gateway", "site"],
+    ["office", "public"],
+  ],
+  tunnel: ["you", "gateway"],
+}
+
+/* ---- One TCP inside another ---- */
+
+export const STACK_VIEW: View = { width: 20, height: 11.5 }
+export const STACK_GROUND = [19, 0.3, 10] as const
+export const STACK_SPOTS = {
+  you: { position: onScreen(-7.6, 0), scale: 0.95, labelHeight: -1.4 },
+  gateway: { position: onScreen(4.6, 0), scale: 0.8, labelHeight: 3.4 },
+}
+/** Way of the packets, from the company to the computer, and where a lost one falls, as a share of it. */
+export const STACK_WAY = { from: onScreen(3.9, 0, 1.4), to: onScreen(-5.4, 0, 1.4), lostAt: 0.5, size: 0.34, width: 1.5 }
+/** Distance between the lanes of the downloads. Over TCP there is only one. */
+export const LANE_GAP = 0.36
+/** Where packets wait: in rows, then up, then to the front. */
+type Heap = { corner: Vec3, perRow: number, rows: number, gap: number }
+export const LINE_HEAP: Heap = { corner: onScreen(6, 0.5, 0.25), perRow: 6, rows: 7, gap: 0.42 }
+export const HELD_HEAP: Heap = { corner: onScreen(-5.6, 1.9, 0.25), perRow: 6, rows: 4, gap: 0.42 }
+export const HEAP_LABELS = { line: onScreen(7, 1.5), held: onScreen(-4.4, 2.9, 0) }
+
+/* ---- At the door of the company ---- */
+
+export const DOOR_VIEW: View = { width: 18.5, height: 11.5 }
+export const DOOR_GROUND = [17.8, 0.3, 9.5] as const
+export const DOOR_SPOTS: Record<DoorPlace, { position: Vec3, labelHeight: number }> = {
+  tunnel: { position: onScreen(-7, 0), labelHeight: 3.2 },
+  gateway: { position: onScreen(-1.4, 0), labelHeight: 3.7 },
+  colleague: { position: onScreen(3, 1.9), labelHeight: -0.9 },
+  internal: { position: onScreen(7, 0), labelHeight: 4 },
+}
+/** Stops of the packet: closed before the wall, open right after it, delivered or refused. */
+export const DOOR_STOPS = {
+  start: onScreen(-8.6, 0, 1.4),
+  waiting: onScreen(-3.6, 0, 1.4),
+  open: onScreen(1, 0, 1.4),
+  delivered: onScreen(5.8, 0, 1.4),
+  refused: 0.1,
+}
+export const DOOR_CARGO = { packet: 0.75, wrapping: 1.3, tunnelWidth: 1.7 }

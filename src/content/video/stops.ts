@@ -1,4 +1,4 @@
-import { sharedLesson, type Stop } from "@/content/lessons"
+import type { Stop } from "@/content/lessons"
 
 export const VIDEO_STOPS: readonly Stop[] = [
   {
@@ -71,10 +71,30 @@ export const VIDEO_STOPS: readonly Stop[] = [
     id: "video-rede",
     name: "Rede",
     title: "O filme já está perto de você",
-    body: "Atravessar o mundo a cada pedido seria lento e caro. Por isso o filme é copiado antes para servidores em muitas cidades, a CDN. Em geral, é o DNS que responde com o endereço de uma cópia próxima.",
+    body: "Atravessar o mundo a cada pedido seria lento e caro. Por isso uma CDN guarda cópias do filme em servidores de muitas cidades. Em geral, é o DNS que responde com o endereço de um servidor próximo.",
     headers: ["ip", "tcp"],
     color: "layer-network",
-    explore: sharedLesson("rede", "/video/rede"),
+    explore: {
+      href: "/video/rede",
+      tagline: "Peça filmes a uma CDN e descubra de onde cada um vem.",
+      missions: [
+        {
+          id: "video-rede-copia",
+          goal: "Receba um filme sem incomodar a origem",
+          hint: "Na primeira vez, o servidor busca o filme e guarda uma cópia. Peça de novo.",
+        },
+        {
+          id: "video-rede-descarte",
+          goal: "Traga de volta um filme que foi descartado",
+          hint: "Cada servidor guarda dois filmes. Peça três diferentes e volte ao primeiro.",
+        },
+        {
+          id: "video-rede-longe",
+          goal: "Seja atendido longe com um servidor mais perto livre",
+          hint: "A CDN não vê você. Vê o resolvedor que perguntou.",
+        },
+      ],
+    },
   },
   {
     id: "video-seguranca",
@@ -83,15 +103,55 @@ export const VIDEO_STOPS: readonly Stop[] = [
     body: "Com HTTPS, seu provedor não vê a que filme você assiste. Vê o endereço do servidor, a hora e o tamanho de cada parte. Já houve estudos que reconheceram o filme só por essa sequência de tamanhos.",
     headers: ["eth", "ip", "tcp"],
     color: "layer-security",
-    explore: sharedLesson("seguranca", "/video/seguranca"),
+    explore: {
+      href: "/video/seguranca",
+      tagline: "Reconheça um filme cifrado pelos tamanhos. Depois, esconda-o.",
+      missions: [
+        {
+          id: "video-tamanhos-filme",
+          goal: "Reconheça um filme sem enchimento",
+          hint: "Observe, compare com cada filme do catálogo e só acuse quando um único servir.",
+        },
+        {
+          id: "video-tamanhos-enchimento",
+          goal: "Reconheça um filme apesar do enchimento",
+          hint: "Tente múltiplos de 1 MB. Pode ser preciso ver mais partes.",
+        },
+        {
+          id: "video-tamanhos-iguais",
+          goal: "Deixe quem observa em dúvida até o fim",
+          hint: "Só tamanhos todos iguais não dizem nada. Veja quanto custa.",
+        },
+      ],
+    },
   },
   {
     id: "video-destino",
     name: "Destino",
-    title: "A reserva que esconde a rede",
-    body: "A TV guarda alguns segundos de vídeo antes de mostrar. Enquanto houver reserva, a rede pode falhar sem ninguém notar. Se ela acaba, a imagem congela. Se você pula adiante, ela vai para o lixo.",
+    title: "Da reserva saem as imagens",
+    body: "A reserva cobre as falhas da rede, e dela a TV tira cada imagem. Poucos quadros vêm inteiros. Os outros só dizem o que mudou, e não abrem sem os vizinhos. Assim o vídeo encolhe, mas um erro se espalha.",
     headers: [],
     color: "layer-destination",
-    explore: sharedLesson("destino", "/video/destino"),
+    explore: {
+      href: "/video/destino",
+      tagline: "Abra o vídeo quadro por quadro e veja quem depende de quem.",
+      missions: [
+        {
+          id: "video-quadros-ordem",
+          goal: "Abra um grupo inteiro que tenha quadros B",
+          hint: "Comece pelo I. Um B só abre depois do I ou P de cada lado.",
+        },
+        {
+          id: "video-quadros-pulo",
+          goal: "Pule para o quadro 20 abrindo no máximo 5",
+          hint: "Recomece e parta do I mais próximo antes dele. Abra só o necessário.",
+        },
+        {
+          id: "video-quadros-estrago",
+          goal: "Estrague 12 imagens com um só quadro, e só uma com outro",
+          hint: "Em Estragar, compare um I com um B.",
+        },
+      ],
+    },
   },
 ]

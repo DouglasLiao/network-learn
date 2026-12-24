@@ -1,16 +1,14 @@
 import type { Metadata } from "next"
 
 import LessonPage from "@/components/lesson/LessonPage"
-import SecurityLab from "@/components/security/SecurityLab"
-import { SECURITY_TABS } from "@/content/security/tabs"
+import VoiceSecurityLab from "@/components/voice/VoiceSecurityLab"
+import { VOICE_SECURITY_TABS } from "@/content/voice/security-tabs"
 
 export const metadata: Metadata = {
-  title: "Segurança no caminho da voz",
-  description: "Uma ligação sem cifra pode ser ouvida no caminho. Cifre e escreva as regras de um firewall.",
-  // The same simulator as in the default journey.
-  alternates: { canonical: "/licoes/seguranca" },
+  title: "Voz: simulador de NAT, STUN e SRTP",
+  description: "Abra caminho para a voz por trás de um NAT e veja o que um espião descobre de uma ligação com e sem cifra.",
 }
 
 export default function VoiceSecurityPage() {
-  return <LessonPage id="voz-seguranca">{(missions) => <SecurityLab missions={missions} tabs={SECURITY_TABS} />}</LessonPage>
+  return <LessonPage id="voz-seguranca">{(missions) => <VoiceSecurityLab missions={missions} tabs={VOICE_SECURITY_TABS} />}</LessonPage>
 }

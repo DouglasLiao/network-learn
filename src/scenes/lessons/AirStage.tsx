@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useRef } from "react"
+import { useMemo, useRef, type ReactNode } from "react"
 import { Color } from "three"
 
 import type { ColorToken } from "@/constants/colors"
@@ -16,9 +16,9 @@ import RadioWaves from "@/scenes/shared/RadioWaves"
 import StageLabels, { type StageLabel } from "@/scenes/shared/StageLabels"
 import type { StageProps } from "@/scenes/shared/types"
 
-import { HOME_PLACES, JOIN_PLACES, MESSAGE, VIEW } from "./layouts/air"
+import { HOME_PLACES, JOIN_PLACES, MESSAGE, TWIN_PLACES, VIEW } from "./layouts/air"
 
-const LAYOUTS = { join: JOIN_PLACES, home: HOME_PLACES }
+const LAYOUTS = { join: JOIN_PLACES, home: HOME_PLACES, twin: TWIN_PLACES }
 
 type AirStageProps = StageProps & {
   layout: keyof typeof LAYOUTS
@@ -27,10 +27,12 @@ type AirStageProps = StageProps & {
   current: { from: string, to: string, color: ColorToken } | undefined
   /** Fraction of the way travelled by that message, read on every frame. */
   playback: { progress: number }
+  /** Anything else on the floor. */
+  children?: ReactNode
 }
 
 /** Devices around a wireless router. Waves leave the sender in every direction, whoever the message is for. */
-export default function AirStage({ layout, labels, current, playback, ...stage }: AirStageProps) {
+export default function AirStage({ layout, labels, current, playback, children, ...stage }: AirStageProps) {
   const elementsRef = useRef<AnchoredElements>({})
   const places = LAYOUTS[layout]
   const anchors = useMemo(
@@ -61,8 +63,9 @@ export default function AirStage({ layout, labels, current, playback, ...stage }
           </group>
         )
       })}
-      {sender && <RadioWaves center={sender.position} height={MESSAGE.height} color={color} />}
+      {sender && sender.kind !== "server" && <RadioWaves center={sender.position} height={MESSAGE.height} color={color} />}
       <Cubes draw={drawMessage} />
+      {children}
     </FreeCameraStage>
   )
 }

@@ -40,8 +40,8 @@ export const VOICE_TABS: readonly Tab[] = [
         </p>
         <h3>O que o simulador simplifica</h3>
         <p>
-          A espera é fixa, quando os telefones reais a ajustam durante a conversa. As perdas são espalhadas, e na internet
-          costumam vir em sequência. No modo do TCP, cada reenvio leva sempre 180 ms a mais e dá certo de primeira. A nota
+          A espera é fixa, quando os telefones reais a ajustam durante a conversa, como você verá em Destino. As perdas são
+          espalhadas, e na internet costumam vir em sequência. No modo do TCP, cada reenvio leva sempre 180 ms a mais e dá certo de primeira. A nota
           resume só a fala ouvida e a demora.
         </p>
       </>

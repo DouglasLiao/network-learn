@@ -12,29 +12,31 @@ import Cubes, { type PlaceCube } from "@/scenes/shared/Cubes"
 import { DEVICES } from "@/scenes/shared/devices"
 import FreeCameraStage from "@/scenes/shared/FreeCameraStage"
 import { atHeight, between, FACING_CAMERA } from "@/scenes/shared/isometric"
+import MovingLabels, { type PlaceLabel } from "@/scenes/shared/MovingLabels"
 import { PALETTE } from "@/scenes/shared/palette"
 import StageLabels, { type StageLabel } from "@/scenes/shared/StageLabels"
 import Tube from "@/scenes/shared/Tube"
 import type { StageProps } from "@/scenes/shared/types"
 
-import { CARGO, SPY_LAYOUT, TRAVEL_HEIGHT, TUNNEL_LAYOUT, TUNNEL_WIDTH, type RouteLayout } from "./layouts/vpn"
+import { CARGO, NAMES_LAYOUT, SPY_LAYOUT, TRAVEL_HEIGHT, TUNNEL_LAYOUT, TUNNEL_WIDTH, type RouteLayout } from "./layouts/vpn"
 
-const LAYOUTS: Record<"tunnel" | "spy", RouteLayout<string>> = { tunnel: TUNNEL_LAYOUT, spy: SPY_LAYOUT }
+const LAYOUTS = { tunnel: TUNNEL_LAYOUT, spy: SPY_LAYOUT, names: NAMES_LAYOUT } satisfies Record<string, RouteLayout<string>>
 
 type RouteStageProps = StageProps & {
-  layout: "tunnel" | "spy"
+  layout: keyof typeof LAYOUTS
   labels: readonly StageLabel[]
   /** Whether packets go hidden along the tunnel. */
   tunnel: boolean
   /** A step that ends where it starts drops the packet there. */
-  current: { from: string, to: string, color: ColorToken, sealed: boolean } | undefined
+  current: { from: string, to: string, color: ColorToken, sealed: boolean, caption?: string } | undefined
   /** Fraction of the way travelled, read on every frame. */
   playback: { progress: number }
 }
 
 /** A packet that goes from place to place, inside a tunnel or in plain sight. */
 export default function RouteStage({ layout, labels, tunnel, current, playback, ...stage }: RouteStageProps) {
-  const { view, ground, spots, roads, tunnel: stretch } = LAYOUTS[layout]
+  const { view, ground, spots, roads, tunnel: stretch }: RouteLayout<string> = LAYOUTS[layout]
+  const captionsRef = useRef<HTMLDivElement>(null)
   const elementsRef = useRef<AnchoredElements>({})
   const anchors = useMemo(
     () => Object.fromEntries(Object.entries(spots).map(([id, spot]) => [id, atHeight(spot.position, spot.labelHeight)])),
@@ -52,8 +54,23 @@ export default function RouteStage({ layout, labels, tunnel, current, playback, 
     else place(between(spots[from].position, spots[to].position, t, TRAVEL_HEIGHT), size, paint)
   }
 
+  const drawCaption = (place: PlaceLabel) => {
+    if (!current?.caption) return
+    const { from, to, caption } = current
+    place(between(spots[from].position, spots[to].position, playback.progress, TRAVEL_HEIGHT + 1), caption)
+  }
+
   return (
-    <FreeCameraStage view={view} overlay={<StageLabels elementsRef={elementsRef} labels={labels} />} {...stage}>
+    <FreeCameraStage
+      view={view}
+      overlay={
+        <>
+          <StageLabels elementsRef={elementsRef} labels={labels} />
+          <div ref={captionsRef} aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden" />
+        </>
+      }
+      {...stage}
+    >
       <AnchorProjector anchors={anchors} elementsRef={elementsRef} />
       <Block size={[ground[0], 0.3, ground[1]]} position={[0, -0.15, 0]} rotation={FACING_CAMERA} color={PALETTE.plate} />
       {roads.map(([from, to]) => (
@@ -74,6 +91,7 @@ export default function RouteStage({ layout, labels, tunnel, current, playback, 
             <Tube key={id} from={over(stretch[i])} to={over(id)} color={readColor("layer-link")} width={TUNNEL_WIDTH} />
           ))}
       <Cubes draw={draw} />
+      <MovingLabels containerRef={captionsRef} draw={drawCaption} />
     </FreeCameraStage>
   )
 }

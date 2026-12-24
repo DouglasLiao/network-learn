@@ -1,16 +1,14 @@
 import type { Metadata } from "next"
 
 import LessonPage from "@/components/lesson/LessonPage"
-import LinkLab from "@/components/link/LinkLab"
-import { LINK_TABS } from "@/content/link/tabs"
+import NeighborsLab from "@/components/ping/NeighborsLab"
+import { NEIGHBOR_TABS } from "@/content/ping/neighbor-tabs"
 
 export const metadata: Metadata = {
-  title: "Enlace no caminho do ping",
-  description: "O quadro que leva um ping é igual a qualquer outro. Veja o switch, o CRC e as colisões.",
-  // The same simulator as in the default journey.
-  alternates: { canonical: "/licoes/enlace" },
+  title: "ARP: o que acontece antes do ping",
+  description: "Pingue um vizinho, um site de fora e um IP sem dono, e veja o ARP descobrir para qual MAC vai cada quadro.",
 }
 
 export default function PingLinkPage() {
-  return <LessonPage id="ping-enlace">{(missions) => <LinkLab missions={missions} tabs={LINK_TABS} />}</LessonPage>
+  return <LessonPage id="ping-enlace">{(missions) => <NeighborsLab missions={missions} tabs={NEIGHBOR_TABS} />}</LessonPage>
 }

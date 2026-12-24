@@ -1,4 +1,4 @@
-import { sharedLesson, type Stop } from "@/content/lessons"
+import type { Stop } from "@/content/lessons"
 
 export const VPN_STOPS: readonly Stop[] = [
   {
@@ -13,19 +13,59 @@ export const VPN_STOPS: readonly Stop[] = [
     id: "vpn-aplicacao",
     name: "Aplicação",
     title: "Os programas não notam nada",
-    body: "O navegador pede a página como sempre. O que muda é quem traduz os nomes: o DNS da empresa conhece endereços que o público não conhece. Se a pergunta escapa do túnel, o café fica sabendo que sites você visita.",
+    body: "O navegador pede a página como sempre. O que muda é quem traduz os nomes: o DNS da empresa conhece endereços que o público não conhece. Se a pergunta escapa do túnel, o café fica sabendo que site você procurou.",
     headers: [],
     color: "layer-application",
-    explore: sharedLesson("aplicacao", "/vpn/aplicacao"),
+    explore: {
+      href: "/vpn/aplicacao",
+      tagline: "Escolha quem traduz os nomes e veja quem fica sabendo.",
+      missions: [
+        {
+          id: "vpn-dois-enderecos",
+          goal: "Receba dois endereços para o mesmo nome",
+          hint: "Abra o www da empresa duas vezes. Troque só quem traduz.",
+        },
+        {
+          id: "vpn-vazamento",
+          goal: "Vaze um nome com tudo na VPN",
+          hint: "Ponha todo o tráfego no túnel, mas pergunte ao DNS do café.",
+        },
+        {
+          id: "vpn-dividido",
+          goal: "Abra a intranet sem o café saber, e o jornal sem a empresa saber",
+          hint: "Com os mesmos ajustes nas duas visitas. Um só DNS não resolve.",
+        },
+      ],
+    },
   },
   {
     id: "vpn-transporte",
     name: "Transporte",
-    title: "A mesma conexão, com menos espaço",
-    body: "O TCP liga seu computador ao servidor interno e não vê o túnel no meio. Mas o embrulho ocupa lugar: cada segmento precisa ser um pouco menor, para o pacote de fora ainda caber no enlace.",
+    title: "Um TCP dentro do outro",
+    body: "O TCP liga seu computador ao servidor interno e não vê o túnel no meio. Em geral o túnel vai sobre UDP, que não reenvia nada. Se ele também for TCP, os dois tentam consertar a mesma perda, e um atrapalha o outro.",
     headers: ["tcp"],
     color: "layer-transport",
-    explore: sharedLesson("transporte", "/vpn/transporte"),
+    explore: {
+      href: "/vpn/transporte",
+      tagline: "Baixe pelos dois túneis e veja o que cada perda causa.",
+      missions: [
+        {
+          id: "vpn-empate",
+          goal: "Faça os dois túneis quase empatarem",
+          hint: "Sem perdas, baixe sobre UDP e depois sobre TCP.",
+        },
+        {
+          id: "vpn-em-dobro",
+          goal: "Faça 10% dos arquivos passar duas vezes pelo túnel",
+          hint: "Sobre TCP, com perdas e quatro downloads. São 48 partes.",
+        },
+        {
+          id: "vpn-colapso",
+          goal: "Faça o túnel sobre TCP levar o dobro do tempo",
+          hint: "Compare os dois com quatro downloads e a mesma perda, de 2% ou mais.",
+        },
+      ],
+    },
   },
   {
     id: "vpn-rede",
@@ -92,6 +132,26 @@ export const VPN_STOPS: readonly Stop[] = [
     body: "O gateway confere, decifra e entrega o pacote original. Daí até o servidor, a VPN não protege mais nada: quem está dentro da empresa pode ver. Por isso o HTTPS continua valendo a pena.",
     headers: ["ip", "tcp"],
     color: "layer-destination",
-    explore: sharedLesson("destino", "/vpn/destino"),
+    explore: {
+      href: "/vpn/destino",
+      tagline: "Seja o gateway: abra, confira e decida quem entra.",
+      missions: [
+        {
+          id: "vpn-entrega",
+          goal: "Abra o embrulho e entregue um pacote bom",
+          hint: "O SPI do pacote aponta o acordo certo. Use a chave dele.",
+        },
+        {
+          id: "vpn-intruso",
+          goal: "Barre um pacote cifrado com uma chave legítima",
+          hint: "Abra e compare os endereços de dentro com os do acordo.",
+        },
+        {
+          id: "vpn-ultimo-trecho",
+          goal: "Esconda do colega o que ele já leu",
+          hint: "Entregue um pacote com HTTP. Depois, outro com HTTPS.",
+        },
+      ],
+    },
   },
 ]
