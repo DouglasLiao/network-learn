@@ -3,7 +3,7 @@ import type { Stop } from "@/content/lessons"
 export const VPN_STOPS: readonly Stop[] = [
   {
     id: "vpn-inicio",
-    name: "Início",
+    layer: "inicio",
     title: "Um pacote dentro de outro",
     body: "Você está num café e precisa de um servidor que só existe na rede da empresa. A VPN fecha seu pacote dentro de outro, cifrado, e o manda até a porta dela. Role para acompanhar.",
     headers: ["eth", "ip", "tcp"],
@@ -11,7 +11,7 @@ export const VPN_STOPS: readonly Stop[] = [
   },
   {
     id: "vpn-aplicacao",
-    name: "Aplicação",
+    layer: "aplicacao",
     title: "Os programas não notam nada",
     body: "O navegador pede a página como sempre. O que muda é quem traduz os nomes: o DNS da empresa conhece endereços que o público não conhece. Se a pergunta escapa do túnel, o café fica sabendo que site você procurou.",
     headers: [],
@@ -40,7 +40,7 @@ export const VPN_STOPS: readonly Stop[] = [
   },
   {
     id: "vpn-transporte",
-    name: "Transporte",
+    layer: "transporte",
     title: "Um TCP dentro do outro",
     body: "O TCP liga seu computador ao servidor interno e não vê o túnel no meio. Em geral o túnel vai sobre UDP, que não reenvia nada. Se ele também for TCP, os dois tentam consertar a mesma perda, e um atrapalha o outro.",
     headers: ["tcp"],
@@ -69,7 +69,7 @@ export const VPN_STOPS: readonly Stop[] = [
   },
   {
     id: "vpn-rede",
-    name: "Rede",
+    layer: "rede",
     title: "Dois endereços de destino",
     body: "O pacote de dentro vai para o servidor interno. O de fora vai só até o gateway da empresa, e é o único que os roteadores leem. Lá o embrulho sai, e o original segue como se tivesse nascido no escritório.",
     headers: ["eth", "ip", "tcp"],
@@ -98,7 +98,7 @@ export const VPN_STOPS: readonly Stop[] = [
   },
   {
     id: "vpn-seguranca",
-    name: "Segurança",
+    layer: "seguranca",
     title: "Cifrar não basta",
     body: "O ESP cifra o pacote original e junta uma conta que denuncia qualquer mudança. Leva também um número: se alguém gravar um pacote e mandar de novo, o gateway percebe a repetição e o descarta.",
     headers: ["eth", "ip", "tcp"],
@@ -127,7 +127,7 @@ export const VPN_STOPS: readonly Stop[] = [
   },
   {
     id: "vpn-destino",
-    name: "Destino",
+    layer: "destino",
     title: "O túnel acaba na porta",
     body: "O gateway confere, decifra e entrega o pacote original. Daí até o servidor, a VPN não protege mais nada: quem está dentro da empresa pode ver. Por isso o HTTPS continua valendo a pena.",
     headers: ["ip", "tcp"],

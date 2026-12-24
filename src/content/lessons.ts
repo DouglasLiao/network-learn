@@ -57,6 +57,14 @@ export type StopId =
   | "vpn-seguranca"
   | "vpn-destino"
 
+/** Position of a stop in the path of the message. Its name comes from `common.layers`. */
+export type LayerId = "inicio" | "pilha" | LessonSlug
+
+/** What the headers carry. Its name comes from `common.payloads`. */
+export type PayloadId =
+  | "http" | "icmp" | "dhcp" | "dns" | "smtp" | "imap" | "rtp" | "sip"
+  | "password" | "beacon" | "management" | "key" | "data"
+
 /** Layers that depend on having an address and a connection already. */
 type UpperSlug = "aplicacao" | "transporte"
 type LessonSlug = "aplicacao" | "transporte" | "rede" | "enlace" | "fisica" | "seguranca" | "destino"
@@ -65,14 +73,13 @@ export type Mission = { id: string, goal: string, hint: string }
 
 export type Stop = {
   id: StopId
-  /** Short name used in navigation. */
-  name: string
+  layer: LayerId
   title: string
   body: string
   /** Headers wrapped around the application data at this point. */
   headers: readonly HeaderId[]
   /** What the headers carry, when it is not the usual of the journey. */
-  payload?: string
+  payload?: PayloadId
   color: ColorToken
   /** Full lesson page, for the lessons that already have one. */
   explore?: {
@@ -88,7 +95,7 @@ export type Stop = {
 
 export const INTRO: Stop = {
   id: "inicio",
-  name: "Início",
+  layer: "inicio",
   title: "O que acontece depois do clique",
   body: "Você abre uma página e ela aparece. Nesse intervalo, seus dados foram embrulhados, roteados, convertidos em sinal e desembrulhados do outro lado. Role para acompanhar o pacote.",
   headers: ["eth", "ip", "tcp"],
@@ -99,7 +106,7 @@ export const INTRO: Stop = {
 export const LESSONS: readonly Stop[] = [
   {
     id: "aplicacao",
-    name: "Aplicação",
+    layer: "aplicacao",
     title: "O navegador escreve um pedido",
     body: "Primeiro o DNS traduz o nome do site em um endereço IP. Depois o navegador monta uma requisição HTTP: um texto que diz qual recurso quer e de qual servidor. Ainda não há nada sobre como chegar lá.",
     headers: [],
@@ -128,7 +135,7 @@ export const LESSONS: readonly Stop[] = [
   },
   {
     id: "transporte",
-    name: "Transporte",
+    layer: "transporte",
     title: "O TCP promete entregar tudo, em ordem",
     body: "O TCP numera os bytes, espera confirmações e reenvia o que se perder. A conversa é de ponta a ponta: os roteadores do caminho apenas repassam. As portas dizem a qual programa os dados pertencem.",
     headers: ["tcp"],
@@ -157,7 +164,7 @@ export const LESSONS: readonly Stop[] = [
   },
   {
     id: "rede",
-    name: "Rede",
+    layer: "rede",
     title: "Cada roteador escolhe só o próximo salto",
     body: "O cabeçalho IP leva os endereços de origem e destino. Cada roteador consulta sua tabela e decide para qual vizinho repassar. Nenhum deles precisa conhecer o caminho inteiro.",
     headers: ["ip", "tcp"],
@@ -186,7 +193,7 @@ export const LESSONS: readonly Stop[] = [
   },
   {
     id: "enlace",
-    name: "Enlace",
+    layer: "enlace",
     title: "O quadro só vale até o próximo vizinho",
     body: "Para cruzar cada enlace, o datagrama viaja dentro de um quadro novo. Aqui o switch lê o endereço MAC de destino e envia o quadro só pela porta certa. O CRC no final denuncia bits corrompidos.",
     headers: ["eth", "ip", "tcp"],
@@ -215,7 +222,7 @@ export const LESSONS: readonly Stop[] = [
   },
   {
     id: "fisica",
-    name: "Física",
+    layer: "fisica",
     title: "No cabo, tudo vira sinal",
     body: "O meio não entende endereços nem protocolos. Ele carrega variações de tensão, luz ou ondas de rádio que representam bits. Ruído e atenuação limitam a distância e a velocidade.",
     headers: ["eth", "ip", "tcp"],
@@ -244,7 +251,7 @@ export const LESSONS: readonly Stop[] = [
   },
   {
     id: "seguranca",
-    name: "Segurança",
+    layer: "seguranca",
     title: "Nem todo pacote pode passar",
     body: "O firewall compara cada pacote com suas regras e descarta o que não foi permitido. Já o TLS cifra os dados da aplicação: quem está no caminho vê os endereços, mas não lê o conteúdo.",
     headers: ["eth", "ip", "tcp"],
@@ -273,7 +280,7 @@ export const LESSONS: readonly Stop[] = [
   },
   {
     id: "destino",
-    name: "Destino",
+    layer: "destino",
     title: "O servidor desembrulha e responde",
     body: "Cada camada remove o cabeçalho que lhe cabe, até sobrar o pedido original. O servidor processa, monta a resposta e tudo recomeça no sentido contrário.",
     headers: [],

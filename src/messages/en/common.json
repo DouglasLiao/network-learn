@@ -1,0 +1,165 @@
+{
+  "site": {
+    "name": "Interactive Networks",
+    "shareAlt": "Interactive Networks. A computer, routers, a switch, a firewall and a server connected in a network, in an isometric drawing."
+  },
+  "language": {
+    "label": "Language"
+  },
+  "layers": {
+    "inicio": "Start",
+    "aplicacao": "Application",
+    "transporte": "Transport",
+    "pilha": "Stack",
+    "rede": "Network",
+    "enlace": "Link",
+    "fisica": "Physical",
+    "seguranca": "Security",
+    "destino": "Destination"
+  },
+  "journeys": {
+    "pagina": {
+      "name": "Page",
+      "see": "See it on the page"
+    },
+    "ping": {
+      "name": "Ping",
+      "see": "See it in ping"
+    },
+    "wifi": {
+      "name": "Wi-Fi",
+      "see": "See it in Wi-Fi"
+    },
+    "email": {
+      "name": "Email",
+      "see": "See it in email"
+    },
+    "voz": {
+      "name": "Voice",
+      "see": "See it in voice"
+    },
+    "video": {
+      "name": "Video",
+      "see": "See it in video"
+    },
+    "vpn": {
+      "name": "VPN",
+      "see": "See it in the VPN"
+    }
+  },
+  "payloads": {
+    "http": "HTTP",
+    "icmp": "ICMP",
+    "dhcp": "DHCP",
+    "dns": "DNS",
+    "smtp": "SMTP",
+    "imap": "IMAP",
+    "rtp": "RTP",
+    "sip": "SIP",
+    "password": "Password?",
+    "beacon": "Beacon",
+    "management": "Management",
+    "key": "Key",
+    "data": "Data"
+  },
+  "journey": {
+    "lessons": "Lessons",
+    "completed": "(completed)",
+    "progress": "{done} of {total} completed",
+    "choose": "What to follow",
+    "journeys": "Journeys",
+    "explore": "Explore in the simulator",
+    "message": "The message at this point",
+    "unused": "(not used)",
+    "absent": "(absent)",
+    "hidePanel": "Hide panel",
+    "showPanel": "Show panel",
+    "arrows": "Change stop",
+    "previous": "Previous stop",
+    "next": "Next stop"
+  },
+  "guide": {
+    "title": "How it works",
+    "close": "Close guide",
+    "topics": {
+      "scroll": {
+        "title": "Scroll to move on",
+        "text": "Each scroll takes you to the next stop: the camera backs away, shows the map and closes in on the new place, where the packet travels that stretch over and over. Scroll up to go back. On a phone, the arrows in the corner of the screen do the same."
+      },
+      "journey": {
+        "title": "Choose the journey",
+        "text": "At the start, decide what to follow: a page, a ping, joining Wi-Fi, an email, a call, a video or a VPN. Each journey has its own map, and the camera travels to it."
+      },
+      "menu": {
+        "title": "Go straight to a lesson",
+        "text": "The menu has a color for each lesson and highlights the current stop. Start goes back to the beginning."
+      },
+      "message": {
+        "title": "Watch the message",
+        "text": "At each stop, a strip shows what wraps the request at that point. A dashed space is a missing header."
+      },
+      "panel": {
+        "title": "Hide the panel",
+        "text": "The eye in the corner of the panel hides the text and lets the scene fill the screen. Show panel brings the text back."
+      },
+      "lab": {
+        "title": "Explore in the simulator",
+        "text": "Every lesson has a simulator, with controls, explanations and an example to run. Rotate and zoom the scene with the camera buttons."
+      },
+      "missions": {
+        "title": "Complete the missions",
+        "text": "There are three per lesson. Once you complete them all, the lesson counts as completed. Progress is saved only in this browser."
+      },
+      "language": {
+        "title": "Switch the language",
+        "text": "PT and EN, in the top right corner, change the language and keep the stop."
+      }
+    }
+  },
+  "lesson": {
+    "back": "Journey",
+    "nextLesson": "Next lesson:",
+    "others": "Other journeys",
+    "othersOf": "{layer} in the other journeys",
+    "missions": "Missions",
+    "missionsDone": "Missions: {done} of {total}",
+    "completed": "(completed)",
+    "content": "Lesson content",
+    "simulation": "Simulation",
+    "noScene": "The 3D scene did not open. It needs WebGL, which may be turned off in this browser. The controls, the texts and the missions still work.",
+    "pause": "Pause",
+    "resume": "Resume",
+    "speed": "Speed",
+    "said": "What was said",
+    "nothingSaid": "Nothing yet.",
+    "field": "{name}, {bits} bits."
+  },
+  "code": {
+    "lines": "{count, plural, one {# line} other {# lines}}",
+    "expand": "Expand code",
+    "of": "of {file}",
+    "copy": "Copy",
+    "copied": "Copied",
+    "close": "Close code",
+    "done": "Code copied.",
+    "failed": "The browser did not allow copying. Select the code and copy it by hand."
+  },
+  "camera": {
+    "label": "Camera",
+    "left": "Rotate left",
+    "right": "Rotate right",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "reset": "Reset view"
+  },
+  "footer": {
+    "madeBy": "Made by <author>{name}</author>",
+    "source": "Code on GitHub"
+  },
+  "notFound": {
+    "pageTitle": "Page not found",
+    "title": "This address leads nowhere",
+    "text": "The packet reached the server and the request was understood, but there is no page here. That is exactly what code 404 says.",
+    "back": "Back to the journey"
+  }
+}

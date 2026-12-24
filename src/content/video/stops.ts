@@ -3,7 +3,7 @@ import type { Stop } from "@/content/lessons"
 export const VIDEO_STOPS: readonly Stop[] = [
   {
     id: "video-inicio",
-    name: "Início",
+    layer: "inicio",
     title: "O filme chega em pedaços",
     body: "Um filme na internet não é um arquivo só. São centenas de partes de poucos segundos, cada uma pronta em várias qualidades. Sua TV pede uma de cada vez, um pouco antes de precisar dela. Role para acompanhar.",
     headers: ["eth", "ip", "tcp"],
@@ -11,7 +11,7 @@ export const VIDEO_STOPS: readonly Stop[] = [
   },
   {
     id: "video-aplicacao",
-    name: "Aplicação",
+    layer: "aplicacao",
     title: "Quem assiste é quem escolhe",
     body: "O servidor só entrega arquivos por HTTP. Quem decide é o tocador: ele lê a lista das partes, mede a rede a cada download e pede a próxima na melhor qualidade que chega a tempo. É a ideia do DASH.",
     headers: [],
@@ -40,7 +40,7 @@ export const VIDEO_STOPS: readonly Stop[] = [
   },
   {
     id: "video-transporte",
-    name: "Transporte",
+    layer: "transporte",
     title: "Reenviar vale a pena",
     body: "Aqui, ao contrário da ligação, há segundos de folga: o TCP reenvia o que se perde e a imagem não falha. O custo é outro. Cada conexão nova começa devagar, e cada pedido espera uma ida e volta.",
     headers: ["tcp"],
@@ -69,7 +69,7 @@ export const VIDEO_STOPS: readonly Stop[] = [
   },
   {
     id: "video-rede",
-    name: "Rede",
+    layer: "rede",
     title: "O filme já está perto de você",
     body: "Atravessar o mundo a cada pedido seria lento e caro. Por isso uma CDN guarda cópias do filme em servidores de muitas cidades. Em geral, é o DNS que responde com o endereço de um servidor próximo.",
     headers: ["ip", "tcp"],
@@ -98,7 +98,7 @@ export const VIDEO_STOPS: readonly Stop[] = [
   },
   {
     id: "video-seguranca",
-    name: "Segurança",
+    layer: "seguranca",
     title: "Cifrado, mas não invisível",
     body: "Com HTTPS, seu provedor não vê a que filme você assiste. Vê o endereço do servidor, a hora e o tamanho de cada parte. Já houve estudos que reconheceram o filme só por essa sequência de tamanhos.",
     headers: ["eth", "ip", "tcp"],
@@ -127,7 +127,7 @@ export const VIDEO_STOPS: readonly Stop[] = [
   },
   {
     id: "video-destino",
-    name: "Destino",
+    layer: "destino",
     title: "Da reserva saem as imagens",
     body: "A reserva cobre as falhas da rede, e dela a TV tira cada imagem. Poucos quadros vêm inteiros. Os outros só dizem o que mudou, e não abrem sem os vizinhos. Assim o vídeo encolhe, mas um erro se espalha.",
     headers: [],

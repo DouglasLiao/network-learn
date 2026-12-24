@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useTranslations } from "next-intl"
 
 export type HeaderField = { name: string, bits: number, text: string }
 
@@ -8,6 +9,7 @@ type HeaderDiagramProps = { label: string, fields: readonly HeaderField[], initi
 
 /** Protocol header drawn to scale, 32 bits per row. Each field explains itself when chosen. */
 export default function HeaderDiagram({ label, fields, initial }: HeaderDiagramProps) {
+  const t = useTranslations("common.lesson")
   const [selected, setSelected] = useState(initial)
   const field = fields[selected]
 
@@ -29,7 +31,7 @@ export default function HeaderDiagram({ label, fields, initial }: HeaderDiagramP
       </div>
       <p aria-live="polite" className="mt-3 min-h-20">
         <strong>
-          {field.name}, {field.bits} bits.
+          {t("field", { name: field.name, bits: field.bits })}
         </strong>{" "}
         {field.text}
       </p>

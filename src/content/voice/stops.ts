@@ -3,7 +3,7 @@ import type { Stop } from "@/content/lessons"
 export const VOICE_STOPS: readonly Stop[] = [
   {
     id: "voz-inicio",
-    name: "Início",
+    layer: "inicio",
     title: "Melhor perder que atrasar",
     body: "Numa ligação pela internet, sua voz é cortada em pedaços e enviada na hora. Se um se perde, ninguém o manda de novo: quando chegasse, a conversa já estaria em outra frase. Role para acompanhar.",
     headers: ["eth", "ip", "tcp"],
@@ -11,11 +11,11 @@ export const VOICE_STOPS: readonly Stop[] = [
   },
   {
     id: "voz-aplicacao",
-    name: "Aplicação",
+    layer: "aplicacao",
     title: "Primeiro, fazer tocar",
     body: "O SIP encontra o Beto e faz o telefone dele tocar. Seu convite passa por um servidor, que sabe onde ele está agora. Quando ele atende, os dois já combinaram o formato do som e para onde mandá-lo.",
     headers: [],
-    payload: "SIP",
+    payload: "sip",
     color: "layer-application",
     explore: {
       href: "/voz/aplicacao",
@@ -41,7 +41,7 @@ export const VOICE_STOPS: readonly Stop[] = [
   },
   {
     id: "voz-transporte",
-    name: "Transporte",
+    layer: "transporte",
     title: "Sem volta para buscar",
     body: "A voz vai por UDP, em geral um pacote a cada 20 ms. O RTP põe em cada um um número e a hora do som. Com isso, quem recebe nota as faltas e toca tudo no ritmo certo, mas não pede nada de volta.",
     headers: ["tcp"],
@@ -70,7 +70,7 @@ export const VOICE_STOPS: readonly Stop[] = [
   },
   {
     id: "voz-rede",
-    name: "Rede",
+    layer: "rede",
     title: "Cada pacote no seu tempo",
     body: "Os pacotes saem no mesmo ritmo, mas esperam nas filas dos roteadores, atrás de downloads e vídeos. Cada um acha uma fila de outro tamanho e chega fora do compasso: é o jitter. O IP não promete prazo nenhum.",
     headers: ["ip", "tcp"],
@@ -99,7 +99,7 @@ export const VOICE_STOPS: readonly Stop[] = [
   },
   {
     id: "voz-seguranca",
-    name: "Segurança",
+    layer: "seguranca",
     title: "Quem mais está na linha?",
     body: "Sem cifra, quem está no caminho grava os pacotes e ouve a conversa. O SRTP cifra o som de cada um. Há outro obstáculo: muitos firewalls barram o que chega sem convite, e a voz do outro lado pode não entrar.",
     headers: ["eth", "ip", "tcp"],
@@ -128,7 +128,7 @@ export const VOICE_STOPS: readonly Stop[] = [
   },
   {
     id: "voz-destino",
-    name: "Destino",
+    layer: "destino",
     title: "Esperar um pouco para soar bem",
     body: "O telefone do Beto guarda os pacotes por um instante, para dar tempo aos atrasados. Pouca espera corta a fala; muita faz um interromper o outro. Ele mede a rede o tempo todo e acerta a espera nas pausas, sem ninguém notar.",
     headers: [],

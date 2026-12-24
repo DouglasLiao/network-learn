@@ -3,7 +3,7 @@ import type { Stop } from "@/content/lessons"
 export const EMAIL_STOPS: readonly Stop[] = [
   {
     id: "email-inicio",
-    name: "Início",
+    layer: "inicio",
     title: "A mensagem que sabe esperar",
     body: "Você manda um e-mail, e o celular da Bia está desligado. Mesmo assim, ele chega: dois servidores guardam a mensagem até o próximo passo ser possível. Role para acompanhar.",
     headers: ["eth", "ip", "tcp"],
@@ -11,7 +11,7 @@ export const EMAIL_STOPS: readonly Stop[] = [
   },
   {
     id: "email-aplicacao",
-    name: "Aplicação",
+    layer: "aplicacao",
     title: "Uma conversa entre servidores",
     body: "Seu programa entrega a mensagem ao seu servidor, que a põe numa fila. Ele pergunta ao DNS quem recebe os e-mails da Bia e conversa com esse servidor em SMTP: linhas de texto, respondidas com números.",
     headers: [],
@@ -40,7 +40,7 @@ export const EMAIL_STOPS: readonly Stop[] = [
   },
   {
     id: "email-transporte",
-    name: "Transporte",
+    layer: "transporte",
     title: "Uma conexão por trecho",
     body: "O TCP liga o seu computador ao seu servidor. Outra conexão, separada, liga os dois servidores pela porta 25. Se ela cai no meio, nada se perde: quem envia guarda a mensagem até ouvir que o outro a tem.",
     headers: ["tcp"],
@@ -69,7 +69,7 @@ export const EMAIL_STOPS: readonly Stop[] = [
   },
   {
     id: "email-rede",
-    name: "Rede",
+    layer: "rede",
     title: "Os roteadores não guardam cartas",
     body: "O DNS diz que servidores recebem pelo domínio da Bia e em que ordem tentar. Até lá, a mensagem viaja em pacotes comuns. Sem saída, um roteador descarta o pacote; quem guarda a mensagem por dias é o servidor.",
     headers: ["ip", "tcp"],
@@ -98,7 +98,7 @@ export const EMAIL_STOPS: readonly Stop[] = [
   },
   {
     id: "email-seguranca",
-    name: "Segurança",
+    layer: "seguranca",
     title: "Qualquer um assina como quiser",
     body: "O SMTP aceita o remetente que lhe disserem. Por isso, o servidor da Bia confere no DNS quem pode enviar pelo seu domínio e se a assinatura bate. O que não passa pode virar spam ou nem entrar.",
     headers: ["eth", "ip", "tcp"],
@@ -127,11 +127,11 @@ export const EMAIL_STOPS: readonly Stop[] = [
   },
   {
     id: "email-destino",
-    name: "Destino",
+    layer: "destino",
     title: "A caixa espera pela dona",
     body: "O SMTP só empurra, e termina no servidor da Bia. Quando ela liga o celular, outro protocolo, o IMAP, busca o que chegou. A mensagem continua no servidor, por isso aparece também no computador dela.",
     headers: ["eth", "ip", "tcp"],
-    payload: "IMAP",
+    payload: "imap",
     color: "layer-destination",
     explore: {
       href: "/email/destino",

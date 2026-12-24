@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, type ReactNode, type RefObject } from "react"
 import { OrbitControls } from "@react-three/drei"
 import { useFrame, useThree } from "@react-three/fiber"
+import { useTranslations } from "next-intl"
 import { RotateCcw, RotateCw, SquareDashed, ZoomIn, ZoomOut } from "lucide-react"
 import { MathUtils, OrthographicCamera } from "three"
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib"
@@ -82,12 +83,12 @@ function CameraRig({ viewRef, view, draggable, reservedRight, speed }: CameraRig
 }
 
 const TOOLS = [
-  { label: "Girar para a esquerda", icon: RotateCcw, run: (view: CameraActions) => view.rotate(-ROTATION_STEP) },
-  { label: "Girar para a direita", icon: RotateCw, run: (view: CameraActions) => view.rotate(ROTATION_STEP) },
-  { label: "Diminuir zoom", icon: ZoomOut, run: (view: CameraActions) => view.zoom(1 / ZOOM_STEP) },
-  { label: "Aumentar zoom", icon: ZoomIn, run: (view: CameraActions) => view.zoom(ZOOM_STEP) },
-  { label: "Redefinir vista", icon: SquareDashed, run: (view: CameraActions) => view.reset() },
-]
+  { id: "left", icon: RotateCcw, run: (view: CameraActions) => view.rotate(-ROTATION_STEP) },
+  { id: "right", icon: RotateCw, run: (view: CameraActions) => view.rotate(ROTATION_STEP) },
+  { id: "zoomOut", icon: ZoomOut, run: (view: CameraActions) => view.zoom(1 / ZOOM_STEP) },
+  { id: "zoomIn", icon: ZoomIn, run: (view: CameraActions) => view.zoom(ZOOM_STEP) },
+  { id: "reset", icon: SquareDashed, run: (view: CameraActions) => view.reset() },
+] as const
 
 type FreeCameraStageProps = Omit<CameraRigProps, "viewRef"> & {
   /** Scene contents. */
@@ -98,6 +99,7 @@ type FreeCameraStageProps = Omit<CameraRigProps, "viewRef"> & {
 
 /** Isometric canvas the reader can rotate and zoom, by dragging or with the toolbar. */
 export default function FreeCameraStage({ children, overlay, ...camera }: FreeCameraStageProps) {
+  const t = useTranslations("common.camera")
   const viewRef = useRef<CameraActions>(null)
 
   return (
@@ -111,13 +113,13 @@ export default function FreeCameraStage({ children, overlay, ...camera }: FreeCa
 
       {overlay}
 
-      <div role="toolbar" aria-label="Câmera" className="absolute right-3 bottom-3 flex border-2 border-ink/25 bg-panel">
-        {TOOLS.map(({ label, icon: Icon, run }) => (
+      <div role="toolbar" aria-label={t("label")} className="absolute right-3 bottom-3 flex border-2 border-ink/25 bg-panel">
+        {TOOLS.map(({ id, icon: Icon, run }) => (
           <button
-            key={label}
+            key={id}
             type="button"
-            title={label}
-            aria-label={label}
+            title={t(id)}
+            aria-label={t(id)}
             onClick={() => viewRef.current && run(viewRef.current)}
             className="p-2.5 hover:bg-ink hover:text-night"
           >

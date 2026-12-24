@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test"
 
 import { journeyById } from "@/content/journeys"
 
-import { button, expect, expectMissions, region, test } from "./fixtures"
+import { button, expect, expectMissions, LAYER_NAMES, region, test } from "./fixtures"
 
 const { stops } = journeyById("ping")
 const lessons = stops.filter(({ explore }) => explore)
@@ -16,7 +16,7 @@ test("o seletor troca de jornada, e cada uma rola pelas próprias paradas", asyn
   await expect(journeys.getByRole("link", { name: "Ping" })).toHaveAttribute("aria-current", "page")
 
   const menu = page.getByRole("navigation", { name: "Lições" }).getByRole("link")
-  await expect(menu).toHaveText(stops.map(({ name }) => name))
+  await expect(menu).toHaveText(stops.map(({ layer }) => LAYER_NAMES[layer]))
   for (const i of [1, 2, stops.length - 1]) {
     await menu.nth(i).click()
     await expect(page).toHaveURL(`/ping#${stops[i].id}`)
@@ -40,9 +40,9 @@ test("o seletor troca de jornada, e cada uma rola pelas próprias paradas", asyn
 
 test("as lições do ping seguem na jornada do ping", async ({ page }) => {
   await page.goto("/ping/rede")
-  for (const [i, { name, explore }] of lessons.entries()) {
+  for (const [i, { layer, explore }] of lessons.entries()) {
     await expect(page).toHaveURL(explore?.href ?? "")
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(name)
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(LAYER_NAMES[layer])
     const next = page.getByRole("link", { name: /^Próxima lição/ })
     if (i < lessons.length - 1) await next.click()
     else await expect(next).toHaveCount(0)

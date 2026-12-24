@@ -1,6 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
+import { useTranslations } from "next-intl"
 
 import type { Mission } from "@/content/lessons"
 import { useHydrated } from "@/hooks/useHydrated"
@@ -28,6 +29,7 @@ type LabLayoutProps = {
 
 /** Screen shared by every lab: the simulation on the left, reading material on the right. */
 export default function LabLayout({ missions, tabs, details, children }: LabLayoutProps) {
+  const t = useTranslations("common.lesson")
   // On a slow connection, a control changed before hydration would show one value and simulate another.
   const waiting = !useHydrated()
 
@@ -37,14 +39,14 @@ export default function LabLayout({ missions, tabs, details, children }: LabLayo
         {children}
       </div>
       <div className="flex min-h-0 flex-col gap-3">
-        <Panel label="Missões" className="p-4 lg:hidden">
+        <Panel label={t("missions")} className="p-4 lg:hidden">
           <Missions missions={missions} />
         </Panel>
         <div inert={waiting} className="lg:order-last">
           {details}
         </div>
-        <Panel label="Conteúdo da lição" className="flex min-h-0 flex-1 flex-col">
-          <Tabs label="Conteúdo da lição" tabs={tabs} />
+        <Panel label={t("content")} className="flex min-h-0 flex-1 flex-col">
+          <Tabs label={t("content")} tabs={tabs} />
         </Panel>
       </div>
     </div>

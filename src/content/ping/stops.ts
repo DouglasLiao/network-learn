@@ -3,7 +3,7 @@ import type { Stop } from "@/content/lessons"
 export const PING_STOPS: readonly Stop[] = [
   {
     id: "ping-inicio",
-    name: "Início",
+    layer: "inicio",
     title: "Tem alguém aí?",
     body: "O ping pergunta a um computador se ele responde e mede quanto a resposta demora. É a primeira ferramenta de quem procura um defeito na rede. Role para acompanhar a pergunta e a resposta.",
     headers: ["eth", "ip"],
@@ -11,7 +11,7 @@ export const PING_STOPS: readonly Stop[] = [
   },
   {
     id: "ping-pilha",
-    name: "Pilha",
+    layer: "pilha",
     title: "Duas camadas ficam de fora",
     body: "O ping não usa TCP nem UDP, então não há porta nem conexão. Também não há um servidor de ping do outro lado. O pedido é uma mensagem ICMP, que o sistema operacional coloca direto dentro de um pacote IP.",
     headers: [],
@@ -19,7 +19,7 @@ export const PING_STOPS: readonly Stop[] = [
   },
   {
     id: "ping-rede",
-    name: "Rede",
+    layer: "rede",
     title: "O ICMP é a voz da própria rede",
     body: "O campo Protocolo do IP leva o número 1, que quer dizer ICMP. Os roteadores repassam o ping como qualquer pacote. Se o TTL zera ou falta caminho, eles respondem no lugar do destino, também em ICMP.",
     headers: ["ip"],
@@ -48,7 +48,7 @@ export const PING_STOPS: readonly Stop[] = [
   },
   {
     id: "ping-enlace",
-    name: "Enlace",
+    layer: "enlace",
     title: "Antes do ping, uma pergunta",
     body: "O ping traz um IP, mas o quadro Ethernet precisa de um endereço MAC. O computador pergunta a todos da rede quem tem aquele IP, por ARP, e só o dono responde. Sem resposta, o ping nem sai.",
     headers: ["eth", "ip"],
@@ -77,7 +77,7 @@ export const PING_STOPS: readonly Stop[] = [
   },
   {
     id: "ping-fisica",
-    name: "Física",
+    layer: "fisica",
     title: "Os bits não sabem o que carregam",
     body: "No cabo, um ping e um vídeo são o mesmo tipo de sinal. O tempo do ping soma a saída dos bits, que depende da taxa, e a viagem, que depende da distância: na fibra, cada 1.000 km somam cerca de 10 ms.",
     headers: ["eth", "ip"],
@@ -106,7 +106,7 @@ export const PING_STOPS: readonly Stop[] = [
   },
   {
     id: "ping-seguranca",
-    name: "Segurança",
+    layer: "seguranca",
     title: "Silêncio não quer dizer fora do ar",
     body: "Muitos firewalls descartam o ICMP para não revelar quais computadores existem. O site abre, mas o ping não volta. Bloquear tudo cobra um preço: as mensagens de erro da rede também se perdem.",
     headers: ["eth", "ip"],
@@ -135,7 +135,7 @@ export const PING_STOPS: readonly Stop[] = [
   },
   {
     id: "ping-destino",
-    name: "Destino",
+    layer: "destino",
     title: "Quem responde é o sistema",
     body: "A mensagem para no sistema operacional, sem chegar a programa nenhum. Ele troca os endereços, muda o tipo de 8 para 0, refaz a soma e devolve os mesmos dados. A resposta faz o caminho de volta.",
     headers: [],

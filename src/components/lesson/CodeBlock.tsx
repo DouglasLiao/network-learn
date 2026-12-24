@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useId, useRef } from "react"
+import { useTranslations } from "next-intl"
 import { Check, Copy, FileCode, Maximize2, X } from "lucide-react"
 
 import { useCopy } from "@/hooks/useCopy"
@@ -13,6 +14,7 @@ type CodeBlockProps = {
 
 /** An example of the lesson: a card in the text, which opens the source code in a dialog with numbered lines. */
 export default function CodeBlock({ file, code }: CodeBlockProps) {
+  const t = useTranslations("common.code")
   const titleId = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const source = code.trimEnd()
@@ -31,13 +33,13 @@ export default function CodeBlock({ file, code }: CodeBlockProps) {
         <FileCode aria-hidden="true" className="size-5 shrink-0 text-packet" />
         <span className="min-w-0">
           <code className="block break-words">{file}</code>
-          <span className="block text-xs text-ink-muted">{lines.length} linhas</span>
+          <span className="block text-xs text-ink-muted">{t("lines", { count: lines.length })}</span>
         </span>
       </p>
       <button type="button" aria-haspopup="dialog" className="button" onClick={() => dialogRef.current?.showModal()}>
         <Maximize2 aria-hidden="true" className="size-4" />
-        Expandir código
-        <span className="sr-only">de {file}</span>
+        {t("expand")}
+        <span className="sr-only">{t("of", { file })}</span>
       </button>
 
       <dialog
@@ -54,14 +56,14 @@ export default function CodeBlock({ file, code }: CodeBlockProps) {
             </h2>
             <button type="button" className="button" onClick={copy}>
               {result?.copied ? <Check aria-hidden="true" className="size-4" /> : <Copy aria-hidden="true" className="size-4" />}
-              {result?.copied ? "Copiado" : "Copiar"}
+              {t(result?.copied ? "copied" : "copy")}
             </button>
-            <button type="button" aria-label="Fechar código" className="button" onClick={() => dialogRef.current?.close()}>
+            <button type="button" aria-label={t("close")} className="button" onClick={() => dialogRef.current?.close()}>
               <X aria-hidden="true" className="size-5" />
             </button>
           </div>
           <p role="status" className={result?.copied === false ? "p-3 text-sm text-danger-soft" : "sr-only"}>
-            {result && (result.copied ? "Código copiado." : "O navegador não deixou copiar. Selecione o código e copie à mão.")}
+            {result && t(result.copied ? "done" : "failed")}
           </p>
           {/* Focusable, so that long code can be scrolled with the keyboard. */}
           <pre tabIndex={0} className="code-lines">

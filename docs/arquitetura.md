@@ -36,7 +36,9 @@ somem no build. As abas em `content` usam as peças de `components/lesson`, e os
 |---|---|---|
 | `constants` | Valores fixos, um arquivo por tema | Nenhum outro módulo |
 | `engines/<tema>` | Motores das simulações, com testes ao lado | React, three.js e tudo menos `constants` |
-| `lib` | Progresso no `localStorage` e leitura das cores | `hooks`, `scenes`, `components`, `app` |
+| `messages/<idioma>` | Textos em JSON, um arquivo por tema. Mesmas chaves nos dois idiomas | |
+| `i18n` | Liga o `next-intl` ao idioma do endereço e monta os metadados | `components`, `scenes`, `app` |
+| `lib` | Progresso no `localStorage`, leitura das cores e endereço por idioma | `hooks`, `scenes`, `components`, `app` |
 | `hooks` | Todos os hooks: laço de animação, preferências e a ligação de cada motor com o React | three.js, `scenes`, `components`, `app` |
 | `scenes/shared` | Peças 3D comuns: dispositivos, cabos, câmera, luz, rótulos | `hooks`, `components`, `app` |
 | `scenes/journey` | Cena das jornadas: um mapa por jornada, câmera e efeitos | Idem |
@@ -44,7 +46,7 @@ somem no build. As abas em `content` usam as peças de `components/lesson`, e os
 | `content` | `journeys.ts`, `lessons.ts` (ordem, resumos e missões) e, por tema, abas, tabelas e exemplos | three.js, `hooks`, `scenes`, `app` |
 | `components/<tema>` | Controles e painéis de cada lição. `lesson` tem as peças comuns | three.js e `app` |
 | `styles` | `colors.css` (a paleta), `components.css` e `globals.css` | |
-| `app` | Rotas e metadados | |
+| `app` | Rotas, em `[locale]`, e a página 404 | |
 
 Fora de `src`, as imagens ficam em `public/images` e os testes no navegador, em `e2e`.
 
@@ -69,6 +71,12 @@ Os temas têm o mesmo nome em todas as pastas:
 `content/journeys.ts` lista as jornadas. Cada uma tem suas paradas e um endereço: `/`, `/ping`, `/wifi`, `/email`, `/voz`,
 `/video` ou `/vpn`. Cada parada tem lição própria, em `/<jornada>/<camada>`.
 
+## Idiomas
+
+O português fica em `/ping`, e o inglês, em `/en/ping`. As duas páginas são geradas no build. Os componentes leem os textos com
+`useTranslations("tema.grupo")`, e os links internos usam `LocaleLink`. O motivo está na
+[decisão 0022](adr/0022-idiomas-no-endereco.md), e o que falta traduzir, em [traducao](traducao/README.md).
+
 ## Cores
 
 `src/styles/colors.css` é o único lugar com valores de cor. O resto do código usa o nome:
@@ -85,7 +93,7 @@ Os temas têm o mesmo nome em todas as pastas:
    efeito em cena.
 4. `Director.tsx` leva a câmera até a tomada da parada. É a única peça que mexe nela, e reserva a área coberta
    pelo texto. O caminho vem de `flight.ts`: a câmera se afasta, mostra o mapa e se aproxima do novo lugar.
-   Para outra jornada, ela também gira e viaja até o mapa ao lado. A cena fica no layout de `app/(mapa)`, por isso
+   Para outra jornada, ela também gira e viaja até o mapa ao lado. A cena fica no layout de `app/[locale]/(mapa)`, por isso
    sobrevive à troca de página. O motivo está na [decisão 0019](adr/0019-um-mundo-com-quatro-mapas.md).
 5. `Packet.tsx` recomeça a viagem do pacote a cada parada e a repete. `timeline.ts` calcula onde ele está a partir
    do tempo, sem depender da rolagem. Na tela inicial, ele vai do computador ao servidor.

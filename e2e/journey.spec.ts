@@ -3,14 +3,15 @@ import { test as plainTest } from "@playwright/test"
 
 import { LESSONS } from "@/content/lessons"
 
-import { expect, test } from "./fixtures"
+import { expect, LAYER_NAMES, test } from "./fixtures"
 
 test("a rolagem marca a lição atual e o botão abre o simulador dela", async ({ page }) => {
   await page.goto("/")
   const lessons = page.getByRole("navigation", { name: "Lições" })
   await expect(page.getByRole("link", { name: "Explorar no simulador" })).toHaveCount(LESSONS.length)
 
-  for (const { id, name } of LESSONS) {
+  for (const { id, layer } of LESSONS) {
+    const name = LAYER_NAMES[layer]
     await lessons.getByRole("link", { name }).click()
     await expect(page).toHaveURL(`/#${id}`)
     await expect(lessons.getByRole("link", { name })).toHaveAttribute("aria-current", "step")
@@ -76,7 +77,7 @@ test("a jornada anima mesmo com as animações do sistema desligadas", async ({ 
 test("o botão Início volta ao começo da jornada", async ({ page }) => {
   await page.goto("/#rede")
   const stops = page.getByRole("navigation", { name: "Lições" }).getByRole("link")
-  await expect(stops).toHaveText(["Início", ...LESSONS.map(({ name }) => name)])
+  await expect(stops).toHaveText(["Início", ...LESSONS.map(({ layer }) => LAYER_NAMES[layer])])
 
   await stops.first().click()
   await expect(page).toHaveURL("/#inicio")
@@ -118,7 +119,8 @@ test("o painel se oculta em todas as paradas e volta pelo mesmo botão", async (
   const { violations } = await new AxeBuilder({ page }).analyze()
   expect(violations).toEqual([])
 
-  const { id, name } = LESSONS[1]
+  const { id, layer } = LESSONS[1]
+  const name = LAYER_NAMES[layer]
   const lesson = page.getByRole("navigation", { name: "Lições" }).getByRole("link", { name })
   await lesson.click()
   await expect(lesson).toHaveAttribute("aria-current", "step")
@@ -141,9 +143,9 @@ test("a última parada termina com a assinatura do autor", async ({ page }) => {
 
 test("cada lição leva à próxima, e a última volta à jornada", async ({ page }) => {
   await page.goto("/licoes/aplicacao")
-  for (const [i, { id, name }] of LESSONS.entries()) {
+  for (const [i, { id, layer }] of LESSONS.entries()) {
     await expect(page).toHaveURL(`/licoes/${id}`)
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(name)
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(LAYER_NAMES[layer])
     const next = page.getByRole("link", { name: /^Próxima lição/ })
     if (i < LESSONS.length - 1) await next.click()
     else await expect(next).toHaveCount(0)

@@ -1,5 +1,3 @@
-export const SITE_NAME = "Redes Interativas"
-
 /** Address used when no public one is known, as in local builds. */
 export const LOCAL_SITE_URL = "http://localhost:3000"
 
@@ -13,7 +11,6 @@ export const SHARE_IMAGE = {
   url: "/images/share.png",
   width: 1200,
   height: 630,
-  alt: "Redes Interativas. Um computador, roteadores, um switch, um firewall e um servidor ligados em rede, em desenho isométrico.",
 }
 
 /** localStorage entry with the missions already completed. */
@@ -23,8 +20,6 @@ export const PROGRESS_STORAGE_KEY = "redes-interativas:missoes"
 export const AUTHOR = {
   name: "Douglas Liao",
   href: "https://douglasliao.vercel.app",
-  links: [
-    { name: "LinkedIn", href: "https://www.linkedin.com/in/douglas-liao/" },
-    { name: "Código no GitHub", href: "https://github.com/DouglasLiao/network-learn" },
-  ],
+  linkedIn: "https://www.linkedin.com/in/douglas-liao/",
+  source: "https://github.com/DouglasLiao/network-learn",
 }

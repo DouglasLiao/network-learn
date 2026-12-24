@@ -29,7 +29,7 @@ test("todo simulador deixa escolher a velocidade sem apertar a cena", async ({ p
   }
 })
 
-for (const path of PATHS) {
+for (const path of [...PATHS, "/en", "/en/licoes/rede"]) {
   test(`${path} é acessível e cabe na largura da tela`, async ({ page }) => {
     await page.goto(path)
     await expect(page.locator("canvas")).toBeVisible()

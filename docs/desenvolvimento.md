@@ -93,7 +93,7 @@ importado.
    `LessonStage`, com `SpeedSelect` no fim dos controles. O motor anda por `useAnimationLoop`, que já segue a velocidade
    escolhida. Uma animação que só existe na cena usa o `speed` de `StageProps`.
 6. Em `src/content/<tema>`, escreva `tabs.tsx`, com as quatro abas, `facts.ts` e os exemplos.
-7. Em `src/app/licoes/<rota>`, crie `page.tsx`, com os metadados.
+7. Em `src/app/[locale]/licoes/<rota>`, crie `page.tsx`. O título e a descrição vão em `src/messages/<idioma>/pages.json`.
 8. Em `e2e/lessons`, escreva o teste que cumpre as três missões.
 
 O botão da jornada, a contagem de lições e o link da próxima lição saem de `lessons.ts`.
@@ -104,9 +104,9 @@ O botão da jornada, a contagem de lições e o link da próxima lição saem de
    esses ids a `StopId`, em `lessons.ts`.
 2. Registre a jornada em `src/content/journeys.ts`. O seletor, o menu e os links entre camadas saem dali.
 3. Desenhe o mapa em `src/scenes/journey/maps/<jornada>.ts`, com uma tomada por parada, e junte-o aos outros em `world.ts`.
-   As cores dele entram em `colors.css`. A página da jornada fica em `src/app/(mapa)`, o grupo das páginas que dividem a cena
+   As cores dele entram em `colors.css`. A página da jornada fica em `src/app/[locale]/(mapa)`, o grupo das páginas que dividem a cena
    do mapa. Os parênteses não entram no endereço.
-4. Crie as rotas em `src/app/<jornada>`. Cada parada tem o próprio simulador; a que não tiver assunto para
+4. Crie as rotas em `src/app/[locale]/<jornada>`. Cada parada tem o próprio simulador; a que não tiver assunto para
    um experimento fica sem `explore`, como Pilha, no ping.
 
 ## Publicar na Vercel

@@ -1,6 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
+import { useTranslations } from "next-intl"
 import { Eye, EyeOff } from "lucide-react"
 
 import { useHiddenPanel } from "@/hooks/useHiddenPanel"
@@ -15,6 +16,7 @@ type StopPanelProps = {
 
 /** Text of a stop. Hiding it leaves only the button that brings it back, the same element, so that focus stays on it. */
 export default function StopPanel({ heading, aside, children }: StopPanelProps) {
+  const t = useTranslations("common.journey")
   const { hidden, setHidden } = useHiddenPanel()
   const Icon = hidden ? Eye : EyeOff
 
@@ -34,11 +36,11 @@ export default function StopPanel({ heading, aside, children }: StopPanelProps) 
             key="toggle"
             type="button"
             onClick={() => setHidden(!hidden)}
-            title={hidden ? undefined : "Ocultar painel"}
+            title={hidden ? undefined : t("hidePanel")}
             className={hidden ? "button bg-panel" : "button size-10 p-0"}
           >
             <Icon aria-hidden="true" className={hidden ? "size-4" : "size-5"} />
-            <span className={hidden ? undefined : "sr-only"}>{hidden ? "Mostrar painel" : "Ocultar painel"}</span>
+            <span className={hidden ? undefined : "sr-only"}>{t(hidden ? "showPanel" : "hidePanel")}</span>
           </button>
         </div>
       </div>

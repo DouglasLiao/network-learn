@@ -1,6 +1,6 @@
 import { journeyById } from "@/content/journeys"
 
-import { button, expect, expectMissions, region, test } from "./fixtures"
+import { button, expect, expectMissions, LAYER_NAMES, region, test } from "./fixtures"
 
 const lessons = journeyById("wifi").stops.filter(({ explore }) => explore)
 
@@ -11,9 +11,9 @@ test("a jornada do Wi-Fi é escolhida no início, e suas lições seguem nela", 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Antes do primeiro clique")
 
   await page.locator("#wifi-fisica").getByRole("link", { name: "Explorar no simulador" }).click()
-  for (const [i, { name, explore }] of lessons.entries()) {
+  for (const [i, { layer, explore }] of lessons.entries()) {
     await expect(page).toHaveURL(explore?.href ?? "")
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(name)
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(LAYER_NAMES[layer])
     if (i < lessons.length - 1) await page.getByRole("link", { name: /^Próxima lição/ }).click()
   }
 })

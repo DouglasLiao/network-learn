@@ -1,6 +1,7 @@
-import Link from "next/link"
+import { useTranslations } from "next-intl"
 import { ArrowRight } from "lucide-react"
 
+import LocaleLink from "@/components/LocaleLink"
 import SiteFooter from "@/components/SiteFooter"
 import { journeyById, type JourneyId } from "@/content/journeys"
 import { cssColor } from "@/lib/colors"
@@ -13,6 +14,7 @@ import StopPanel from "./StopPanel"
 
 /** One packet followed from end to end: a section per stop, over the map. */
 export default function JourneyPage({ id: journeyId }: { id: JourneyId }) {
+  const t = useTranslations("common")
   const { stops, payload: usualPayload, skipped, headerNames } = journeyById(journeyId)
 
   return (
@@ -21,7 +23,7 @@ export default function JourneyPage({ id: journeyId }: { id: JourneyId }) {
 
       {/* Clicks and drags outside the panels belong to the scene behind. */}
       <main className="pointer-events-none relative z-10">
-        {stops.map(({ id, name, title, body, headers, payload = usualPayload, color, explore }, i) => {
+        {stops.map(({ id, layer, title, body, headers, payload = usualPayload, color, explore }, i) => {
           const Heading = i === 0 ? "h1" : "h2"
           const heading = (
             <Heading
@@ -39,7 +41,7 @@ export default function JourneyPage({ id: journeyId }: { id: JourneyId }) {
                 heading={i === 0 ? heading : (
                   <p className="flex min-h-10 items-center gap-3 font-display text-lg font-semibold" style={{ color: cssColor(color) }}>
                     <span className="flex size-8 items-center justify-center border-2 border-current">{i}</span>
-                    {name}
+                    {t(`layers.${layer}`)}
                   </p>
                 )}
                 aside={i === 0 && <GuideButton journey={journeyId} />}
@@ -49,10 +51,10 @@ export default function JourneyPage({ id: journeyId }: { id: JourneyId }) {
                 {i > 0 && <HeaderStrip headers={headers} payload={payload} skipped={skipped} names={headerNames} />}
                 {i === 0 && <JourneySwitch current={journeyId} />}
                 {explore && (
-                  <Link href={explore.href} className="button button-primary mt-5 w-full">
-                    Explorar no simulador
+                  <LocaleLink href={explore.href} className="button button-primary mt-5 w-full">
+                    {t("journey.explore")}
                     <ArrowRight aria-hidden="true" className="size-4" />
-                  </Link>
+                  </LocaleLink>
                 )}
               </StopPanel>
               {i === stops.length - 1 && <SiteFooter className="absolute max-lg:right-3 max-lg:bottom-3 max-lg:left-31 max-lg:py-0 lg:right-5 lg:bottom-5" />}

@@ -1,0 +1,165 @@
+{
+  "site": {
+    "name": "Redes Interativas",
+    "shareAlt": "Redes Interativas. Um computador, roteadores, um switch, um firewall e um servidor ligados em rede, em desenho isométrico."
+  },
+  "language": {
+    "label": "Idioma"
+  },
+  "layers": {
+    "inicio": "Início",
+    "aplicacao": "Aplicação",
+    "transporte": "Transporte",
+    "pilha": "Pilha",
+    "rede": "Rede",
+    "enlace": "Enlace",
+    "fisica": "Física",
+    "seguranca": "Segurança",
+    "destino": "Destino"
+  },
+  "journeys": {
+    "pagina": {
+      "name": "Página",
+      "see": "Ver na página"
+    },
+    "ping": {
+      "name": "Ping",
+      "see": "Ver no ping"
+    },
+    "wifi": {
+      "name": "Wi-Fi",
+      "see": "Ver no Wi-Fi"
+    },
+    "email": {
+      "name": "E-mail",
+      "see": "Ver no e-mail"
+    },
+    "voz": {
+      "name": "Voz",
+      "see": "Ver na voz"
+    },
+    "video": {
+      "name": "Vídeo",
+      "see": "Ver no vídeo"
+    },
+    "vpn": {
+      "name": "VPN",
+      "see": "Ver na VPN"
+    }
+  },
+  "payloads": {
+    "http": "HTTP",
+    "icmp": "ICMP",
+    "dhcp": "DHCP",
+    "dns": "DNS",
+    "smtp": "SMTP",
+    "imap": "IMAP",
+    "rtp": "RTP",
+    "sip": "SIP",
+    "password": "Senha?",
+    "beacon": "Anúncio",
+    "management": "Gestão",
+    "key": "Chave",
+    "data": "Dados"
+  },
+  "journey": {
+    "lessons": "Lições",
+    "completed": "(concluída)",
+    "progress": "{done} de {total} concluídas",
+    "choose": "O que acompanhar",
+    "journeys": "Jornadas",
+    "explore": "Explorar no simulador",
+    "message": "A mensagem neste ponto",
+    "unused": "(não usado)",
+    "absent": "(ausente)",
+    "hidePanel": "Ocultar painel",
+    "showPanel": "Mostrar painel",
+    "arrows": "Mudar de parada",
+    "previous": "Parada anterior",
+    "next": "Próxima parada"
+  },
+  "guide": {
+    "title": "Como funciona",
+    "close": "Fechar guia",
+    "topics": {
+      "scroll": {
+        "title": "Role para avançar",
+        "text": "Cada rolagem leva à próxima parada: a câmera se afasta, mostra o mapa e se aproxima do novo lugar, onde o pacote percorre aquele trecho, repetidas vezes. Role para cima para voltar. No celular, as setas no canto da tela fazem o mesmo."
+      },
+      "journey": {
+        "title": "Escolha a jornada",
+        "text": "No início, decida o que acompanhar: uma página, um ping, a entrada no Wi-Fi, um e-mail, uma ligação, um vídeo ou uma VPN. Cada jornada tem o próprio mapa, e a câmera viaja até ele."
+      },
+      "menu": {
+        "title": "Vá direto a uma lição",
+        "text": "O menu tem uma cor para cada lição e destaca a parada atual. Início volta ao começo."
+      },
+      "message": {
+        "title": "Observe a mensagem",
+        "text": "Em cada parada, uma faixa mostra o que envolve o pedido naquele ponto. Um espaço tracejado é um cabeçalho ausente."
+      },
+      "panel": {
+        "title": "Oculte o painel",
+        "text": "O olho no canto do painel esconde o texto e deixa a cena ocupar a tela. Mostrar painel traz o texto de volta."
+      },
+      "lab": {
+        "title": "Explore no simulador",
+        "text": "Toda lição tem um simulador, com controles, explicações e um exemplo para executar. Gire e aproxime a cena pelos botões de câmera."
+      },
+      "missions": {
+        "title": "Cumpra as missões",
+        "text": "São três por lição. Ao cumprir todas, a lição conta como concluída. O progresso fica salvo só neste navegador."
+      },
+      "language": {
+        "title": "Troque o idioma",
+        "text": "PT e EN, no canto superior direito, mudam o idioma e mantêm a parada."
+      }
+    }
+  },
+  "lesson": {
+    "back": "Jornada",
+    "nextLesson": "Próxima lição:",
+    "others": "Outras jornadas",
+    "othersOf": "{layer} nas outras jornadas",
+    "missions": "Missões",
+    "missionsDone": "Missões: {done} de {total}",
+    "completed": "(concluída)",
+    "content": "Conteúdo da lição",
+    "simulation": "Simulação",
+    "noScene": "A cena 3D não abriu. Ela precisa do WebGL, que pode estar desligado neste navegador. Os controles, os textos e as missões continuam funcionando.",
+    "pause": "Pausar",
+    "resume": "Continuar",
+    "speed": "Velocidade",
+    "said": "O que foi dito",
+    "nothingSaid": "Nada ainda.",
+    "field": "{name}, {bits} bits."
+  },
+  "code": {
+    "lines": "{count, plural, one {# linha} other {# linhas}}",
+    "expand": "Expandir código",
+    "of": "de {file}",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "close": "Fechar código",
+    "done": "Código copiado.",
+    "failed": "O navegador não deixou copiar. Selecione o código e copie à mão."
+  },
+  "camera": {
+    "label": "Câmera",
+    "left": "Girar para a esquerda",
+    "right": "Girar para a direita",
+    "zoomOut": "Diminuir zoom",
+    "zoomIn": "Aumentar zoom",
+    "reset": "Redefinir vista"
+  },
+  "footer": {
+    "madeBy": "Feito por <author>{name}</author>",
+    "source": "Código no GitHub"
+  },
+  "notFound": {
+    "pageTitle": "Página não encontrada",
+    "title": "Este endereço não leva a lugar nenhum",
+    "text": "O pacote chegou ao servidor e o pedido foi entendido, mas não existe página aqui. É exatamente o que o código 404 diz.",
+    "back": "Voltar à jornada"
+  }
+}

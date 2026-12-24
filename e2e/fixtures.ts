@@ -1,5 +1,11 @@
 import { expect, test as base, type Page } from "@playwright/test"
 
+import texts from "@/messages/pt-BR/common.json"
+
+/** What the page shows for each id. The tests read the site in Portuguese, except those about the languages. */
+export const LAYER_NAMES = texts.layers
+export const JOURNEY_NAMES = texts.journeys
+
 /** Every test also fails on an uncaught exception, on an error in the console or on a warning from three.js. */
 export const test = base.extend<{ cleanConsole: void }>({
   cleanConsole: [

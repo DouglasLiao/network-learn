@@ -27,6 +27,7 @@ foram tomadas.
 | [0019](0019-um-mundo-com-quatro-mapas.md) | Um mundo só, com um mapa por jornada |
 | [0020](0020-licoes-proprias-em-cada-jornada.md) | Lições próprias em cada jornada |
 | [0021](0021-fundo-da-jornada-nas-licoes.md) | O fundo do simulador tem a cor da jornada |
+| [0022](0022-idiomas-no-endereco.md) | O idioma fica no endereço, e os textos, em JSON |
 
 ## Registrar uma nova
 

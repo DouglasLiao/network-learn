@@ -1,4 +1,6 @@
-import { HEADERS, type HeaderId } from "@/content/lessons"
+import { useTranslations } from "next-intl"
+
+import { HEADERS, type HeaderId, type PayloadId } from "@/content/lessons"
 import { cssColor } from "@/lib/colors"
 
 type HeaderStripProps = {
@@ -7,14 +9,15 @@ type HeaderStripProps = {
   skipped: readonly HeaderId[]
   names?: Partial<Record<HeaderId, string>>
   /** What the headers carry. */
-  payload: string
+  payload: PayloadId
 }
 
 /** The message as it is at this stop: headers present are filled, the others are empty slots. */
 export default function HeaderStrip({ headers, skipped, names, payload }: HeaderStripProps) {
+  const t = useTranslations("common")
   return (
     <figure className="mt-6">
-      <figcaption className="mb-2 text-sm text-ink-muted">A mensagem neste ponto</figcaption>
+      <figcaption className="mb-2 text-sm text-ink-muted">{t("journey.message")}</figcaption>
       <ul className="flex gap-1 font-mono text-xs">
         {HEADERS.map(({ id, label: usual, color }) => {
           const label = names?.[id] ?? usual
@@ -28,11 +31,11 @@ export default function HeaderStrip({ headers, skipped, names, payload }: Header
               }`}
             >
               {skipped.includes(id) ? <s>{label}</s> : label}
-              {!present && <span className="sr-only">{skipped.includes(id) ? " (não usado)" : " (ausente)"}</span>}
+              {!present && <span className="sr-only">{` ${t(skipped.includes(id) ? "journey.unused" : "journey.absent")}`}</span>}
             </li>
           )
         })}
-        <li className="flex-[1.6] bg-packet px-2 py-2 text-center font-bold text-panel">{payload}</li>
+        <li className="flex-[1.6] bg-packet px-2 py-2 text-center font-bold text-panel">{t(`payloads.${payload}`)}</li>
       </ul>
     </figure>
   )

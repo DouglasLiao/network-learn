@@ -1,6 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
+import { useTranslations } from "next-intl"
 
 import SceneBoundary from "@/components/journey/SceneBoundary"
 import type { LegendItem } from "@/constants/colors"
@@ -20,21 +21,20 @@ type LessonStageProps = {
 }
 
 function SceneNotice() {
+  const t = useTranslations("common.lesson")
   return (
-    <p className="max-w-sm p-4 text-sm">
-      A cena 3D não abriu. Ela precisa do WebGL, que pode estar desligado neste navegador. Os controles, os textos e as missões
-      continuam funcionando.
-    </p>
+    <p className="max-w-sm p-4 text-sm">{t("noScene")}</p>
   )
 }
 
 /** Frame of the 3D stage, with the missions and the color legend over it. */
 export default function LessonStage({ missions, legend, children }: LessonStageProps) {
+  const t = useTranslations("common.lesson")
   const isDesktop = useIsDesktop()
   const { speed } = useSpeed()
 
   return (
-    <section aria-label="Simulação" className="stage relative h-[46svh] border-2 border-ink/25 lg:h-auto lg:min-h-52 lg:flex-1">
+    <section aria-label={t("simulation")} className="stage relative h-[46svh] border-2 border-ink/25 lg:h-auto lg:min-h-52 lg:flex-1">
       {/* Dragging the view would trap touch scrolling in the stacked mobile layout. */}
       <SceneBoundary fallback={<SceneNotice />}>
         {children({ draggable: isDesktop, reservedRight: isDesktop ? MISSIONS_PANEL_WIDTH : 0, speed })}

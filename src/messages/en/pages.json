@@ -1,0 +1,178 @@
+{
+  "inicio": {
+    "title": "Interactive Networks",
+    "description": "Follow a packet through the network, from the browser's request to the server, layer by layer."
+  },
+  "email-inicio": {
+    "title": "The journey of an email",
+    "description": "Follow a message that passes through servers, waits in queues and arrives even when the recipient is switched off."
+  },
+  "ping-inicio": {
+    "title": "The journey of a ping",
+    "description": "Follow a ping to the server and back: a message that uses no port, no TCP and no program."
+  },
+  "video-inicio": {
+    "title": "The journey of a video",
+    "description": "Follow a film that arrives in pieces: who picks the quality, where it comes from and why it almost never stalls."
+  },
+  "voz-inicio": {
+    "title": "The journey of a voice call",
+    "description": "Follow a call over the internet: the invitation that makes the phone ring and the voice that keeps going, even with losses."
+  },
+  "vpn-inicio": {
+    "title": "The journey of a VPN",
+    "description": "Follow a packet that travels inside another, from a café's Wi-Fi to an internal company server."
+  },
+  "wifi-inicio": {
+    "title": "The journey of joining Wi-Fi",
+    "description": "Follow what happens before you have an address: finding the network, proving you know the password and asking for an IP."
+  },
+  "email-aplicacao": {
+    "title": "Email: SMTP simulator",
+    "description": "Send messages between two servers, take one down and watch the queue retry until it delivers or gives up."
+  },
+  "email-destino": {
+    "title": "Email: IMAP and POP3 simulator",
+    "description": "Read, archive and delete messages on two devices and compare the mailbox on the server with the downloaded one."
+  },
+  "email-rede": {
+    "title": "Email: MX record simulator",
+    "description": "Change priorities, take servers down and delete a domain's MX records to see which address the message goes to."
+  },
+  "email-seguranca": {
+    "title": "Email: SPF, DKIM and DMARC simulator",
+    "description": "Forge a sender, forward an honest message and see which proofs the destination server can check."
+  },
+  "email-transporte": {
+    "title": "Email: dropped connection simulator",
+    "description": "Cut the connection between two servers in the middle of SMTP and see why the message is not lost, but may arrive twice."
+  },
+  "aplicacao": {
+    "title": "Application: DNS and HTTP simulator",
+    "description": "Open pages and follow each message, from the DNS question to the HTTP response."
+  },
+  "destino": {
+    "title": "Destination: packets and timeline",
+    "description": "Open each layer of the packet and build the timeline from the click to the page."
+  },
+  "enlace": {
+    "title": "Link: switch, CRC and collision simulator",
+    "description": "Watch the switch learn addresses, test the CRC and cause collisions on a shared cable."
+  },
+  "fisica": {
+    "title": "Physical: signal simulator",
+    "description": "Stretch the cable, sample a signal, modulate a wave and discover the limits of Nyquist and Shannon."
+  },
+  "rede": {
+    "title": "Network: routing simulator",
+    "description": "Change costs, take links down and compare Dijkstra with distance vector, loops and traceroute."
+  },
+  "seguranca": {
+    "title": "Security: firewall and cipher simulator",
+    "description": "Build a firewall's rules, break a cipher and use public keys between Alice and Bob."
+  },
+  "transporte": {
+    "title": "Transport: TCP simulator",
+    "description": "Open a connection, send a file, lose segments and see how TCP adjusts the send window."
+  },
+  "ping-destino": {
+    "title": "Ping: build the echo reply",
+    "description": "Play the operating system and turn an ICMP echo request into a reply, field by field."
+  },
+  "ping-enlace": {
+    "title": "ARP: what happens before the ping",
+    "description": "Ping a neighbor, an outside site and an IP nobody owns, and watch ARP find out which MAC each frame goes to."
+  },
+  "ping-fisica": {
+    "title": "What ping time is made of",
+    "description": "Change the distance, the rate and the path of the ping, over fiber or satellite, and separate sending the bits from the trip."
+  },
+  "ping-rede": {
+    "title": "Ping: ICMP and traceroute simulator",
+    "description": "Send pings, limit the TTL, trace the route and find out why silence does not mean the host is down."
+  },
+  "ping-seguranca": {
+    "title": "Firewall for ICMP: what to block",
+    "description": "Filter ICMP by type, hold back a ping flood and see what breaks when the network's warnings are blocked."
+  },
+  "video-aplicacao": {
+    "title": "Video: DASH simulator",
+    "description": "Watch a video in segments, change the network halfway through and see the quality and the buffer react."
+  },
+  "video-destino": {
+    "title": "Video: I, P and B frame simulator",
+    "description": "Open a video frame by frame, skip to the middle and watch an error spread."
+  },
+  "video-rede": {
+    "title": "Video: CDN simulator",
+    "description": "Request films from servers in several cities and see DNS, the copies and the origin at work."
+  },
+  "video-seguranca": {
+    "title": "Video: what sizes give away",
+    "description": "Recognize an encrypted film just by the size of its segments, and see how much it costs to hide it."
+  },
+  "video-transporte": {
+    "title": "Video: connection simulator",
+    "description": "Download the same video with different connections, distances and segments and compare how the network is used."
+  },
+  "voz-aplicacao": {
+    "title": "Voice: SIP simulator",
+    "description": "Call over the internet, follow the invitation until the phone rings and see what happens when nobody can answer."
+  },
+  "voz-destino": {
+    "title": "Voice: adaptive playout simulator",
+    "description": "Compare a fixed delay with one that follows the network in a call that gets worse halfway, and disguise the missing packets."
+  },
+  "voz-rede": {
+    "title": "Voice: queue and jitter simulator",
+    "description": "Put a call and a download on the same router output and compare a single queue, priority and splitting the link."
+  },
+  "voz-seguranca": {
+    "title": "Voice: NAT, STUN and SRTP simulator",
+    "description": "Open a way for voice from behind a NAT and see what a spy learns from a call with and without encryption."
+  },
+  "voz-transporte": {
+    "title": "Voice: RTP simulator",
+    "description": "Adjust loss, variation and delay in a call and compare RTP with TCP's retransmission."
+  },
+  "vpn-aplicacao": {
+    "title": "VPN: who translates the names",
+    "description": "Open internal and public sites with the café's DNS, the company's or both, and see who learns each name."
+  },
+  "vpn-destino": {
+    "title": "VPN: at the company's door",
+    "description": "Be the gateway: open each wrapper, decide what may come in and see what can still be read after the tunnel ends."
+  },
+  "vpn-rede": {
+    "title": "VPN: tunnel simulator",
+    "description": "Send packets inside and outside a VPN and compare the addresses each one sees."
+  },
+  "vpn-seguranca": {
+    "title": "VPN: ESP simulator",
+    "description": "Alter, replay and delay packets and see what a VPN gateway refuses."
+  },
+  "vpn-transporte": {
+    "title": "VPN: one TCP inside another",
+    "description": "Download the same files over a UDP tunnel and over a TCP one, and see what losses do to each."
+  },
+  "wifi-destino": {
+    "title": "Wi-Fi: connected, no internet",
+    "description": "Run the tests in the right order and find out what keeps the page from opening."
+  },
+  "wifi-enlace": {
+    "title": "Wi-Fi: association and WPA2 key",
+    "description": "Join a wireless network, follow the four-way handshake and see why a weak password is found out."
+  },
+  "wifi-fisica": {
+    "title": "Wi-Fi: range, walls and channels",
+    "description": "Walk around a house, compare 2.4, 5 and 6 GHz and see walls and neighbors change the speed."
+  },
+  "wifi-rede": {
+    "title": "Wi-Fi: DHCP simulator",
+    "description": "Turn devices on, follow the four DHCP messages and find out what happens when the addresses run out."
+  },
+  "wifi-seguranca": {
+    "title": "Wi-Fi: WPA2, WPA3 and the fake network",
+    "description": "See what an old recording reveals when the password leaks, and how HTTPS resists a network with a false name."
+  }
+}

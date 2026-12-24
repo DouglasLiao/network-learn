@@ -1,4 +1,7 @@
 import type { NextConfig } from "next"
+import createNextIntlPlugin from "next-intl/plugin"
+
+import { DEFAULT_LOCALE, LOCALES } from "./src/constants/locales"
 
 /** Milliseconds. */
 const pollInterval = Number(process.env.WATCHPACK_POLLING ?? 0)
@@ -39,6 +42,15 @@ const nextConfig: NextConfig = {
   watchOptions: pollInterval > 0 ? { pollIntervalMs: pollInterval } : undefined,
   // SECURITY: do not announce the framework.
   poweredByHeader: false,
+  // The default language has no prefix in the address, but its pages live in `[locale]` like the others.
+  redirects: () => [
+    { source: `/${DEFAULT_LOCALE}`, destination: "/", permanent: true },
+    { source: `/${DEFAULT_LOCALE}/:path+`, destination: "/:path+", permanent: true },
+  ],
+  rewrites: () => [
+    { source: `/:path((?!(?:${LOCALES.join("|")})(?:/|$)).*)`, destination: `/${DEFAULT_LOCALE}/:path` },
+  ],
+  experimental: { globalNotFound: true },
   headers: () => [{ source: "/(.*)", headers: securityHeaders }],
   cacheComponents: true,
   partialPrefetching: true,
@@ -54,4 +66,4 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default nextConfig
+export default createNextIntlPlugin("./src/i18n/request.ts")(nextConfig)

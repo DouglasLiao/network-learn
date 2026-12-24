@@ -1,6 +1,6 @@
 import { JOURNEYS } from "@/content/journeys"
 
-import { button, expect, expectMissions, region, test } from "./fixtures"
+import { button, expect, expectMissions, JOURNEY_NAMES, LAYER_NAMES, region, test } from "./fixtures"
 
 test("cada jornada tem o próprio mapa, e a cena continua a mesma entre elas", async ({ page }) => {
   await page.goto("/")
@@ -11,8 +11,8 @@ test("cada jornada tem o próprio mapa, e a cena continua a mesma entre elas", a
   await canvas.evaluate((element) => element.setAttribute("data-first", ""))
 
   const landmarks = { ping: "Seu computador", wifi: "Roteador de casa", email: "Bia", voz: "Beto", video: "Sua TV", vpn: "Servidor interno", pagina: "Servidor" }
-  for (const { id, name, href } of [...JOURNEYS.slice(1), JOURNEYS[0]]) {
-    await journeys.getByRole("link", { name, exact: true }).click()
+  for (const { id, href } of [...JOURNEYS.slice(1), JOURNEYS[0]]) {
+    await journeys.getByRole("link", { name: JOURNEY_NAMES[id].name, exact: true }).click()
     await expect(page).toHaveURL(href)
     // It arrives from the side, and ends up between the text and the menu.
     const label = page.locator(".node-label[data-visible=true] .node-label-plate", { hasText: landmarks[id] }).first()
@@ -34,9 +34,9 @@ for (const { href } of JOURNEYS) {
 test("as lições do e-mail seguem nele, e a volta retoma a parada", async ({ page }) => {
   const lessons = JOURNEYS.find(({ id }) => id === "email")?.stops.filter(({ explore }) => explore) ?? []
   await page.goto("/email/aplicacao")
-  for (const [i, { name, explore }] of lessons.entries()) {
+  for (const [i, { layer, explore }] of lessons.entries()) {
     await expect(page).toHaveURL(explore?.href ?? "")
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(name)
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(LAYER_NAMES[layer])
     if (i < lessons.length - 1) await page.getByRole("link", { name: /^Próxima lição/ }).click()
   }
   await page.getByRole("link", { name: "Jornada", exact: true }).click()

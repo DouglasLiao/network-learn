@@ -2,8 +2,10 @@
 
 import { useMemo } from "react"
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import { Check, House } from "lucide-react"
 
+import LanguageSwitch from "@/components/LanguageSwitch"
 import { journeyById, type JourneyId } from "@/content/journeys"
 import { useActiveStop } from "@/hooks/useActiveStop"
 import { useCompletedMissions } from "@/hooks/useCompletedMissions"
@@ -16,7 +18,8 @@ import StopArrows from "./StopArrows"
 
 /** Navigation between the stops. It and the scene show the current one, whether it was clicked or scrolled to. */
 export default function JourneyMenu({ id: journeyId }: { id: JourneyId }) {
-  const { stops } = journeyById(journeyId)
+  const t = useTranslations("common")
+  const { stops, href } = journeyById(journeyId)
   const stopIds = useMemo(() => stops.map(({ id }) => id), [stops])
   const activeIndex = useActiveStop(stopIds)
   useSettledScroll(stopIds)
@@ -28,12 +31,12 @@ export default function JourneyMenu({ id: journeyId }: { id: JourneyId }) {
   return (
     <>
       <nav
-        aria-label="Lições"
+        aria-label={t("journey.lessons")}
         className="fixed z-20 max-lg:inset-x-0 max-lg:top-0 lg:top-1/2 lg:right-5 lg:-translate-y-1/2"
       >
-        <ol className="flex max-lg:items-center max-lg:gap-1 max-lg:px-4 max-lg:pt-3 lg:flex-col lg:gap-1.5">
+        <ol className="flex max-lg:items-center max-lg:gap-1 max-lg:pr-28 max-lg:pl-4 max-lg:pt-3 lg:flex-col lg:gap-1.5">
           {stops.map((stop, i) => {
-            const { id, name, color } = stop
+            const { id, layer, color } = stop
             return (
               <li key={id} className={i === 0 ? "lesson-home" : "max-lg:flex-1"}>
                 <Link
@@ -43,11 +46,11 @@ export default function JourneyMenu({ id: journeyId }: { id: JourneyId }) {
                   className={"lesson-link"}
                 >
                   {i === 0 && <House aria-hidden="true" className="size-5 lg:hidden" />}
-                  <span className="max-lg:sr-only">{name}</span>
+                  <span className="max-lg:sr-only">{t(`layers.${layer}`)}</span>
                   {isLessonComplete(stop, completed) && (
                     <>
                       <Check aria-hidden="true" className="ml-1.5 inline size-4 max-lg:hidden" strokeWidth={3} />
-                      <span className="sr-only"> (concluída)</span>
+                      <span className="sr-only">{` ${t("journey.completed")}`}</span>
                     </>
                   )}
                 </Link>
@@ -55,8 +58,12 @@ export default function JourneyMenu({ id: journeyId }: { id: JourneyId }) {
             )
           })}
         </ol>
-        <p className="mt-2 text-right text-sm text-ink-muted max-lg:hidden">{`${completedLessons} de ${lessons.length} concluídas`}</p>
+        <p className="mt-2 text-right text-sm text-ink-muted max-lg:hidden">{t("journey.progress", { done: completedLessons, total: lessons.length })}</p>
       </nav>
+      <LanguageSwitch
+        path={activeIndex === 0 ? href : `${href}#${stopIds[activeIndex]}`}
+        className="fixed top-3 right-3 z-20 lg:top-5 lg:right-5"
+      />
       <StopArrows ids={stopIds} active={activeIndex} />
     </>
   )
