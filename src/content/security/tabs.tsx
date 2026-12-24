@@ -21,7 +21,7 @@ export const SECURITY_TABS: readonly Tab[] = [
         <h3>Como o firewall decide</h3>
         <ul>
           <li>As regras são lidas de cima para baixo, e a primeira que servir decide.</li>
-          <li>O que nenhuma regra citar é bloqueado. Assim, um esquecimento barra em vez de abrir.</li>
+          <li>Aqui, o que nenhuma regra citar é bloqueado. Nem todo firewall vem assim, mas é o que se recomenda: um esquecimento barra em vez de abrir.</li>
           <li>Cada regra deve liberar só o necessário: quem, para onde e em qual porta.</li>
         </ul>
         <h3>O problema das respostas</h3>
@@ -44,7 +44,8 @@ export const SECURITY_TABS: readonly Tab[] = [
         <h3>A assinatura digital</h3>
         <p>
           Alice aplica a chave privada, que só ela tem. Quem conferir com a chave pública dela sabe duas coisas: foi Alice, e
-          nada mudou. Isso não esconde a mensagem.
+          nada mudou. Só vale se a chave for mesmo de Alice, e é isso que um <strong>certificado</strong> atesta. Assinar não
+          esconde a mensagem.
         </p>
         <h3>O que o HTTPS garante</h3>
         <ul>
@@ -108,6 +109,7 @@ export const SECURITY_TABS: readonly Tab[] = [
           <li>O servidor responde com a parte dele. Os dois chegam à mesma chave, que nunca passa pela rede.</li>
           <li>O servidor envia o certificado e uma assinatura, já cifrados.</li>
           <li>O cliente confere se o certificado vale para aquele nome e foi assinado por uma autoridade em que ele confia.</li>
+          <li>Cada lado envia um resumo de toda a conversa, o Finished. Se alguém a alterou no caminho, a conexão para aí.</li>
         </ol>
         <p>Esse cálculo é o Diffie-Hellman. Um espião vê as duas partes trocadas e, mesmo assim, não consegue obter a chave.</p>
         <h3>Tipos de firewall</h3>
@@ -151,7 +153,7 @@ export const SECURITY_TABS: readonly Tab[] = [
           <li>Kurose e Ross, 6ª ed.: capítulo 8, seções 8.2, 8.3, 8.6 e 8.9</li>
           <li>Forouzan, 4ª ed.: capítulos 30 a 32</li>
           <li>
-            <a href="https://www.rfc-editor.org/rfc/rfc8446">RFC 8446</a>, o TLS 1.3
+            <a href="https://www.rfc-editor.org/rfc/rfc9846">RFC 9846</a>, o TLS 1.3
           </li>
         </ul>
       </>

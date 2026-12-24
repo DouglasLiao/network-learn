@@ -18,7 +18,7 @@ export const RELAY_TABS: readonly Tab[] = [
         <h3>De quem é a mensagem</h3>
         <p>
           Em cada instante, alguém responde por ela. Quem envia só a esquece ao ouvir <strong>250</strong>, a resposta ao ponto
-          final. Por isso ela nunca se perde numa queda.
+          final. Por isso uma queda no meio do envio não a faz sumir.
         </p>
         <h3>O instante perigoso</h3>
         <p>

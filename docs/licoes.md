@@ -274,7 +274,7 @@ linha por linha e corta a conexão em qualquer ponto. Uma faixa mostra, em cada 
 - **Missões:** cortar antes do ponto final e entregar uma cópia só; fazer a Bia receber a mesma mensagem duas vezes; cortar
   sem nada se repetir nem esperar.
 - **Três momentos:** antes do ponto final, só quem envia responde; entre o ponto e o 250, os dois têm cópia; depois do 250,
-  só quem recebeu responde. A mensagem nunca se perde.
+  só quem recebeu responde. Uma queda no meio do envio não a faz sumir.
 - **Simplificações:** conversa encurtada, sem EHLO, senha nem TLS. O corte leva junto a próxima linha. A nova tentativa
   espera sempre 30 minutos, e a caixa da Bia mostra todas as cópias.
 - **Motor:** [`src/engines/email/relay.ts`](../src/engines/email/relay.ts)

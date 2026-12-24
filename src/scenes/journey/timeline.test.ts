@@ -51,6 +51,21 @@ describe("viagem do pacote", () => {
     }
   })
 
+  it("na parada Rede, não parece passar pelo Provedor C", () => {
+    const [x, y, z] = MAPS.pagina.nodes.ispC.position
+    /** Place on the screen, in the isometric view. */
+    const seen = (left: number, height: number, near: number) => ({
+      right: (left - near) * Math.SQRT1_2,
+      up: height * Math.sqrt(2 / 3) - (left + near) / Math.sqrt(6),
+    })
+    const router = seen(x, y, z)
+    const over = Array.from({ length: 900 }, (_, i) => at("rede", i / 60).point)
+      .map((point) => seen(point.x, point.y, point.z))
+      .filter(({ right }) => Math.abs(right - router.right) < 0.5)
+    expect(over.length).toBeGreaterThan(0)
+    for (const { up } of over) expect(up).toBeLessThan(router.up - 0.8)
+  })
+
   it("fica parado onde não há trajeto", () => {
     const stop = "aplicacao"
     expect(at(stop, 50)).toEqual({ point: at(stop, 1).point, size: 1 })

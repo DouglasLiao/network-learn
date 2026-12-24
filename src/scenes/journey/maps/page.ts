@@ -9,7 +9,7 @@ const NODES = {
   home: { label: "Roteador de casa", kind: "home-router", position: [-7, 0, 9], labelHeight: 2.1 },
   ispA: { label: "Provedor A", kind: "core-router", position: [-6.5, 0, 1.5], labelHeight: 1.6 },
   ispB: { label: "Provedor B", kind: "core-router", position: [-1.5, 0, 3.5], labelHeight: 1.6 },
-  ispC: { label: "Provedor C", kind: "core-router", position: [-2, 0, -2], labelHeight: 1.6 },
+  ispC: { label: "Provedor C", kind: "core-router", position: [-3.5, 0, -2.7], labelHeight: 1.6 },
   border: { label: "Roteador de borda", kind: "core-router", position: [5, 0, -2], labelHeight: 1.6 },
   switch: { label: "Switch", kind: "switch", position: [5, 0, -7], labelHeight: 1.5 },
   firewall: { label: "Firewall", kind: "firewall", position: [14, 0, -7], labelHeight: 3.7 },
@@ -81,7 +81,8 @@ export const PAGE_SHOTS = {
     target: [-2.5, 0.5, 2.5],
     view: { width: 21, height: 16 },
     path: [AT_HOST, above("home", 2.9), above("ispA", 2.5), above("ispB", 2.5), AT_BORDER],
-    hop: 1.2,
+    // Higher than this, the packet would seem to go through provider C, which is behind the last stretch.
+    hop: 0.6,
     focus: ["home", "ispA", "ispB", "ispC", "border"],
   },
   enlace: {

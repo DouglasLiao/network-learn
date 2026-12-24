@@ -24,7 +24,7 @@ export const VIDEO_RATES = [
 
 export const HTTP_VERSIONS = [
   ["HTTP/1.0", "Uma conexão por pedido, no uso comum"],
-  ["HTTP/1.1", "A conexão continua aberta, com um pedido de cada vez"],
+  ["HTTP/1.1", "A conexão continua aberta. A norma deixa enfileirar pedidos, mas os navegadores fazem um de cada vez"],
   ["HTTP/2", "Vários pedidos ao mesmo tempo na mesma conexão TCP"],
   ["HTTP/3", "O mesmo sobre QUIC, que usa UDP: uma perda não prende os outros pedidos"],
 ] as const

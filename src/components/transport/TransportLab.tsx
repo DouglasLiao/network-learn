@@ -97,7 +97,7 @@ export default function TransportLab({ missions, tabs }: { missions: readonly Mi
         <Panel label="Gráfico" className="p-4">
           <dl className="mb-3 flex flex-wrap gap-x-6 gap-y-2">
             <Figure label="Janela (cwnd)" value={formatNumber(transfer.cwnd)} />
-            <Figure label="Entregues" value={`${transfer.base}/${transfer.size}`} />
+            <Figure label="Confirmados" value={`${transfer.base}/${transfer.size}`} />
             <Figure label="Reenvios" value={String(transfer.retransmissions)} />
             <Figure label="Tempo, em RTTs" value={formatNumber(snapshot.now)} />
           </dl>

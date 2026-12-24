@@ -51,7 +51,7 @@ export const SIZES_TABS: readonly Tab[] = [
         <FactTable rows={PADDING_PLACES} />
         <h3>A própria norma avisa</h3>
         <p>
-          O apêndice E.3 da RFC 8446, do TLS 1.3, trata da análise de tráfego. Ele cita como caso fácil um servidor de vídeo com
+          O apêndice F.3 da RFC 9846, do TLS 1.3, trata da análise de tráfego. Ele cita como caso fácil um servidor de vídeo com
           um acervo fixo, e lembra que o protocolo oferece o enchimento, mas não uma defesa pronta.
         </p>
         <h3>E uma VPN?</h3>
@@ -89,7 +89,7 @@ export const SIZES_TABS: readonly Tab[] = [
           <li>Kurose e Ross, 6ª ed.: seções 7.2.3 e 8.6</li>
           <li>Forouzan, 4ª ed.: seção 32.2</li>
           <li>
-            <a href="https://www.rfc-editor.org/rfc/rfc8446">RFC 8446</a>, o TLS 1.3: seção 5.4 e apêndice E.3
+            <a href="https://www.rfc-editor.org/rfc/rfc9846">RFC 9846</a>, o TLS 1.3: seção 5.4 e apêndice F.3
           </li>
         </ul>
       </>

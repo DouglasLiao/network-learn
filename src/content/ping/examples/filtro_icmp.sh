@@ -4,6 +4,9 @@
 iptables -A FORWARD -i eth0 -p icmp \
   --icmp-type fragmentation-needed -j ACCEPT
 iptables -A FORWARD -i eth0 -p icmp \
+  --icmp-type destination-unreachable \
+  -m conntrack --ctstate RELATED -j ACCEPT
+iptables -A FORWARD -i eth0 -p icmp \
   --icmp-type time-exceeded -j ACCEPT
 iptables -A FORWARD -i eth0 -p icmp \
   --icmp-type echo-reply -j ACCEPT

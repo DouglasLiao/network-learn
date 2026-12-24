@@ -107,7 +107,7 @@ test("VPN na Aplicação: as três missões podem ser cumpridas", async ({ page 
 
   await choose("Pela VPN", "Tudo")
   await choose("Quem traduz", "DNS da empresa")
-  await visit("jornal.example", "O café não viu nada")
+  await visit("jornal.example", "O café não viu nome nenhum")
   await expectMissions(page, 2)
   await choose("Quem traduz", "DNS do café")
   await visit("jornal.example", "O nome vazou")

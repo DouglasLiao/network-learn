@@ -43,6 +43,6 @@ export function describeNames({ settings, latest }: NamesState) {
   }
   return cafe === "connection"
     ? { title: "Escondeu só a pergunta", detail: "O café não leu a pergunta, mas viu a conexão abrir. E a empresa anotou um site que não é dela." }
-    : { title: "O café não viu nada", detail: `A empresa viu tudo: ${office === "question" ? "traduziu o nome e levou" : "levou"} a página.` }
+    : { title: "O café não viu nome nenhum", detail: `A empresa viu tudo: ${office === "question" ? "traduziu o nome e levou" : "levou"} a página.` }
 }
 

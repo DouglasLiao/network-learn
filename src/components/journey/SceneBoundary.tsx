@@ -2,8 +2,8 @@
 
 import { Component, type ReactNode } from "react"
 
-/** The lessons must stay readable when WebGL is unavailable, so a scene failure renders nothing. */
-export default class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+/** The lessons must stay readable when WebGL is unavailable, so a scene failure only removes the scene. */
+export default class SceneBoundary extends Component<{ children: ReactNode, fallback?: ReactNode }, { failed: boolean }> {
   state = { failed: false }
 
   static getDerivedStateFromError() {
@@ -11,6 +11,6 @@ export default class SceneBoundary extends Component<{ children: ReactNode }, { 
   }
 
   render() {
-    return this.state.failed ? null : this.props.children
+    return this.state.failed ? this.props.fallback : this.props.children
   }
 }

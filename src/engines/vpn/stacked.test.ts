@@ -45,6 +45,16 @@ describe("a TCP connection", () => {
     expect(sent.map(({ time }) => time)).toEqual([0, TCP_RULES.minTimeout, 3 * TCP_RULES.minTimeout])
     expect(sender.timeouts).toBe(2)
   })
+
+  it("lowers the threshold only on the first of several timeouts of the same segment", () => {
+    // The first round trip opens the window to 6. Then everything is lost, and the first gap is lost again.
+    const { sent, sender } = send(40, [3, 4, 5, 6, 7, 8, 9])
+    expect(sender.timeouts).toBe(2)
+    // From 1 segment, the window doubles up to a threshold of 3. With a threshold of 2 it would open more slowly.
+    const restart = sent[10].time
+    const inRound = (round: number) => sent.filter(({ time }) => Math.abs(time - restart - 0.2 * round) < 0.01).length
+    expect([0, 1, 2].map(inRound)).toEqual([1, 2, 3])
+  })
 })
 
 describe("one TCP inside another", () => {

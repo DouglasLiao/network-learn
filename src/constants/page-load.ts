@@ -31,7 +31,7 @@ export const STEPS: Record<StepId, { name: string, does: string, stack: string, 
     name: "DNS",
     does: "Troca o nome pelo IP",
     stack: "DNS, UDP, IP, Ethernet",
-    needs: "O servidor DNS fica fora da rede local. O pacote precisa sair pelo roteador, e falta o MAC dele.",
+    needs: "Aqui, o servidor DNS fica fora da rede local. O pacote precisa sair pelo roteador, e falta o MAC dele.",
   },
   tcp: {
     name: "TCP",

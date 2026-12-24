@@ -94,7 +94,7 @@ export const LOCAL_MESSAGES = [
 export const SIGNAL_SPEEDS = [
   ["Vácuo e ar", "300.000 km/s. É o caso do rádio e do satélite"],
   ["Fibra", "Cerca de 200.000 km/s. No vidro, a luz anda mais devagar"],
-  ["Cabo de cobre", "De 200.000 a 300.000 km/s, conforme o cabo"],
+  ["Cabo de cobre", "Cerca de 200.000 km/s, conforme o cabo"],
 ] as const
 
 export const PING_FLOORS = [

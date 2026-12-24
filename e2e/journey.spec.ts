@@ -153,6 +153,7 @@ plainTest("sem WebGL, o texto e as missões continuam disponíveis", async ({ pa
     } as typeof original
   })
   await page.goto("/licoes/enlace")
+  await expect(page.getByText("A cena 3D não abriu.")).toBeVisible()
   await page.getByRole("button", { name: "Enviar quadro" }).click()
   await expect(page.getByRole("region", { name: "Tabela do switch" })).toContainText("Destino desconhecido")
   await page.getByRole("tab", { name: "Protocolo" }).click()

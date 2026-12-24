@@ -81,7 +81,7 @@ export const LINK_TABS: readonly Tab[] = [
           A conta não tem &ldquo;vai um&rdquo;: subtrair é fazer XOR, o que é simples de montar em hardware. Um erro só escapa
           quando os bits trocados formam um múltiplo do gerador.
         </p>
-        <p>O CRC detecta, mas não corrige. Na Ethernet, o quadro ruim some em silêncio, e quem reenvia é o TCP.</p>
+        <p>O CRC detecta, mas não corrige. Na Ethernet, o quadro ruim some em silêncio. Quem reenvia, se for o caso, é uma camada de cima, como o TCP.</p>
         <h3>CSMA/CD em cinco passos</h3>
         <ol>
           <li>Escute. Se o cabo está ocupado, espere ficar livre.</li>

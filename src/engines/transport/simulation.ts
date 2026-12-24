@@ -90,6 +90,8 @@ export class TcpSimulation {
   ssthresh = INITIAL_SSTHRESH
   phase: Phase = "slow-start"
   duplicateAcks = 0
+  /** Last segment resent by the timer. */
+  private timedOut: number | null = null
 
   // Receiver
   /** Next in-order segment; everything before it was delivered to the application. */
@@ -267,7 +269,9 @@ export class TcpSimulation {
   }
 
   private handleTimeout() {
-    this.ssthresh = Math.max(this.inFlight / 2, 2)
+    // Only the first timeout of a segment is news about the network (RFC 5681, section 3.1).
+    if (this.timedOut !== this.base) this.ssthresh = Math.max(this.inFlight / 2, 2)
+    this.timedOut = this.base
     this.cwnd = 1
     this.phase = "slow-start"
     this.duplicateAcks = 0

@@ -1,7 +1,7 @@
-# Redes Interativas — Contexto para continuar no VS Code
+# Redes Interativas — Plano inicial (histórico)
 
-> Cole este arquivo inteiro como primeira mensagem para o Claude no VS Code,
-> para que ele tenha todo o contexto do projeto sem precisar que você reexplique.
+> Este é o plano com que o projeto começou, guardado como registro. Muita coisa mudou depois.
+> O estado atual está no [README](README.md) e em [docs/arquitetura.md](docs/arquitetura.md).
 
 ## 1. O que é o projeto
 

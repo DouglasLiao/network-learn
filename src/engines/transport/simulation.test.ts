@@ -89,6 +89,25 @@ describe("loss", () => {
     expect(sim.outage).toBe(false)
   })
 
+  it("lowers the threshold only on the first of several timeouts of the same segment", () => {
+    const sim = new TcpSimulation()
+    advanceUntil(sim, () => sim.cwnd >= 10)
+    const { inFlight } = sim
+    sim.takeNetworkDown()
+    sim.advance(25)
+    expect(kinds(sim).filter((kind) => kind === "timeout").length).toBeGreaterThanOrEqual(3)
+    expect(sim.ssthresh).toBe(inFlight / 2)
+
+    // Once that segment gets through, a new outage counts again.
+    sim.bringNetworkBack()
+    advanceUntil(sim, () => sim.phase === "congestion-avoidance")
+    advanceUntil(sim, () => sim.cwnd >= 8)
+    const later = sim.inFlight
+    sim.takeNetworkDown()
+    sim.advance(25)
+    expect(sim.ssthresh).toBe(later / 2)
+  })
+
   it("times out when the window is too small for three duplicate ACKs", () => {
     const sim = new TcpSimulation({ receiverWindow: 3 })
     sim.advance(5)

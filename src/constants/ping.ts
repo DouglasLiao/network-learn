@@ -111,7 +111,7 @@ export const LAN_PLACES: Record<LanPlace, string> = {
   shop: "loja.example",
   blog: "blog.example",
 }
-/** Who has an address in the house. The MACs are reserved for examples (RFC 7042). */
+/** Who has an address in the house. The MACs are reserved for examples (RFC 9542). */
 export const LAN_HOSTS = {
   you: { address: "192.168.0.10", mac: "00:00:5e:00:53:10" },
   phone: { address: "192.168.0.20", mac: "00:00:5e:00:53:20" },

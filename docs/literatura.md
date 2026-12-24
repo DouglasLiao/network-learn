@@ -54,7 +54,7 @@ quando há uma:
 
 | Assunto | Fonte |
 |---|---|
-| TLS 1.3, no lugar do SSL descrito nos livros | [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446) |
+| TLS 1.3, no lugar do SSL descrito nos livros | [RFC 9846](https://www.rfc-editor.org/rfc/rfc9846) |
 | HTTP, em especificação revisada | [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110) |
 | TCP, em especificação consolidada | [RFC 9293](https://www.rfc-editor.org/rfc/rfc9293) |
 | SPF, DKIM e DMARC, contra remetentes falsos | RFCs 7208, 6376 e 9989 |

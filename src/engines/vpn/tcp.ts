@@ -40,6 +40,8 @@ export class TcpSender {
   private recovering = false
   /** Duplicates of what was sent before this mark do not mean a new loss. */
   private recoverUntil = -1
+  /** Last segment resent by the timer. */
+  private timedOut: number | null = null
 
   private timeout = minTimeout
   private smoothed: number | null = null
@@ -98,6 +100,7 @@ export class TcpSender {
     else if (this.duplicates === duplicateAcks && this.base > this.recoverUntil) {
       this.recovering = true
       this.shrink()
+      this.recoverUntil = this.highest
       this.window = this.threshold + duplicateAcks
       this.send(this.base)
     }
@@ -107,7 +110,10 @@ export class TcpSender {
     this.timeouts++
     this.recovering = false
     this.duplicates = 0
-    this.shrink()
+    // Only the first timeout of a segment is news about the network (RFC 5681, section 3.1).
+    if (this.timedOut !== this.base) this.shrink()
+    this.timedOut = this.base
+    this.recoverUntil = this.highest
     this.window = 1
     this.timing = false
     this.timeout = Math.min(this.timeout * 2, maxTimeout)
@@ -118,7 +124,6 @@ export class TcpSender {
 
   private shrink() {
     this.threshold = Math.max((this.next - this.base) / 2, 2)
-    this.recoverUntil = this.highest
   }
 
   private send(seq: number) {

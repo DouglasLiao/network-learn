@@ -26,8 +26,9 @@ export const TUNNEL_TABS: readonly Tab[] = [
         </ul>
         <h3>Tudo ou só uma parte</h3>
         <p>
-          A VPN pode levar todo o tráfego ou só o da empresa. Com tudo, o café não vê nada, mas cada site fica mais longe. Com
-          uma parte, o resto vai direto, à vista de quem estiver no caminho.
+          A VPN pode levar todo o tráfego ou só o da empresa. Com tudo, o café só vê que há uma
+          conversa com o gateway, quando e de que tamanho, mas cada site fica mais longe. Com uma parte, o resto vai direto, à
+          vista de quem estiver no caminho.
         </p>
         <h3>Quem sabe o quê</h3>
         <p>
