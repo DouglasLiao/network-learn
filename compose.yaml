@@ -2,6 +2,8 @@
 #
 # The dev server reads the sources from the host. Folders mounted from Windows or macOS send no change
 # events, so it checks the files periodically instead (docs/adr/0015-recarga-sem-watch.md).
+#
+# SECURITY: ports are published on 127.0.0.1 only, so other machines on the network cannot reach them.
 name: network-learn
 
 services:
@@ -13,7 +15,7 @@ services:
     image: network-learn-dev
     init: true
     ports:
-      - '${DEV_PORT:-3000}:3000'
+      - '127.0.0.1:${DEV_PORT:-3000}:3000'
     environment:
       # Milliseconds between checks. Read by Next.js for routes and settings, and by next.config.ts for Turbopack.
       WATCHPACK_POLLING: ${WATCHPACK_POLLING:-500}
@@ -72,4 +74,4 @@ services:
         # Chromium forces HTTPS on a host called just `web`.
         aliases: [site.test]
     ports:
-      - '${WEB_PORT:-8080}:3000'
+      - '127.0.0.1:${WEB_PORT:-8080}:3000'

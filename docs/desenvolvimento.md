@@ -23,7 +23,8 @@ O `make dev` também reconstrói a imagem quando o `package-lock.json` muda.
 de criar várias ou de trocar de branch. Reinicie-o, para que releia todas: `docker compose restart dev`. O build de
 produção não tem esse problema.
 
-Se as portas estiverem ocupadas, defina `DEV_PORT` ou `WEB_PORT`.
+Se as portas estiverem ocupadas, defina `DEV_PORT` ou `WEB_PORT`. Elas só respondem neste computador. Para abrir o site no
+celular, tire o `127.0.0.1:` da porta em `compose.yaml` enquanto testa.
 
 Depois de mudar dependências, reconstrua a imagem de ferramentas: `docker compose --profile tools build tools`.
 
@@ -124,6 +125,11 @@ Para conferir o site no ar, rode os testes de navegador contra ele:
 docker compose build e2e
 docker compose run --rm --no-deps -e BASE_URL=https://o-endereco.vercel.app e2e
 ```
+
+## Cabeçalhos de segurança
+
+Ficam em `next.config.ts` e valem para todas as páginas. A política de conteúdo (CSP) só aceita arquivos do próprio site: um
+script, uma fonte ou uma imagem de outro endereço é bloqueado até ser liberado ali.
 
 ## Endereço público
 
