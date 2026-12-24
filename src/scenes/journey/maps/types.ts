@@ -74,7 +74,6 @@ export type Shot = {
 /** The place where a journey happens. Each one has its own ground, colors and devices. */
 export type JourneyMap = {
   theme: {
-    ground: ColorToken
     plate: ColorToken
     cable: ColorToken
     /** Routers, switches and mail servers. Without it, each kind has its usual color. */

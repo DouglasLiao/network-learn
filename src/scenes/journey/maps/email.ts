@@ -20,7 +20,7 @@ const yard = (id: NodeId, radius: number) => ({ id, center: NODES[id].position, 
 
 /** Post offices in the middle of the way: a letter rests at each one before moving on. */
 export const EMAIL_MAP: JourneyMap = {
-  theme: { ground: "map-email-ground", plate: "map-email-plate", cable: "map-email-cable", device: "map-email-device" },
+  theme: { plate: "map-email-plate", cable: "map-email-cable", device: "map-email-device" },
   core: "envelope",
   nodes: NODES,
   links: [

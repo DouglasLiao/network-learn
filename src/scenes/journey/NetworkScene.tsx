@@ -7,6 +7,7 @@ import { journeyOf, JOURNEYS } from "@/content/journeys"
 import type { Stop, StopId } from "@/content/lessons"
 import AnchorProjector, { type AnchoredElements } from "@/scenes/shared/AnchorProjector"
 import { atHeight } from "@/scenes/shared/isometric"
+import { PALETTE } from "@/scenes/shared/palette"
 import SceneCanvas from "@/scenes/shared/SceneCanvas"
 import StageLabels from "@/scenes/shared/StageLabels"
 import type { Vec3 } from "@/scenes/shared/types"
@@ -48,6 +49,8 @@ export default function NetworkScene({ stop }: { stop: Stop }) {
   return (
     <>
       <SceneCanvas>
+        {/* Drawn by the scene, unlike in the lessons, to change along with the trip between maps. */}
+        <color attach="background" args={[PALETTE.background]} />
         <Director stop={stop.id} worldRef={worldRef} />
         <AnchorProjector anchors={anchors} elementsRef={labelsRef} parentRef={worldRef} />
         <group ref={worldRef}>

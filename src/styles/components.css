@@ -1,4 +1,9 @@
 @layer components {
+  /* Behind the 3D scene of a lesson. LessonPage sets the color of the journey. */
+  .stage {
+    background: var(--ground);
+  }
+
   /* Labels rendered over the canvas by StageLabels. */
   .node-label {
     position: absolute;
@@ -29,7 +34,7 @@
     position: absolute;
     top: 0;
     left: 0;
-    background: var(--color-night);
+    background: var(--ground, var(--color-night));
     padding: 0 0.25rem;
     font-size: 0.6875rem;
     font-weight: 600;

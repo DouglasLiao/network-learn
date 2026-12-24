@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import type { CSSProperties, ReactNode } from "react"
 import Link from "next/link"
 import { ArrowLeft, ArrowRight } from "lucide-react"
 
@@ -22,7 +22,7 @@ export default function LessonPage({ id, children }: LessonPageProps) {
   const next = journey.stops[index + 1]
 
   return (
-    <main className="flex min-h-svh flex-col lg:h-svh">
+    <main className="flex min-h-svh flex-col lg:h-svh" style={{ "--ground": cssColor(journey.ground) } as CSSProperties}>
       <header className="flex flex-wrap items-center gap-x-5 gap-y-2 px-3 pt-3">
         <Link href={`${journey.href}#${id}`} className="button">
           <ArrowLeft aria-hidden="true" className="size-4" />

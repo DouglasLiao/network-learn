@@ -19,7 +19,7 @@ const base = (id: NodeId, radius: number) => ({ id, center: NODES[id].position, 
 
 /** One original far away and its copies, one of which is always close to who watches. */
 export const VIDEO_MAP: JourneyMap = {
-  theme: { ground: "map-video-ground", plate: "map-video-plate", cable: "map-video-cable", device: "map-video-device" },
+  theme: { plate: "map-video-plate", cable: "map-video-cable", device: "map-video-device" },
   core: "screen",
   nodes: NODES,
   links: [

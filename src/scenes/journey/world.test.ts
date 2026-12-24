@@ -24,7 +24,8 @@ describe.each(JOURNEYS)("mapa de $name", ({ id, stops }) => {
 
 it("os mapas ficam lado a lado, na ordem do menu, e com cores próprias", () => {
   expect(JOURNEYS.map(({ id }) => placeOf(id))).toEqual(JOURNEYS.map((_, i) => i * MAP_SPACING))
-  for (const color of ["ground", "plate", "cable"] as const) {
+  expect(new Set(JOURNEYS.map(({ ground }) => ground)).size).toBe(JOURNEYS.length)
+  for (const color of ["plate", "cable"] as const) {
     expect(new Set(JOURNEYS.map(({ id }) => MAPS[id].theme[color])).size).toBe(JOURNEYS.length)
   }
 })

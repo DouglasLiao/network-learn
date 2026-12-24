@@ -32,7 +32,7 @@ export default function LessonStage({ missions, legend, children }: LessonStageP
   const isDesktop = useIsDesktop()
 
   return (
-    <section aria-label="Simulação" className="relative h-[46svh] border-2 border-ink/25 lg:h-auto lg:min-h-52 lg:flex-1">
+    <section aria-label="Simulação" className="stage relative h-[46svh] border-2 border-ink/25 lg:h-auto lg:min-h-52 lg:flex-1">
       {/* Dragging the view would trap touch scrolling in the stacked mobile layout. */}
       <SceneBoundary fallback={<SceneNotice />}>
         {children({ draggable: isDesktop, reservedRight: isDesktop ? MISSIONS_PANEL_WIDTH : 0 })}

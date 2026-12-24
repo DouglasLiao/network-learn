@@ -19,7 +19,7 @@ const base = (id: NodeId, radius: number) => ({ id, center: NODES[id].position, 
 
 /** A café and a company, with the internet between them and a tunnel over it. */
 export const VPN_MAP: JourneyMap = {
-  theme: { ground: "map-vpn-ground", plate: "map-vpn-plate", cable: "map-vpn-cable", device: "map-vpn-device" },
+  theme: { plate: "map-vpn-plate", cable: "map-vpn-cable", device: "map-vpn-device" },
   core: "nested",
   nodes: NODES,
   links: [

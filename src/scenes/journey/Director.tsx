@@ -12,7 +12,7 @@ import { readColor } from "@/lib/colors"
 import { ISOMETRIC_OFFSET } from "@/scenes/shared/camera"
 
 import { Flight } from "./flight"
-import { alongTheMaps, MAPS } from "./world"
+import { alongTheMaps } from "./world"
 
 const { desktopMinWidth, panelWidth, railWidth, mobileSceneShare } = JOURNEY_LAYOUT
 
@@ -44,7 +44,7 @@ export default function Director({ stop, worldRef }: { stop: StopId, worldRef: R
       if (typeof place === "number") map.visible = Math.abs(place - flight.place) < MAP_SPACING
     })
     if (scene.background instanceof Color) {
-      ground.set(readColor(MAPS[journeyOf(stop).id].theme.ground))
+      ground.set(readColor(journeyOf(stop).ground))
       scene.background.lerp(ground, arriving ? 1 : 1 - Math.exp(-3 * delta))
     }
 

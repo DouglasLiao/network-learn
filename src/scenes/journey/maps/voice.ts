@@ -19,7 +19,7 @@ const stage = (id: NodeId, radius: number) => ({ id, center: NODES[id].position,
 
 /** Two stages with a call between them. The server at the top only introduces one to the other. */
 export const VOICE_MAP: JourneyMap = {
-  theme: { ground: "map-voice-ground", plate: "map-voice-plate", cable: "map-voice-cable", device: "map-voice-device" },
+  theme: { plate: "map-voice-plate", cable: "map-voice-cable", device: "map-voice-device" },
   core: "bars",
   nodes: NODES,
   links: [

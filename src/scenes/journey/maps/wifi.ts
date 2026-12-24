@@ -15,7 +15,7 @@ const NODES = {
 
 /** A house without a roof, the street where anyone may listen, and the way out. */
 export const WIFI_MAP: JourneyMap = {
-  theme: { ground: "map-wifi-ground", plate: "map-wifi-plate", cable: "map-wifi-cable", device: "map-wifi-device" },
+  theme: { plate: "map-wifi-plate", cable: "map-wifi-cable", device: "map-wifi-device" },
   core: "crystal",
   nodes: NODES,
   // Nothing inside the house has a cable: that is the point.

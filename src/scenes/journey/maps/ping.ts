@@ -22,7 +22,7 @@ const island = (id: NodeId, radius: number) => ({ id, center: NODES[id].position
 
 /** An archipelago: one island per hop, and a sonar that calls from one end to the other. */
 export const PING_MAP: JourneyMap = {
-  theme: { ground: "map-ping-ground", plate: "map-ping-plate", cable: "map-ping-cable", device: "map-ping-device" },
+  theme: { plate: "map-ping-plate", cable: "map-ping-cable", device: "map-ping-device" },
   core: "ball",
   nodes: NODES,
   links: [

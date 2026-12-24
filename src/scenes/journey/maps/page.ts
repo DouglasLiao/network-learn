@@ -18,7 +18,7 @@ const NODES = {
 
 /** From a home to a data center, across the providers. */
 export const PAGE_MAP: JourneyMap = {
-  theme: { ground: "night", plate: "scene-plate", cable: "scene-cable" },
+  theme: { plate: "scene-plate", cable: "scene-cable" },
   core: "cube",
   nodes: NODES,
   links: [
