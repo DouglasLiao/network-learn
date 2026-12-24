@@ -103,6 +103,23 @@ O botão da jornada, a contagem de lições e o link da próxima lição saem de
 4. Crie as rotas em `src/app/<jornada>`. Cada parada tem o próprio simulador; a que não tiver assunto para
    um experimento fica sem `explore`, como Pilha, no ping.
 
+## Publicar na Vercel
+
+Não é preciso arquivo de configuração nem variável de ambiente.
+
+1. Em [vercel.com/new](https://vercel.com/new), importe o repositório do GitHub.
+2. Confira se o framework detectado é Next.js e deixe o resto como está: raiz do repositório, `npm run build`.
+3. Publique. Daí em diante, cada envio à `main` atualiza o site, e cada outra branch ganha um endereço de prévia.
+
+A versão do Node vem de `engines`, no `package.json`, e é a mesma do `Dockerfile`: mude as duas juntas.
+
+Para conferir o site no ar, rode os testes de navegador contra ele:
+
+```bash
+docker compose build e2e
+docker compose run --rm --no-deps -e BASE_URL=https://o-endereco.vercel.app e2e
+```
+
 ## Endereço público
 
 As etiquetas de compartilhamento precisam do endereço do site, lido no build:
