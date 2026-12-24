@@ -43,6 +43,18 @@ export class Flight {
     this.trip.from = this.trip.to = this.place
   }
 
+  /** Goes to a stop at once, as in a cut. */
+  settle(stop: StopId) {
+    const shot = shotAt(stop)
+    this.stop = stop
+    this.target.set(...shot.target)
+    this.view = { ...shot.view }
+    this.place = placeOfStop(stop)
+    this.trip = { from: this.place, to: this.place, seconds: 0, duration: 0 }
+    this.swing = this.lift = 0
+    this.elapsed = this.highTime = hold
+  }
+
   /** Share of the way to the next map, from 0 to 1. */
   get progress() {
     const { seconds, duration } = this.trip

@@ -38,7 +38,7 @@ somem no build. As abas em `content` usam as peças de `components/lesson`, e os
 | `engines/<tema>` | Motores das simulações, com testes ao lado | React, three.js e tudo menos `constants` |
 | `messages/<idioma>` | Textos em JSON, um arquivo por tema. Mesmas chaves nos dois idiomas | |
 | `i18n` | Liga o `next-intl` ao idioma do endereço e monta os metadados | `components`, `scenes`, `app` |
-| `lib` | Progresso no `localStorage`, leitura das cores e endereço por idioma | `hooks`, `scenes`, `components`, `app` |
+| `lib` | Progresso e animação do mapa no `localStorage`, leitura das cores e endereço por idioma | `hooks`, `scenes`, `components`, `app` |
 | `hooks` | Todos os hooks: laço de animação, preferências e a ligação de cada motor com o React | three.js, `scenes`, `components`, `app` |
 | `scenes/shared` | Peças 3D comuns: dispositivos, cabos, câmera, luz, rótulos | `hooks`, `components`, `app` |
 | `scenes/journey` | Cena das jornadas: um mapa por jornada, câmera e efeitos | Idem |
@@ -134,11 +134,11 @@ sequenceDiagram
 
 | Situação | O que acontece |
 |---|---|
-| Movimento reduzido no sistema | As simulações contínuas e as visitas da Aplicação começam pausadas. Em Enlace e Destino, o movimento é quase imediato. A jornada anima do mesmo jeito |
+| Movimento reduzido no sistema | As simulações contínuas e as visitas da Aplicação começam pausadas. Em Enlace e Destino, o movimento é quase imediato. A jornada anima do mesmo jeito, até o leitor usar o botão de pausa do mapa |
 | WebGL indisponível | A cena some, com um aviso no lugar dela nas lições. Textos, controles e missões continuam |
 | O navegador toma os gráficos de uma cena aberta | O canvas, que ficaria branco, é escondido. Se os gráficos não voltam em 1 s, um canvas novo assume, e a simulação segue de onde estava |
 | JavaScript ainda carregando | O texto já pode ser lido. Os controles ficam inertes até responderem |
-| `localStorage` bloqueado | O progresso vale só para aquela visita |
+| `localStorage` bloqueado | O progresso e a escolha de parar o mapa valem só para aquela visita |
 | Tela estreita | A lição vira uma coluna, e arrastar a cena não gira a câmera, para não prender a rolagem |
 
 ## Acessibilidade

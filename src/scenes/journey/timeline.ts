@@ -29,6 +29,12 @@ function pointAlong(path: readonly Vec3[], hop: number, fraction: number, out: V
   out.y += Math.sin(t * Math.PI) * hop
 }
 
+/** Seconds after which the packet is at the end of its path, before it vanishes. */
+export function arrivalAt(stop: StopId) {
+  const { path } = shotAt(stop)
+  return TRIP.fade + (path.length === 1 ? 0 : travelTime(sum(lengths(path))))
+}
+
 /**
  * Writes where the packet is some seconds after its trip began, and returns its size, from 0 to 1. The trip repeats:
  * the packet shows up, crosses the path, rests at the end and vanishes. Without a path, it stays in place.

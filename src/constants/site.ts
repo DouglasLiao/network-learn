@@ -14,6 +14,9 @@ export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 }
 /** localStorage entry with the missions already completed. */
 export const PROGRESS_STORAGE_KEY = "redes-interativas:missoes"
 
+/** localStorage entry that exists while the reader keeps the map of the journeys still. */
+export const MAP_STILL_STORAGE_KEY = "redes-interativas:mapa-parado"
+
 /** Who signs the site, in the footer. */
 export const AUTHOR = {
   name: "Douglas Liao",

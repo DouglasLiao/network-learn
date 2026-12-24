@@ -28,6 +28,7 @@ foram tomadas.
 | [0020](0020-licoes-proprias-em-cada-jornada.md) | Lições próprias em cada jornada |
 | [0021](0021-fundo-da-jornada-nas-licoes.md) | O fundo do simulador tem a cor da jornada |
 | [0022](0022-idiomas-no-endereco.md) | O idioma fica no endereço, e os textos, em JSON |
+| [0023](0023-parar-a-animacao-do-mapa.md) | Um botão para parar a animação do mapa |
 
 ## Registrar uma nova
 

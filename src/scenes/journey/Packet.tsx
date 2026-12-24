@@ -14,7 +14,7 @@ import { FACING_CAMERA } from "@/scenes/shared/isometric"
 import { PALETTE } from "@/scenes/shared/palette"
 
 import type { Core } from "./maps/types"
-import { packetAt } from "./timeline"
+import { arrivalAt, packetAt } from "./timeline"
 import { shotAt } from "./world"
 
 /** Heights of the bars that stand for a piece of sound. */
@@ -73,13 +73,13 @@ function PacketCore({ kind }: { kind: Core }) {
 }
 
 /** `packetRef` lets the labels know where the packet is. */
-type PacketProps = { stop: Stop, core: Core, packetRef: RefObject<Group | null> }
+type PacketProps = { stop: Stop, core: Core, animated: boolean, packetRef: RefObject<Group | null> }
 
 /**
  * Application data at the core, with one translucent shell per protocol header. The trip starts over at every stop,
  * so it looks the same no matter how the reader got there.
  */
-export default function Packet({ stop: { id: stop, headers }, core, packetRef }: PacketProps) {
+export default function Packet({ stop: { id: stop, headers }, core, animated, packetRef }: PacketProps) {
   const tripRef = useRef({ stop, seconds: 0 })
   const shellRefs = useRef<Partial<Record<HeaderId, Group | null>>>({})
 
@@ -89,9 +89,14 @@ export default function Packet({ stop: { id: stop, headers }, core, packetRef }:
 
     const trip = tripRef.current
     if (trip.stop !== stop) Object.assign(trip, { stop, seconds: 0 })
-    else trip.seconds += delta
+    else if (animated) trip.seconds += delta
 
-    const size = packetAt(stop, trip.seconds, packet.position)
+    let size = packetAt(stop, trip.seconds, packet.position)
+    // Still, it must be in sight: caught between two trips, it waits at the end of the path.
+    if (!animated && size < 1) {
+      trip.seconds = arrivalAt(stop)
+      size = packetAt(stop, trip.seconds, packet.position)
+    }
     packet.position.y += Math.sin(clock.elapsedTime * 2) * 0.06
 
     // On the wire the packet is no longer an object: the signal effect takes over.
@@ -99,7 +104,7 @@ export default function Packet({ stop: { id: stop, headers }, core, packetRef }:
     const onTheWire = effects?.some(({ kind }) => kind === "signal")
     packet.scale.setScalar(onTheWire ? HIDDEN_SCALE : Math.max(HIDDEN_SCALE, size * packetSize))
 
-    const settle = (from: number, to: number) => MathUtils.damp(from, to, 7, delta)
+    const settle = (from: number, to: number) => MathUtils.damp(from, to, 7, animated ? delta : Infinity)
     for (const { id } of HEADERS) {
       const shell = shellRefs.current[id]
       shell?.scale.setScalar(settle(shell.scale.x, headers.includes(id) ? 1 : HIDDEN_SCALE))

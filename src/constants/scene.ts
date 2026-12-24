@@ -63,6 +63,9 @@ export const STONES = { count: 7, start: 0.36, end: 0.64, size: 1.8 }
 /** Trip of the packet in the journey: world units per second, and the rest in seconds. */
 export const TRIP = { speed: 6, minTime: 1.8, rest: 1.5, fade: 0.3 }
 
+/** Moment, in seconds, that the effects show when the page opens with the map already still. */
+export const STILL_TIME = 6.3
+
 /** Unwanted packets, each on a lane this far from the middle of the way. */
 export const BLOCKED = { lanes: [1.5, -1.5, 1.8], size: 0.42 }
 /** Bits drawn over a cable, and the height of each level. They spell "GET", the first bytes of the request. */

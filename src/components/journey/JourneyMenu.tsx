@@ -14,6 +14,7 @@ import { useShownStop } from "@/hooks/useShownStop"
 import { cssColor } from "@/lib/colors"
 import { isLessonComplete } from "@/lib/progress"
 
+import AnimationToggle from "./AnimationToggle"
 import StopArrows from "./StopArrows"
 
 /** Navigation between the stops. It and the scene show the current one, whether it was clicked or scrolled to. */
@@ -64,6 +65,8 @@ export default function JourneyMenu({ id: journeyId }: { id: JourneyId }) {
         path={activeIndex === 0 ? href : `${href}#${stopIds[activeIndex]}`}
         className="fixed top-3 right-3 z-20 lg:top-5 lg:right-5"
       />
+      {/* Beside the languages on a wide screen, and beside the arrows on a narrow one. */}
+      <AnimationToggle className="fixed z-20 max-lg:bottom-3 max-lg:left-29 max-lg:size-11 lg:top-5 lg:right-27 lg:size-10" />
       <StopArrows ids={stopIds} active={activeIndex} />
     </>
   )

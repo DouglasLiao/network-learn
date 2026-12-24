@@ -23,13 +23,19 @@ const right = new Vector3()
 const up = new Vector3()
 const ground = new Color()
 
-type DirectorProps = { stop: StopId, panelHidden: boolean, worldRef: RefObject<Group | null> }
+type DirectorProps = {
+  stop: StopId
+  panelHidden: boolean
+  /** False cuts from shot to shot instead of flying. */
+  animated: boolean
+  worldRef: RefObject<Group | null>
+}
 
 /**
  * Flies the camera to the shot of the current stop, framed in the area the text leaves free. Between journeys it is
  * the world that slides: the camera stays near the origin, and so do the light and its shadows.
  */
-export default function Director({ stop, panelHidden, worldRef }: DirectorProps) {
+export default function Director({ stop, panelHidden, animated, worldRef }: DirectorProps) {
   const flightRef = useRef<Flight | null>(null)
   /** Share of its area that the text takes, from 0 (hidden) to 1. */
   const panelRef = useRef(panelHidden ? 0 : 1)
@@ -40,7 +46,8 @@ export default function Director({ stop, panelHidden, worldRef }: DirectorProps)
     const arriving = flightRef.current === null
     const flight = (flightRef.current ??= new Flight(stop))
     const step = Math.min(delta, MAX_FRAME_TIME)
-    flight.advance(stop, step)
+    if (animated) flight.advance(stop, step)
+    else flight.settle(stop)
 
     worldRef.current?.position.set(...alongTheMaps(-flight.place))
     // Maps too far to be seen cost nothing.
@@ -50,11 +57,11 @@ export default function Director({ stop, panelHidden, worldRef }: DirectorProps)
     })
     if (scene.background instanceof Color) {
       ground.set(readColor(journeyOf(stop).ground))
-      scene.background.lerp(ground, arriving ? 1 : 1 - Math.exp(-3 * delta))
+      scene.background.lerp(ground, arriving || !animated ? 1 : 1 - Math.exp(-3 * delta))
     }
 
     const desktop = size.width >= desktopMinWidth
-    const panel = (panelRef.current = MathUtils.damp(panelRef.current, panelHidden ? 0 : 1, panelEase, step))
+    const panel = (panelRef.current = MathUtils.damp(panelRef.current, panelHidden ? 0 : 1, panelEase, animated ? step : Infinity))
     const textWidth = panelWidth * panel
     const freeWidth = desktop ? size.width - textWidth - railWidth : size.width
     const freeHeight = desktop ? size.height : (size.height - arrowsHeight) * MathUtils.lerp(mobileFullShare, mobileSceneShare, panel)

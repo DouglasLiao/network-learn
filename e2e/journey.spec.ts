@@ -132,6 +132,35 @@ test("o painel se oculta em todas as paradas e volta pelo mesmo botão", async (
   await expect(lesson).toHaveAttribute("aria-current", "step")
 })
 
+test("a animação do mapa para, e a escolha vale ao trocar de parada, de idioma e de visita", async ({ page }) => {
+  await page.goto("/")
+  const canvas = page.locator("canvas")
+  await expect(canvas).toBeVisible()
+  /** Whether two pictures of the map, some time apart, are the same. */
+  const isStill = async () => {
+    const before = await canvas.screenshot()
+    await page.waitForTimeout(600)
+    return before.equals(await canvas.screenshot())
+  }
+  await expect.poll(isStill).toBe(false)
+
+  await page.getByRole("button", { name: "Desativar animação" }).click()
+  await expect(page.getByRole("button", { name: "Ativar animação", exact: true })).toBeFocused()
+  await expect.poll(isStill, { timeout: 15_000 }).toBe(true)
+
+  const lesson = page.getByRole("navigation", { name: "Lições" }).getByRole("link", { name: LAYER_NAMES[LESSONS[2].layer] })
+  await lesson.click()
+  await expect(lesson).toHaveAttribute("aria-current", "step")
+  await expect.poll(isStill, { timeout: 15_000 }).toBe(true)
+
+  await page.getByRole("link", { name: "English" }).click()
+  await page.getByRole("button", { name: "Turn animation on" }).click()
+  await expect(page.getByRole("button", { name: "Turn animation off" })).toBeVisible()
+  await expect.poll(isStill).toBe(false)
+  await page.reload()
+  await expect(page.getByRole("button", { name: "Turn animation off" })).toBeVisible()
+})
+
 test("a última parada termina com a assinatura do autor", async ({ page }) => {
   await page.goto("/")
   await page.getByRole("navigation", { name: "Lições" }).getByRole("link").last().click()

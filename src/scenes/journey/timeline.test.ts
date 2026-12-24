@@ -5,7 +5,7 @@ import { TRIP } from "@/constants/scene"
 import { JOURNEYS } from "@/content/journeys"
 import type { StopId } from "@/content/lessons"
 
-import { packetAt } from "./timeline"
+import { arrivalAt, packetAt } from "./timeline"
 import { MAPS, shotAt } from "./world"
 
 const STOP_IDS = JOURNEYS.flatMap(({ stops }) => stops.map(({ id }) => id))
@@ -64,6 +64,12 @@ describe("viagem do pacote", () => {
       .filter(({ right }) => Math.abs(right - router.right) < 0.5)
     expect(over.length).toBeGreaterThan(0)
     for (const { up } of over) expect(up).toBeLessThan(router.up - 0.8)
+  })
+
+  it.each(STOP_IDS)("%s: na chegada, está visível no último ponto", (stop) => {
+    const { point, size } = at(stop, arrivalAt(stop))
+    expect(size).toBeCloseTo(1)
+    expect(point.distanceTo(new Vector3(...(shotAt(stop).path.at(-1) ?? [])))).toBeLessThan(1e-6)
   })
 
   it("fica parado onde não há trajeto", () => {

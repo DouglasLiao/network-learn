@@ -74,6 +74,8 @@
     "absent": "(absent)",
     "hidePanel": "Hide panel",
     "showPanel": "Show panel",
+    "stopAnimation": "Turn animation off",
+    "startAnimation": "Turn animation on",
     "arrows": "Change stop",
     "previous": "Previous stop",
     "next": "Next stop"
@@ -101,6 +103,10 @@
       "panel": {
         "title": "Hide the panel",
         "text": "The eye in the corner of the panel hides the text and lets the scene fill the screen. Show panel brings the text back."
+      },
+      "motion": {
+        "title": "Stop the animation",
+        "text": "The pause button keeps the map still: the packet and the effects freeze, and the camera changes stops without flying. The choice is saved in this browser."
       },
       "lab": {
         "title": "Explore in the simulator",

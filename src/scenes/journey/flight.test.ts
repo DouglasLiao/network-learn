@@ -63,4 +63,19 @@ describe("câmera da jornada", () => {
     const widths = [...fly(flight, FISICA, 0.5), ...fly(flight, "destino", 3)]
     widths.slice(1).forEach((width, i) => expect(Math.abs(width / widths[i] - 1)).toBeLessThan(0.1))
   })
+
+  it("sem animação, corta direto para a parada, mesmo em outro mapa ou no meio de um voo", () => {
+    const flight = new Flight(ENLACE)
+    fly(flight, "ping-rede", 0.5)
+    for (const stop of [FISICA, "ping-rede", "inicio"] as const) {
+      flight.settle(stop)
+      const { target, view } = shotAt(stop)
+      expect(flight.target.toArray()).toEqual([...target])
+      expect([flight.width, flight.height]).toEqual([view.width, view.height])
+      expect([flight.place, flight.swing, flight.progress]).toEqual([placeOf(stop === "ping-rede" ? "ping" : "pagina"), 0, 1])
+      // Turned on again, it stays where it is.
+      const [width] = fly(flight, stop, 1 / 60)
+      expect(width).toBeCloseTo(view.width)
+    }
+  })
 })

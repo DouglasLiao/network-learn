@@ -74,6 +74,8 @@
     "absent": "(ausente)",
     "hidePanel": "Ocultar painel",
     "showPanel": "Mostrar painel",
+    "stopAnimation": "Desativar animação",
+    "startAnimation": "Ativar animação",
     "arrows": "Mudar de parada",
     "previous": "Parada anterior",
     "next": "Próxima parada"
@@ -101,6 +103,10 @@
       "panel": {
         "title": "Oculte o painel",
         "text": "O olho no canto do painel esconde o texto e deixa a cena ocupar a tela. Mostrar painel traz o texto de volta."
+      },
+      "motion": {
+        "title": "Pare a animação",
+        "text": "O botão de pausa deixa o mapa parado: o pacote e os efeitos congelam, e a câmera troca de parada sem voar. A escolha fica salva neste navegador."
       },
       "lab": {
         "title": "Explore no simulador",

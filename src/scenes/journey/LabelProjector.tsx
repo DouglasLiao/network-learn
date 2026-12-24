@@ -22,10 +22,12 @@ type LabelProjectorProps = {
   /** Same parent as the devices, so both positions compare. */
   packetRef: RefObject<Group | null>
   panelHidden: boolean
+  /** False puts the labels in place at once. */
+  animated: boolean
 }
 
 /** Keeps each label over its device, lit while the packet is there. Must run after the camera moved. */
-export default function LabelProjector({ nodes, elementsRef, packetRef, panelHidden }: LabelProjectorProps) {
+export default function LabelProjector({ nodes, elementsRef, packetRef, panelHidden, animated }: LabelProjectorProps) {
   useFrame(({ camera, size }, delta) => {
     const packet = packetRef.current
     const map = packet?.parent
@@ -58,7 +60,7 @@ export default function LabelProjector({ nodes, elementsRef, packetRef, panelHid
     const left = desktop && !panelHidden ? panelWidth : 0
     const right = desktop ? size.width - railWidth : size.width
     const top = desktop ? 0 : menuHeight
-    raiseLabels(labels, { left, right, top }, Math.min(delta, MAX_FRAME_TIME), obstacle)
+    raiseLabels(labels, { left, right, top }, animated ? Math.min(delta, MAX_FRAME_TIME) : Infinity, obstacle)
   })
 
   return null

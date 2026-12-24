@@ -58,7 +58,7 @@ export default function JourneyPage({ id: journeyId }: { id: JourneyId }) {
                   </LocaleLink>
                 )}
               </StopPanel>
-              {i === stops.length - 1 && <SiteFooter className="absolute max-lg:right-3 max-lg:bottom-3 max-lg:left-31 max-lg:py-0 lg:right-5 lg:bottom-5" />}
+              {i === stops.length - 1 && <SiteFooter className="absolute max-lg:right-3 max-lg:bottom-3 max-lg:left-42 max-lg:px-0 max-lg:py-0 lg:right-5 lg:bottom-5" />}
             </section>
           )
         })}

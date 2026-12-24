@@ -18,6 +18,7 @@ import LabelProjector from "./LabelProjector"
 import NetworkMap from "./NetworkMap"
 import Packet from "./Packet"
 import SteppingStones from "./SteppingStones"
+import StillClock from "./StillClock"
 import { alongTheMaps, MAPS, placeOf, shotAt } from "./world"
 
 /** World position of the labels that do not name a device. */
@@ -26,8 +27,10 @@ function anchorsAt(stop: StopId): Record<string, Vec3> {
   return Object.fromEntries((shotAt(stop).tags ?? []).map(({ id, position: [left, height, near] }) => [id, [left + x, height, near + z]]))
 }
 
+type NetworkSceneProps = { stop: Stop, panelHidden: boolean, animated: boolean }
+
 /** Every map side by side, staged for the current stop of a journey. */
-export default function NetworkScene({ stop, panelHidden }: { stop: Stop, panelHidden: boolean }) {
+export default function NetworkScene({ stop, panelHidden, animated }: NetworkSceneProps) {
   const t = useTranslations()
   const journey = journeyOf(stop.id).id
   const { nodes, core } = MAPS[journey]
@@ -50,7 +53,8 @@ export default function NetworkScene({ stop, panelHidden }: { stop: Stop, panelH
       <SceneCanvas>
         {/* Drawn by the scene, unlike in the lessons, to change along with the trip between maps. */}
         <color attach="background" args={[PALETTE.background]} />
-        <Director stop={stop.id} panelHidden={panelHidden} worldRef={worldRef} />
+        <StillClock still={!animated} />
+        <Director stop={stop.id} panelHidden={panelHidden} animated={animated} worldRef={worldRef} />
         <AnchorProjector anchors={anchors} elementsRef={tagsRef} parentRef={worldRef} />
         <group ref={worldRef}>
           {JOURNEYS.map(({ id }) => (
@@ -60,13 +64,13 @@ export default function NetworkScene({ stop, panelHidden }: { stop: Stop, panelH
           ))}
           <SteppingStones />
           <group position={place}>
-            <Packet stop={stop} core={core} packetRef={packetRef} />
+            <Packet stop={stop} core={core} animated={animated} packetRef={packetRef} />
             {effects.map((effect, i) => (
               <StopEffect key={`${stop.id}-${i}`} effect={effect} />
             ))}
           </group>
         </group>
-        <LabelProjector nodes={named} elementsRef={labelsRef} packetRef={packetRef} panelHidden={panelHidden} />
+        <LabelProjector nodes={named} elementsRef={labelsRef} packetRef={packetRef} panelHidden={panelHidden} animated={animated} />
       </SceneCanvas>
       <StageLabels elementsRef={tagsRef} labels={tags.map(({ id }) => ({ id, text: nameOf(id), settled: false }))} />
       {/* The start has no layer, so its labels take the color of the packet. */}
