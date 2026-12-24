@@ -16,7 +16,7 @@ simulador, leva à mesma camada em outro caminho. O motivo está na [decisão 00
 
 Uma lição conta como concluída quando as três missões são cumpridas. A jornada mostra o total.
 
-O menu da jornada começa por "Início", que volta à introdução. O botão "Como funciona", no primeiro cartão, abre
+O menu da jornada começa por "Início", que volta à introdução. O botão "?", ao lado do primeiro título, abre
 um guia de uso da página. Os textos dele ficam em [`src/content/guide.ts`](../src/content/guide.ts).
 
 ## 1. Aplicação

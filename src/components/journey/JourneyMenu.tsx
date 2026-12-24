@@ -28,18 +28,18 @@ export default function JourneyMenu({ id: journeyId }: { id: JourneyId }) {
       aria-label="Lições"
       className="fixed z-20 max-lg:inset-x-0 max-lg:top-0 lg:top-1/2 lg:right-5 lg:-translate-y-1/2"
     >
-      <ol className="flex max-lg:gap-1 max-lg:px-4 max-lg:pt-3 lg:flex-col lg:gap-1.5">
+      <ol className="flex max-lg:items-center max-lg:gap-1 max-lg:px-4 max-lg:pt-3 lg:flex-col lg:gap-1.5">
         {stops.map((stop, i) => {
           const { id, name, color } = stop
           return (
-            <li key={id} className={i === 0 ? undefined : "max-lg:flex-1"}>
+            <li key={id} className={i === 0 ? "lesson-home" : "max-lg:flex-1"}>
               <Link
                 href={`#${id}`}
                 aria-current={activeIndex === i ? "step" : undefined}
                 style={{ "--layer": cssColor(color) } as React.CSSProperties}
-                className={`lesson-link ${i === 0 ? "lesson-link-home" : ""}`}
+                className={"lesson-link"}
               >
-                {i === 0 && <House aria-hidden="true" className="size-4 lg:hidden" />}
+                {i === 0 && <House aria-hidden="true" className="size-5 lg:hidden" />}
                 <span className="max-lg:sr-only">{name}</span>
                 {isLessonComplete(stop, completed) && (
                   <>

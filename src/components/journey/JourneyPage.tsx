@@ -30,22 +30,20 @@ export default function JourneyPage({ id: journeyId }: { id: JourneyId }) {
                     {name}
                   </p>
                 )}
-                <Heading
-                  id={`${id}-titulo`}
-                  className={`text-balance font-display leading-[1.05] font-bold ${
-                    i === 0 ? "text-4xl lg:text-6xl" : "text-3xl lg:text-4xl"
-                  }`}
-                >
-                  {title}
-                </Heading>
+                <div className="flex items-start justify-between gap-3">
+                  <Heading
+                    id={`${id}-titulo`}
+                    className={`text-balance font-display leading-[1.05] font-bold ${
+                      i === 0 ? "text-4xl lg:text-5xl" : "text-3xl lg:text-4xl"
+                    }`}
+                  >
+                    {title}
+                  </Heading>
+                  {i === 0 && <GuideButton journey={journeyId} />}
+                </div>
                 <p className="mt-4 leading-relaxed text-ink-soft lg:text-lg">{body}</p>
                 {i > 0 && <HeaderStrip headers={headers} payload={payload} skipped={skipped} names={headerNames} />}
-                {i === 0 && (
-                  <>
-                    <JourneySwitch current={journeyId} />
-                    <GuideButton journey={journeyId} className="mt-3 w-full" />
-                  </>
-                )}
+                {i === 0 && <JourneySwitch current={journeyId} />}
                 {explore && (
                   <Link href={explore.href} className="button button-primary mt-5 w-full">
                     Explorar no simulador

@@ -148,6 +148,18 @@
     color: var(--color-night);
   }
 
+  /* The start is no lesson, so a line sets it apart from them. */
+  .lesson-home {
+    margin-bottom: 0.25rem;
+    border-bottom: 2px solid var(--color-ink-muted);
+    padding-bottom: 0.625rem;
+
+    & :where(.lesson-link) {
+      padding-block: 0.55rem;
+      font-size: 1.375rem;
+    }
+  }
+
   /* Guide of the journey. `display` stays out of here, or the closed popover would show. */
   .guide {
     width: min(34rem, 100vw - 1.5rem);
@@ -430,12 +442,21 @@
     }
 
     /* The start is not part of the progress, so it is a button of its own. */
-    .lesson-link-home {
-      display: grid;
-      place-items: center;
-      width: 1.75rem;
-      border: 2px solid var(--layer);
-      background: var(--color-panel);
+    .lesson-home {
+      margin: 0 0.25rem 0 0;
+      border-width: 0 2px 0 0;
+      padding: 0 0.5rem 0 0;
+
+      /* :where keeps the background weaker than the one of the current stop. */
+      & :where(.lesson-link) {
+        display: grid;
+        place-items: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border: 2px solid var(--layer);
+        background: var(--color-panel);
+        padding: 0;
+      }
     }
   }
 }

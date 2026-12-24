@@ -7,11 +7,16 @@ import type { JourneyId } from "@/content/journeys"
 const guideId = (journey: JourneyId) => `guia-${journey}`
 
 /** Opens the guide. The browser does the work, so it responds even before hydration. */
-export function GuideButton({ journey, className = "" }: { journey: JourneyId, className?: string }) {
+export function GuideButton({ journey }: { journey: JourneyId }) {
   return (
-    <button type="button" popoverTarget={guideId(journey)} className={`button ${className}`}>
-      <CircleHelp aria-hidden="true" className="size-4 shrink-0" />
-      Como funciona
+    <button
+      type="button"
+      popoverTarget={guideId(journey)}
+      aria-label="Como funciona"
+      title="Como funciona"
+      className="button size-10 shrink-0 p-0"
+    >
+      <CircleHelp aria-hidden="true" className="size-5" />
     </button>
   )
 }
