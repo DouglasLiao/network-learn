@@ -14,7 +14,7 @@ import { ISOMETRIC_OFFSET } from "@/scenes/shared/camera"
 import { Flight } from "./flight"
 import { alongTheMaps } from "./world"
 
-const { desktopMinWidth, panelWidth, railWidth, mobileSceneShare, mobileFullShare, panelEase } = JOURNEY_LAYOUT
+const { desktopMinWidth, panelWidth, railWidth, arrowsHeight, mobileSceneShare, mobileFullShare, panelEase } = JOURNEY_LAYOUT
 
 const VERTICAL = new Vector3(0, 1, 0)
 const ORIGIN = new Vector3()
@@ -57,7 +57,7 @@ export default function Director({ stop, panelHidden, worldRef }: DirectorProps)
     const panel = (panelRef.current = MathUtils.damp(panelRef.current, panelHidden ? 0 : 1, panelEase, step))
     const textWidth = panelWidth * panel
     const freeWidth = desktop ? size.width - textWidth - railWidth : size.width
-    const freeHeight = desktop ? size.height : size.height * MathUtils.lerp(mobileFullShare, mobileSceneShare, panel)
+    const freeHeight = desktop ? size.height : (size.height - arrowsHeight) * MathUtils.lerp(mobileFullShare, mobileSceneShare, panel)
     const zoom = Math.min(freeWidth / flight.width, freeHeight / flight.height)
 
     const shiftRight = desktop ? (textWidth - railWidth) / 2 : 0

@@ -18,5 +18,8 @@ export const COPY_FEEDBACK_TIME = 2500
 /** Milliseconds that the journey stays at a stop before the address changes to it. */
 export const STOP_ADDRESS_DELAY = 300
 
+/** Milliseconds in which another tap on the arrows of the journey continues the previous one, still scrolling. */
+export const STEP_CHAIN_TIME = 700
+
 /** Share of the screen that a scroll has to cover to move on to the next stop, instead of going back. */
 export const SETTLE_THRESHOLD = 0.05

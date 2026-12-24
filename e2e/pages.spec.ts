@@ -56,3 +56,40 @@ test("a janela do código é acessível e cabe na tela", async ({ page }) => {
   await expect(page.getByRole("dialog")).toBeInViewport({ ratio: 1 })
   expect(await violationsIn(page)).toEqual([])
 })
+
+test("no celular, as setas levam de parada em parada", async ({ page, isMobile }) => {
+  await page.goto("/")
+  const arrows = page.getByRole("navigation", { name: "Mudar de parada" })
+  if (!isMobile) {
+    await expect(arrows).toBeHidden()
+    return
+  }
+  const [{ stops }] = JOURNEYS
+  const back = arrows.getByRole("button", { name: "Parada anterior" })
+  const next = arrows.getByRole("button", { name: "Próxima parada" })
+  const expectStop = async (index: number) => {
+    await expect(page).toHaveURL(new RegExp(`#${stops[index].id}$`))
+    await expect(page.locator(`#${stops[index].id}`).getByRole("heading").first()).toBeInViewport()
+    await expect.poll(() => page.evaluate(() => window.scrollY / window.innerHeight)).toBeCloseTo(index, 1)
+  }
+
+  await expect(back).toHaveAttribute("aria-disabled", "true")
+  await next.tap()
+  await expectStop(1)
+  await expect(back).toHaveAttribute("aria-disabled", "false")
+  // Two taps in a row count as two, even though the page is still scrolling.
+  await next.tap()
+  await next.tap()
+  await expectStop(3)
+  await back.tap()
+  await expectStop(2)
+
+  // The text ends above the arrows, at every stop.
+  const top = (await arrows.boundingBox())?.y ?? 0
+  const panel = await page.locator(`#${stops[2].id} > div`).boundingBox()
+  expect((panel?.y ?? 0) + (panel?.height ?? 0)).toBeLessThan(top)
+
+  await page.getByRole("navigation", { name: "Lições" }).getByRole("link").last().tap()
+  await expectStop(stops.length - 1)
+  await expect(next).toHaveAttribute("aria-disabled", "true")
+})

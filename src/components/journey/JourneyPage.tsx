@@ -34,7 +34,7 @@ export default function JourneyPage({ id: journeyId }: { id: JourneyId }) {
             </Heading>
           )
           return (
-            <section key={id} id={id} aria-labelledby={`${id}-titulo`} className="relative flex min-h-svh flex-col justify-end gap-3 p-3 lg:justify-center lg:p-12">
+            <section key={id} id={id} aria-labelledby={`${id}-titulo`} className="relative flex min-h-svh flex-col justify-end gap-3 p-3 max-lg:pb-17 lg:justify-center lg:p-12">
               <StopPanel
                 heading={i === 0 ? heading : (
                   <p className="flex min-h-10 items-center gap-3 font-display text-lg font-semibold" style={{ color: cssColor(color) }}>
@@ -55,7 +55,7 @@ export default function JourneyPage({ id: journeyId }: { id: JourneyId }) {
                   </Link>
                 )}
               </StopPanel>
-              {i === stops.length - 1 && <SiteFooter className="lg:absolute lg:right-5 lg:bottom-5" />}
+              {i === stops.length - 1 && <SiteFooter className="absolute max-lg:right-3 max-lg:bottom-3 max-lg:left-31 max-lg:py-0 lg:right-5 lg:bottom-5" />}
             </section>
           )
         })}

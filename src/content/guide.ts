@@ -7,7 +7,7 @@ export const GUIDE: readonly GuideTopic[] = [
   {
     icon: Mouse,
     title: "Role para avançar",
-    text: "Cada rolagem leva à próxima parada: a câmera se afasta, mostra o mapa e se aproxima do novo lugar, onde o pacote percorre aquele trecho, repetidas vezes. Role para cima para voltar.",
+    text: "Cada rolagem leva à próxima parada: a câmera se afasta, mostra o mapa e se aproxima do novo lugar, onde o pacote percorre aquele trecho, repetidas vezes. Role para cima para voltar. No celular, as setas no canto da tela fazem o mesmo.",
   },
   {
     icon: Route,

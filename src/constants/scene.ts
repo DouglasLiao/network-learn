@@ -36,7 +36,9 @@ export const JOURNEY_LAYOUT = {
   railWidth: 150,
   /** Bar at the top of small screens. */
   menuHeight: 48,
-  /** Share of the height left for the scene on small screens. */
+  /** Pixels at the bottom of small screens, for the arrows between stops. */
+  arrowsHeight: 56,
+  /** Share of the height above the arrows left for the scene on small screens. */
   mobileSceneShare: 0.46,
   /** The same with the text hidden: only the button that brings it back is left at the bottom. */
   mobileFullShare: 0.86,
