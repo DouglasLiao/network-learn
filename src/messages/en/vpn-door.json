@@ -1,0 +1,170 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "The tunnel ends at the <strong>gateway</strong>. It takes off the wrapper, decides whether the inner packet may come in and sends it to the server.",
+      "title1": "Having the key is not enough",
+      "text2": "A legitimate partner can send a well-encrypted packet that it should not: with someone else’s source, or to a server that is none of its business. The encryption checks out. What gives it away is comparing the inner addresses with what was agreed.",
+      "title2": "The agreement",
+      "text3": "Each <strong>security association</strong> has a number, the SPI, the keys and the allowed addresses. The receiver uses the SPI to find the right row.",
+      "title3": "Past the door",
+      "text4": "From the gateway to the server, the packet travels without the VPN. Anyone with access to that stretch reads everything that is not encrypted some other way. HTTPS covers the whole path.",
+      "title4": "What the simulator simplifies",
+      "text5": "The number and the integrity are checked on their own, because the Security lesson covers them. The agreement has only addresses, while real ones may also have ports and protocols. The colleague is at a point the packet passes through; on a network with a switch, they would need access to that point."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "From wrapper to delivery",
+      "text1": "The fourth step is only possible after decrypting. Before that, the gateway does not even know whose inner packet it is.",
+      "title2": "Where the agreement comes from",
+      "text2": "<strong>IKE</strong> agrees on the addresses along with the keys. Each side proposes the ones it wants to use, and the other may accept only some of them.",
+      "title3": "How far each one protects",
+      "title4": "And the reply?",
+      "text3": "The server replies to the inner address. The packet goes through the gateway, which finds the association for the other direction and makes a new wrapper."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "The check that is missing",
+      "text1": "The program receives packets that are already decrypted and compares the addresses with the agreement of each SPI. The two in the middle come from legitimate partners, and still do not get in:"
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Numbers in the agreement",
+      "title2": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 8.6, 8.7.3 and 8.7.4",
+      "item2": "Forouzan, 4th ed.: section 32.1",
+      "item3": "<link>RFC 4301</link>, the IPsec architecture, with arrival in section 5.2",
+      "item4": "<link>RFC 7296</link>, IKEv2, with the addresses in section 2.9",
+      "item5": "<link>RFC 9110</link>, HTTP and HTTPS"
+    },
+    "facts": {
+      "doorChecks": [
+        ["1. SPI", "Finds the association. If there is none, drops the packet"],
+        ["2. Number and integrity", "Sees whether it is new and nothing changed, with the association’s key"],
+        ["3. Decryption", "Takes off the wrapper. Only now do the inner addresses appear"],
+        ["4. Selectors", "Do the inner source and destination fit the agreement? If not, drops it"],
+        ["5. Delivery", "Sends the original packet over the internal network"]
+      ],
+      "doorNumbers": [
+        ["32 bits", "Size of the SPI. The receiver is the one who chooses it"],
+        ["/32", "A single address, such as a laptop’s"],
+        ["/24", "256 addresses, from 10.0.0.0 to 10.0.0.255"],
+        ["/16", "65,536 addresses, from 10.2.0.0 to 10.2.255.255"]
+      ],
+      "doorReach": [
+        ["VPN", "From your computer to the gateway"],
+        ["HTTPS", "From the browser to the server, with or without a VPN"],
+        ["Both", "The café does not see where you go, and the company does not see what you write"]
+      ]
+    }
+  },
+  "lab": {
+    "legend": {
+      "wrapped": "Sealed by the VPN",
+      "http": "Open",
+      "https": "Sealed by HTTPS",
+      "refused": "Refused"
+    },
+    "places": {
+      "tunnel": "End of the tunnel",
+      "gateway": "Company gateway",
+      "internal": "Internal server",
+      "curious": "Curious colleague",
+      "http": "Colleague: read it all",
+      "https": "Colleague: only saw addresses"
+    },
+    "partners": {
+      "ana": "Ana’s laptop",
+      "branch": "Branch office"
+    },
+    "packet": {
+      "title": "The packet",
+      "outer": "Outer IP",
+      "spi": "SPI and number",
+      "source": "Inner source",
+      "destination": "Inner destination",
+      "sealedSource": "encrypted",
+      "sealedDestination": "encrypted"
+    },
+    "agreements": {
+      "title": "The gateway’s agreements",
+      "partner": "SPI and partner",
+      "source": "Allowed source",
+      "destination": "Allowed destination",
+      "key": "Key",
+      "from": "<soft>from</soft> {range}",
+      "to": "<soft>to</soft> {range}",
+      "use": "Use",
+      "useKey": "Use the key of {partner, select, ana {Ana’s laptop} other {the branch office}}"
+    },
+    "colleague": {
+      "title": "What the colleague saw go by",
+      "vpn": "VPN",
+      "vpnOver": "ended at the gateway",
+      "addresses": "Addresses",
+      "inView": "in view",
+      "request": "Request",
+      "requestText": "GET /salaries",
+      "sealed": "encrypted"
+    },
+    "network": "Internal network",
+    "right": "Right decisions",
+    "seen": "Packets seen",
+    "server": "Internal server",
+    "web": {
+      "http": "Site with HTTP",
+      "https": "Site with HTTPS"
+    },
+    "decision": "Decision",
+    "next": "Next packet",
+    "deliver": "Deliver",
+    "discard": "Drop",
+    "inspection": "Inspection",
+    "status": {
+      "arrived": {
+        "title": "A wrapped packet has arrived",
+        "detail": "The SPI says which agreement to use. Find the row with the same number."
+      },
+      "wrongKey": {
+        "title": "That key does not work",
+        "detail": "With the key of {partner, select, ana {Ana’s laptop} other {the branch office}}, the integrity value does not match. Compare the SPI."
+      },
+      "opened": {
+        "title": "Open. May it come in?",
+        "detail": "New number and correct integrity. What is left is to see whether the inner addresses fit the agreement."
+      },
+      "delivered-http": {
+        "title": "Delivered, and read on the way",
+        "detail": "The VPN ended at the door. The colleague on the internal network read the whole request."
+      },
+      "delivered-https": {
+        "title": "Delivered, and sealed to the end",
+        "detail": "HTTPS goes from the browser to the server. The colleague only saw who was talking to whom."
+      },
+      "blocked-source": {
+        "title": "Well stopped",
+        "detail": "The tunnel was legitimate, but the inner source is not its own. Someone was pretending to be someone else."
+      },
+      "blocked-destination": {
+        "title": "Well stopped",
+        "detail": "The tunnel was legitimate, but it gave no right to that destination."
+      },
+      "intruder-source": {
+        "title": "That one should not have come in",
+        "detail": "The server thinks it talked to someone else. The inner source was not the one agreed for this tunnel."
+      },
+      "intruder-destination": {
+        "title": "That one should not have come in",
+        "detail": "The packet reached a server that was outside what was agreed for this tunnel."
+      },
+      "unknown": {
+        "title": "Well stopped",
+        "detail": "No agreement has that SPI. Without one there is no key, and the gateway does not even try to open it."
+      },
+      "wasted": {
+        "title": "That packet was good",
+        "detail": "The agreement exists and allowed it. The sender will have to send another."
+      }
+    }
+  }
+}

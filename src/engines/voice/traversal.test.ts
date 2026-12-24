@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import type { CalleeNetwork, Offer, Talker } from "@/constants/voice"
+import { FIRST_DOOR, INSIDE, OUTSIDE, type CalleeNetwork, type Offer, type Talker } from "@/constants/voice"
 
 import { arrange, call, isOpen, speak, START, type PathState } from "./traversal"
 
@@ -16,12 +16,24 @@ describe("caminho da voz por trás de um NAT", () => {
 
   it("com STUN, o primeiro pacote é barrado, mas abre a porta para a resposta", () => {
     const first = speak(setUp("common", "stun"), "ana")
-    expect(first.steps.at(-1)).toMatchObject({ from: "routerB", to: "routerB", tone: "blocked" })
+    expect(first.steps.at(-1)).toMatchObject({ from: "routerB", to: "routerB", tone: "blocked", message: "blocked", note: "strangerToBeto" })
     expect(isOpen(first.state, "ana")).toBe(true)
     expect(isOpen(first.state, "beto")).toBe(false)
     const second = talk(first.state, "beto")
     expect(second.reached).toEqual({ ana: false, beto: true })
     expect(talk(second, "ana").reached).toEqual({ ana: true, beto: true })
+  })
+
+  it("cada passo diz de onde sai e para onde vai", () => {
+    const asked = call(arrange(START, { offer: "own" })).steps
+    expect(asked.map(({ message, values }) => [message, values.target])).toEqual([
+      ["invite", INSIDE.ana],
+      ["answer", INSIDE.beto],
+    ])
+    const door = (who: Talker) => `${OUTSIDE[who]}:${FIRST_DOOR[who]}`
+    const { steps } = speak(setUp("common", "stun"), "ana")
+    expect(steps[0]).toMatchObject({ message: "voiceTo", note: "leavesOpen", values: { target: door("beto") } })
+    expect(steps[1]).toMatchObject({ message: "leavesFrom", values: { source: door("ana"), target: door("beto") } })
   })
 
   it("sem ninguém falar do outro lado, insistir não abre nada", () => {
@@ -34,7 +46,9 @@ describe("caminho da voz por trás de um NAT", () => {
   })
 
   it("o NAT exigente troca de porta a cada destino, e o endereço visto pelo STUN não serve", () => {
-    const state = talk(setUp("strict", "stun"), "ana", "beto", "ana", "beto")
+    const ready = setUp("strict", "stun")
+    expect(ready.told?.beto).toBe(`${OUTSIDE.beto}:${FIRST_DOOR.beto}`)
+    const state = talk(ready, "ana", "beto", "ana", "beto")
     expect(state.reached).toEqual({ ana: false, beto: false })
     expect(state.stunFailed).toBe(true)
     expect(new Set(state.doors.beto.map(({ outside }) => outside)).size).toBe(2)

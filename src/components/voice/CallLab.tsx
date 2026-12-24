@@ -2,8 +2,10 @@
 
 import { useEffect } from "react"
 import dynamic from "next/dynamic"
+import { useFormatter, useTranslations } from "next-intl"
 import { Phone, PhoneCall, PhoneOff } from "lucide-react"
 
+import EventText from "@/components/lesson/EventText"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
 import SpeedSelect from "@/components/lesson/SpeedSelect"
@@ -12,13 +14,16 @@ import Transcript from "@/components/lesson/Transcript"
 import {
   CALL_COLORS,
   CALL_LEGEND,
-  CALL_PARTIES,
+  CALLEE,
   CALLEE_FORMATS,
+  CALLER_FORMATS,
   PHONE_PLACES,
+  type CallParty,
   type FormatsId,
   type PhonePlace,
 } from "@/constants/voice"
 import type { Mission } from "@/content/lessons"
+import type { CallMessage } from "@/engines/voice/call"
 import { useCall } from "@/hooks/useCall"
 import { completeMission } from "@/lib/progress"
 
@@ -31,6 +36,10 @@ const PLACES = Object.keys(PHONE_PLACES) as PhonePlace[]
 const OFF = "off"
 
 export default function CallLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const t = useTranslations("voice-call.lab")
+  const shared = useTranslations("voice-shared.lab")
+  const common = useTranslations("common.lesson")
+  const format = useFormatter()
   const { playback, playing, current, said, call, next, dial, answer, refuse, hangUp, move, chooseFormats } = useCall()
   const { phase } = call
   const answered = call.answeredAt.length
@@ -44,31 +53,42 @@ export default function CallLab({ missions, tabs }: { missions: readonly Mission
   }, [answered, call.missedFormat])
 
   const labels = [
-    { id: "ana", text: CALL_PARTIES.ana, settled: true },
-    { id: "sip", text: CALL_PARTIES.sip, settled: true },
+    { id: "ana", text: shared("you"), settled: true },
+    { id: "sip", text: t("sip"), settled: true },
     ...PLACES.map((id) => ({
       id,
-      text: id === place ? `Beto, ${PHONE_PLACES[id].short}` : PHONE_PLACES[id].name,
+      text: t(`places.${id}.${id === place ? "withBeto" : "name"}`),
       settled: id === place,
     })),
   ]
-  const { title, detail } = current
-    ? { title: `${CALL_PARTIES[current.from]}: ${current.text}`, detail: current.detail }
-    : describeCall(call, said)
+  const nameOf = (party: CallParty) => (party === "beto" ? "Beto" : party === "sip" ? t("sip") : shared("you"))
+  const textOf = (message: CallMessage) => t(`messages.${message}`, { callee: CALLEE })
+
+  const status = describeCall(call, said)
+  let title = t(`status.${status}.title`)
+  let detail = t(`status.${status}.detail`)
+  if (current) {
+    title = shared("said", { who: nameOf(current.from), text: textOf(current.message) })
+    detail = t(`notes.${current.note}`, { ...current.values, formats: format.list(CALLER_FORMATS, { type: "disjunction" }) })
+  }
 
   return (
     <LabLayout
       missions={missions}
       tabs={tabs}
       details={
-        <Panel label="Transcrição" className="p-4">
+        <Panel label={t("transcript")} className="p-4">
           <Transcript
-            lines={said.map(({ from, tone, text }) => ({ speaker: CALL_PARTIES[from], text, color: CALL_COLORS[tone] }))}
+            lines={said.map(({ from, tone, message }) => ({
+              speaker: nameOf(from),
+              text: textOf(message),
+              color: CALL_COLORS[tone],
+            }))}
           />
         </Panel>
       }
     >
-      <LessonStage missions={missions} legend={CALL_LEGEND}>
+      <LessonStage missions={missions} legend={CALL_LEGEND.map(({ id, color }) => ({ color, label: t(`legend.${id}`) }))}>
         {(stage) => (
           <CallStage
             labels={labels}
@@ -82,35 +102,35 @@ export default function CallLab({ missions, tabs }: { missions: readonly Mission
         )}
       </LessonStage>
 
-      <Panel label="Controles" className="flex flex-wrap items-end gap-3 p-3">
+      <Panel label={common("controls")} className="flex flex-wrap items-end gap-3 p-3">
         {/* The phone of the callee only changes between calls. */}
         <fieldset disabled={playing || phase !== "idle"} className="contents">
           <label className="control">
-            <span>Telefone do Beto</span>
+            <span>{t("phone")}</span>
             <select
               value={next.place ?? OFF}
               onChange={({ target }) => move(target.value === OFF ? null : (target.value as PhonePlace))}
             >
               {PLACES.map((id) => (
                 <option key={id} value={id}>
-                  {PHONE_PLACES[id].name}
+                  {t(`places.${id}.name`)}
                 </option>
               ))}
-              <option value={OFF}>Desligado</option>
+              <option value={OFF}>{t("off")}</option>
             </select>
           </label>
           <label className="control">
-            <span>Formatos dele</span>
+            <span>{t("hisFormats")}</span>
             <select value={next.formats} onChange={({ target }) => chooseFormats(target.value as FormatsId)}>
-              {CALLEE_FORMATS.map(({ id, label }) => (
+              {CALLEE_FORMATS.map(({ id }) => (
                 <option key={id} value={id}>
-                  {label}
+                  {t(`formats.${id}`)}
                 </option>
               ))}
             </select>
           </label>
         </fieldset>
-        <div role="group" aria-label="Ligação" className="flex flex-wrap gap-1.5">
+        <div role="group" aria-label={shared("call")} className="flex flex-wrap gap-1.5">
           {/* The same button all along, so that keyboard focus stays on it. */}
           <button
             type="button"
@@ -121,15 +141,15 @@ export default function CallLab({ missions, tabs }: { missions: readonly Mission
             {phase === "idle" && <Phone aria-hidden="true" className="size-4" />}
             {phase === "ringing" && <PhoneCall aria-hidden="true" className="size-4" />}
             {phase === "talking" && <PhoneOff aria-hidden="true" className="size-4" />}
-            {phase === "idle" ? "Ligar" : phase === "ringing" ? "Beto atende" : "Desligar"}
+            {t(`actions.${phase}`)}
           </button>
           {phase === "ringing" && (
             <>
               <button type="button" className="button" aria-disabled={playing} onClick={refuse}>
-                Beto recusa
+                {t("actions.refuse")}
               </button>
               <button type="button" className="button" aria-disabled={playing} onClick={hangUp}>
-                Você desiste
+                {t("actions.giveUp")}
               </button>
             </>
           )}
@@ -137,10 +157,9 @@ export default function CallLab({ missions, tabs }: { missions: readonly Mission
         <SpeedSelect />
       </Panel>
 
-      <Panel label="Conversa">
+      <Panel label={t("conversation")}>
         <div aria-live="polite" className="mb-2 min-h-14">
-          <h2 className="font-display text-xl font-semibold">{title}</h2>
-          <p className="text-sm text-ink-soft">{detail}</p>
+          <EventText name={title} detail={detail} />
         </div>
         <CallTable call={call} />
       </Panel>

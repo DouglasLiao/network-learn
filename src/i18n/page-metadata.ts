@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { getLocale, getTranslations } from "next-intl/server"
 
 import { DEFAULT_LOCALE, LOCALE_NAMES, LOCALES } from "@/constants/locales"
-import { SHARE_IMAGE } from "@/constants/site"
+import { SHARE_IMAGE_SIZE, SHARE_IMAGES } from "@/constants/site"
 import { journeyOf } from "@/content/journeys"
 import { localizedPath } from "@/lib/addresses"
 
@@ -34,7 +34,7 @@ export async function pageMetadata(stop: keyof SiteMessages["pages"]): Promise<M
       locale: LOCALE_NAMES[locale].openGraph,
       siteName: site("name"),
       url,
-      images: { ...SHARE_IMAGE, alt: site("shareAlt") },
+      images: { url: SHARE_IMAGES[locale], ...SHARE_IMAGE_SIZE, alt: site("shareAlt") },
     },
   }
 }

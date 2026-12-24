@@ -47,7 +47,7 @@ test("em inglês, a navegação continua em inglês", async ({ page }) => {
 /** Words and letters that only Portuguese has. Names of the author and of the language stay as they are. */
 const PORTUGUESE = /[ãõçáéíóúâêôà]|(?<![\p{L}-])(de|da|dos|das|em|um|uma|para|que|os|sem|por|pela|pelo|foi|ainda|quando|rede|porta|quadro|pacote)(?![\p{L}-])/giu
 
-for (const { explore } of JOURNEYS[0].stops) {
+for (const { explore } of JOURNEYS.flatMap(({ stops }) => stops)) {
   if (!explore) continue
   test(`em inglês, ${explore.href} não mostra texto em português`, async ({ page }) => {
     await page.goto(`/en${explore.href}`)
@@ -61,7 +61,7 @@ for (const { explore } of JOURNEYS[0].stops) {
         const options = [...document.querySelectorAll("main option")].map(({ textContent }) => textContent ?? "")
         return [main, ...options, ...labels].join("\n").split("\n")
       })
-      return shown.filter((line) => line.match(PORTUGUESE) && !line.includes("Português"))
+      return shown.filter((line) => line.replaceAll(/café/gi, "").match(PORTUGUESE) && !line.includes("Português"))
     }
     const tabs = page.getByRole("tab")
     for (const tab of await tabs.all()) {

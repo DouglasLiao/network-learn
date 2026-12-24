@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import dynamic from "next/dynamic"
+import { useTranslations } from "next-intl"
 import { KeyRound, ShieldAlert, Undo2, Wifi } from "lucide-react"
 
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
@@ -29,18 +30,12 @@ import { Check, ProtectionSelect, RecordingTable, TwinTable } from "./PrivacyPan
 
 const WiretapStage = dynamic(() => import("@/scenes/lessons/WiretapStage"), { ssr: false })
 
-const RECORDING_LABELS = [
-  { id: "laptop", text: "Você" },
-  { id: "router", text: "Roteador" },
-  { id: "eve", text: "Eva, gravando" },
-]
-const TWIN_LABELS = [
-  { id: "laptop", text: "Você" },
-  { id: "router", text: "Casa, a verdadeira" },
-  { id: "twin", text: "Casa, a de Eva" },
-]
+const { host: BANK } = TWIN_SITES[1]
 
 export default function PrivacyLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const t = useTranslations("wifi-privacy.lab")
+  const shared = useTranslations("wifi-shared.lab")
+  const common = useTranslations("common.lesson")
   const [mode, setMode] = useState<PrivacyMode>("recording")
   const twinMode = mode === "twin"
   const tape = useRecording(!twinMode)
@@ -60,35 +55,45 @@ export default function PrivacyLab({ missions, tabs }: { missions: readonly Miss
     if (wentBack) completeMission("wifi-gemea")
   }, [oldOpened, keptSecret, wentBack])
 
-  const { title, detail } = current
-    ? {
-        title: current.text,
-        detail: twinMode
-          ? "As duas redes têm o mesmo nome. O notebook escolheu a de sinal mais forte, que é a de Eva."
-          : "O rádio não escolhe quem ouve. Eva grava, mesmo que ainda não entenda.",
-      }
-    : twinMode
+  let title: string
+  let detail: string
+  if (current) {
+    title = t(`messages.${current.message}`)
+    detail = t(`underway.${mode}`)
+  } else {
+    const event = twinMode
       ? twin.visit
         ? describeTwin(twin.settings, twin.visit.outcome, twin.visit.choice)
-        : { title: "Duas redes chamadas Casa", detail: "Uma é de Eva, com sinal mais forte. Escolha o que ela sabe e faz, e conecte." }
+        : "twins"
       : read
         ? describeRecording({ protection, leaked, opened })
-        : { title: "Eva está do lado de fora", detail: "Use a rede como sempre. Ela grava o que passa pelo ar para tentar ler depois." }
+        : "outside"
+    title = t(`events.${event}.title`)
+    detail = t(`events.${event}.detail`, { bank: BANK })
+  }
 
   const site = TWIN_SITES.find(({ id }) => id === twin.settings.site) ?? TWIN_SITES[0]
-  const labels = (twinMode ? [...TWIN_LABELS, { id: "site", text: site.host }] : RECORDING_LABELS).map((label) => ({ ...label, settled: !current || label.id === current.from || label.id === current.to || label.id === "eve" }))
+  const names = twinMode
+    ? { laptop: shared("you"), router: t("stage.real"), twin: t("stage.twin"), site: site.host }
+    : { laptop: shared("you"), router: shared("router"), eve: t("stage.eve") }
+  const labels = Object.entries(names).map(([id, text]) => ({
+    id,
+    text,
+    settled: !current || id === current.from || id === current.to || id === "eve",
+  }))
+  const legend = (twinMode ? TWIN_LEGEND : RECORDING_LEGEND).map(({ id, color }) => ({ color, label: t(`legend.${id}`) }))
 
   return (
     <LabLayout
       missions={missions}
       tabs={tabs}
       details={
-        <Panel label="Eva" className="p-4">
+        <Panel label={t("panels.eve")} className="p-4">
           {twinMode ? <TwinTable site={twin.settings.site} visit={twin.visit} /> : <RecordingTable read={read} />}
         </Panel>
       }
     >
-      <LessonStage missions={missions} legend={twinMode ? TWIN_LEGEND : RECORDING_LEGEND}>
+      <LessonStage missions={missions} legend={legend}>
         {(stage) => (
           <WiretapStage
             layout={twinMode ? "twin" : "join"}
@@ -105,9 +110,14 @@ export default function PrivacyLab({ missions, tabs }: { missions: readonly Miss
         )}
       </LessonStage>
 
-      <Panel label="Controles" className="flex flex-wrap items-end gap-3 p-3">
+      <Panel label={common("controls")} className="flex flex-wrap items-end gap-3 p-3">
         <fieldset disabled={playing} className="contents">
-          <ModeSwitch label="Experimento" options={PRIVACY_MODES} value={mode} onChange={setMode} />
+          <ModeSwitch
+            label={t("experiment")}
+            options={PRIVACY_MODES.map((id) => ({ id, label: t(`modes.${id}`) }))}
+            value={mode}
+            onChange={setMode}
+          />
           {twinMode ? (
             <>
               <ProtectionSelect
@@ -115,25 +125,25 @@ export default function PrivacyLab({ missions, tabs }: { missions: readonly Miss
                 onChange={(id) => twin.configure({ protection: id })}
               />
               <label className="control">
-                Site
+                {t("site")}
                 <select
                   value={twin.settings.site}
                   onChange={({ target }) => twin.configure({ site: target.value as TwinSiteId })}
                 >
-                  {TWIN_SITES.map(({ id, label }) => (
+                  {TWIN_SITES.map(({ id, host }) => (
                     <option key={id} value={id}>
-                      {label}
+                      {t(`sites.${id}`, { host })}
                     </option>
                   ))}
                 </select>
               </label>
               <Check
-                label="Eva sabe a senha da rede"
+                label={t("knows")}
                 checked={twin.settings.knows}
                 onChange={(knows) => twin.configure({ knows })}
               />
               <Check
-                label="Eva finge ser o site"
+                label={t("impersonates")}
                 checked={twin.settings.impersonates}
                 onChange={(impersonates) => twin.configure({ impersonates })}
               />
@@ -142,7 +152,7 @@ export default function PrivacyLab({ missions, tabs }: { missions: readonly Miss
             <>
               <ProtectionSelect value={protection} onChange={(id) => tape.configure({ protection: id })} />
               <Check
-                label="Eva gravou a sua entrada"
+                label={t("heard")}
                 checked={heard}
                 onChange={(on) => tape.configure({ heard: on })}
               />
@@ -154,26 +164,31 @@ export default function PrivacyLab({ missions, tabs }: { missions: readonly Miss
             <>
               <button type="button" className="button button-primary" aria-disabled={playing} onClick={twin.connect}>
                 <Wifi aria-hidden="true" className="size-4" />
-                Conectar e abrir o site
+                {t("connect")}
               </button>
               {twin.visit?.outcome === "warned" && twin.visit.choice === null && (
                 <>
                   <button type="button" className="button" onClick={() => twin.answer("back")}>
                     <Undo2 aria-hidden="true" className="size-4" />
-                    Voltar
+                    {t("back")}
                   </button>
                   <button type="button" className="button" onClick={() => twin.answer("onward")}>
                     <ShieldAlert aria-hidden="true" className="size-4" />
-                    Continuar assim mesmo
+                    {t("onward")}
                   </button>
                 </>
               )}
             </>
           ) : (
             <>
-              <button type="button" className="button button-primary" aria-disabled={playing} onClick={tape.use}>
+              <button
+                type="button"
+                className="button button-primary"
+                aria-disabled={playing}
+                onClick={() => tape.use(TRAFFIC.map((id) => t(`traffic.${id}`)))}
+              >
                 <Wifi aria-hidden="true" className="size-4" />
-                Usar a rede
+                {t("use")}
               </button>
               <button
                 type="button"
@@ -182,7 +197,7 @@ export default function PrivacyLab({ missions, tabs }: { missions: readonly Miss
                 onClick={tape.leak}
               >
                 <KeyRound aria-hidden="true" className="size-4" />
-                Contar a senha a Eva
+                {t("tell")}
               </button>
             </>
           )}
@@ -190,7 +205,7 @@ export default function PrivacyLab({ missions, tabs }: { missions: readonly Miss
         <SpeedSelect />
       </Panel>
 
-      <Panel label="Resultado">
+      <Panel label={t("panels.result")}>
         <div aria-live="polite" className="min-h-16">
           <h2 className="font-display text-xl font-semibold">{title}</h2>
           <p className="text-sm text-ink-soft">{detail}</p>

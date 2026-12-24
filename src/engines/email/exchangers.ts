@@ -9,7 +9,7 @@ import {
 } from "@/constants/email"
 import { createRandom } from "@/engines/random"
 
-import type { PostStep } from "./step"
+import type { PostStep, StepValues } from "./step"
 
 export type RouteDelivery = Readonly<{
   host: ExchangerId
@@ -34,7 +34,16 @@ export type RouteState = Readonly<{
   tries: number
 }>
 
-export type RouteStep = PostStep<RoutePlace>
+export type RouteLine =
+  | "askMx"
+  | "mx"
+  | "noMx"
+  | "askAddress"
+  | "address"
+  | "knock"
+  | "lost"
+  | "delivery"
+export type RouteStep = PostStep<RoutePlace, RouteLine>
 export type RouteTurn = { state: RouteState, steps: readonly RouteStep[] }
 
 export const START: RouteState = {
@@ -70,24 +79,19 @@ export function dropperOf({ up, cable }: RouteState, host: ExchangerId): RoutePl
   return up[host] ? null : way[way.length - 1]
 }
 
-const ask = (text: string, detail: string): RouteStep => ({ from: "outbox", to: "dns", tone: "ask", text, detail, packet: true })
-const answer = (text: string, detail: string): RouteStep => ({ from: "dns", to: "outbox", tone: "answer", text, detail, packet: true })
+const ask = (line: RouteLine, values?: StepValues): RouteStep => ({ from: "outbox", to: "dns", tone: "ask", line, values, packet: true })
+const answer = (line: RouteLine, values?: StepValues): RouteStep => ({ from: "dns", to: "outbox", tone: "answer", line, values, packet: true })
 
 function lookup({ published, preference }: RouteState): readonly RouteStep[] {
-  const question = ask(`MX de ${RECIPIENT_DOMAIN}?`, "Quem recebe as mensagens deste domínio?")
+  const question = ask("askMx", { domain: RECIPIENT_DOMAIN })
   if (!published) {
     const { address } = EXCHANGERS.site
-    return [
-      question,
-      answer("Nenhum MX", "O domínio existe, mas não diz quem recebe as mensagens dele."),
-      ask(`A de ${RECIPIENT_DOMAIN}?`, "Sem MX, vale o endereço do próprio domínio."),
-      answer(address, "É a máquina do site. A mensagem vai para lá."),
-    ]
+    return [question, answer("noMx"), ask("askAddress", { domain: RECIPIENT_DOMAIN }), answer("address", { address })]
   }
   const records = (["main", "backup"] satisfies ListedId[])
     .sort((a, b) => preference[a] - preference[b])
     .map((id) => `${preference[id]} ${EXCHANGERS[id].short}`)
-  return [question, answer(records.join(", "), "O menor número vem primeiro. O endereço IP de cada um veio junto.")]
+  return [question, answer("mx", { records: records.join(", ") })]
 }
 
 function knock(state: RouteState, host: ExchangerId): RouteStep {
@@ -98,10 +102,8 @@ function knock(state: RouteState, host: ExchangerId): RouteStep {
     to: host,
     via: wayTo(host),
     tone: lostAt ? "error" : "ask",
-    text: `SYN para ${address}, porta 25`,
-    detail: lostAt
-      ? `Um roteador não tem como entregar o pacote e o descarta. O ${short} não responde.`
-      : `Os roteadores só leem o IP. Eles não sabem que é uma mensagem. O ${short} atende.`,
+    line: lostAt ? "lost" : "knock",
+    values: { address, host: short },
     lostAt: lostAt ?? undefined,
     packet: true,
   }
@@ -135,8 +137,8 @@ export function deliver(state: RouteState, fresh: number): RouteTurn {
       from: "outbox",
       to: host,
       tone: "ask",
-      text: "Mensagem por SMTP",
-      detail: `O ${EXCHANGERS[host].short} respondeu 250. Só agora o seu servidor a esquece.`,
+      line: "delivery",
+      values: { host: EXCHANGERS[host].short },
     })
   }
 

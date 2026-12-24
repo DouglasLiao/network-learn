@@ -25,10 +25,10 @@ const { phone: Phone } = DEVICES
 const ON_THE_WAY = new Color(PALETTE.packet)
 const SLOT = new Color(PALETTE.cable)
 const COLORS = {
-  heard: new Color(readColor(TALK_FATES.heard.color)),
-  hidden: new Color(readColor(TALK_FATES.hidden.color)),
-  late: new Color(readColor(TALK_FATES.late.color)),
-  lost: new Color(readColor(TALK_FATES.lost.color)),
+  heard: new Color(readColor(TALK_FATES.heard)),
+  hidden: new Color(readColor(TALK_FATES.hidden)),
+  late: new Color(readColor(TALK_FATES.late)),
+  lost: new Color(readColor(TALK_FATES.lost)),
 }
 const TOP = BELT.height + BELT.thickness / 2
 /** How fast the mark slides to the wait of another sentence. Higher is faster. */

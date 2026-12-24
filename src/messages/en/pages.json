@@ -1,7 +1,7 @@
 {
   "inicio": {
     "title": "Interactive Networks",
-    "description": "Follow a packet through the network, from the browser's request to the server, layer by layer."
+    "description": "Follow a packet through the network, from the browser’s request to the server, layer by layer."
   },
   "email-inicio": {
     "title": "The journey of an email",
@@ -21,7 +21,7 @@
   },
   "vpn-inicio": {
     "title": "The journey of a VPN",
-    "description": "Follow a packet that travels inside another, from a café's Wi-Fi to an internal company server."
+    "description": "Follow a packet that travels inside another, from a café’s Wi-Fi to an internal company server."
   },
   "wifi-inicio": {
     "title": "The journey of joining Wi-Fi",
@@ -37,7 +37,7 @@
   },
   "email-rede": {
     "title": "Email: MX record simulator",
-    "description": "Change priorities, take servers down and delete a domain's MX records to see which address the message goes to."
+    "description": "Change priorities, take servers down and delete a domain’s MX records to see which address the message goes to."
   },
   "email-seguranca": {
     "title": "Email: SPF, DKIM and DMARC simulator",
@@ -69,7 +69,7 @@
   },
   "seguranca": {
     "title": "Security: firewall and cipher simulator",
-    "description": "Build a firewall's rules, break a cipher and use public keys between Alice and Bob."
+    "description": "Build a firewall’s rules, break a cipher and use public keys between Alice and Bob."
   },
   "transporte": {
     "title": "Transport: TCP simulator",
@@ -93,7 +93,7 @@
   },
   "ping-seguranca": {
     "title": "Firewall for ICMP: what to block",
-    "description": "Filter ICMP by type, hold back a ping flood and see what breaks when the network's warnings are blocked."
+    "description": "Filter ICMP by type, hold back a ping flood and see what breaks when the network’s warnings are blocked."
   },
   "video-aplicacao": {
     "title": "Video: DASH simulator",
@@ -133,14 +133,14 @@
   },
   "voz-transporte": {
     "title": "Voice: RTP simulator",
-    "description": "Adjust loss, variation and delay in a call and compare RTP with TCP's retransmission."
+    "description": "Adjust loss, variation and delay in a call and compare RTP with TCP’s retransmission."
   },
   "vpn-aplicacao": {
     "title": "VPN: who translates the names",
-    "description": "Open internal and public sites with the café's DNS, the company's or both, and see who learns each name."
+    "description": "Open internal and public sites with the café’s DNS, the company’s or both, and see who learns each name."
   },
   "vpn-destino": {
-    "title": "VPN: at the company's door",
+    "title": "VPN: at the company’s door",
     "description": "Be the gateway: open each wrapper, decide what may come in and see what can still be read after the tunnel ends."
   },
   "vpn-rede": {

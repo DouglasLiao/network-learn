@@ -6,7 +6,7 @@ import { check, highestOf, release, replay, send, sendBurst, withProtection } fr
 
 describe("gateway sob ataque", () => {
   it("entrega o que ninguém tocou, com qualquer proteção", () => {
-    for (const { id } of PROTECTIONS) {
+    for (const id of PROTECTIONS) {
       const { state } = send(withProtection(id), "watch")
       expect(state).toMatchObject({ delivered: 1, fooled: 0, refused: 0, next: 2 })
     }
@@ -15,7 +15,7 @@ describe("gateway sob ataque", () => {
   it("só com túnel, a alteração e a repetição enganam o servidor", () => {
     const altered = send(withProtection("none"), "alter")
     expect(altered.state.fooled).toBe(1)
-    expect(altered.steps.at(-1)?.text).toContain("900")
+    expect(altered.steps.at(-1)).toMatchObject({ id: "obeyed", to: "internal", packet: { altered: true } })
     expect(replay(send(withProtection("none"), "watch").state).state).toMatchObject({ delivered: 2, fooled: 1 })
   })
 
@@ -35,7 +35,7 @@ describe("gateway sob ataque", () => {
   })
 
   it("só o ESP esconde o conteúdo de Eva", () => {
-    expect(PROTECTIONS.map(({ id }) => send(withProtection(id), "watch").steps[0].tone)).toEqual(["readable", "readable", "sealed"])
+    expect(PROTECTIONS.map((id) => send(withProtection(id), "watch").steps[0].tone)).toEqual(["readable", "readable", "sealed"])
   })
 
   it("um pacote retido ainda entra se voltar dentro da janela", () => {
@@ -53,7 +53,7 @@ describe("gateway sob ataque", () => {
 
   it("a janela inclui exatamente os últimos números", () => {
     const state = { ...withProtection("ah"), accepted: [20] }
-    const packet = { text: "", altered: false }
+    const packet = { altered: false }
     expect(check(state, { ...packet, number: 20 - REPLAY_WINDOW })).toBe("late")
     expect(check(state, { ...packet, number: 21 - REPLAY_WINDOW })).toBeNull()
     expect(check(state, { ...packet, number: 20 })).toBe("repeated")

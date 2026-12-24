@@ -1,0 +1,15 @@
+{
+  "tabs": {},
+  "lab": {
+    "tv": "Sua TV",
+    "server": "Servidor",
+    "measurements": "Medições",
+    "startOver": "Recomeçar",
+    "films": {
+      "farol": "Farol de Papel",
+      "trem": "Trem de Vidro",
+      "gato": "O Gato Quadrado",
+      "ilha": "Ilha do Avesso"
+    }
+  }
+}

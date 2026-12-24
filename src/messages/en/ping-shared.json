@@ -1,0 +1,46 @@
+{
+  "tabs": {
+    "facts": {
+      "pingSpecs": [
+        ["Protocol, in IP", "1 in IPv4, 58 in IPv6"],
+        ["Echo header", "8 bytes"],
+        ["Data, by default", "56 bytes on Linux and macOS, 32 on Windows"],
+        ["IP packet, on Linux", "84 bytes: 20 + 8 + 56"],
+        ["Interval", "1 request per second"]
+      ],
+      "delays": [
+        ["Propagation", "Distance ÷ speed. In fiber, 5 µs per km"],
+        ["Transmission", "Size ÷ rate. On a fast link, almost nothing"],
+        ["Queue", "Varies with the traffic. It is what makes the RTT swing"],
+        ["Processing", "Microseconds in each router"]
+      ]
+    }
+  },
+  "lab": {
+    "places": {
+      "client": "You",
+      "home": "Home",
+      "provider": "Provider",
+      "transit": "Transit",
+      "border": "Border",
+      "server": "Server"
+    },
+    "messages": {
+      "echo": "Echo request",
+      "reply": "Echo reply",
+      "exceeded": "Time exceeded",
+      "unreachable": "Destination unreachable",
+      "syn": "Connection request",
+      "syn-ack": "Connection accepted"
+    },
+    "leg": {
+      "detail": "From {from} to {to}, with TTL {ttl}.",
+      "lost": "Lost on the way. Nobody says so, and ping only finds out when it gets tired of waiting."
+    },
+    "target": "Target",
+    "noOwner": "Address nobody owns",
+    "sendPing": "Send ping",
+    "conversation": "Conversation",
+    "timedOut": "Request timed out"
+  }
+}

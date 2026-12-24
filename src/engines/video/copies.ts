@@ -59,7 +59,7 @@ export type Delivery = Readonly<{
 
 /** Closest server that can take one more viewer, or the origin when there is none. */
 export function chooseServer(from: CopyServerId, health: CopyRequest["health"]): PlaceId {
-  const ready = COPY_SERVERS.filter(({ id }) => health[id] === "ready").map(({ id }) => id)
+  const ready = COPY_SERVERS.filter((id) => health[id] === "ready")
   return ready.length > 0 ? ready.reduce((best, id) => (TRIPS[from][id] < TRIPS[from][best] ? id : best)) : "origin"
 }
 

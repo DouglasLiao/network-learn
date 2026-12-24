@@ -10,9 +10,10 @@ export type Flight<Place extends string> = Readonly<{
   start?: number
 }>
 
-/** Something that happens in one go: what is said about it, and what moves. */
-export type Step<Place extends string> = Readonly<{
-  title: string
-  detail: string
+/** Something that happens in one go: which texts tell it, with their values, and what moves. */
+export type Step<Place extends string, Title extends string, Detail extends string> = Readonly<{
+  title: Title
+  detail: Detail
+  values?: Readonly<Record<string, string | number>>
   flights: readonly Flight<Place>[]
 }>

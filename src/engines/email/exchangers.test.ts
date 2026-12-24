@@ -16,7 +16,7 @@ describe("escolha do servidor pelo MX", () => {
   it("entrega ao principal quando ele atende", () => {
     const { state, steps } = deliver(START, 1)
     expect(state.delivered).toEqual([{ host: "main", fallback: false, drawn: false }])
-    expect(steps.map(({ text }) => text)).toContain("10 correio1, 20 correio2")
+    expect(steps[1]).toMatchObject({ line: "mx", values: { records: "10 correio1, 20 correio2" } })
   })
 
   it("passa ao reserva quando o principal não atende", () => {

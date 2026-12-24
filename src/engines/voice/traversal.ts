@@ -33,7 +33,52 @@ export type PathState = Readonly<{
   stunFailed: boolean
 }>
 
-export type PathStep = Readonly<{ from: PathPlace, to: PathPlace, tone: PathTone, text: string, detail: string }>
+/** What travels, or what became of it. */
+export type PathMessage =
+  | "invite"
+  | "answer"
+  | "askPlace"
+  | "placeKept"
+  | "askAddress"
+  | "addressSeen"
+  | "voiceTo"
+  | "nowhere"
+  | "toRelay"
+  | "fromRelay"
+  | "entered"
+  | "leavesFrom"
+  | "blocked"
+/** Why it happened. */
+export type PathNote =
+  | "ownAddress"
+  | "otherAddress"
+  | "opensOutward"
+  | "sameDoor"
+  | "lendsDoor"
+  | "seenByWorld"
+  | "asInvited"
+  | "privateOnly"
+  | "leavesOpen"
+  | "knowOnlyServer"
+  | "knownReply"
+  | "relayCost"
+  | "straightTo"
+  | "heardByAna"
+  | "heardByBeto"
+  | "strangerToAna"
+  | "strangerToBeto"
+  | "doorClosed"
+/** Where a packet comes from, or where it goes to, when the texts mention it. */
+type PathValues = Readonly<{ source?: string, target?: string }>
+
+export type PathStep = Readonly<{
+  from: PathPlace
+  to: PathPlace
+  tone: PathTone
+  message: PathMessage
+  note: PathNote
+  values: PathValues
+}>
 export type PathTurn = { state: PathState, steps: readonly PathStep[] }
 
 const NOBODY = { ana: false, beto: false }
@@ -49,7 +94,8 @@ export const START: PathState = {
 }
 
 const ROUTERS = { ana: "routerA", beto: "routerB" } as const
-const NAMES = { ana: "você", beto: "o Beto" }
+const HEARD = { ana: "heardByAna", beto: "heardByBeto" } as const
+const STRANGER = { ana: "strangerToAna", beto: "strangerToBeto" } as const
 export const otherOf = (who: Talker): Talker => (who === "ana" ? "beto" : "ana")
 
 /** Your own router is always an ordinary one. */
@@ -86,13 +132,14 @@ export const comesIn = (state: PathState, who: Talker, to: string, from: string)
 
 const isPrivate = (address: string) => address.startsWith("192.168.")
 
-const step = (from: PathPlace, to: PathPlace, tone: PathTone, text: string, detail: string): PathStep => ({
-  from,
-  to,
-  tone,
-  text,
-  detail,
-})
+const step = (
+  from: PathPlace,
+  to: PathPlace,
+  tone: PathTone,
+  message: PathMessage,
+  note: PathNote,
+  values: PathValues = {},
+): PathStep => ({ from, to, tone, message, note, values })
 
 /** Each phone finds out which address to give, and the call setup takes it to the other one. */
 export function call(state: PathState): PathTurn {
@@ -103,8 +150,8 @@ export function call(state: PathState): PathTurn {
     return {
       state: { ...state, told: { ana: INSIDE.ana, beto } },
       steps: [
-        step("ana", "server", "setup", "Convite", `Mande a voz para ${INSIDE.ana}. É o endereço que o seu aparelho conhece.`),
-        step("server", "ana", "setup", "Resposta", `O Beto espera a voz em ${beto}.`),
+        step("ana", "server", "setup", "invite", "ownAddress", { target: INSIDE.ana }),
+        step("server", "ana", "setup", "answer", "otherAddress", { target: beto }),
       ],
     }
   }
@@ -114,12 +161,12 @@ export function call(state: PathState): PathTurn {
   const ask = (who: Talker, seen: string) =>
     offer === "relay"
       ? [
-          step(who, "server", "setup", "Pede um lugar no repasse", "A porta se abre de dentro para fora, como em qualquer pedido."),
-          step("server", who, "setup", "Lugar reservado", "O que chegar para você aqui, o servidor entrega por esta mesma porta."),
+          step(who, "server", "setup", "askPlace", "opensOutward"),
+          step("server", who, "setup", "placeKept", "sameDoor"),
         ]
       : [
-          step(who, "server", "setup", "Que endereço você vê?", "O roteador empresta uma porta para o pedido sair."),
-          step("server", who, "setup", `Vejo ${seen}`, "É por essa porta que o mundo enxerga este telefone. Vai no convite."),
+          step(who, "server", "setup", "askAddress", "lendsDoor"),
+          step("server", who, "setup", "addressSeen", "seenByWorld", { source: seen }),
         ]
   return { state: { ...beto.state, told }, steps: [...ask("ana", ana.from), ...ask("beto", beto.from)] }
 }
@@ -137,40 +184,38 @@ export function speak(state: PathState, who: Talker): PathTurn {
     return {
       state: { ...state, spoke },
       steps: [
-        step(who, near, "voice", `Voz para ${target}`, "É o endereço que veio no convite."),
-        step(near, near, "blocked", "Sem destino", "Endereços 192.168 só valem dentro de casa. Na internet, ninguém sabe levar até lá."),
+        step(who, near, "voice", "voiceTo", "asInvited", { target }),
+        step(near, near, "blocked", "nowhere", "privateOnly"),
       ],
     }
   }
 
   const { state: after, from } = goOut(state, who, target)
-  const leaving = step(who, near, "voice", `Voz para ${target}`, "Ao sair, o pacote deixa a porta aberta para quem responder deste endereço.")
+  const leaving = step(who, near, "voice", "voiceTo", "leavesOpen", { target })
   if (state.offer === "relay") {
     return {
       state: arrived(after),
       steps: [
         leaving,
-        step(near, "server", "voice", "Até o repasse", "Os dois só falam com o servidor, e cada um abriu a sua porta para ele."),
-        step("server", far, "voice", "Do repasse ao outro lado", "Para o roteador, é a resposta de alguém conhecido."),
-        step(far, other, "voice", "Entrou", "Funciona sempre, mas toda a voz dá essa volta e ocupa o servidor."),
+        step(near, "server", "voice", "toRelay", "knowOnlyServer"),
+        step("server", far, "voice", "fromRelay", "knownReply"),
+        step(far, other, "voice", "entered", "relayCost"),
       ],
     }
   }
 
-  const crossing = step(near, far, "voice", `Sai de ${from}`, `Vai direto, para ${target}.`)
+  const crossing = step(near, far, "voice", "leavesFrom", "straightTo", { source: from, target })
   if (comesIn(after, other, target, from)) {
     return {
       state: arrived(after),
-      steps: [leaving, crossing, step(far, other, "voice", "Entrou", other === "ana" ? "Você ouviu." : "O Beto ouviu.")],
+      steps: [leaving, crossing, step(far, other, "voice", "entered", HEARD[other])],
     }
   }
   const failed = state.offer === "stun" && spoke.ana && spoke.beto && !state.reached.ana && !state.reached.beto && state.network === "strict"
-  const reason = after.doors[other].some(({ outside }) => outside === target)
-    ? `A porta existe, mas ${NAMES[other]} ainda não mandou nada para ${from}.`
-    : "Essa porta não está aberta."
+  const reason = after.doors[other].some(({ outside }) => outside === target) ? STRANGER[other] : "doorClosed"
   return {
     state: { ...after, spoke, stunFailed: state.stunFailed || failed },
-    steps: [leaving, crossing, step(far, far, "blocked", "Barrado", reason)],
+    steps: [leaving, crossing, step(far, far, "blocked", "blocked", reason, { source: from })],
   }
 }
 

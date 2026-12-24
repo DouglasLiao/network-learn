@@ -16,6 +16,7 @@ import {
   type BandId,
   type Modulation,
   type Point,
+  type RoomId,
   type Wall,
 } from "@/constants/wifi"
 
@@ -103,8 +104,8 @@ export type Cell = Readonly<{ column: number, row: number }>
 export const centerOf = ({ column, row }: Cell): Point => ({ x: column + 0.5, z: row + 0.5 })
 export const cellAt = (index: number): Cell => ({ column: index % FLOOR.columns, row: Math.floor(index / FLOOR.columns) })
 
-export const roomAt = ({ column, row }: Cell) =>
-  (ROOMS.find(({ before, rows: [first, end] }) => column < before && row >= first && row < end) ?? ROOMS[0]).name
+export const roomAt = ({ column, row }: Cell): RoomId =>
+  (ROOMS.find(({ before, rows: [first, end] }) => column < before && row >= first && row < end) ?? ROOMS[0]).id
 
 /** The whole floor, row by row. */
 export const survey = (band: BandId, channel: number): readonly Reading[] =>

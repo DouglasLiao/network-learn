@@ -1,13 +1,14 @@
+import { useTranslations } from "next-intl"
+
 import { HELPER, type Talker } from "@/constants/voice"
 import type { PathState } from "@/engines/voice/traversal"
 
-const nameOf = (address: string) => (address === HELPER ? "Servidor" : address)
-
 /** Ports that each router lent, and who may answer by them. */
 export default function DoorTable({ state: { doors, told, network } }: { state: PathState }) {
+  const t = useTranslations("voice-security.lab")
   const sides: { who: Talker, title: string }[] = [
-    { who: "ana", title: "Seu roteador" },
-    { who: "beto", title: "Roteador do Beto" },
+    { who: "ana", title: t("places.routerA") },
+    { who: "beto", title: t("places.routerB") },
   ]
   return (
     <div className="min-h-60 space-y-3 text-sm">
@@ -15,17 +16,21 @@ export default function DoorTable({ state: { doors, told, network } }: { state: 
         <section key={who}>
           <h2 className="font-display text-lg font-semibold">{title}</h2>
           <p className="text-xs text-ink-soft">
-            {told ? "No convite: " : "Convite ainda não enviado"}
-            {told && <code className="font-mono text-ink">{told[who]}</code>}
+            {told
+              ? t.rich("doors.told", {
+                  address: told[who],
+                  code: (address) => <code className="font-mono text-ink">{address}</code>,
+                })
+              : t("doors.untold")}
           </p>
           <table className="mt-1 w-full">
             <thead>
               <tr className="text-left text-xs text-ink-soft">
                 <th scope="col" className="font-normal">
-                  Porta aberta
+                  {t("doors.open")}
                 </th>
                 <th scope="col" className="text-right font-normal">
-                  Quem pode entrar
+                  {t("doors.guests")}
                 </th>
               </tr>
             </thead>
@@ -36,7 +41,7 @@ export default function DoorTable({ state: { doors, told, network } }: { state: 
                   <td className="py-1 text-right">
                     {guests.map((guest) => (
                       <span key={guest} className="block">
-                        {nameOf(guest)}
+                        {guest === HELPER ? t("places.server") : guest}
                       </span>
                     ))}
                   </td>
@@ -45,7 +50,7 @@ export default function DoorTable({ state: { doors, told, network } }: { state: 
               {doors[who].length === 0 && (
                 <tr className="border-t border-ink/15 text-ink-muted">
                   <td className="py-1" colSpan={2}>
-                    {who === "beto" && network === "public" ? "Sem barreira: qualquer um entra" : "Nenhuma"}
+                    {t(who === "beto" && network === "public" ? "doors.noBarrier" : "doors.none")}
                   </td>
                 </tr>
               )}

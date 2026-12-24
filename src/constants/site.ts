@@ -7,11 +7,9 @@ export const THEME_COLOR = "#13212c"
 
 export const ICON = { url: "/images/icon.svg", type: "image/svg+xml" }
 
-export const SHARE_IMAGE = {
-  url: "/images/share.png",
-  width: 1200,
-  height: 630,
-}
+/** Card shown when a link is shared. The title is drawn in it, so each language has its own. */
+export const SHARE_IMAGES = { "pt-BR": "/images/share.png", en: "/images/share-en.png" } as const
+export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 }
 
 /** localStorage entry with the missions already completed. */
 export const PROGRESS_STORAGE_KEY = "redes-interativas:missoes"

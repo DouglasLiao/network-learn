@@ -1,105 +1,78 @@
+import { getLocale, getTranslations } from "next-intl/server"
+
 import CodeBlock from "@/components/lesson/CodeBlock"
 import FactTable from "@/components/lesson/FactTable"
 import type { Tab } from "@/components/lesson/Tabs"
+import { TAGS, withLink } from "@/content/rich"
 
-import doorExample from "./examples/porta.py"
-import { DOOR_CHECKS, DOOR_NUMBERS, DOOR_REACH } from "./facts"
+import { EXAMPLES } from "./examples"
 
-export const DOOR_TABS: readonly Tab[] = [
-  {
-    id: "resumo",
-    label: "Resumo",
-    content: (
-      <>
-        <p>
-          O túnel acaba no <strong>gateway</strong>. É ele que tira o embrulho, decide se o pacote de dentro pode entrar e o manda
-          ao servidor.
-        </p>
-        <h3>Ter a chave não basta</h3>
-        <p>
-          Um parceiro legítimo pode mandar, bem cifrado, um pacote que não devia: com a origem de outra pessoa ou para um servidor
-          que não é da conta dele. A cifra confere. O que denuncia é comparar os endereços de dentro com o que foi combinado.
-        </p>
-        <h3>O acordo</h3>
-        <p>
-          Cada <strong>associação de segurança</strong> tem um número, o SPI, as chaves e os endereços permitidos. Quem recebe usa
-          o SPI para achar a linha certa.
-        </p>
-        <h3>Depois da porta</h3>
-        <p>
-          Do gateway ao servidor, o pacote vai sem VPN. Quem tem acesso a esse trecho lê tudo que não estiver cifrado por outro
-          meio. O HTTPS cobre o caminho inteiro.
-        </p>
-        <h3>O que o simulador simplifica</h3>
-        <p>
-          O número e a integridade são conferidos sozinhos, porque a lição Segurança trata deles. O acordo tem só endereços, e os
-          reais podem ter também portas e protocolos. O colega está num ponto por onde o pacote passa; numa rede com switch, ele
-          precisaria de acesso a esse ponto.
-        </p>
-      </>
-    ),
-  },
-  {
-    id: "protocolo",
-    label: "Protocolo",
-    content: (
-      <>
-        <h3>Do embrulho à entrega</h3>
-        <FactTable rows={DOOR_CHECKS} />
-        <p>
-          O quarto passo só é possível depois de decifrar. Antes disso, o gateway nem sabe de quem é o pacote de dentro.
-        </p>
-        <h3>De onde vem o acordo</h3>
-        <p>
-          O <strong>IKE</strong> combina os endereços junto com as chaves. Cada lado propõe os que quer usar, e o outro pode
-          aceitar só uma parte.
-        </p>
-        <h3>Até onde cada um protege</h3>
-        <FactTable rows={DOOR_REACH} />
-        <h3>E a resposta?</h3>
-        <p>
-          O servidor responde ao endereço de dentro. O pacote passa pelo gateway, que acha a associação do outro sentido e faz um
-          embrulho novo.
-        </p>
-      </>
-    ),
-  },
-  {
-    id: "exemplo",
-    label: "Exemplo",
-    content: (
-      <>
-        <h3>A conferência que falta</h3>
-        <p>
-          O programa recebe pacotes já decifrados e compara os endereços com o acordo de cada SPI. Os dois do meio vêm de
-          parceiros legítimos, e mesmo assim não entram:
-        </p>
-        <CodeBlock file="porta.py" code={doorExample} />
-      </>
-    ),
-  },
-  {
-    id: "especificacoes",
-    label: "Dados",
-    content: (
-      <>
-        <h3>Números do acordo</h3>
-        <FactTable rows={DOOR_NUMBERS} />
-        <h3>Para aprofundar</h3>
-        <ul>
-          <li>Kurose e Ross, 6ª ed.: seções 8.6, 8.7.3 e 8.7.4</li>
-          <li>Forouzan, 4ª ed.: seção 32.1</li>
-          <li>
-            <a href="https://www.rfc-editor.org/rfc/rfc4301">RFC 4301</a>, a arquitetura do IPsec, com a chegada na seção 5.2
-          </li>
-          <li>
-            <a href="https://www.rfc-editor.org/rfc/rfc7296">RFC 7296</a>, o IKEv2, com os endereços na seção 2.9
-          </li>
-          <li>
-            <a href="https://www.rfc-editor.org/rfc/rfc9110">RFC 9110</a>, o HTTP e o HTTPS
-          </li>
-        </ul>
-      </>
-    ),
-  },
-]
+export async function doorTabs(): Promise<readonly Tab[]> {
+  const t = await getTranslations("vpn-door.tabs")
+  const examples = EXAMPLES[await getLocale()]
+  return [
+    {
+      id: "resumo",
+      label: t("resumo.label"),
+      content: (
+        <>
+          <p>{t.rich("resumo.text1", TAGS)}</p>
+          <h3>{t("resumo.title1")}</h3>
+          <p>{t("resumo.text2")}</p>
+          <h3>{t("resumo.title2")}</h3>
+          <p>{t.rich("resumo.text3", TAGS)}</p>
+          <h3>{t("resumo.title3")}</h3>
+          <p>{t("resumo.text4")}</p>
+          <h3>{t("resumo.title4")}</h3>
+          <p>{t("resumo.text5")}</p>
+        </>
+      ),
+    },
+    {
+      id: "protocolo",
+      label: t("protocolo.label"),
+      content: (
+        <>
+          <h3>{t("protocolo.title1")}</h3>
+          <FactTable rows={t.raw("facts.doorChecks")} />
+          <p>{t("protocolo.text1")}</p>
+          <h3>{t("protocolo.title2")}</h3>
+          <p>{t.rich("protocolo.text2", TAGS)}</p>
+          <h3>{t("protocolo.title3")}</h3>
+          <FactTable rows={t.raw("facts.doorReach")} />
+          <h3>{t("protocolo.title4")}</h3>
+          <p>{t("protocolo.text3")}</p>
+        </>
+      ),
+    },
+    {
+      id: "exemplo",
+      label: t("exemplo.label"),
+      content: (
+        <>
+          <h3>{t("exemplo.title1")}</h3>
+          <p>{t("exemplo.text1")}</p>
+          <CodeBlock {...examples.door} />
+        </>
+      ),
+    },
+    {
+      id: "especificacoes",
+      label: t("especificacoes.label"),
+      content: (
+        <>
+          <h3>{t("especificacoes.title1")}</h3>
+          <FactTable rows={t.raw("facts.doorNumbers")} />
+          <h3>{t("especificacoes.title2")}</h3>
+          <ul>
+            <li>{t("especificacoes.item1")}</li>
+            <li>{t("especificacoes.item2")}</li>
+            <li>{t.rich("especificacoes.item3", withLink("https://www.rfc-editor.org/rfc/rfc4301"))}</li>
+            <li>{t.rich("especificacoes.item4", withLink("https://www.rfc-editor.org/rfc/rfc7296"))}</li>
+            <li>{t.rich("especificacoes.item5", withLink("https://www.rfc-editor.org/rfc/rfc9110"))}</li>
+          </ul>
+        </>
+      ),
+    },
+  ]
+}

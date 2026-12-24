@@ -1,8 +1,11 @@
+import { useTranslations } from "next-intl"
+
 import { EXCHANGERS, PREFERENCES, type ExchangerId, type ListedId, type Preference } from "@/constants/email"
 import type { RouteState } from "@/engines/email/exchangers"
 
 import { receivedBy } from "./describe-route"
 
+const COLUMNS = ["record", "priority", "server", "received", "state"] as const
 const ROWS = ["main", "backup", "site"] as const satisfies readonly ExchangerId[]
 
 type RecordTableProps = {
@@ -14,15 +17,16 @@ type RecordTableProps = {
 
 /** The records of the domain, which can be changed, and what each server received. */
 export default function RecordTable({ route, disabled, onPreference, onToggle }: RecordTableProps) {
+  const t = useTranslations("email-route.lab.table")
   const { published, preference, up } = route
   return (
     <table className="w-full text-sm">
-      <caption className="sr-only">Registros do domínio</caption>
+      <caption className="sr-only">{t("caption")}</caption>
       <thead>
         <tr className="text-left text-xs text-ink-soft">
-          {["Registro", "Prioridade", "Servidor", "Recebeu", "Estado"].map((name) => (
-            <th key={name} scope="col" className="pr-2 font-normal">
-              {name}
+          {COLUMNS.map((id) => (
+            <th key={id} scope="col" className="pr-2 font-normal">
+              {t(`columns.${id}`)}
             </th>
           ))}
         </tr>
@@ -32,13 +36,13 @@ export default function RecordTable({ route, disabled, onPreference, onToggle }:
           const { short, address } = EXCHANGERS[id]
           return (
             <tr key={id} className="border-t border-ink/15">
-              <td className="font-mono text-xs">{id === "site" ? "A" : published ? "MX" : "apagado"}</td>
+              <td className="font-mono text-xs">{id === "site" ? "A" : published ? "MX" : t("deleted")}</td>
               <td className="py-1">
                 {id === "site" ? (
                   "–"
                 ) : (
                   <select
-                    aria-label={`Prioridade do ${short}`}
+                    aria-label={t("priorityOf", { host: short })}
                     className="border-2 border-ink-muted bg-night px-1"
                     disabled={disabled || !published}
                     value={preference[id]}
@@ -59,12 +63,12 @@ export default function RecordTable({ route, disabled, onPreference, onToggle }:
               <td>
                 <button
                   type="button"
-                  aria-label={`${up[id] ? "No ar: derrubar" : "Fora do ar: religar"} ${short}`}
+                  aria-label={t(up[id] ? "turnOff" : "turnOn", { host: short })}
                   aria-disabled={disabled}
                   className={`border-2 px-2 text-xs leading-5 font-semibold ${up[id] ? "border-ink" : "border-danger bg-danger text-night"}`}
                   onClick={() => onToggle(id)}
                 >
-                  {up[id] ? "No ar" : "Fora do ar"}
+                  {t(up[id] ? "up" : "down")}
                 </button>
               </td>
             </tr>

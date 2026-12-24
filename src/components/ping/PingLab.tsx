@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import dynamic from "next/dynamic"
+import { useTranslations } from "next-intl"
 import { DoorOpen, Route, Send } from "lucide-react"
 
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
@@ -15,22 +16,27 @@ import {
   PING_MODES,
   REPLY_TTL,
   TARGET_IDS,
-  TARGETS,
   TTL_RANGE,
   type PingMode,
   type TargetId,
 } from "@/constants/ping"
 import type { Mission } from "@/content/lessons"
+import { TAGS } from "@/content/rich"
 import { usePing } from "@/hooks/usePing"
+import { useTargetName } from "@/hooks/useTargetName"
 import { completeMission } from "@/lib/progress"
 
-import { describeAttempt, describeLeg } from "./describe"
 import MessageStack from "./MessageStack"
+import PingEvent from "./PingEvent"
 import { PingResults, TraceTable } from "./PingResults"
 
 const PingStage = dynamic(() => import("@/scenes/lessons/PingStage"), { ssr: false })
 
 export default function PingLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const t = useTranslations("ping-path.lab")
+  const shared = useTranslations("ping-shared.lab")
+  const common = useTranslations("common.lesson")
+  const nameOf = useTargetName()
   const { playback, playing, current, attempts, send, traceRoute } = usePing()
   const [mode, setMode] = useState<PingMode>("ping")
   const [target, setTarget] = useState<TargetId>("shop")
@@ -55,46 +61,46 @@ export default function PingLab({ missions, tabs }: { missions: readonly Mission
   const traced = hops.length > 0 && hops[0].target === target ? hops : []
   const last = attempts.findLast((attempt) => attempt.trace === tracing && attempt.target === target)
 
-  const { title, detail } = current
-    ? describeLeg(current)
-    : last
-      ? describeAttempt(last)
-      : tracing
-        ? { title: "Uma pergunta por roteador", detail: "O traceroute envia pings com TTL 1, 2, 3… e anota quem reclama." }
-        : { title: "Pronto para enviar", detail: "Mande um ping e siga o TTL, que perde 1 em cada roteador." }
-
   return (
     <LabLayout
       missions={missions}
       tabs={tabs}
       details={
-        <Panel label="Resultado" className="p-4">
+        <Panel label={t("result")} className="p-4">
           {tracing ? <TraceTable hops={traced} target={target} /> : <PingResults attempts={attempts} target={target} />}
         </Panel>
       }
     >
-      <LessonStage missions={missions} legend={PING_LEGEND}>
+      <LessonStage
+        missions={missions}
+        legend={PING_LEGEND.map(({ color, id }) => ({ color, label: t(`legend.${id}`) }))}
+      >
         {(stage) => (
           <PingStage
             playback={playback}
             current={current}
-            target={TARGETS[target].name}
+            target={nameOf(target)}
             empty={target === "nobody"}
             {...stage}
           />
         )}
       </LessonStage>
 
-      <Panel label="Controles" className="flex flex-wrap items-end gap-3 p-3">
+      <Panel label={common("controls")} className="flex flex-wrap items-end gap-3 p-3">
         {/* While a message is on its way, its target and mode stay in place. */}
         <fieldset disabled={playing} className="contents">
-          <ModeSwitch label="Experimento" options={PING_MODES} value={mode} onChange={setMode} />
+          <ModeSwitch
+            label={t("experiment")}
+            options={PING_MODES.map((id) => ({ id, label: t(`modes.${id}`) }))}
+            value={mode}
+            onChange={setMode}
+          />
           <label className="control">
-            Alvo
+            {shared("target")}
             <select value={target} onChange={(event) => setTarget(event.target.value as TargetId)}>
               {TARGET_IDS.map((id) => (
                 <option key={id} value={id}>
-                  {TARGETS[id].name}
+                  {nameOf(id)}
                 </option>
               ))}
             </select>
@@ -102,15 +108,11 @@ export default function PingLab({ missions, tabs }: { missions: readonly Mission
           {!tracing && (
             <>
               <label className="control">
-                <span>
-                  TTL: <strong>{ttl}</strong>
-                </span>
+                <span>{t.rich("ttl", { ...TAGS, ttl })}</span>
                 <input type="range" {...TTL_RANGE} value={ttl} onChange={(event) => setTtl(event.target.valueAsNumber)} />
               </label>
               <label className="control">
-                <span>
-                  Perda no provedor: <strong>{loss}%</strong>
-                </span>
+                <span>{t.rich("loss", { ...TAGS, loss })}</span>
                 <input type="range" {...LOSS_RANGE} value={loss} onChange={(event) => setLoss(event.target.valueAsNumber)} />
               </label>
             </>
@@ -126,7 +128,7 @@ export default function PingLab({ missions, tabs }: { missions: readonly Mission
               onClick={() => traceRoute(target)}
             >
               <Route aria-hidden="true" className="size-4" />
-              Traçar rota
+              {t("trace")}
             </button>
           ) : (
             <>
@@ -137,7 +139,7 @@ export default function PingLab({ missions, tabs }: { missions: readonly Mission
                 onClick={() => send({ target, ttl, method: "echo" }, loss / 100)}
               >
                 <Send aria-hidden="true" className="size-4" />
-                Enviar ping
+                {shared("sendPing")}
               </button>
               <button
                 type="button"
@@ -146,7 +148,7 @@ export default function PingLab({ missions, tabs }: { missions: readonly Mission
                 onClick={() => send({ target, ttl: REPLY_TTL, method: "tcp" }, loss / 100)}
               >
                 <DoorOpen aria-hidden="true" className="size-4" />
-                Testar porta 443
+                {t("testPort")}
               </button>
             </>
           )}
@@ -154,10 +156,9 @@ export default function PingLab({ missions, tabs }: { missions: readonly Mission
         <SpeedSelect />
       </Panel>
 
-      <Panel label="Conversa">
+      <Panel label={shared("conversation")}>
         <div aria-live="polite" className="mb-2 min-h-14">
-          <h2 className="font-display text-xl font-semibold">{title}</h2>
-          <p className="text-sm text-ink-soft">{detail}</p>
+          <PingEvent current={current} last={last} tracing={tracing} />
         </div>
         <MessageStack kind={current?.kind ?? "echo"} ttl={current?.ttl ?? (tracing ? 1 : ttl)} />
       </Panel>

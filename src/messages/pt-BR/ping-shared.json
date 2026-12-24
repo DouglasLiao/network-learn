@@ -1,0 +1,46 @@
+{
+  "tabs": {
+    "facts": {
+      "pingSpecs": [
+        ["Protocolo, no IP", "1 no IPv4, 58 no IPv6"],
+        ["Cabeçalho do eco", "8 bytes"],
+        ["Dados, por padrão", "56 bytes no Linux e no macOS, 32 no Windows"],
+        ["Pacote IP, no Linux", "84 bytes: 20 + 8 + 56"],
+        ["Intervalo", "1 pedido por segundo"]
+      ],
+      "delays": [
+        ["Propagação", "Distância ÷ velocidade. Na fibra, 5 µs por km"],
+        ["Transmissão", "Tamanho ÷ taxa. Num enlace rápido, quase nada"],
+        ["Fila", "Varia com o movimento. É ela que faz o RTT oscilar"],
+        ["Processamento", "Microssegundos em cada roteador"]
+      ]
+    }
+  },
+  "lab": {
+    "places": {
+      "client": "Você",
+      "home": "Casa",
+      "provider": "Provedor",
+      "transit": "Trânsito",
+      "border": "Borda",
+      "server": "Servidor"
+    },
+    "messages": {
+      "echo": "Pedido de eco",
+      "reply": "Resposta de eco",
+      "exceeded": "Tempo excedido",
+      "unreachable": "Destino inalcançável",
+      "syn": "Pedido de conexão",
+      "syn-ack": "Conexão aceita"
+    },
+    "leg": {
+      "detail": "De {from} para {to}, com TTL {ttl}.",
+      "lost": "Perdido no caminho. Ninguém avisa, e o ping só descobre quando cansa de esperar."
+    },
+    "target": "Alvo",
+    "noOwner": "Endereço sem dono",
+    "sendPing": "Enviar ping",
+    "conversation": "Conversa",
+    "timedOut": "Esgotado o tempo"
+  }
+}

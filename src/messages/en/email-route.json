@@ -1,0 +1,164 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "The address <code>bia@loja.example</code> does not say which machine to go to. IP needs a number, and DNS provides it in two steps: the domain leads to a <strong>mail server</strong>, and the name of that server leads to an <strong>IP address</strong>.",
+      "title1": "A list, not just one",
+      "text2": "The <strong>MX</strong> record can name several servers, each with a priority. The one with the lowest number is tried first. If it does not answer, the next one is tried.",
+      "title2": "The router drops, the server keeps",
+      "text3": "Routers see packets, not messages. With no way out, a packet is dropped, and the router does not try again. The one that insists is your server, which has the whole message on disk.",
+      "title3": "A backup in another network",
+      "text4": "If both servers are in the same place, one cut cable takes them both out. Here, <code>correio2</code> sits before the shop’s cable, so it stays reachable.",
+      "title4": "What the simulator simplifies",
+      "text5": "Changes in DNS take effect right away, with no old copies stored. Each attempt fails with a single packet, where TCP would insist a few times. All three servers deliver to Bia’s mailbox; in practice, a backup may only store the message and forward it to the main one. The website also answers on port 25, which is not always the case."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "Records",
+      "title2": "Which server to try",
+      "title3": "Who keeps what",
+      "title4": "Why MX points to a name",
+      "text1": "That way the server can change its IP address without anyone touching the MX. And the shop can have its website at one company and its email at another."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "The order of the attempts",
+      "text1": "The program sorts the records, draws lots to settle ties and skips whoever is down. At the end, a thousand messages for two equal servers:",
+      "title2": "On a real domain",
+      "text2": "The command <code>dig +short MX</code>, followed by a domain, shows the published records. On Windows, use <code>nslookup -type=mx</code>."
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Numbers",
+      "title2": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 2.4, 2.5 and 4.3",
+      "item2": "Forouzan, 4th ed.: sections 22.2, 25 and 26.2",
+      "item3": "<link>RFC 5321</link>, SMTP: section 5, on how to find the server",
+      "item4": "<link>RFC 7505</link>, the null MX"
+    },
+    "facts": {
+      "mailRecords": [
+        ["MX", "Server that receives the domain’s messages, with its priority"],
+        ["A and AAAA", "IPv4 and IPv6 address of a name. MX points to a name, never to an IP address"],
+        ["MX 0 .", "Null MX: the domain says that it does not receive messages"]
+      ],
+      "mxRules": [
+        ["Order", "From the lowest number to the highest"],
+        ["Tie", "Lots are drawn, to share the load"],
+        ["No answer", "On to the next one. If there are none left, the message stays in the queue"],
+        ["No MX", "The address of the domain itself is used"],
+        ["There is an MX, but none answers", "The address of the domain is not tried"]
+      ],
+      "routeNumbers": [
+        ["0 to 65535", "Possible priorities in an MX. The lowest number wins"],
+        ["2", "Addresses that a server should try, at least, if there are that many"],
+        ["25", "Port on which the servers in the MX answer"]
+      ],
+      "whoKeeps": [
+        ["Router", "Keeps a packet for an instant. With no way out, it drops it"],
+        ["Mail server", "Keeps the whole message on disk, for days"]
+      ]
+    }
+  },
+  "lab": {
+    "hostDown": "{host}: down",
+    "droppedPackets": "Dropped packets",
+    "inQueue": "In the queue",
+    "delivered": "Delivered",
+    "send": "Send {count}",
+    "wait": "Wait {minutes} min",
+    "cutCable": "Cut shop’s cable",
+    "fixCable": "Reconnect shop’s cable",
+    "deleteMx": "Delete MX records",
+    "publishMx": "Publish MX records",
+    "records": "Records",
+    "table": {
+      "caption": "Records of the domain",
+      "columns": {
+        "record": "Record",
+        "priority": "Priority",
+        "server": "Server",
+        "received": "Received",
+        "state": "State"
+      },
+      "deleted": "deleted",
+      "priorityOf": "Priority of {host}",
+      "up": "Up",
+      "down": "Down",
+      "turnOff": "Up: take {host} down",
+      "turnOn": "Down: bring {host} back up"
+    },
+    "status": {
+      "keptWithMx": {
+        "title": "Packet dropped, message kept",
+        "detail": "None of the servers in the MX answered. The website is not a backup: with MX, the address of the domain is not even tried."
+      },
+      "keptWithoutMx": {
+        "title": "Packet dropped, message kept",
+        "detail": "Without MX, there was only the address of the domain to try. The routers have forgotten the packet; your server keeps the message."
+      },
+      "site": {
+        "title": "Delivered without MX",
+        "detail": "It went to the address of the domain itself, the machine that runs the website."
+      },
+      "fallback": {
+        "title": "{host} saved the delivery",
+        "detail": "The first on the list did not answer. Your server moved on to the next one right away."
+      },
+      "drawn": {
+        "title": "A draw for each message",
+        "detail": "With equal priorities, nobody comes first. The last one went to {host}."
+      },
+      "first": {
+        "title": "Delivered to {host}",
+        "detail": "It has the lowest number, so it was the first on the list."
+      },
+      "noMx": {
+        "title": "The domain has no MX",
+        "detail": "Send a message and see which address it goes to."
+      },
+      "tied": {
+        "title": "Two servers tied",
+        "detail": "Send several messages and see who receives each one."
+      },
+      "ready": {
+        "title": "The lowest number comes first",
+        "detail": "Send a message. Then change the records or take a server down."
+      }
+    },
+    "lines": {
+      "askMx": {
+        "text": "MX for {domain}?",
+        "detail": "Who receives the messages for this domain?"
+      },
+      "mx": {
+        "text": "{records}",
+        "detail": "The lowest number comes first. The IP address of each one came along."
+      },
+      "noMx": {
+        "text": "No MX",
+        "detail": "The domain exists, but does not say who receives its messages."
+      },
+      "askAddress": {
+        "text": "A for {domain}?",
+        "detail": "Without MX, the address of the domain itself is used."
+      },
+      "address": {
+        "text": "{address}",
+        "detail": "It is the machine that runs the website. The message goes there."
+      },
+      "knock": {
+        "text": "SYN to {address}, port 25",
+        "detail": "The routers read only the IP header. They do not know it is a message. The answer comes from {host}."
+      },
+      "lost": {
+        "text": "SYN to {address}, port 25",
+        "detail": "A router has no way to deliver the packet and drops it. No answer comes from {host}."
+      },
+      "delivery": {
+        "text": "Message over SMTP",
+        "detail": "The 250 came from {host}. Only now does your server forget the message."
+      }
+    }
+  }
+}

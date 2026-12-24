@@ -83,8 +83,6 @@ O `index.ts` da pasta junta os arquivos em `EXAMPLES[idioma]`. Na aba, use `<Cod
 linhas, e o código abre numa janela, com linhas numeradas e o botão de copiar. Um teste confere se o nome é o do arquivo
 importado.
 
-Ping, Wi-Fi, E-mail, Voz, Vídeo e VPN ainda têm os exemplos só em português, direto em `examples`.
-
 ## Textos
 
 Cada lição tem um arquivo por idioma, `src/messages/<idioma>/<lição>.json`, com duas partes: `tabs`, lida só no servidor, e
@@ -93,6 +91,7 @@ Cada lição tem um arquivo por idioma, `src/messages/<idioma>/<lição>.json`, 
 - Motores, constantes e palcos guardam ids. O componente escreve a frase: ``t(`legend.${id}`)``.
 - Uma frase é uma mensagem só, mesmo com negrito ou código no meio (`t.rich` com `TAGS`, de `src/content/rich.tsx`).
 - Plural e números ficam com o ICU. Em português, o zero cai no singular: escreva `=0 {# reenvios}`.
+- O que serve a duas ou mais lições de uma jornada fica em `<jornada>-shared.json`, que acompanha todas elas.
 - Arquivo novo entra em `FILES`, em `src/i18n/messages.ts`. Texto que falta quebra o build.
 
 ## Criar uma lição
@@ -154,5 +153,5 @@ As etiquetas de compartilhamento precisam do endereço do site, lido no build:
 - **Com domínio próprio ou em outra hospedagem:** defina `SITE_URL`, que tem prioridade. Exemplo:
   `SITE_URL=https://redes.example`.
 
-A imagem de compartilhamento é `public/images/share.png`, uma captura da cena inicial com o título. Refaça
-se a cena mudar.
+As imagens de compartilhamento são `public/images/share.png` e `share-en.png`, uma captura da cena inicial com o título em
+cada idioma. Refaça as duas se a cena mudar.

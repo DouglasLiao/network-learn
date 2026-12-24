@@ -117,7 +117,7 @@ const separates = (test: TestId, a: FaultId, b: FaultId) =>
 
 /** Faults that would have given these same results. */
 export const suspectsAfter = (results: readonly Result[]) =>
-  FAULTS.map(({ id }) => id).filter((fault) =>
+  FAULTS.filter((fault) =>
     results.every((result) => looksAlike(result, runTest(result.test, worldWith(fault)))),
   )
 
@@ -131,7 +131,7 @@ export function clueBetween(guess: FaultId, actual: FaultId, done: readonly Test
 /** Every fault once, in an order that depends only on the seed. */
 export function shuffledFaults(seed: number): readonly FaultId[] {
   const random = createRandom(seed)
-  return FAULTS.map(({ id }) => ({ id, luck: random() }))
+  return FAULTS.map((id) => ({ id, luck: random() }))
     .sort((a, b) => a.luck - b.luck)
     .map(({ id }) => id)
 }

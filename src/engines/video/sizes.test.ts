@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest"
 
-import { FILM_SIZES, FILMS, PADDINGS, SIZE_COUNT, SIZE_PERIOD } from "@/constants/video"
+import { FILM_SIZES, FILMS, PADDINGS, SIZE_COUNT, SIZE_PERIOD, type PaddingBlock } from "@/constants/video"
 
 import { firstMismatch, padded, paddingCost, secretFilm, SizeClock, suspectsOf } from "./sizes"
 
 const ROUNDS = Array.from({ length: 40 }, (_, round) => round)
 /** Parts needed until a single film is left, or null when it never happens. */
-const partsNeeded = (sizes: readonly number[], block: (typeof PADDINGS)[number]["block"]) =>
+const partsNeeded = (sizes: readonly number[], block: PaddingBlock) =>
   sizes.map((_, i) => i + 1).find((count) => suspectsOf(sizes.slice(0, count), block).length === 1) ?? null
 
 describe("filme reconhecido pelos tamanhos", () => {
@@ -24,7 +24,7 @@ describe("filme reconhecido pelos tamanhos", () => {
   })
 
   it("o filme certo nunca é descartado, com qualquer enchimento", () => {
-    for (const { block } of PADDINGS) {
+    for (const block of PADDINGS) {
       for (const round of ROUNDS) {
         const { film, sizes } = secretFilm(round, block)
         expect(firstMismatch(sizes, film, block)).toBe(-1)
@@ -52,7 +52,7 @@ describe("filme reconhecido pelos tamanhos", () => {
   })
 
   it("quanto maior o bloco, mais caro", () => {
-    const costs = PADDINGS.map(({ block }) => paddingCost(block))
+    const costs = PADDINGS.map((block) => paddingCost(block))
     expect(costs[0]).toBe(0)
     expect(costs).toEqual([...costs].sort((a, b) => a - b))
     expect(costs[4]).toBeGreaterThan(60)

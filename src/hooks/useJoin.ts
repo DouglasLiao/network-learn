@@ -40,9 +40,9 @@ export function useJoin() {
     tested,
     /** Messages already on their way or delivered. */
     shown: current ? current.position + 1 : (attempt?.steps.length ?? 0),
-    connect: (typed: string, actual: string) => {
+    connect: (typed: string, actual: string, ssid: string) => {
       if (playing) return
-      const next = joinNetwork(typed, actual, random)
+      const next = joinNetwork(typed, actual, random, ssid)
       setAttempt(next)
       setGuess(null)
       start(

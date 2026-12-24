@@ -1,4 +1,4 @@
-import { FRAME_COUNT, type FrameMode } from "@/constants/video"
+import { FRAME_COUNT, type FrameKind, type FrameMode } from "@/constants/video"
 import type { Frame } from "@/engines/video/frames"
 
 export type FramesState = {
@@ -11,51 +11,29 @@ export type FramesState = {
   playing: boolean
 }
 
-const name = (index: number) => String(index + 1)
-const join = (indexes: readonly number[]) => indexes.map(name).join(" e o ")
+type FramesStatus = `lost${FrameKind}` | "playing" | "chooseLoss" | "start" | "needsOne" | "needsTwo" | "complete" | "opened" | "early"
+type Lesson = { status: FramesStatus, values: Record<string, string | number> }
 
-const CAUSES = {
-  I: "É um I: tudo no grupo se apoia nele, até o próximo I.",
-  P: "É um P: vão junto todos os quadros do grupo que dependem dele.",
-  B: "É um B: ninguém depende dele. Numa rede ruim, ele é o primeiro que se pode perder.",
-}
-
-/** What the latest choice teaches. */
-export function describeFrames({ mode, clip, decoded, selected, lost, damaged, playing }: FramesState) {
+/** What the latest choice teaches, with the numbers that the text needs. Frames are counted from 1. */
+export function describeFrames({ mode, clip, decoded, selected, lost, damaged, playing }: FramesState): Lesson {
   if (mode === "damage") {
-    if (lost === null) {
-      return playing
-        ? { title: "Passando o vídeo", detail: "Sem nada estragado, as 24 imagens saem inteiras." }
-        : { title: "Escolha um quadro para estragar", detail: "Um clique estraga, outro conserta. Veja quantas imagens vão junto." }
-    }
-    const count = damaged.size
-    return {
-      title: `Sem o quadro ${name(lost)}, ${count === 1 ? "1 imagem ruim" : `${count} imagens ruins`}`,
-      detail: CAUSES[clip[lost].kind],
-    }
+    if (lost === null) return { status: playing ? "playing" : "chooseLoss", values: { total: FRAME_COUNT } }
+    return { status: `lost${clip[lost].kind}`, values: { frame: lost + 1, count: damaged.size } }
   }
 
-  if (selected === null) {
-    return { title: "Você é o decodificador", detail: "Clique nos quadros para abrir. Alguns só abrem depois de outros. Por onde começar?" }
-  }
+  if (selected === null) return { status: "start", values: {} }
+  const frame = selected + 1
   const { kind, needs } = clip[selected]
   if (!decoded.includes(selected)) {
-    const missing = needs.filter((need) => !decoded.includes(need))
-    return {
-      title: `O quadro ${name(selected)} ainda não abre`,
-      detail: `Ele é um ${kind}, feito a partir de outros. Falta o ${join(missing)}.`,
-    }
+    const [first, second] = needs.filter((need) => !decoded.includes(need)).map((need) => need + 1)
+    return second === undefined
+      ? { status: "needsOne", values: { frame, kind, first } }
+      : { status: "needsTwo", values: { frame, kind, first, second } }
   }
-  if (decoded.length === FRAME_COUNT) {
-    return { title: "O segundo inteiro está pronto", detail: "Compare o número de cada quadro com a ordem em que você o abriu." }
-  }
+  if (decoded.length === FRAME_COUNT) return { status: "complete", values: {} }
   // Pictures come out in the order of the screen, so an open one may have to wait.
-  const waiting = clip.findIndex(({ index }) => index < selected && !decoded.includes(index))
-  return {
-    title: `Quadro ${name(selected)} aberto`,
-    detail:
-      waiting === -1
-        ? "Pode ir para a tela: todos os anteriores já estão prontos."
-        : `Para passar o vídeo desde o início, ele ainda espera o ${name(waiting)}. Para um pulo até aqui, já serve.`,
-  }
+  const waiting = clip.findIndex(({ index }) => index < selected && !decoded.includes(index)) + 1
+  return waiting === 0
+    ? { status: "opened", values: { frame } }
+    : { status: "early", values: { frame, waiting } }
 }

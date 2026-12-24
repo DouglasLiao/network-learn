@@ -1,0 +1,124 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "Ping measures a round trip. On a free link, it is made of two parts that are often confused:",
+      "item1": "<strong>Transmission:</strong> the time to put all the bits on the medium. It depends on the packet size and on the rate.",
+      "item2": "<strong>Propagation:</strong> the time each bit travels. It depends on the distance and on the medium.",
+      "title1": "More rate is not less ping",
+      "text2": "Paying for a connection ten times faster makes the bits leave sooner. The trip stays the same. With a small packet and a long path, almost everything is the trip.",
+      "title2": "When transmission dominates",
+      "text3": "On slow links, with large packets, or when the destination is very close. In the same room, the trip takes nanoseconds, and even 1 Gb/s needs longer than that to send a packet.",
+      "title3": "The path matters",
+      "text4": "A geostationary satellite is 36,000 km up, and the signal climbs and comes down both on the way there and on the way back. Those in low orbit are hundreds of kilometers up. There the signal moves through a vacuum, 50% faster than in fiber.",
+      "title4": "What the simulator simplifies",
+      "text5": "There is a single link, with no routers, queues or processing, which in practice add more time. The fiber runs in a straight line. The low satellites are in the ideal place and talk to each other directly. The scene is not to scale, and neither is the time: a longer ping lasts longer on the screen, but not in the same proportion."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "The two calculations",
+      "item1": "Transmission = bits in the packet ÷ rate. That is 1,500 bytes × 8 = 12,000 bits. At 1 Mb/s, 12 ms.",
+      "item2": "Propagation = distance ÷ speed. That is 1,000 km ÷ 200,000 km/s = 5 ms.",
+      "text1": "Ping adds the two and repeats the sum on the way back, because the reply is the same size as the request.",
+      "title2": "The bits fill the path",
+      "text2": "If transmission takes longer than the trip, the first bit arrives before the last one leaves, and the packet covers the whole path. If it is shorter, the packet is a small stretch that crosses the cable.",
+      "title3": "The parts missing here",
+      "text3": "The first two hardly change from one ping to the next. The queue does. The shortest time in a series is the one that comes closest to the physical limit."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "The calculation in Python",
+      "text1": "The same calculation as in the simulator, for 84 bytes. From the first line to the second, the rate goes up a hundred times:",
+      "title2": "In your terminal",
+      "text2": "Compare <code>ping -c 5 example.com</code> with <code>ping -c 5 -s 1400 example.com</code>. On Windows, use <code>-n</code> and <code>-l</code>. On a fast link, the two times are almost equal."
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Speed of the signal",
+      "title2": "Round trip, travel only",
+      "title3": "To put 1,500 bytes on the medium",
+      "title4": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 1.2.2, the media, and 1.4, the delays",
+      "item2": "Forouzan, 4th ed.: sections 3.6, performance, and 16.2, satellites"
+    },
+    "facts": {
+      "pingFloors": [
+        ["Same room, 10 m", "0.1 µs"],
+        ["100 km of fiber", "1 ms"],
+        ["1,000 km of fiber", "10 ms"],
+        ["10,000 km of fiber", "100 ms"],
+        ["Satellite at 36,000 km", "About 480 ms"]
+      ],
+      "sendingTimes": [
+        ["56 kb/s", "214 ms"],
+        ["1 Mb/s", "12 ms"],
+        ["100 Mb/s", "0.12 ms"],
+        ["1 Gb/s", "0.012 ms"]
+      ],
+      "signalSpeeds": [
+        ["Vacuum and air", "300,000 km/s. This is the case of radio and satellites"],
+        ["Fiber", "About 200,000 km/s. In glass, light moves more slowly"],
+        ["Copper cable", "About 200,000 km/s, depending on the cable"]
+      ]
+    }
+  },
+  "lab": {
+    "media": {
+      "fiber": "Fiber",
+      "low": "Low satellite",
+      "high": "High satellite"
+    },
+    "places": {
+      "client": "You",
+      "server": "Server"
+    },
+    "legend": {
+      "request": "Request bits",
+      "reply": "Reply bits"
+    },
+    "parts": {
+      "transmission": "Putting the bits on the medium",
+      "propagation": "Trip"
+    },
+    "medium": "Path",
+    "distance": "Distance",
+    "rate": "Rate",
+    "size": "Packet",
+    "bytes": "{size, number} bytes",
+    "time": "Time",
+    "clock": "Stopwatch",
+    "measurements": "Measurements",
+    "way": {
+      "fiber": "{length} of fiber",
+      "satellite": "{length}, climb and descent included"
+    },
+    "bar": {
+      "title": "Inside a one-way trip",
+      "little": "less than 1%",
+      "most": "more than 99%"
+    },
+    "table": {
+      "medium": "Path",
+      "distance": "Distance",
+      "rate": "Rate",
+      "size": "Bytes",
+      "roundTrip": "RTT"
+    },
+    "latest": "Latest pings",
+    "events": {
+      "ready": {
+        "title": "How long will it take?",
+        "detail": "Choose the path, the distance, the rate and the size. Try to guess before you send."
+      },
+      "going": "The request is on its way",
+      "coming": "The reply is coming back",
+      "playing": "The row of cubes is the bits on the path. A long row: they take a while to leave. A short one: they leave all at once.",
+      "finished": "The ping took {time}",
+      "transmission": "Putting the bits on the medium took longer than the trip. Here, a higher rate or a smaller packet brings the time down.",
+      "climb": "Almost everything is climbing and descending 36,000 km, both there and back. The distance on the ground does not even show up in the result.",
+      "both": "The trip weighs more, but the bits still take a while to leave. A higher rate helps a little.",
+      "vacuum": "Almost everything is the trip. The path is longer than the fiber one, but in a vacuum light is 50% faster.",
+      "propagation": "Almost everything is the trip. A higher rate does not help: the bits leave sooner, but they do not travel faster."
+    }
+  }
+}

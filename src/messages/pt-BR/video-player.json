@@ -1,0 +1,140 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "O vídeo é cortado em partes de poucos segundos, e cada parte existe em várias qualidades. Assistir é pedir uma parte depois da outra, por <strong>HTTP</strong>, como se fossem arquivos de uma página.",
+      "title1": "A escolha é do tocador",
+      "text2": "O servidor não sabe como está a sua rede. O tocador sabe: ele mede cada download e olha quanto já tem guardado. Com isso, escolhe a qualidade da próxima parte. É o que faz o <strong>DASH</strong>.",
+      "title2": "A reserva",
+      "text3": "As partes chegam antes da hora e ficam guardadas. A reserva cobre os segundos em que a rede piora. Quando ela acaba, o vídeo trava, por melhor que seja a imagem.",
+      "title3": "Por que não guardar o filme inteiro",
+      "text4": "Porque quase ninguém assiste em linha reta. Quem pula adiante ou desiste joga fora o que já baixou, e alguém pagou por esses dados.",
+      "title4": "O que o simulador simplifica",
+      "text5": "A rede muda só quando você manda, e sem perdas. As taxas são fixas, embora cenas agitadas pesem mais que as paradas. Cada tocador real tem a própria regra de escolha; a daqui usa até 80% da taxa medida, ou metade quando a reserva está baixa."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "As peças do DASH",
+      "title2": "O que pesa na escolha",
+      "title3": "Dois padrões parecidos",
+      "title4": "Por que HTTP",
+      "text1": "Passa por quase todo firewall, serve-se de qualquer servidor de arquivos e aceita cópias pelo caminho. O servidor não guarda nada sobre quem assiste, então atende muita gente ao mesmo tempo.",
+      "title5": "Desistir no meio",
+      "text2": "Se a rede cai durante uma parte pesada, muitos tocadores abandonam o pedido e buscam a mesma parte mais leve. Perdem o que já veio, mas não travam."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "Da lista aos pedidos",
+      "text1": "O programa lê uma lista reduzida, com três versões de um vídeo de 12 segundos. A cada parte, a rede medida é outra, e o pedido muda com ela:"
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Taxas usadas no simulador",
+      "text1": "São valores típicos. A taxa real depende do formato de compressão e da cena.",
+      "title2": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 7.2.2 e 7.2.3",
+      "item2": "Forouzan, 4ª ed.: seção 29.3",
+      "item3": "ISO/IEC 23009-1, o DASH",
+      "item4": "<link>RFC 8216</link>, o HLS"
+    },
+    "facts": {
+      "dashClues": [
+        ["Taxa medida", "Quanto a rede deu nos últimos downloads"],
+        ["Reserva", "Quantos segundos já estão guardados"],
+        ["Tela", "Não adianta pedir 4K para uma tela pequena"]
+      ],
+      "dashPieces": [
+        ["MPD", "A lista, em XML: que versões existem e onde está cada parte"],
+        ["Representação", "Uma versão do vídeo: resolução, taxa e formato"],
+        ["Segmento", "Uma parte de poucos segundos, que é um arquivo comum"]
+      ],
+      "dashVsHls": [
+        ["DASH", "Padrão da ISO, com lista em XML"],
+        ["HLS", "Criado pela Apple, com lista em texto. A RFC 8216 o descreve"]
+      ],
+      "videoRates": [
+        ["360p", "Cerca de 1 Mb/s"],
+        ["720p", "Cerca de 3 Mb/s"],
+        ["1080p", "Cerca de 5 Mb/s"],
+        ["4K", "Cerca de 16 Mb/s"]
+      ]
+    }
+  },
+  "lab": {
+    "video": "Vídeo",
+    "stalled": "Travou",
+    "stored": "{seconds} s guardados",
+    "controls": {
+      "network": "Rede",
+      "quality": "Qualidade",
+      "automatic": "Automática",
+      "watch": "Assistir",
+      "pause": "Pausar",
+      "resume": "Continuar",
+      "watchAgain": "Assistir de novo",
+      "skip": "Pular {seconds} s"
+    },
+    "figures": {
+      "stalls": "Paradas",
+      "measured": "Mb/s medidos",
+      "discarded": "Jogados fora"
+    },
+    "parts": {
+      "loading": "Baixando",
+      "stored": "Guardada",
+      "watched": "Assistida",
+      "discarded": "Jogada fora",
+      "height": "Altura: de {worst} a {best}"
+    },
+    "chart": {
+      "title": "Vídeo guardado",
+      "label": "Segundos de vídeo guardados ao longo do tempo. Agora são {seconds}, e o vídeo travou {stalls, plural, =0 {# vezes} one {# vez} other {# vezes}}.",
+      "moment": "Aos {time} s",
+      "stored": "<strong>{seconds} s</strong> guardados",
+      "storedStalled": "<strong>{seconds} s</strong> guardados, travado",
+      "caption": "Em segundos de vídeo. A linha tracejada é o limite, de {limit} s. As faixas vermelhas são as paradas."
+    },
+    "status": {
+      "ready": {
+        "title": "Pronto para assistir",
+        "detail": "São {parts} partes de {partTime} s. Mude a rede e a qualidade durante o vídeo."
+      },
+      "smooth": {
+        "title": "Fim, sem travar",
+        "detail": "O vídeo guardado cobriu cada oscilação da rede. Compare a altura das barras."
+      },
+      "interrupted": {
+        "title": "Fim, com {stalls, plural, one {# parada} other {# paradas}}",
+        "detail": "Quem assiste perdoa uma imagem pior antes de perdoar uma parada. Tente a qualidade automática."
+      },
+      "tooHeavy": {
+        "title": "Travou",
+        "detail": "{level} pede {rate} Mb/s, e a rede só dá {network}."
+      },
+      "empty": {
+        "title": "Travou",
+        "detail": "A reserva acabou. O vídeo volta quando a próxima parte chegar inteira."
+      },
+      "skipped": {
+        "title": "Pulou, e recomeça a baixar",
+        "detail": "O que estava guardado para esses {skip} s não serve mais."
+      },
+      "filling": {
+        "title": "Enchendo a reserva",
+        "detail": "O vídeo começa quando a primeira parte chega inteira."
+      },
+      "abandoned": {
+        "title": "Desistiu de uma parte pesada",
+        "detail": "Ela chegaria tarde. O tocador pediu a mesma parte em outra qualidade."
+      },
+      "downloading": {
+        "title": "Baixando em {level}",
+        "detail": "Há {stored} s guardados para quando a rede piorar."
+      },
+      "full": {
+        "title": "Reserva cheia",
+        "detail": "O tocador descansa e só pede a próxima parte quando houver lugar para ela."
+      }
+    }
+  }
+}

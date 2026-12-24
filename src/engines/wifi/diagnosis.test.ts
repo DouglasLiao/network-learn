@@ -4,7 +4,6 @@ import { FAULTS, FEW_TESTS, TESTS, type FaultId, type TestId } from "@/constants
 
 import { clueBetween, HEALTHY, runTest, shuffledFaults, suspectsAfter, worldWith } from "./diagnosis"
 
-const faults = FAULTS.map(({ id }) => id)
 const tests = TESTS.map(({ id }) => id)
 const outcomes = (fault: FaultId) => tests.map((test) => runTest(test, worldWith(fault)).outcome)
 const suspects = (fault: FaultId, done: readonly TestId[]) =>
@@ -33,14 +32,14 @@ describe("tests", () => {
 
 describe("diagnosis", () => {
   it("suspects everything without tests, and only the right one with all of them", () => {
-    expect(suspectsAfter([])).toEqual(faults)
-    for (const fault of faults) expect(suspects(fault, tests)).toEqual([fault])
+    expect(suspectsAfter([])).toEqual(FAULTS)
+    for (const fault of FAULTS) expect(suspects(fault, tests)).toEqual([fault])
   })
 
   it("needs few tests, if well chosen", () => {
-    for (const fault of faults) {
+    for (const fault of FAULTS) {
       const enough = tests.some((a) => tests.some((b) => suspects(fault, [a, b]).length === 1))
-      expect(enough, `${fault} em ${FEW_TESTS} testes`).toBe(true)
+      expect(enough, `${fault} in ${FEW_TESTS} tests`).toBe(true)
     }
     expect(suspects("provider", ["address", "router"])).toHaveLength(4)
   })
@@ -48,13 +47,13 @@ describe("diagnosis", () => {
   it("points to the test that proves a guess wrong, preferring what was seen", () => {
     expect(clueBetween("provider", "dns", ["name", "outside"])).toEqual({ test: "outside", seen: true })
     expect(clueBetween("provider", "dns", ["address"])).toEqual({ test: "outside", seen: false })
-    for (const guess of faults) {
-      for (const actual of faults) if (guess !== actual) expect(clueBetween(guess, actual, []).test).toBeDefined()
+    for (const guess of FAULTS) {
+      for (const actual of FAULTS) if (guess !== actual) expect(clueBetween(guess, actual, []).test).toBeDefined()
     }
   })
 
   it("deals every fault once", () => {
-    expect([...shuffledFaults(1)].sort()).toEqual([...faults].sort())
+    expect([...shuffledFaults(1)].sort()).toEqual([...FAULTS].sort())
     expect(shuffledFaults(1)).toEqual(shuffledFaults(1))
   })
 })

@@ -1,0 +1,169 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "In Transport, you chose the delay before the call began. But the network changes in the middle of the conversation. A fixed delay that suits the calm cuts the speech in the storm, and one that suits the storm holds everything back all the time.",
+      "title1": "Measuring to decide",
+      "text2": "The phone compares the time of each packet with the time it arrived. It keeps two averages: the <strong>trip time</strong> and the <strong>deviation</strong>, which is how far each trip strays from the average. The delay is the average plus a few deviations of margin.",
+      "title2": "Changing only in silence",
+      "text3": "Stretching the delay in the middle of a word would leave a hole in it. Between two sentences, a slightly longer or shorter pause goes unnoticed. The price is reacting late: the first sentence after the network gets worse still suffers.",
+      "title3": "How much to remember",
+      "text4": "With a short memory, the average follows the network quickly, but any packet can startle it. With a long memory, it is steady and slow to learn, and then slow to forget.",
+      "title4": "Disguising what is missing",
+      "text5": "Speech changes little in 20 ms. Repeating the last piece fools the ear, if the gap is short. When several packets in a row disappear, there is nowhere to copy a syllable from.",
+      "title5": "What the simulator simplifies",
+      "text6": "The network changes from one sentence to the next, and the sentences are all the same length. The disguise works for 2 packets in a row, a limit that we chose. The clocks on both sides are right. In practice, only the difference between one trip and another matters. Today’s phones also stretch and shrink the sound in the middle of speech."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "The math for each packet",
+      "title2": "The math for each sentence",
+      "text1": "It is the same idea that TCP uses to work out how long to wait for an acknowledgment.",
+      "title3": "How to tell that it is another sentence",
+      "text2": "In silence, many phones send nothing. The timestamp jumps, the number does not, and the M bit of RTP marks the first packet of the speech. If the number jumped too, there was loss.",
+      "title4": "Two disguises",
+      "formula": "delay = d + K × v"
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "The delay, sentence by sentence",
+      "text1": "The program does the math from the book on five sentences. Notice the first bad sentence, which nobody hears, and how slowly the delay comes down when the network gets better:"
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Reference numbers",
+      "title2": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 7.3.2 and 7.3.3",
+      "item2": "Forouzan, 4th ed.: section 29.5",
+      "item3": "<link>RFC 3550</link>, the timestamp and how to measure the variation",
+      "item4": "<link>RFC 3551</link>, the M bit in voice"
+    },
+    "facts": {
+      "hidingWays": [
+        ["Repeat", "Plays the previous piece again. Simple, and it works well"],
+        ["Interpolate", "Works out the piece from the sound before and after. A little better, more work"]
+      ],
+      "playoutNumbers": [
+        ["u = 0.01", "Example weight in Kurose. In the simulator, it is the long memory"],
+        ["K = 4", "Example margin in Kurose"],
+        ["150 ms", "Lag that almost nobody notices"],
+        ["5 to 100 ms", "Length of a phoneme. A gap of this size is already hard to disguise"],
+        ["15%", "Loss up to which the disguise usually copes"]
+      ],
+      "playoutTerms": [
+        ["t", "Time when the packet was spoken, from the RTP timestamp"],
+        ["r", "Time when it arrived. The trip time is r − t"],
+        ["d", "Moving average of the trip time"],
+        ["v", "Moving average of the deviation: how far each trip strayed from d"],
+        ["u", "Weight of the newest packet in the averages. It is the memory of the simulator"],
+        ["K", "How many deviations of margin"]
+      ]
+    }
+  },
+  "lab": {
+    "legend": {
+      "waiting": "Waiting for its turn"
+    },
+    "stage": {
+      "mark": "Leaves the mouth"
+    },
+    "wait": "Delay",
+    "waitModes": {
+      "fixed": "Fixed",
+      "adaptive": "Adaptive"
+    },
+    "waitValue": "Delay: <strong>{value} ms</strong>",
+    "memory": "Memory",
+    "memories": {
+      "long": "Long (1%)",
+      "medium": "Medium (5%)",
+      "short": "Short (30%)"
+    },
+    "margin": "Margin: <strong>{value, plural, one {# deviation} other {# deviations}}</strong>",
+    "network": "Network",
+    "weathers": {
+      "storm": "Worsens and recovers",
+      "worse": "Worsens for good",
+      "calm": "Always calm"
+    },
+    "loss": "Loss",
+    "losses": {
+      "none": "None",
+      "spread": "Scattered",
+      "burst": "In a row"
+    },
+    "gaps": "Missing pieces",
+    "gapModes": {
+      "silence": "Silence",
+      "repeat": "Repeat the previous sound"
+    },
+    "speak": "Speak",
+    "holes": "Gaps",
+    "averageDelay": "Average delay",
+    "chart": {
+      "title": "Trip time and delay",
+      "description": "Trip time of each packet in the network, in milliseconds, and the delay used in each sentence. The totals are in the list below.",
+      "note": "In ms, by the moment of speech. Each step is the delay of a sentence. The light band is the bad network.",
+      "phrase": "Sentence {number}",
+      "wait": "Delay of <strong>{value} ms</strong>"
+    },
+    "runs": {
+      "caption": "Latest calls",
+      "wait": "Delay",
+      "loss": "Loss",
+      "heard": "Heard",
+      "delay": "Average delay",
+      "fixed": "Fixed, {wait} ms",
+      "adaptive": "Adaptive"
+    },
+    "status": {
+      "ready": {
+        "title": "Ready to speak",
+        "detail": "There are {phrases} short sentences, with pauses. The network may change halfway."
+      },
+      "speaking": {
+        "detail": "Each piece gets on the belt as it leaves the mouth. The packet has to drop into its place before the end."
+      },
+      "tooShort": {
+        "title": "The delay did not keep up with the network",
+        "detail": "It does not cover the worst moment of the network, and almost everything there arrived too late."
+      },
+      "noMargin": {
+        "title": "Too little margin",
+        "detail": "Waiting only for the average cuts off everything that takes longer than it. The margin is there for those."
+      },
+      "slowToReact": {
+        "title": "It reacted late",
+        "detail": "The delay only changes between sentences. With a long memory, the average takes several of them to rise."
+      },
+      "exposed": {
+        "title": "The disguise has a limit",
+        "detail": "Repeating the previous sound fools the ear for up to {limit} ms. In a longer gap, the whole syllable disappears."
+      },
+      "missing": {
+        "title": "Pieces of the speech are missing",
+        "detail": "What was lost never arrives, however long the delay is. But the gaps can be disguised."
+      },
+      "dragged": {
+        "title": "Speech saved, slow conversation",
+        "detail": "You pay for the worst moment during the whole call: {average} ms, on average."
+      },
+      "tooLong": {
+        "title": "Too much delay, for too long",
+        "detail": "It was {average} ms, on average. A big margin or a long memory keeps the delay high for no reason."
+      },
+      "followed": {
+        "title": "It changed along with the network",
+        "detail": "Most of the speech was saved, with {average} ms on average. What suffers is the first sentence after the network gets worse."
+      },
+      "disguised": {
+        "title": "The missing pieces were disguised",
+        "detail": "Each short gap repeated the sound before it. The packet did not come back, but hardly anyone notices."
+      },
+      "good": {
+        "title": "Good call",
+        "detail": "Almost everything was heard, with {average} ms from mouth to ear."
+      }
+    }
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "Em Transporte, você escolheu a espera antes de a ligação começar. Mas a rede muda no meio da conversa. Uma espera fixa boa para a calma corta a fala na tempestade, e uma boa para a tempestade atrasa tudo o tempo todo.",
+      "title1": "Medir para decidir",
+      "text2": "O telefone compara a hora de cada pacote com a hora em que ele chegou. Guarda duas médias: o <strong>atraso</strong> e o <strong>desvio</strong>, que é quanto cada atraso foge da média. A espera é a média mais alguns desvios de margem.",
+      "title2": "Mudar só no silêncio",
+      "text3": "Esticar a espera no meio de uma palavra deixaria um buraco nela. Entre duas frases, uma pausa um pouco maior ou menor passa despercebida. O preço é reagir com atraso: a primeira frase depois da piora ainda sofre.",
+      "title3": "Quanto lembrar",
+      "text4": "Com memória curta, a média segue a rede depressa, mas se assusta com qualquer pacote. Com memória longa, é estável e demora a aprender, e depois demora a esquecer.",
+      "title4": "Disfarçar o que falta",
+      "text5": "A fala muda pouco em 20 ms. Repetir o último pedaço engana o ouvido, se a falta for curta. Quando vários pacotes seguidos somem, não há de onde copiar uma sílaba.",
+      "title5": "O que o simulador simplifica",
+      "text6": "A rede muda de uma frase para outra, e as frases têm todas o mesmo tamanho. O disfarce vale para 2 pacotes seguidos, um limite escolhido por nós. Os relógios dos dois lados estão certos; na prática, só importa a diferença entre um atraso e outro. Telefones atuais também esticam e encolhem o som no meio da fala."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "A conta de cada pacote",
+      "title2": "A conta de cada frase",
+      "text1": "É a mesma ideia com que o TCP calcula quanto esperar por uma confirmação.",
+      "title3": "Como saber que é outra frase",
+      "text2": "No silêncio, muitos telefones não mandam nada. O carimbo de tempo salta, o número não, e o bit M do RTP marca o primeiro pacote da fala. Se o número também saltou, houve perda.",
+      "title4": "Dois disfarces",
+      "formula": "espera = d + K × v"
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "A espera, frase por frase",
+      "text1": "O programa faz a conta do livro sobre cinco frases. Repare na primeira frase ruim, que ninguém ouve, e em como a espera demora a descer quando a rede melhora:"
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Números de referência",
+      "title2": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 7.3.2 e 7.3.3",
+      "item2": "Forouzan, 4ª ed.: seção 29.5",
+      "item3": "<link>RFC 3550</link>, o carimbo de tempo e a medida da variação",
+      "item4": "<link>RFC 3551</link>, o bit M na voz"
+    },
+    "facts": {
+      "hidingWays": [
+        ["Repetir", "Toca de novo o pedaço anterior. Simples, e funciona bem"],
+        ["Interpolar", "Calcula o pedaço pelo som de antes e de depois. Um pouco melhor, mais trabalhoso"]
+      ],
+      "playoutNumbers": [
+        ["u = 0,01", "Exemplo de peso no Kurose. No simulador, é a memória longa"],
+        ["K = 4", "Exemplo de margem no Kurose"],
+        ["150 ms", "Demora que quase ninguém percebe"],
+        ["5 a 100 ms", "Duração de um fonema. Falta desse tamanho já é difícil de disfarçar"],
+        ["15%", "Perda até onde o disfarce costuma dar conta"]
+      ],
+      "playoutTerms": [
+        ["t", "Hora em que o pacote foi falado, no carimbo do RTP"],
+        ["r", "Hora em que ele chegou. O atraso é r − t"],
+        ["d", "Média móvel do atraso"],
+        ["v", "Média móvel do desvio: quanto cada atraso fugiu de d"],
+        ["u", "Peso do pacote mais novo nas médias. É a memória do simulador"],
+        ["K", "Quantos desvios de margem"]
+      ]
+    }
+  },
+  "lab": {
+    "legend": {
+      "waiting": "À espera da vez"
+    },
+    "stage": {
+      "mark": "Sai da boca"
+    },
+    "wait": "Espera",
+    "waitModes": {
+      "fixed": "Fixa",
+      "adaptive": "Adaptada"
+    },
+    "waitValue": "Espera: <strong>{value} ms</strong>",
+    "memory": "Memória",
+    "memories": {
+      "long": "Longa (1%)",
+      "medium": "Média (5%)",
+      "short": "Curta (30%)"
+    },
+    "margin": "Margem: <strong>{value, plural, =0 {0 desvios} one {# desvio} other {# desvios}}</strong>",
+    "network": "Rede",
+    "weathers": {
+      "storm": "Piora e melhora",
+      "worse": "Piora de vez",
+      "calm": "Sempre calma"
+    },
+    "loss": "Perda",
+    "losses": {
+      "none": "Nenhuma",
+      "spread": "Espalhada",
+      "burst": "Em sequência"
+    },
+    "gaps": "Faltas",
+    "gapModes": {
+      "silence": "Silêncio",
+      "repeat": "Repetir o anterior"
+    },
+    "speak": "Falar",
+    "holes": "Buracos",
+    "averageDelay": "Demora média",
+    "chart": {
+      "title": "Atraso e espera",
+      "description": "Atraso de cada pacote na rede, em milissegundos, e a espera usada em cada frase. Os totais estão na lista a seguir.",
+      "note": "Em ms, pelo momento da fala. Cada degrau é a espera de uma frase. A faixa clara é a rede ruim.",
+      "phrase": "Frase {number}",
+      "wait": "Espera de <strong>{value} ms</strong>"
+    },
+    "runs": {
+      "caption": "Últimas ligações",
+      "wait": "Espera",
+      "loss": "Perda",
+      "heard": "Ouvida",
+      "delay": "Demora média",
+      "fixed": "Fixa, {wait} ms",
+      "adaptive": "Adaptada"
+    },
+    "status": {
+      "ready": {
+        "title": "Pronto para falar",
+        "detail": "São {phrases} frases curtas, com pausas. A rede pode mudar no meio."
+      },
+      "speaking": {
+        "detail": "Cada pedaço entra na esteira ao sair da boca. O pacote precisa cair no lugar dele antes do fim."
+      },
+      "tooShort": {
+        "title": "A espera não acompanhou a rede",
+        "detail": "Ela não cobre o pior momento da rede, e quase tudo ali chegou depois da hora."
+      },
+      "noMargin": {
+        "title": "Margem de menos",
+        "detail": "Esperar só a média corta todos os que demoram mais que ela. A margem existe para eles."
+      },
+      "slowToReact": {
+        "title": "Ela reagiu tarde",
+        "detail": "A espera só muda entre frases. Com memória longa, a média leva várias delas para subir."
+      },
+      "exposed": {
+        "title": "O disfarce tem limite",
+        "detail": "Repetir o som anterior engana o ouvido por até {limit} ms. Numa falta mais longa, some a sílaba inteira."
+      },
+      "missing": {
+        "title": "Faltam pedaços da fala",
+        "detail": "O que se perdeu não chega, por maior que seja a espera. Dá para disfarçar os buracos."
+      },
+      "dragged": {
+        "title": "Fala salva, conversa arrastada",
+        "detail": "A espera do pior momento é paga na ligação toda: {average} ms, em média."
+      },
+      "tooLong": {
+        "title": "Espera demais, por tempo demais",
+        "detail": "Foram {average} ms, em média. Margem grande ou memória longa mantêm a espera alta sem precisar."
+      },
+      "followed": {
+        "title": "Ela mudou junto com a rede",
+        "detail": "A maior parte da fala se salvou, com {average} ms em média. Quem sofre é a primeira frase depois da piora."
+      },
+      "disguised": {
+        "title": "As faltas ficaram disfarçadas",
+        "detail": "Cada buraco curto repetiu o som de antes. O pacote não voltou, mas quase ninguém nota."
+      },
+      "good": {
+        "title": "Boa ligação",
+        "detail": "Quase tudo foi ouvido, com {average} ms da boca ao ouvido."
+      }
+    }
+  }
+}

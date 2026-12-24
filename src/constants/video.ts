@@ -1,4 +1,4 @@
-import type { ColorToken, LegendItem } from "@/constants/colors"
+import type { ColorToken } from "@/constants/colors"
 
 /* ---- Choosing the quality. Times in seconds of video, rates in Mb/s ---- */
 
@@ -32,12 +32,7 @@ export const SKIP_TIME = 40
 /** Seconds of video thrown away that a mission asks for. */
 export const WASTE_GOAL = 20
 
-export const NETWORKS = [
-  { rate: 0.6, label: "0,6 Mb/s" },
-  { rate: 2, label: "2 Mb/s" },
-  { rate: 7, label: "7 Mb/s" },
-  { rate: 25, label: "25 Mb/s" },
-] as const
+export const NETWORKS = [0.6, 2, 7, 25] as const
 export const NETWORK_START = 7
 
 /** Seconds of video shown in one second. */
@@ -46,13 +41,12 @@ export const PLAYER_SPEED = 8
 export const PLAYER_STEP = 0.05
 
 export type PartState = "ahead" | "loading" | "stored" | "watched" | "discarded"
-export const PART_STATES: Record<Exclude<PartState, "ahead">, { label: string, color: ColorToken }> = {
-  loading: { label: "Baixando", color: "packet" },
-  stored: { label: "Guardada", color: "chart-violet" },
-  watched: { label: "Assistida", color: "chart-teal" },
-  discarded: { label: "Jogada fora", color: "chart-orange" },
+export const PART_COLORS: Record<Exclude<PartState, "ahead">, ColorToken> = {
+  loading: "packet",
+  stored: "chart-violet",
+  watched: "chart-teal",
+  discarded: "chart-orange",
 }
-export const PLAYER_LEGEND: readonly LegendItem[] = [PART_STATES.loading, PART_STATES.stored]
 
 /** Drawing area of the charts, in SVG units. */
 export const BUFFER_CHART = { width: 380, height: 150, plot: { left: 34, right: 374, top: 12, bottom: 130 }, top: 40 }
@@ -71,18 +65,14 @@ export const SEGMENT_MEGABITS = (1460 * 8) / 1e6
 export const OPENING_TRIPS = 2
 
 export const DISTANCES = [
-  { id: "near", label: "Na sua cidade", short: "Perto", roundTrip: 0.01 },
-  { id: "country", label: "No seu país", short: "País", roundTrip: 0.05 },
-  { id: "far", label: "Além do oceano", short: "Longe", roundTrip: 0.2 },
+  { id: "near", roundTrip: 0.01 },
+  { id: "country", roundTrip: 0.05 },
+  { id: "far", roundTrip: 0.2 },
 ] as const
 export type DistanceId = (typeof DISTANCES)[number]["id"]
 
-export const FETCH_MODES = [
-  { id: "fresh", label: "Conexão nova" },
-  { id: "reused", label: "Mesma conexão" },
-  { id: "together", label: "Pedidos juntos" },
-] as const
-export type FetchMode = (typeof FETCH_MODES)[number]["id"]
+export const FETCH_MODES = ["fresh", "reused", "together"] as const
+export type FetchMode = (typeof FETCH_MODES)[number]
 
 export const PART_SIZES = [2, 4, 10] as const
 export type PartSize = (typeof PART_SIZES)[number]
@@ -96,32 +86,27 @@ export const FETCH_HISTORY = 4
 export const USE_LIMITS = { waste: 50, good: 80 }
 
 export type PhaseKind = "open" | "ask" | "send"
-export const PHASES: Record<PhaseKind, { label: string, color: ColorToken }> = {
-  open: { label: "Abrindo conexão", color: "chart-orange" },
-  ask: { label: "Esperando resposta", color: "chart-violet" },
-  send: { label: "Vídeo chegando", color: "chart-teal" },
+export const PHASE_COLORS: Record<PhaseKind, ColorToken> = {
+  open: "chart-orange",
+  ask: "chart-violet",
+  send: "chart-teal",
 }
-export const FETCH_LEGEND: readonly LegendItem[] = Object.values(PHASES)
 export const RATE_CHART = { width: 380, height: 150, plot: { left: 34, right: 374, top: 12, bottom: 122 }, strip: 6 }
 
 /* ---- Made-up films, shared by the copies and by the sizes ---- */
 
 export const FILMS = [
-  { id: "farol", name: "Farol de Papel", color: "chart-orange" },
-  { id: "trem", name: "Trem de Vidro", color: "chart-teal" },
-  { id: "gato", name: "O Gato Quadrado", color: "chart-violet" },
-  { id: "ilha", name: "Ilha do Avesso", color: "chart-amber" },
-] as const satisfies readonly { id: string, name: string, color: ColorToken }[]
+  { id: "farol", color: "chart-orange" },
+  { id: "trem", color: "chart-teal" },
+  { id: "gato", color: "chart-violet" },
+  { id: "ilha", color: "chart-amber" },
+] as const satisfies readonly { id: string, color: ColorToken }[]
 export type FilmId = (typeof FILMS)[number]["id"]
 
 /* ---- Copies in many cities. Times in milliseconds ---- */
 
-export const COPY_SERVERS = [
-  { id: "city", label: "Sua cidade" },
-  { id: "other", label: "Outra cidade" },
-  { id: "abroad", label: "Outro país" },
-] as const
-export type CopyServerId = (typeof COPY_SERVERS)[number]["id"]
+export const COPY_SERVERS = ["city", "other", "abroad"] as const
+export type CopyServerId = (typeof COPY_SERVERS)[number]
 export type PlaceId = CopyServerId | "origin"
 
 /** Round trip between two places. Who watches is always in the city. */
@@ -137,18 +122,14 @@ export const CDN_DNS_TRIP = 20
 export const COPY_SPACE = 2
 
 export const RESOLVERS = [
-  { id: "provider", label: "Do seu provedor", place: "city", tellsClient: false },
-  { id: "distant", label: "Em outro país", place: "abroad", tellsClient: false },
-  { id: "distant-tells", label: "Em outro país, com aviso", place: "abroad", tellsClient: true },
-] as const satisfies readonly { id: string, label: string, place: CopyServerId, tellsClient: boolean }[]
+  { id: "provider", place: "city", tellsClient: false },
+  { id: "distant", place: "abroad", tellsClient: false },
+  { id: "distant-tells", place: "abroad", tellsClient: true },
+] as const satisfies readonly { id: string, place: CopyServerId, tellsClient: boolean }[]
 export type ResolverId = (typeof RESOLVERS)[number]["id"]
 
-export const HEALTHS = [
-  { id: "ready", label: "Normal" },
-  { id: "full", label: "Lotado" },
-  { id: "down", label: "Fora do ar" },
-] as const
-export type Health = (typeof HEALTHS)[number]["id"]
+export const HEALTHS = ["ready", "full", "down"] as const
+export type Health = (typeof HEALTHS)[number]
 
 export const COPY_START = {
   film: "farol",
@@ -159,10 +140,6 @@ export const COPY_START = {
 export const COPY_STEP_TIME = { fixed: 0.3, perMillisecond: 0.004 }
 /** How many earlier requests stay in the table. */
 export const COPY_HISTORY = 4
-export const COPY_LEGEND: readonly LegendItem[] = [
-  { color: "packet", label: "Pergunta ou pedido" },
-  ...FILMS.map(({ name, color }) => ({ color, label: name })),
-]
 
 /* ---- Recognizing a film by its sizes, in kilobytes ---- */
 
@@ -175,24 +152,14 @@ export const FILM_SIZES: Record<FilmId, readonly number[]> = {
 }
 export const SIZE_COUNT = 16
 /** Every part grows up to a multiple of the block. The last one is larger than any part, so all become equal. */
-export const PADDINGS = [
-  { block: 0, label: "Nenhum" },
-  { block: 500, label: "Múltiplos de 0,5 MB" },
-  { block: 1000, label: "Múltiplos de 1 MB" },
-  { block: 2000, label: "Múltiplos de 2 MB" },
-  { block: 4000, label: "Todas com 4 MB" },
-] as const
-export type PaddingBlock = (typeof PADDINGS)[number]["block"]
+export const PADDINGS = [0, 500, 1000, 2000, 4000] as const
+export type PaddingBlock = (typeof PADDINGS)[number]
 /** Headers add up to this share to what crosses the network, and the observer allows for a little more. */
 export const HEADER_SHARE = 0.01
 export const SIZE_TOLERANCE = 0.015
 /** Seconds between two parts, on screen. */
 export const SIZE_PERIOD = 0.7
 export const SIZE_SEED = 138
-export const SIZE_LEGEND: readonly LegendItem[] = [
-  { color: "packet", label: "Parte vista no caminho" },
-  { color: "chart-violet", label: "Filme do catálogo" },
-]
 /** Drawing area of the chart, in SVG units, and the top of its scale, in kilobytes. */
 export const SIZE_CHART = { width: 380, height: 150, plot: { left: 34, right: 374, top: 12, bottom: 128 }, top: 4000 }
 
@@ -200,15 +167,11 @@ export const SIZE_CHART = { width: 380, height: 150, plot: { left: 34, right: 37
 
 export type FrameKind = "I" | "P" | "B"
 /** Sizes in kilobytes. */
-export const FRAME_KINDS: Record<FrameKind, { label: string, size: number, color: ColorToken }> = {
-  I: { label: "I: imagem inteira", size: 60, color: "chart-teal" },
-  P: { label: "P: muda o anterior", size: 20, color: "chart-violet" },
-  B: { label: "B: usa os dois lados", size: 8, color: "chart-orange" },
+export const FRAME_KINDS: Record<FrameKind, { size: number, color: ColorToken }> = {
+  I: { size: 60, color: "chart-teal" },
+  P: { size: 20, color: "chart-violet" },
+  B: { size: 8, color: "chart-orange" },
 }
-export const FRAME_LEGEND: readonly LegendItem[] = [
-  ...Object.values(FRAME_KINDS),
-  { color: "danger", label: "Imagem estragada" },
-]
 /** One second of film. */
 export const FRAME_COUNT = 24
 export const FRAME_RATE = 24
@@ -216,11 +179,8 @@ export const FRAME_RATE = 24
 export const ANCHOR_GAP = 3
 export const GROUP_SIZES = [6, 12, 24] as const
 export type GroupSize = (typeof GROUP_SIZES)[number]
-export const FRAME_MODES = [
-  { id: "decode", label: "Decodificar" },
-  { id: "damage", label: "Estragar" },
-] as const
-export type FrameMode = (typeof FRAME_MODES)[number]["id"]
+export const FRAME_MODES = ["decode", "damage"] as const
+export type FrameMode = (typeof FRAME_MODES)[number]
 export const FRAMES_START = { group: 12, withB: true } as const
 /** Frames shown per second when the clip runs in slow motion. */
 export const SLOW_FRAME_RATE = 6

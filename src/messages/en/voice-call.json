@@ -1,0 +1,188 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "Before there is any voice, you have to find the other person, make their phone ring and agree on how the sound will be written. <strong>SIP</strong> takes care of that, and only that: it does not carry the voice.",
+      "title1": "One name, many places",
+      "text2": "You call <code>beto@voz.example</code>, not an IP. Beto’s phone tells the server every time it changes address. That is why the same call finds him at home or at work.",
+      "title2": "Invitation and answer",
+      "item1": "<strong>INVITE:</strong> carries the formats you understand and the address where you expect the voice.",
+      "item2": "<strong>180:</strong> the other phone is ringing.",
+      "item3": "<strong>200:</strong> he answered, and gives his format and address.",
+      "item4": "<strong>ACK:</strong> you confirm, and the conversation starts.",
+      "title3": "The server steps aside",
+      "text3": "After the introductions, each phone knows the address of the other. The voice goes straight there, by the shortest path.",
+      "title4": "What the simulator simplifies",
+      "text4": "Both use the same server, which asks for no password, and the phones have public addresses. With a NAT or a firewall on the way, they need help to reach each other, and sometimes the voice goes through a middleman. That is the subject of Security."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "Requests",
+      "title2": "Responses",
+      "text1": "The codes look like the ones of HTTP, and that is no accident: SIP borrowed its text format, with a request line and headers.",
+      "title3": "Agreeing on the sound",
+      "text2": "Inside the invitation goes another text, the <strong>SDP</strong>:",
+      "title4": "Why the ACK",
+      "text3": "SIP usually goes over UDP, which does not guarantee delivery. Many seconds may pass between the ringing and the answer, and whoever answered needs to know that the response arrived."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "Writing an invitation and answering it",
+      "text1": "The program builds the text that your phone would send. Then three different phones search it for a format they know:"
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Ports and time limits",
+      "title2": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: section 7.4",
+      "item2": "Forouzan, 4th ed.: section 29.8",
+      "item3": "<link>RFC 3261</link>, SIP",
+      "item4": "<link>RFC 8866</link>, SDP"
+    },
+    "facts": {
+      "sdpLines": [
+        ["c=", "Address to send the sound to"],
+        ["m=", "Type of media, port and formats, from most to least preferred"],
+        ["a=rtpmap", "Which format each number stands for"]
+      ],
+      "sipCodes": [
+        ["1xx", "In progress. 100 is “got it”, 180 is “ringing”"],
+        ["200", "Accepted. For an invitation, it means someone answered"],
+        ["3xx", "Try another address"],
+        ["4xx", "It did not work. 480 unavailable, 486 busy, 488 format not accepted"],
+        ["6xx", "No, not anywhere"]
+      ],
+      "sipMethods": [
+        ["REGISTER", "Tells the server at which address the person answers now"],
+        ["INVITE", "Invites to a call, with the sound formats accepted"],
+        ["ACK", "Confirms the final response to the invitation"],
+        ["CANCEL", "Gives up on an invitation that has no final response yet"],
+        ["BYE", "Ends a call in progress"]
+      ],
+      "sipNumbers": [
+        ["5060", "SIP port, over UDP or TCP"],
+        ["5061", "SIP port with TLS"],
+        ["3600 s", "How long a registration lasts, if nobody asks for something else"],
+        ["32 s", "How long an invitation over UDP keeps trying without any response"]
+      ]
+    }
+  },
+  "lab": {
+    "legend": {
+      "ask": "Request",
+      "answer": "Response",
+      "refusal": "Refusal",
+      "voice": "Voice"
+    },
+    "sip": "SIP server",
+    "places": {
+      "home": {
+        "name": "At home",
+        "withBeto": "Beto, at home"
+      },
+      "work": {
+        "name": "At work",
+        "withBeto": "Beto, at work"
+      }
+    },
+    "formats": {
+      "modern": "Opus and G.711",
+      "classic": "G.711 only",
+      "other": "G.729 only"
+    },
+    "transcript": "Transcript",
+    "conversation": "Conversation",
+    "phone": "Beto’s phone",
+    "off": "Switched off",
+    "hisFormats": "His formats",
+    "actions": {
+      "idle": "Call",
+      "ringing": "Beto answers",
+      "talking": "Hang up",
+      "refuse": "Beto declines",
+      "giveUp": "You give up"
+    },
+    "table": {
+      "caption": "State of the call",
+      "format": "Agreed format",
+      "path": "Path of the voice",
+      "noPhone": "no phone",
+      "none": "none"
+    },
+    "messages": {
+      "invite": "INVITE sip:{callee}",
+      "trying": "100 Trying",
+      "ringing": "180 Ringing",
+      "ok": "200 OK",
+      "ack": "ACK",
+      "bye": "BYE",
+      "cancel": "CANCEL",
+      "register": "REGISTER",
+      "unregister": "REGISTER, expires 0",
+      "unavailable": "480 Unavailable",
+      "notAcceptable": "488 Not Acceptable",
+      "busy": "486 Busy",
+      "canceled": "487 Canceled"
+    },
+    "notes": {
+      "wantToTalk": "I want to talk to Beto. I accept {formats}, and the voice should come to {address}.",
+      "lookedUp": "The server looks up where Beto is in the registry and takes the invitation there.",
+      "searching": "Got it. No need to repeat, I am looking.",
+      "understood": "Understood.",
+      "refusalConfirmed": "Understood. The invitation is closed on this side.",
+      "refusalRelayed": "The server passes the refusal on.",
+      "nobodyRegistered": "The registry has no phone switched on for Beto.",
+      "noFormat": "The phone knows none of the formats. It does not even ring.",
+      "ringingHere": "It is ringing here.",
+      "ringback": "This message is why you hear the ringing tone.",
+      "answered": "I answered. Let’s use {codec}, and the voice should come to {address}.",
+      "addressesKnown": "Now each one knows the address of the other.",
+      "direct": "It goes straight there, without passing through the server. The voice will do the same.",
+      "cannotNow": "I can’t talk now.",
+      "goodbye": "Bye. This goes straight there too.",
+      "over": "The call is over, and the voice stops on both sides.",
+      "gaveUp": "I gave up. You can stop ringing.",
+      "willTell": "I will pass it on.",
+      "callerGaveUp": "The caller gave up.",
+      "stoppedRinging": "I stopped ringing.",
+      "finalResponse": "This is the final response to the invitation, which was still open.",
+      "turningOff": "The phone says that it is about to switch off. The server deletes the registration.",
+      "moved": "Beto now answers at {address}. His name stays the same.",
+      "noted": "Noted."
+    },
+    "status": {
+      "ringing": {
+        "title": "It is ringing",
+        "detail": "There is no voice yet. Decide for Beto: answer or decline."
+      },
+      "talking": {
+        "title": "You are talking",
+        "detail": "The voice goes straight from one phone to the other. The SIP server has stepped aside."
+      },
+      "unavailable": {
+        "title": "Nobody to answer",
+        "detail": "Beto’s phone is off, and the server only takes calls to those who registered."
+      },
+      "format": {
+        "title": "No format in common",
+        "detail": "The phones found each other, but neither would understand the sound of the other."
+      },
+      "busy": {
+        "title": "Beto declined",
+        "detail": "To you, it sounds busy. No voice was sent."
+      },
+      "moved": {
+        "title": "Beto changed his registration",
+        "detail": "Call the same name: the server knows where to take it."
+      },
+      "over": {
+        "title": "Call ended",
+        "detail": "Call again, or change Beto’s phone first."
+      },
+      "ready": {
+        "title": "Ready to call",
+        "detail": "You only know Beto’s name. Finding his phone is the job of SIP."
+      }
+    }
+  }
+}

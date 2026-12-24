@@ -1,8 +1,10 @@
 "use client"
 
 import { useState, type PointerEvent } from "react"
+import { useTranslations } from "next-intl"
 
 import { BUFFER_CHART, BUFFER_LIMIT, VIDEO_TIME } from "@/constants/video"
+import { TAGS } from "@/content/rich"
 import type { BufferSample } from "@/engines/video/player"
 
 const { width, height, plot, top } = BUFFER_CHART
@@ -11,6 +13,7 @@ type BufferChartProps = { history: readonly BufferSample[], stalls: number }
 
 /** Seconds of video in reserve, from the start until now. */
 export default function BufferChart({ history, stalls }: BufferChartProps) {
+  const t = useTranslations("video-player.lab.chart")
   const [hoverRatio, setHoverRatio] = useState<number | null>(null)
   const last = history[history.length - 1]
   const span = Math.max(VIDEO_TIME, Math.ceil(last.time / 40) * 40)
@@ -30,12 +33,12 @@ export default function BufferChart({ history, stalls }: BufferChartProps) {
 
   return (
     <figure>
-      <figcaption className="font-display text-lg font-semibold">Vídeo guardado</figcaption>
+      <figcaption className="font-display text-lg font-semibold">{t("title")}</figcaption>
       <div className="relative">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           role="img"
-          aria-label={`Segundos de vídeo guardados ao longo do tempo. Agora são ${Math.round(last.stored)}, e o vídeo travou ${stalls} vezes.`}
+          aria-label={t("label", { seconds: Math.round(last.stored), stalls })}
           className="w-full touch-pan-y"
           onPointerMove={onPointerMove}
           onPointerLeave={() => setHoverRatio(null)}
@@ -77,16 +80,12 @@ export default function BufferChart({ history, stalls }: BufferChartProps) {
             className="pointer-events-none absolute top-0 border border-ink/30 bg-night px-2 py-1 text-xs"
             style={hovered.time > span / 2 ? { left: "2.5rem" } : { right: "0.5rem" }}
           >
-            <p className="text-ink-muted">Aos {Math.round(hovered.time)} s</p>
-            <p>
-              <strong>{Math.round(hovered.stored)} s</strong> {hovered.stalled ? "guardados, travado" : "guardados"}
-            </p>
+            <p className="text-ink-muted">{t("moment", { time: Math.round(hovered.time) })}</p>
+            <p>{t.rich(hovered.stalled ? "storedStalled" : "stored", { ...TAGS, seconds: Math.round(hovered.stored) })}</p>
           </div>
         )}
       </div>
-      <p className="text-xs text-ink-soft">
-        Em segundos de vídeo. A linha tracejada é o limite, de {BUFFER_LIMIT} s. As faixas vermelhas são as paradas.
-      </p>
+      <p className="text-xs text-ink-soft">{t("caption", { limit: BUFFER_LIMIT })}</p>
     </figure>
   )
 }

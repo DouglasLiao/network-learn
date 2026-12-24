@@ -1,0 +1,124 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "A cifra esconde o que há dentro de cada parte, mas não o tamanho dela. E o tamanho conta uma história: uma cena agitada pesa mais que uma parada. A sequência de tamanhos funciona como uma <strong>impressão digital</strong> do filme.",
+      "title1": "Como se reconhece",
+      "text2": "Quem está no caminho baixa antes os filmes que quer reconhecer e anota os tamanhos. Depois, compara. Não quebra cifra nenhuma: só elimina os filmes que não batem.",
+      "title2": "Como se defende",
+      "text3": "Com <strong>enchimento</strong>: bytes inúteis que arredondam cada parte. Arredondar pouco deixa filmes parecidos iguais por mais tempo, mas uma sequência longa ainda separa quase todos. Só tamanhos iguais escondem de vez, e isso custa caro.",
+      "title3": "Por que importa",
+      "text4": "O que alguém assiste pode revelar saúde, religião ou política. Saber o que a cifra não esconde ajuda a escolher proteções e a desconfiar de promessas.",
+      "title4": "O que o simulador simplifica",
+      "text5": "Os filmes e os tamanhos são inventados, e o catálogo só tem quatro. Todos têm uma só qualidade e a mesma duração, e quem observa sabe onde cada parte começa e que enchimento foi usado. Na prática, a qualidade muda, e o número de partes também denuncia."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "O que o HTTPS esconde",
+      "title2": "Onde pôr o enchimento",
+      "title3": "A própria norma avisa",
+      "text1": "O apêndice F.3 da RFC 9846, do TLS 1.3, trata da análise de tráfego. Ele cita como caso fácil um servidor de vídeo com um acervo fixo, e lembra que o protocolo oferece o enchimento, mas não uma defesa pronta.",
+      "title4": "E uma VPN?",
+      "text2": "Ela tira do provedor o endereço do servidor, mas os tamanhos continuam lá, agora misturados com o resto do que você faz. Quem opera a VPN passa a ocupar o lugar de quem observa."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "Eliminar suspeitos",
+      "text1": "O programa simula alguém que assiste a “farol”. Com três enchimentos, mostra quanto se gasta a mais e que filmes ainda servem depois de cada parte:"
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "O preço do enchimento, neste catálogo",
+      "text1": "As partes têm 4 s e de 1,1 a 3,9 MB. Os cabeçalhos somam até 1% ao que passa pela rede.",
+      "title2": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 7.2.3 e 8.6",
+      "item2": "Forouzan, 4ª ed.: seção 32.2",
+      "item3": "<link>RFC 9846</link>, o TLS 1.3: seção 5.4 e apêndice F.3"
+    },
+    "facts": {
+      "paddingCosts": [
+        ["Nenhum", "0% a mais"],
+        ["0,5 MB", "10% a mais"],
+        ["1 MB", "21% a mais"],
+        ["2 MB", "35% a mais"],
+        ["Todas com 4 MB", "71% a mais"]
+      ],
+      "paddingPlaces": [
+        ["TLS 1.3", "Cada registro aceita zeros no fim, cifrados com o resto. A norma não diz quanto encher"],
+        ["Aplicação", "O servidor pode completar cada parte antes de enviar"]
+      ],
+      "visibleFacts": [
+        ["Escondido", "O endereço da página, o nome do filme, a imagem e o som"],
+        ["À vista", "Os endereços IP, a hora e quantos bytes passam"],
+        ["Quase sempre à vista", "O nome do servidor, enviado na abertura do TLS"]
+      ]
+    }
+  },
+  "lab": {
+    "observation": "Observação",
+    "observer": "Você observa",
+    "tv": "TV de alguém",
+    "padding": "Enchimento",
+    "paddings": {
+      "0": "Nenhum",
+      "500": "Múltiplos de 0,5 MB",
+      "1000": "Múltiplos de 1 MB",
+      "2000": "Múltiplos de 2 MB",
+      "4000": "Todas com 4 MB"
+    },
+    "watch": "Observar",
+    "compare": "Comparar com",
+    "accuse": "É este",
+    "partsSeen": "Partes vistas",
+    "extra": "Bytes a mais",
+    "legend": {
+      "seen": "Parte vista no caminho",
+      "catalog": "Filme do catálogo"
+    },
+    "status": {
+      "ready": {
+        "title": "Você é quem está no caminho",
+        "detail": "Alguém vai assistir a um dos quatro filmes, cifrado. Você só vê o tamanho de cada parte. Qual é o filme?"
+      },
+      "wrong": {
+        "title": "Errou: era {answer}",
+        "detail": "Antes de acusar, procure um filme que bata com todas as partes vistas."
+      },
+      "lucky": {
+        "title": "Acertou, mas foi sorte",
+        "detail": "Com {seen, plural, =16 {todas as partes} one {# parte} other {# partes}}, {suspects} filmes ainda eram possíveis."
+      },
+      "recognized": {
+        "title": "Reconhecido: {answer}",
+        "detail": "Bastaram {seen, plural, =16 {todas as partes} one {# parte} other {# partes}}. Nada foi decifrado, e mesmo assim o segredo vazou."
+      },
+      "delayed": {
+        "title": "Reconhecido: {answer}",
+        "detail": "O enchimento só atrasou: com {seen, plural, =16 {todas as partes} one {# parte} other {# partes}}, nenhum outro filme servia."
+      },
+      "doubt": {
+        "title": "Dúvida até o fim",
+        "detail": "Os {suspects} filmes explicam tudo o que passou. Agora, só no chute."
+      },
+      "waiting": {
+        "title": "Esperando a primeira parte",
+        "detail": "Escolha um filme do catálogo para comparar."
+      },
+      "fits": {
+        "title": "{candidate} ainda serve",
+        "detail": "Bate com {seen, plural, =16 {todas as partes} one {# parte} other {# partes}}. Confira se só ele bate."
+      },
+      "mismatch": {
+        "title": "{candidate} não é",
+        "detail": "A parte {part} tem outro tamanho. Compare com outro filme."
+      }
+    },
+    "chart": {
+      "title": "Visto e catálogo",
+      "label": "Tamanhos de {seen, plural, =0 {# partes vistas} one {# parte vista} other {# partes vistas}}, comparados com {film}.",
+      "match": "Todas batem até agora.",
+      "mismatch": "A parte {part} não bate.",
+      "caption": "Em MB, parte por parte. As barras passaram pela rede. Os traços são de {film}. O vermelho marca onde não bate."
+    }
+  }
+}

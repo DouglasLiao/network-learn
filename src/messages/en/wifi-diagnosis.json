@@ -1,0 +1,152 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "The Wi-Fi symbol says only one thing: there is radio as far as the router. For a page to open, you still need the address, the way out, the provider, DNS and the site itself. Any of them can fail.",
+      "title1": "From near to far",
+      "title2": "Each test rules out suspects",
+      "text2": "A test that <strong>passes</strong> teaches as much as one that fails: everything it used is fine. If the outside ping gets an answer, the radio, the address, the way out and the provider all work. That leaves DNS or the site.",
+      "title3": "Misleading signs",
+      "item1": "With the wrong way out, names still work, because the DNS of the house is on the same network.",
+      "item2": "In a hotel portal, names work too, and the page that opens is not the one you asked for.",
+      "item3": "With no answer to the ping, the server may be fine. Some ignore pings on purpose.",
+      "title4": "What the simulator simplifies",
+      "text3": "There is always just one fault, and it does not change during the tests. The outside server always answers pings, and nothing is kept in the DNS cache. The portal blocks pings and lets names through, which is common, but not a rule. The texts on the screen are summaries of what each system shows."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "Three ways of not getting there",
+      "item1": "<strong>Network unreachable:</strong> the computer has no way out configured. Nothing was sent.",
+      "item2": "<strong>Destination unreachable:</strong> it used ARP to ask who has the address of the way out, and nobody answered.",
+      "item3": "<strong>Timed out:</strong> the packet left, and nothing came back. The fault is farther away, or someone blocked it.",
+      "title2": "The 169.254 address",
+      "text1": "With no answer from DHCP, the device picks an address in this range by itself. It only works between neighbors: routers do not forward these packets.",
+      "title3": "How the portal shows up",
+      "text2": "The router answers in place of the site and sends the browser to the sign-in page. With HTTPS this does not work, because the certificate does not match. That is why the system itself tests an address without HTTPS when it joins the network."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "By hand",
+      "title2": "A program that stops at the fault",
+      "text1": "It runs the tests in order. The first one that fails tells you where to look:",
+      "text2": "It does not test the router, because its address changes from house to house. The ping was also left out: on some systems, only the administrator can send one."
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Commands",
+      "title2": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 4.4.2, DHCP, 4.4.3, ICMP, and 5.7, a day in the life of a web page",
+      "item2": "Forouzan, 4th ed.: sections 21.1 and 21.2",
+      "item3": "<link>RFC 3927</link>, the 169.254 addresses",
+      "item4": "<link>RFC 8952</link>, captive portals",
+      "item5": "<link>RFC 6585</link>, code 511"
+    },
+    "facts": {
+      "diagnosisCommands": [
+        ["Address and way out", "ipconfig on Windows. ip address and ip route on Linux"],
+        ["Ping", "ping. Linux repeats it until Ctrl+C"],
+        ["Name", "nslookup, on any system"],
+        ["Page", "curl -I shows only the header of the response"]
+      ],
+      "diagnosisTests": [
+        ["Address", "Did DHCP answer? Is the router the way out?"],
+        ["Ping the router", "Do the radio and the home network work?"],
+        ["Outside ping", "Is there a path to the internet?"],
+        ["Name", "Does DNS translate it?"],
+        ["Page", "Does the site answer, and is it really the site?"]
+      ],
+      "portalAnswers": [
+        ["302", "Go to another address. The most common trick of portals"],
+        ["511", "A code created for portals: you still have to sign in to the network"],
+        ["503", "The site is up, but cannot serve you right now"]
+      ]
+    }
+  },
+  "lab": {
+    "places": {
+      "provider": "Provider",
+      "outside": "Outside server"
+    },
+    "routerAt": "Router, {address}",
+    "legend": {
+      "question": "Question",
+      "answer": "Answer",
+      "lost": "Lost"
+    },
+    "tests": {
+      "address": "See the address",
+      "router": "Ping the router",
+      "outside": "Outside ping",
+      "name": "Look up the name",
+      "page": "Open the page"
+    },
+    "faults": {
+      "dhcp": "No address from DHCP",
+      "gateway": "Wrong way out",
+      "dns": "DNS down",
+      "portal": "Sign-in portal",
+      "provider": "Provider down",
+      "site": "Fault at the site"
+    },
+    "output": {
+      "setup": "address {address}, way out {gateway}",
+      "setupAlone": "address {address}, no way out",
+      "resolved": "{name} is {address}",
+      "noResolver": "no DNS server configured",
+      "resolverSilent": "the DNS server did not answer",
+      "offline": "you are offline",
+      "noConnection": "no connection to {address}",
+      "notFound": "could not find the address of {name}",
+      "redirected": "302, go to http://{router}/terms",
+      "siteError": "503, service unavailable",
+      "pageOk": "200 OK",
+      "reply": "reply from {address}",
+      "noRoute": "network unreachable",
+      "noNeighbor": "reply from {address}: destination unreachable",
+      "timeout": "timed out, no reply"
+    },
+    "readings": {
+      "address": "Compare it with what is normal in this house: a 192.168.0.x address, with {router} as the way out.",
+      "routerOk": "The air and the router are fine. The fault is beyond them, or in the laptop’s settings.",
+      "routerFailed": "The laptop did not even try: it does not know how to reach the router’s network.",
+      "outsideOk": "There is a path to the internet. If the page does not open, the cause is something else.",
+      "outsideSilent": "The packet went from the laptop to the router and did not come back.",
+      "outsideFailed": "The packet never left the laptop, or nobody received it.",
+      "nameOk": "The name became an address. The DNS of this house is the router itself, which asks the provider.",
+      "nameFailed": "Without the address of the site, the browser has nowhere to go.",
+      "pageAnswered": "Someone answered. See who it was and what they said.",
+      "pageOther": "The page depends on everything that comes before it. On its own, it says little about the cause."
+    },
+    "fixes": {
+      "dhcp": "The laptop picked 169.254 by itself, because DHCP did not answer. Reconnect or restart the router.",
+      "gateway": "The laptop was sending everything to an address nobody has. Delete the manual setting and let DHCP take care of it.",
+      "dns": "The internet worked, but nobody was translating names. Use another DNS server, or wait for this one to come back.",
+      "portal": "The router holds back anyone who has not accepted the terms yet. Open a page without HTTPS, and the portal appears.",
+      "provider": "Everything is fine inside the house. All you can do is tell the provider, or use your phone’s network.",
+      "site": "The fault was not yours. The internet was fine, and the store’s server answered with an error."
+    },
+    "events": {
+      "proven": "Proved: {fault}",
+      "guessed": "Right, but a guess: {fault}",
+      "guessedDetail": "The tests you ran still left other suspects. Next time, gather evidence before you accuse.",
+      "wrong": "That is not it: {fault}",
+      "wrongSeen": "If it were, the test “{test}” would have a different result. Read again what it showed.",
+      "wrongUnseen": "The test “{test}” tells this suspect from the real one, and you have not run it yet.",
+      "question": "The question is on its way",
+      "answer": "The answer is coming back",
+      "lost": "The packet got lost",
+      "underway": "Follow the packet and see how far it gets.",
+      "start": "Connected, no internet",
+      "startDetail": "Wi-Fi is on, and the page does not open. Test from near to far and find the cause."
+    },
+    "suspects": "Suspects",
+    "which": "What is the fault?",
+    "testsRun": "Tests run",
+    "faultsProven": "Faults proved",
+    "ofTotal": "{done} of {total}",
+    "next": "Another fault",
+    "diagnosis": "Diagnosis",
+    "results": "Test results",
+    "none": "No tests yet."
+  }
+}

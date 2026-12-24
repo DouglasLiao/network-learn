@@ -2,23 +2,22 @@ import { HOPS, RETRY, type CutZone, type HopIndex, type RelayPlace } from "@/con
 
 import type { PostStep } from "./step"
 
-type Line = { by: "client" | "server", text: string, detail: string }
-
 /** Everything said over one connection. The greetings and the envelope are shortened. */
-export const LINES: readonly Line[] = [
-  { by: "client", text: "Abrir a conexão TCP", detail: "SYN, SYN-ACK e ACK. Esta conexão só liga estes dois computadores." },
-  { by: "server", text: "220 Pronto", detail: "Agora começa o SMTP, dentro da conexão." },
-  { by: "client", text: "MAIL FROM e RCPT TO", detail: "O envelope: quem envia e quem recebe. São dois comandos, juntos aqui." },
-  { by: "server", text: "250 OK", detail: "Envelope aceito. A mensagem ainda nem saiu." },
-  { by: "client", text: "DATA", detail: "Pede licença para mandar a mensagem." },
-  { by: "server", text: "354 Pode mandar", detail: "Quem recebe vai juntar as partes até ler o ponto final." },
-  { by: "client", text: "Mensagem, parte 1 de 2", detail: "Metade de uma mensagem não serve para nada. Se cair agora, vai para o lixo." },
-  { by: "client", text: "Mensagem, parte 2 de 2", detail: "Está quase toda lá, mas sem o ponto final ela não vale." },
-  { by: "client", text: ". (ponto final)", detail: "Quem recebe já guardou a mensagem. Quem envia ainda não sabe disso." },
-  { by: "server", text: "250 Guardada", detail: "Agora os dois sabem. Quem enviou pode esquecer a mensagem." },
-  { by: "client", text: "QUIT", detail: "Nada mais a dizer. A mensagem já trocou de mãos." },
-  { by: "server", text: "221 Até logo", detail: "A conexão se fecha. Ela só servia para este trecho." },
-]
+export const LINES = [
+  { by: "client", id: "open" },
+  { by: "server", id: "ready" },
+  { by: "client", id: "envelope" },
+  { by: "server", id: "envelopeOk" },
+  { by: "client", id: "data" },
+  { by: "server", id: "goAhead" },
+  { by: "client", id: "firstPart" },
+  { by: "client", id: "secondPart" },
+  { by: "client", id: "finalDot" },
+  { by: "server", id: "stored" },
+  { by: "client", id: "quit" },
+  { by: "server", id: "bye" },
+] as const satisfies readonly { by: "client" | "server", id: string }[]
+export type RelayLine = (typeof LINES)[number]["id"]
 const FINAL_DOT = 8
 const ACCEPTED = 9
 
@@ -38,7 +37,7 @@ export type RelayState = Readonly<{
 }>
 
 /** `before` is how things were when the line set off. */
-export type RelayStep = PostStep<RelayPlace> & { before: RelayState }
+export type RelayStep = PostStep<RelayPlace, RelayLine> & { before: RelayState }
 export type RelayTurn = { state: RelayState, steps: readonly RelayStep[] }
 
 export const START: RelayState = {
@@ -86,9 +85,9 @@ export function advance(state: RelayState): RelayTurn {
 
   const { hop, heard } = before.open
   const { from, to } = HOPS[hop]
-  const { by, text, detail } = LINES[heard]
+  const { by, id } = LINES[heard]
   const [speaker, listener] = by === "client" ? [from, to] : [to, from]
-  const step: RelayStep = { from: speaker, to: listener, tone: by === "client" ? "ask" : "answer", text, detail, before }
+  const step: RelayStep = { from: speaker, to: listener, tone: by === "client" ? "ask" : "answer", line: id, before }
 
   const copies =
     heard === FINAL_DOT ? change(before.copies, to, 1) : heard === ACCEPTED ? change(before.copies, from, -1) : before.copies

@@ -1,0 +1,166 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "O IP só tenta entregar. Quando não consegue, alguém precisa contar, e esse é o papel do <strong>ICMP</strong>. O ping usa o mesmo protocolo para fazer uma pergunta simples: você está aí?",
+      "title1": "Um pacote mais curto",
+      "text2": "O ICMP vai direto dentro do IP. Não há TCP nem UDP, então não há porta, conexão nem reenvio. Se um ping se perde, ele se perdeu.",
+      "title2": "Quem pode responder",
+      "item1": "<strong>O destino:</strong> recebeu o pedido e devolve o eco.",
+      "item2": "<strong>Um roteador, porque o TTL zerou:</strong> cada um subtrai 1 antes de repassar.",
+      "item3": "<strong>Um roteador, porque não há como entregar:</strong> falta rota, ou o endereço não tem dono.",
+      "item4": "<strong>Ninguém:</strong> perda, firewall ou um roteador que não avisa. De fora, os três parecem iguais.",
+      "title3": "Do ping ao traceroute",
+      "text3": "O traceroute transforma o erro em ferramenta. Com TTL 1, o primeiro roteador responde. Com TTL 2, o segundo. E assim até o destino, cada um se apresentando ao descartar o pedido.",
+      "title4": "O que o simulador simplifica",
+      "text4": "O caminho é fixo, e a volta usa o mesmo da ida. Na internet, os dois costumam ser diferentes. O traceroute daqui envia um pedido por TTL, e o real envia três. A espera de quem não responde não aparece."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "Os tipos de mensagem",
+      "text1": "Todo ICMP começa com um tipo e um código. Os mais vistos no IPv4:",
+      "title2": "Por que é inalcançável",
+      "text2": "No tipo 3, o código explica:",
+      "title3": "O erro leva um pedaço do culpado",
+      "text3": "Um aviso de erro carrega o cabeçalho IP do pacote descartado e, pelo menos, os 8 bytes seguintes. É assim que a origem descobre de qual programa era o pacote.",
+      "text4": "Um erro ICMP nunca gera outro erro ICMP. Sem essa regra, dois computadores poderiam trocar avisos para sempre.",
+      "title4": "Bloquear tudo tem custo",
+      "text5": "O código 4 do tipo 3 avisa que o pacote é grande demais. Se o firewall o descarta, a conexão abre e depois trava: os pacotes pequenos passam, os grandes somem. O mais seguro é filtrar por tipo."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "No seu terminal",
+      "text1": "O segundo comando deve trazer uma linha de um roteador do seu provedor. Se nada voltar, ele é dos que não avisam.",
+      "title2": "O TTL conta os roteadores",
+      "text2": "A resposta mostra o TTL que sobrou. Os sistemas começam em valores conhecidos, então dá para saber quantos roteadores a resposta atravessou:",
+      "text3": "É uma estimativa do caminho de <strong>volta</strong>. O traceroute mostra o de ida."
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Do que é feito o RTT",
+      "text1": "Por fibra, um servidor a 5.000 km nunca responde em menos de 50 ms, por melhor que seja a rede.",
+      "title2": "TTL inicial mais comum",
+      "title3": "Um traceroute para cada sistema",
+      "title4": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 4.4.3, o ICMP, e 1.4, os atrasos",
+      "item2": "Forouzan, 4ª ed.: seção 21.2",
+      "item3": "<link>RFC 792</link>, o ICMP",
+      "item4": "<link>RFC 4443</link>, o ICMP do IPv6"
+    },
+    "facts": {
+      "icmpTypes": [
+        ["0", "Resposta de eco"],
+        ["3", "Destino inalcançável. O código diz o motivo"],
+        ["5", "Redirecionamento: há um roteador melhor"],
+        ["8", "Pedido de eco"],
+        ["11", "Tempo excedido: o TTL zerou"],
+        ["12", "Problema num campo do cabeçalho IP"]
+      ],
+      "initialTtls": [
+        ["Linux e macOS", "64"],
+        ["Windows", "128"],
+        ["Máximo", "255, porque o campo tem 8 bits"]
+      ],
+      "traceVariants": [
+        ["Windows", "tracert envia pedidos de eco ICMP"],
+        ["Linux e macOS", "traceroute envia UDP para portas altas. Com -I, usa ICMP"]
+      ],
+      "unreachableCodes": [
+        ["0", "Não há rota para a rede"],
+        ["1", "O computador não respondeu ao ARP"],
+        ["3", "A porta UDP está fechada"],
+        ["4", "O pacote é maior que a MTU e não pode ser dividido"],
+        ["13", "Um filtro proibiu"]
+      ]
+    }
+  },
+  "lab": {
+    "modes": {
+      "ping": "Ping",
+      "trace": "Traceroute"
+    },
+    "targets": {
+      "shop": "loja.example",
+      "quiet": "banco.example"
+    },
+    "legend": {
+      "request": "Pedido",
+      "reply": "Resposta",
+      "error": "Aviso de erro"
+    },
+    "experiment": "Experimento",
+    "result": "Resultado",
+    "ttl": "TTL: <strong>{ttl}</strong>",
+    "loss": "Perda no provedor: <strong>{loss}%</strong>",
+    "trace": "Traçar rota",
+    "testPort": "Testar porta 443",
+    "stack": {
+      "label": "O que vai no cabo",
+      "noTransport": "sem TCP nem UDP",
+      "inside": {
+        "echo": "ICMP tipo 8",
+        "reply": "ICMP tipo 0",
+        "exceeded": "ICMP tipo 11",
+        "unreachable": "ICMP tipo 3",
+        "syn": "TCP SYN",
+        "syn-ack": "TCP SYN-ACK"
+      }
+    },
+    "events": {
+      "ready": {
+        "title": "Pronto para enviar",
+        "detail": "Mande um ping e siga o TTL, que perde 1 em cada roteador."
+      },
+      "readyToTrace": {
+        "title": "Uma pergunta por roteador",
+        "detail": "O traceroute envia pings com TTL 1, 2, 3… e anota quem reclama."
+      },
+      "silence": {
+        "title": "Ninguém respondeu",
+        "detail": "Pode ser perda, um roteador que não avisa ou um firewall que descarta o ping. O silêncio não diz qual."
+      },
+      "portSilence": {
+        "title": "Ninguém respondeu",
+        "detail": "Nem a porta 443 respondeu desta vez. O pacote pode ter se perdido. Tente de novo."
+      },
+      "exceeded": {
+        "title": "{place} respondeu",
+        "detail": "O TTL {ttl} zerou ali. O roteador descartou o pedido e avisou, com o próprio endereço."
+      },
+      "unreachable": {
+        "title": "Destino inalcançável",
+        "detail": "O último roteador procurou o dono de {address} por ARP, e ninguém respondeu."
+      },
+      "open": {
+        "title": "A porta 443 está aberta",
+        "detail": "{target} está no ar, responda ou não ao ping."
+      },
+      "answered": {
+        "title": "{target} respondeu",
+        "detail": "A resposta saiu com TTL 64 e chegou com {ttl}. {routers, plural, one {É # roteador} other {São # roteadores}} no caminho."
+      }
+    },
+    "results": {
+      "sent": "Enviados",
+      "received": "Respondidos",
+      "loss": "Perda",
+      "average": "RTT médio, em ms",
+      "empty": "Nada enviado a este alvo ainda.",
+      "exceeded": "De {address}: TTL excedido",
+      "unreachable": "De {address}: destino inalcançável",
+      "open": "Porta 443 aberta, {time} ms",
+      "answered": "Resposta: ttl={ttl} tempo={time} ms"
+    },
+    "hops": {
+      "empty": "Trace a rota para ver quem responde a cada TTL.",
+      "who": "Quem",
+      "answer": "Resposta",
+      "silence": "não respondeu",
+      "destination": "O destino",
+      "arrived": "chegou",
+      "unreachable": "destino inalcançável",
+      "asterisk": "O asterisco é de {router}: ele repassa os pacotes, mas não avisa quando descarta um.",
+      "onlySilence": "Depois da Borda, só silêncio: o servidor descarta o pedido, e o traceroute insiste até o limite."
+    }
+  }
+}

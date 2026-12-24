@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react"
 import dynamic from "next/dynamic"
+import { useTranslations } from "next-intl"
 import { ArrowRight } from "lucide-react"
 
 import Figure from "@/components/lesson/Figure"
@@ -10,28 +11,27 @@ import LessonStage from "@/components/lesson/LessonStage"
 import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import {
-  DIAGNOSIS_LEGEND,
-  DIAGNOSIS_PLACES,
   FAULTS,
   FAULTS_TO_SOLVE,
+  PROBE_COLORS,
   ROUTER_ADDRESS,
+  SITE,
   TESTS,
-  type DiagnosisPlace,
 } from "@/constants/wifi"
 import type { Mission } from "@/content/lessons"
 import type { Result } from "@/engines/wifi/diagnosis"
 import { useDiagnosis } from "@/hooks/useDiagnosis"
 import { completeMission } from "@/lib/progress"
 
-import { describeDiagnosis, printResult } from "./describe-diagnosis"
+import { printResult, readResult } from "./describe-diagnosis"
 
 const DiagnosisStage = dynamic(() => import("@/scenes/lessons/DiagnosisStage"), { ssr: false })
 
-const PLACES = Object.keys(DIAGNOSIS_PLACES) as DiagnosisPlace[]
-const PROBE_COLORS = { question: "packet", answer: "layer-network", lost: "danger" } as const
+const TONES = ["question", "answer", "lost"] as const
 
 /** Commands and what they printed, in the order in which they ran. */
 function Terminal({ results }: { results: readonly Result[] }) {
+  const t = useTranslations("wifi-diagnosis.lab")
   const listRef = useRef<HTMLOListElement>(null)
 
   useEffect(() => {
@@ -43,22 +43,28 @@ function Terminal({ results }: { results: readonly Result[] }) {
     <ol
       ref={listRef}
       tabIndex={0}
-      aria-label="Resultados dos testes"
+      aria-label={t("results")}
       className="h-28 overflow-y-auto bg-night p-2 font-mono text-xs"
     >
-      {results.length === 0 && <li className="text-ink-muted">Nenhum teste ainda.</li>}
-      {results.map((result) => (
-        <li key={result.test} className="mb-1">
-          <span className="text-ink-muted">&gt; {TESTS.find(({ id }) => id === result.test)?.command}</span>
-          <br />
-          {printResult(result)}
-        </li>
-      ))}
+      {results.length === 0 && <li className="text-ink-muted">{t("none")}</li>}
+      {results.map((result) => {
+        const { id: line, values } = printResult(result)
+        return (
+          <li key={result.test} className="mb-1">
+            <span className="text-ink-muted">&gt; {TESTS.find(({ id }) => id === result.test)?.command}</span>
+            <br />
+            {t(`output.${line}`, values)}
+          </li>
+        )
+      })}
     </ol>
   )
 }
 
 export default function DiagnosisLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const t = useTranslations("wifi-diagnosis.lab")
+  const shared = useTranslations("wifi-shared.lab")
+  const common = useTranslations("common.lesson")
   const { playback, playing, current, verdict, solved, proven, quick, results, test, accuse, next } = useDiagnosis()
 
   useEffect(() => {
@@ -67,12 +73,30 @@ export default function DiagnosisLab({ missions, tabs }: { missions: readonly Mi
     if (proven.length >= FAULTS_TO_SOLVE) completeMission("wifi-tres-defeitos")
   }, [proven, quick])
 
-  const { title, detail } = describeDiagnosis({ current, verdict, last: results.at(-1) })
-  const labels = PLACES.map((id) => ({
-    id,
-    text: id === "router" ? `${DIAGNOSIS_PLACES[id]}, ${ROUTER_ADDRESS}` : DIAGNOSIS_PLACES[id],
-    settled: !current || id === current.from || id === current.to,
-  }))
+  const last = results.at(-1)
+  let title = t("events.start")
+  let detail = t("events.startDetail")
+  if (verdict?.right) {
+    title = t(`events.${verdict.proven ? "proven" : "guessed"}`, { fault: t(`faults.${verdict.guess}`) })
+    detail = verdict.proven ? t(`fixes.${verdict.guess}`) : t("events.guessedDetail")
+  } else if (current) {
+    title = t(`events.${current.tone}`)
+    detail = t("events.underway")
+  } else if (verdict) {
+    title = t("events.wrong", { fault: t(`faults.${verdict.guess}`) })
+    detail = t(`events.${verdict.clue.seen ? "wrongSeen" : "wrongUnseen"}`, { test: t(`tests.${verdict.clue.test}`) })
+  } else if (last) {
+    title = t(`tests.${last.test}`)
+    detail = t(`readings.${readResult(last)}`, { router: ROUTER_ADDRESS })
+  }
+
+  const labels = [
+    { id: "laptop", text: shared("you") },
+    { id: "router", text: t("routerAt", { address: ROUTER_ADDRESS }) },
+    { id: "provider", text: t("places.provider") },
+    { id: "outside", text: t("places.outside") },
+    { id: "site", text: SITE.name },
+  ].map((label) => ({ ...label, settled: !current || label.id === current.from || label.id === current.to }))
   const busy = playing || solved
 
   return (
@@ -80,10 +104,10 @@ export default function DiagnosisLab({ missions, tabs }: { missions: readonly Mi
       missions={missions}
       tabs={tabs}
       details={
-        <Panel label="Suspeitos" className="p-4">
-          <h2 className="mb-2 font-display text-lg font-semibold">Qual é o defeito?</h2>
+        <Panel label={t("suspects")} className="p-4">
+          <h2 className="mb-2 font-display text-lg font-semibold">{t("which")}</h2>
           <div className="grid grid-cols-2 gap-1.5">
-            {FAULTS.map(({ id, label }) => (
+            {FAULTS.map((id) => (
               <button
                 key={id}
                 type="button"
@@ -91,18 +115,18 @@ export default function DiagnosisLab({ missions, tabs }: { missions: readonly Mi
                 aria-disabled={busy}
                 onClick={() => accuse(id)}
               >
-                {label}
+                {t(`faults.${id}`)}
               </button>
             ))}
           </div>
           <dl className="mt-3 flex gap-6">
-            <Figure label="Testes feitos" value={String(results.length)} />
-            <Figure label="Defeitos provados" value={`${proven.length} de ${FAULTS.length}`} />
+            <Figure label={t("testsRun")} value={String(results.length)} />
+            <Figure label={t("faultsProven")} value={t("ofTotal", { done: proven.length, total: FAULTS.length })} />
           </dl>
         </Panel>
       }
     >
-      <LessonStage missions={missions} legend={DIAGNOSIS_LEGEND}>
+      <LessonStage missions={missions} legend={TONES.map((id) => ({ color: PROBE_COLORS[id], label: t(`legend.${id}`) }))}>
         {(stage) => (
           <DiagnosisStage
             labels={labels}
@@ -113,20 +137,20 @@ export default function DiagnosisLab({ missions, tabs }: { missions: readonly Mi
         )}
       </LessonStage>
 
-      <Panel label="Controles" className="flex flex-wrap items-end gap-1.5 p-3">
-        {TESTS.map(({ id, label }) => (
+      <Panel label={common("controls")} className="flex flex-wrap items-end gap-1.5 p-3">
+        {TESTS.map(({ id }) => (
           <button key={id} type="button" className="button" aria-disabled={busy} onClick={() => test(id)}>
-            {label}
+            {t(`tests.${id}`)}
           </button>
         ))}
         <button type="button" className="button button-primary" aria-disabled={playing || !solved} onClick={() => solved && next()}>
-          Outro defeito
+          {t("next")}
           <ArrowRight aria-hidden="true" className="size-4" />
         </button>
         <SpeedSelect />
       </Panel>
 
-      <Panel label="Diagnóstico" className="grid gap-x-6 gap-y-2 p-3 xl:grid-cols-2">
+      <Panel label={t("diagnosis")} className="grid gap-x-6 gap-y-2 p-3 xl:grid-cols-2">
         <div aria-live="polite" className="min-h-20">
           <h2 className="font-display text-xl font-semibold">{title}</h2>
           <p className="text-sm text-ink-soft">{detail}</p>

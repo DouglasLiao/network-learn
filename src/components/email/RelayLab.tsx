@@ -2,6 +2,7 @@
 
 import { useEffect } from "react"
 import dynamic from "next/dynamic"
+import { useTranslations } from "next-intl"
 import { FastForward, RotateCcw, Scissors, StepForward } from "lucide-react"
 
 import Figure from "@/components/lesson/Figure"
@@ -10,9 +11,9 @@ import LessonStage from "@/components/lesson/LessonStage"
 import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import Transcript from "@/components/lesson/Transcript"
-import { MAIL_COLORS, RELAY_LEGEND, RELAY_PLACES, type RelayPlace } from "@/constants/email"
+import { MAIL_COLORS, RELAY_LEGEND, RELAY_PLACES } from "@/constants/email"
 import type { Mission } from "@/content/lessons"
-import { isDelivered } from "@/engines/email/relay"
+import { isDelivered, type RelayStep } from "@/engines/email/relay"
 import { useRelay } from "@/hooks/useRelay"
 import { completeMission } from "@/lib/progress"
 
@@ -22,9 +23,10 @@ import { describeRelay } from "./describe-relay"
 
 const RelayStage = dynamic(() => import("@/scenes/lessons/RelayStage"), { ssr: false })
 
-const PLACES = Object.keys(RELAY_PLACES) as RelayPlace[]
-
 export default function RelayLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const t = useTranslations("email-relay.lab")
+  const shared = useTranslations("email-shared.lab")
+  const common = useTranslations("common.lesson")
   const { playback, playing, current, relay, advance, follow, cut, restart } = useRelay()
   const { copies, cuts, open, broken, log } = relay
   const delivered = isDelivered(relay)
@@ -37,7 +39,11 @@ export default function RelayLab({ missions, tabs }: { missions: readonly Missio
     if (cuts.late > 0 && cuts.early + cuts.gap === 0) completeMission("email-corte-tardio")
   }, [delivered, inbox, cuts])
 
-  const { title, detail } = describeRelay(relay, current)
+  const textOf = ({ line }: RelayStep) => t(`lines.${line}.text`)
+  const told = current ?? (open ? log.at(-1) : undefined)
+  const { id: status, values } = describeRelay(relay)
+  const title = told ? `${shared(`places.${told.from}`)}: ${textOf(told)}` : t(`status.${status}.title`, values)
+  const detail = told ? t(`lines.${told.line}.detail`) : t(`status.${status}.detail`, values)
   const lines = current ? [...log, current] : log
 
   return (
@@ -45,27 +51,27 @@ export default function RelayLab({ missions, tabs }: { missions: readonly Missio
       missions={missions}
       tabs={tabs}
       details={
-        <Panel label="Transcrição" className="p-4">
+        <Panel label={shared("transcript")} className="p-4">
           <dl className="mb-3 flex gap-6">
-            <Figure label="Na caixa da Bia" value={String(inbox)} />
-            <Figure label="Conexões" value={String(relay.connections)} />
-            <Figure label="Espera" value={formatMinutes(relay.minutes)} />
+            <Figure label={shared("inMailbox")} value={String(inbox)} />
+            <Figure label={t("connections")} value={String(relay.connections)} />
+            <Figure label={t("wait")} value={formatMinutes(relay.minutes)} />
           </dl>
           <Transcript
-            lines={lines.map(({ from, tone, text }) => ({ speaker: RELAY_PLACES[from], text, color: MAIL_COLORS[tone] }))}
+            lines={lines.map((step) => ({ speaker: shared(`places.${step.from}`), text: textOf(step), color: MAIL_COLORS[step.tone] }))}
           />
         </Panel>
       }
     >
-      <LessonStage missions={missions} legend={RELAY_LEGEND}>
+      <LessonStage missions={missions} legend={RELAY_LEGEND.map(({ id, color }) => ({ color, label: shared(`legend.${id}`) }))}>
         {(stage) => (
           <RelayStage
-            labels={PLACES.map((id) => ({
+            labels={RELAY_PLACES.map((id) => ({
               id,
-              text: copies[id] > 1 ? `${RELAY_PLACES[id]}: ${copies[id]} cópias` : RELAY_PLACES[id],
+              text: copies[id] > 1 ? t("copies", { place: shared(`places.${id}`), count: copies[id] }) : shared(`places.${id}`),
               settled: true,
             }))}
-            piles={PLACES.map((at) => ({ at, letters: Array.from({ length: copies[at] }, () => undefined) }))}
+            piles={RELAY_PLACES.map((at) => ({ at, letters: Array.from({ length: copies[at] }, () => undefined) }))}
             open={open?.hop}
             broken={broken?.hop}
             current={current}
@@ -75,27 +81,27 @@ export default function RelayLab({ missions, tabs }: { missions: readonly Missio
         )}
       </LessonStage>
 
-      <Panel label="Controles" className="flex flex-wrap items-end gap-3 p-3">
+      <Panel label={common("controls")} className="flex flex-wrap items-end gap-3 p-3">
         <button type="button" className="button button-primary" aria-disabled={playing || delivered} onClick={advance}>
           <StepForward aria-hidden="true" className="size-4" />
-          Próxima linha
+          {t("nextLine")}
         </button>
         <button type="button" className="button" aria-disabled={playing || delivered} onClick={follow}>
           <FastForward aria-hidden="true" className="size-4" />
-          Seguir a conexão
+          {t("follow")}
         </button>
         <button type="button" className="button" aria-disabled={!open} onClick={cut}>
           <Scissors aria-hidden="true" className="size-4" />
-          Cortar a conexão
+          {t("cut")}
         </button>
         <button type="button" className="button" onClick={restart}>
           <RotateCcw aria-hidden="true" className="size-4" />
-          Recomeçar
+          {shared("startOver")}
         </button>
         <SpeedSelect />
       </Panel>
 
-      <Panel label="Conexão">
+      <Panel label={t("connection")}>
         <div aria-live="polite" className="min-h-14">
           <h2 className="font-display text-xl font-semibold">{title}</h2>
           <p className="text-sm text-ink-soft">{detail}</p>

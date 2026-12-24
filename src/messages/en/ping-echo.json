@@ -1,0 +1,151 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "In the other journey, the packet climbs up to the web server. Here it stops earlier: the <strong>operating system</strong> reads the ICMP message and answers by itself. A computer with no program open answers a ping just the same.",
+      "title1": "What the reply proves",
+      "item1": "There is a path there and back.",
+      "item2": "The system is on, with that address.",
+      "item3": "No filter dropped the ICMP.",
+      "title2": "What it does not prove",
+      "text2": "The site may be down while ping answers, because they are different parts. The opposite also happens: the site opens, and the ping does not come back. To know about the service, test the service.",
+      "title3": "Without a port, how to tell whose it is",
+      "text3": "Two programs can ping at the same time. The <strong>identifier</strong> tells one from the other, in the role that the port would have, and the <strong>sequence</strong> tells the requests of each one apart. That is why both come back the same.",
+      "title4": "What the simulator simplifies",
+      "text4": "The request carries 16 bytes of data, and a real one carries 32 or 56. If the reply leaves with type 8, the computer that asked would answer it, and that extra message is not shown."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "The echo message",
+      "text1": "Each row has 32 bits. Choose a field to see what it does.",
+      "name1": "Fields of the ICMP echo message",
+      "title2": "From the request to the reply",
+      "title3": "Why the checksum changes so little",
+      "text2": "The checksum adds up 16-bit words and inverts the result. The type takes the upper half of the first word: removing 8 from it removes <code>0x0800</code> from the sum, and the checksum goes up by <code>0x0800</code>. Compare the two in the bytes panel."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "Answering an echo",
+      "text1": "The same request as in the simulator, with the same bytes:",
+      "text2": "Sending real ICMP usually requires administrator permission. That is why the example only builds and checks the messages."
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "When the system does not answer",
+      "title2": "In IPv6",
+      "text1": "The request is type 128, and the reply is 129. ICMPv6 also does the job of ARP, so blocking it completely takes the network down.",
+      "title3": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: section 4.4.3",
+      "item2": "Forouzan, 4th ed.: section 21.2",
+      "item3": "<link>RFC 792</link>, ICMP",
+      "item4": "<link>RFC 1122</link>, which requires every computer to answer an echo"
+    },
+    "facts": {
+      "echoHeader": [
+        ["Type", "8 is an echo request, 0 is a reply. The other numbers are error messages and queries."],
+        ["Code", "Gives details about the type. In an echo, it is always 0."],
+        ["Checksum", "Protects the whole ICMP message. It changes in the reply, because the type changes."],
+        ["Identifier", "Says which program asked, since there are no ports. The reply repeats it."],
+        ["Sequence", "Goes up with each request. Shows which reply is missing or arrived out of order."],
+        ["Data", "Any content. It comes back the same, and many programs keep the sending time here."]
+      ],
+      "echoLimits": [
+        ["Broadcast address", "Requests like this may be ignored, and usually are: just one would make the whole network answer"],
+        ["Replies per second", "Systems and routers limit ICMP, so some may be missing without anything being wrong"],
+        ["Priority", "Routers forward quickly but answer slowly: a slow hop is not always a problem"]
+      ],
+      "replyRecipe": [
+        ["IP addresses", "Swapped with each other"],
+        ["TTL", "Starts over, at 64 or 128"],
+        ["Type", "From 8 to 0"],
+        ["Checksum", "Calculated again"],
+        ["Identifier and sequence", "Copied from the request"],
+        ["Data", "Copied from the request"]
+      ]
+    }
+  },
+  "lab": {
+    "reply": "Reply",
+    "send": "Send reply",
+    "bytes": "Message bytes",
+    "sent": "Replies sent",
+    "accepted": "Accepted",
+    "checksum": "Reply checksum",
+    "ready": {
+      "title": "An echo request has arrived",
+      "detail": "You are the server’s operating system. Decide what changes in the reply."
+    },
+    "fields": {
+      "addresses": {
+        "name": "IP addresses",
+        "keep": "Keep",
+        "change": "Swap them"
+      },
+      "type": {
+        "name": "Type",
+        "keep": "Keep 8",
+        "change": "Change to 0"
+      },
+      "checksum": {
+        "name": "Checksum",
+        "keep": "Keep",
+        "change": "Recalculate"
+      },
+      "identifier": {
+        "name": "Identifier",
+        "keep": "Keep",
+        "change": "Draw another"
+      },
+      "sequence": {
+        "name": "Sequence",
+        "keep": "Keep 3",
+        "change": "Add 1"
+      },
+      "data": {
+        "name": "Data",
+        "keep": "Keep",
+        "change": "Write something else"
+      }
+    },
+    "request": {
+      "addresses": "from You to Server",
+      "type": "8, request"
+    },
+    "dump": {
+      "title": "The {count} bytes of the ICMP message",
+      "highlight": "Highlighted: what changed from the request.",
+      "request": "Request",
+      "reply": "Reply"
+    },
+    "verdicts": {
+      "accepted": {
+        "title": "Ping recognized the reply",
+        "detail": "Addresses swapped, type 0 and a new checksum. The rest came back the same, and that is how ping knows which request it belongs to."
+      },
+      "to-itself": {
+        "title": "The reply never left the server",
+        "detail": "With the addresses of the request, the packet is addressed to the server itself. Whoever asked never finds out."
+      },
+      "damaged": {
+        "title": "Dropped: the checksum does not match",
+        "detail": "The content changed and the checksum did not. To the receiver, this is a message damaged on the way."
+      },
+      "still-request": {
+        "title": "This is still a request",
+        "detail": "With type 8, the computer understands that the server is asking. It answers, and the original ping remains unanswered."
+      },
+      "stranger": {
+        "title": "Nobody was waiting for this reply",
+        "detail": "The identifier says which program asked. With another number, the system has nobody to deliver it to."
+      },
+      "out-of-order": {
+        "title": "Reply to a request that does not exist",
+        "detail": "The sequence says which request was answered. Number 4 has not even left yet, and number 3 is still unanswered."
+      },
+      "altered": {
+        "title": "The data came back different",
+        "detail": "The server must return the data of the request untouched. Ping compares the two and reports the difference."
+      }
+    }
+  }
+}

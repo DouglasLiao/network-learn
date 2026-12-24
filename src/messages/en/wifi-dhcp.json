@@ -1,0 +1,155 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "To talk on the internet, a computer needs four things: an address, the mask of the network, the way out and a DNS server. <strong>DHCP</strong> hands them all out, and nobody types anything.",
+      "title1": "Four messages",
+      "item1": "<strong>Discover:</strong> the device asks who hands out addresses.",
+      "item2": "<strong>Offer:</strong> the server suggests one, with an expiry time.",
+      "item3": "<strong>Request:</strong> the device says which offer it accepts.",
+      "item4": "<strong>Acknowledgment:</strong> the server writes the lease down.",
+      "title2": "Why talk to everyone",
+      "text2": "The device does not know the server’s address and has none of its own. All that is left is <strong>broadcast</strong>: destination 255.255.255.255, source 0.0.0.0. The request also goes to everyone, because there may be more than one server. That way, the ones turned down find out and free what they offered.",
+      "title3": "Leased, not given",
+      "text3": "Devices disappear without saying goodbye. If addresses were given forever, the network would run out of them. With an expiry time, whoever stays renews, and the address of whoever left goes back to the pool.",
+      "title4": "What the simulator simplifies",
+      "text4": "The lease lasts one hour, and there is only one server. In the air, a broadcast goes to the router first, which repeats it to the others. A device without an address would try again by itself every few minutes."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "What goes in the message",
+      "text1": "DHCP uses UDP. TCP would need an address on each side to open the connection, and that is exactly what is missing.",
+      "title2": "The life of a lease",
+      "title3": "Whoever comes back skips steps",
+      "text2": "The device remembers its last address. When it returns, it goes straight to the Request. If the lease is still valid, the server confirms it. If not, the server refuses, and everything starts over from the Discover.",
+      "title4": "Broadcasts do not cross routers",
+      "text3": "In a company with many networks, there is no need for a server in each one. A router can carry the messages to the central server and bring back the answers."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "What your computer received",
+      "title2": "What the mask is for",
+      "text1": "With it, the computer decides on its own whether the destination is nearby or the packet goes to the way out:",
+      "text2": "An address that starts with 169.254 is a good sign of a fault: the device is connected, but DHCP did not answer."
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Special addresses",
+      "title2": "Most used options",
+      "title3": "In IPv6",
+      "text1": "The router announces the prefix of the network, and each device fills in the rest of the address. Many networks can do without DHCP that way.",
+      "title4": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: section 4.4.2, the part about DHCP",
+      "item2": "Forouzan, 4th ed.: section 21.1",
+      "item3": "<link>RFC 2131</link>, DHCP",
+      "item4": "<link>RFC 3927</link>, the 169.254 addresses"
+    },
+    "facts": {
+      "dhcpFields": [
+        ["Ports", "UDP 67 on the server, 68 on the client"],
+        ["Transaction ID", "Drawn at random by the device. Tells whose each answer is"],
+        ["Client MAC", "This is how the server recognizes who is coming back"],
+        ["Your address", "The IP offered or confirmed"],
+        ["Options", "Message type, mask, way out, DNS and lease time"]
+      ],
+      "dhcpOptions": [
+        ["1", "Subnet mask"],
+        ["3", "Default gateway, the router that is the way out"],
+        ["6", "DNS servers"],
+        ["51", "Lease time"],
+        ["53", "Message type"]
+      ],
+      "leaseMoments": [
+        ["50% of the time", "Asks the server directly for a renewal"],
+        ["87.5%", "With no answer, asks any server, by broadcast"],
+        ["100%", "Stops using the address and starts from scratch"]
+      ],
+      "specialAddresses": [
+        ["0.0.0.0", "I have no address yet. Only valid as a source"],
+        ["255.255.255.255", "Everyone on this network. Routers do not forward it"],
+        ["169.254.0.0/16", "Picked by the device itself, without DHCP. Never leaves the local network"]
+      ]
+    }
+  },
+  "lab": {
+    "devices": {
+      "laptop": "Laptop",
+      "phone": "Phone",
+      "tv": "TV",
+      "guest": "Guest"
+    },
+    "deviceAt": "{device}: {address}",
+    "deviceOff": "{device}: off",
+    "legend": {
+      "ask": "Device asks",
+      "answer": "Router answers"
+    },
+    "messages": {
+      "discover": {
+        "name": "Discover",
+        "detail": "To everyone: does anyone hand out addresses?"
+      },
+      "offer": {
+        "name": "Offer",
+        "detail": "You can use {address} for {minutes} minutes."
+      },
+      "request": {
+        "name": "Request",
+        "detail": "To everyone: I want to keep {address}."
+      },
+      "ack": {
+        "name": "Acknowledgment",
+        "detail": "{address} is yours. The way out and the DNS are both {router}."
+      }
+    },
+    "events": {
+      "stranded": {
+        "title": "{device} got no address",
+        "detail": "Nobody answered, because the addresses ran out. The device made up {address}, which never leaves the local network."
+      },
+      "returned": {
+        "title": "{device} is back with {address}",
+        "detail": "The lease was still valid. Asking for the same address was enough, with no discover and no offer."
+      },
+      "gained": {
+        "title": "{device} got {address}",
+        "detail": "It took four messages. The device’s went to {broadcast}, because it had no address yet."
+      },
+      "waited": {
+        "title": "{minutes} minutes have passed",
+        "detail": "Devices that are on renew halfway through the lease. The address of one that left becomes free again at the end."
+      },
+      "empty": {
+        "title": "Nobody on the network",
+        "detail": "Turn a device on. It does not even know its own address yet."
+      }
+    },
+    "leases": {
+      "panel": "Leases",
+      "caption": "The router’s leases",
+      "address": "Address",
+      "holder": "Held by",
+      "expires": "Expires in",
+      "away": "{device}, off",
+      "free": "free",
+      "minutes": "{minutes} min"
+    },
+    "freeAddresses": "Free addresses",
+    "ofTotal": "{free} of {total}",
+    "clock": "Clock, in min",
+    "group": "Devices",
+    "actions": {
+      "retry": "Try again: {device}",
+      "off": "Turn off: {device}",
+      "on": "Turn on: {device}"
+    },
+    "wait": "Wait {minutes} min",
+    "pool": "Addresses to lease: <strong>{count}</strong>",
+    "talk": "Conversation",
+    "table": {
+      "message": "Message",
+      "source": "Source IP",
+      "target": "Destination IP"
+    }
+  }
+}

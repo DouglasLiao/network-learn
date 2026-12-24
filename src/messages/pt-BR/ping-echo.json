@@ -1,0 +1,151 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "Na outra jornada, o pacote sobe até o servidor web. Aqui ele para antes: o <strong>sistema operacional</strong> lê o ICMP e responde sozinho. Um computador sem nenhum programa aberto responde ao ping do mesmo jeito.",
+      "title1": "O que a resposta prova",
+      "item1": "Há caminho de ida e de volta.",
+      "item2": "O sistema está ligado, com aquele endereço.",
+      "item3": "Nenhum filtro descartou o ICMP.",
+      "title2": "O que ela não prova",
+      "text2": "O site pode estar fora do ar com o ping respondendo, porque são partes diferentes. O contrário também acontece: o site abre, e o ping não volta. Para saber do serviço, teste o serviço.",
+      "title3": "Sem porta, como saber de quem é",
+      "text3": "Dois programas podem dar ping ao mesmo tempo. O <strong>identificador</strong> separa um do outro, no papel que a porta teria, e a <strong>sequência</strong> separa os pedidos de cada um. Por isso os dois voltam iguais.",
+      "title4": "O que o simulador simplifica",
+      "text4": "O pedido leva 16 bytes de dados, e um real leva 32 ou 56. Se a resposta sai com tipo 8, o computador de quem perguntou responderia a ela, e essa mensagem a mais não aparece."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "A mensagem de eco",
+      "text1": "Cada linha tem 32 bits. Escolha um campo para ver o que ele faz.",
+      "name1": "Campos da mensagem de eco ICMP",
+      "title2": "Do pedido à resposta",
+      "title3": "Por que a soma muda pouco",
+      "text2": "O checksum soma palavras de 16 bits e inverte o resultado. O tipo ocupa a metade alta da primeira palavra: tirar 8 dali tira <code>0x0800</code> da soma, e o checksum sobe <code>0x0800</code>. Compare os dois no painel de bytes."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "Responder a um eco",
+      "text1": "O mesmo pedido do simulador, com os mesmos bytes:",
+      "text2": "Enviar ICMP de verdade costuma exigir permissão de administrador. Por isso o exemplo só monta e confere as mensagens."
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Quando o sistema não responde",
+      "title2": "No IPv6",
+      "text1": "O pedido é o tipo 128, e a resposta, o 129. O ICMPv6 também faz o trabalho do ARP, então bloqueá-lo por inteiro derruba a rede.",
+      "title3": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seção 4.4.3",
+      "item2": "Forouzan, 4ª ed.: seção 21.2",
+      "item3": "<link>RFC 792</link>, o ICMP",
+      "item4": "<link>RFC 1122</link>, que obriga todo computador a responder ao eco"
+    },
+    "facts": {
+      "echoHeader": [
+        ["Tipo", "8 é pedido de eco, 0 é resposta. Os outros números são avisos de erro e consultas."],
+        ["Código", "Detalha o tipo. No eco, é sempre 0."],
+        ["Checksum", "Protege a mensagem ICMP inteira. Muda na resposta, porque o tipo muda."],
+        ["Identificador", "Diz qual programa perguntou, já que não há portas. A resposta o repete."],
+        ["Sequência", "Sobe a cada pedido. Mostra qual resposta falta ou chegou fora de ordem."],
+        ["Dados", "Qualquer conteúdo. Volta igual, e muitos programas guardam aqui a hora do envio."]
+      ],
+      "echoLimits": [
+        ["Endereço de difusão", "Pedidos assim podem ser ignorados, e costumam ser: um só faria a rede toda responder"],
+        ["Respostas por segundo", "Sistemas e roteadores limitam o ICMP, então parte pode faltar sem haver defeito"],
+        ["Prioridade", "Roteadores repassam rápido, mas respondem devagar: um salto lento nem sempre é um problema"]
+      ],
+      "replyRecipe": [
+        ["Endereços IP", "Trocados entre si"],
+        ["TTL", "Começa de novo, em 64 ou 128"],
+        ["Tipo", "De 8 para 0"],
+        ["Checksum", "Calculado outra vez"],
+        ["Identificador e sequência", "Copiados do pedido"],
+        ["Dados", "Copiados do pedido"]
+      ]
+    }
+  },
+  "lab": {
+    "reply": "Resposta",
+    "send": "Enviar resposta",
+    "bytes": "Bytes da mensagem",
+    "sent": "Respostas enviadas",
+    "accepted": "Aceitas",
+    "checksum": "Checksum da resposta",
+    "ready": {
+      "title": "Chegou um pedido de eco",
+      "detail": "Você é o sistema operacional do servidor. Decida o que muda na resposta."
+    },
+    "fields": {
+      "addresses": {
+        "name": "Endereços IP",
+        "keep": "Manter",
+        "change": "Trocar entre si"
+      },
+      "type": {
+        "name": "Tipo",
+        "keep": "Manter 8",
+        "change": "Mudar para 0"
+      },
+      "checksum": {
+        "name": "Checksum",
+        "keep": "Manter",
+        "change": "Recalcular"
+      },
+      "identifier": {
+        "name": "Identificador",
+        "keep": "Manter",
+        "change": "Sortear outro"
+      },
+      "sequence": {
+        "name": "Sequência",
+        "keep": "Manter 3",
+        "change": "Somar 1"
+      },
+      "data": {
+        "name": "Dados",
+        "keep": "Manter",
+        "change": "Escrever outros"
+      }
+    },
+    "request": {
+      "addresses": "de Você para Servidor",
+      "type": "8, pedido"
+    },
+    "dump": {
+      "title": "Os {count} bytes do ICMP",
+      "highlight": "Em destaque, o que mudou em relação ao pedido.",
+      "request": "Pedido",
+      "reply": "Resposta"
+    },
+    "verdicts": {
+      "accepted": {
+        "title": "O ping reconheceu a resposta",
+        "detail": "Endereços trocados, tipo 0 e soma refeita. O resto voltou igual, e é por ele que o ping sabe de qual pedido se trata."
+      },
+      "to-itself": {
+        "title": "A resposta não saiu do servidor",
+        "detail": "Com os endereços do pedido, o destino do pacote é o próprio servidor. Quem perguntou nunca fica sabendo."
+      },
+      "damaged": {
+        "title": "Descartada: a soma não confere",
+        "detail": "O conteúdo mudou e o checksum não. Para quem recebe, é uma mensagem estragada no caminho."
+      },
+      "still-request": {
+        "title": "Isso ainda é um pedido",
+        "detail": "Com tipo 8, o computador entende que o servidor está perguntando. Ele responde, e o ping original segue sem resposta."
+      },
+      "stranger": {
+        "title": "Ninguém esperava esta resposta",
+        "detail": "O identificador diz qual programa perguntou. Com outro número, o sistema não tem a quem entregar."
+      },
+      "out-of-order": {
+        "title": "Resposta a um pedido que não existe",
+        "detail": "A sequência diz qual dos pedidos foi respondido. O 4 ainda nem saiu, e o 3 continua sem resposta."
+      },
+      "altered": {
+        "title": "Os dados voltaram diferentes",
+        "detail": "O servidor deve devolver os dados do pedido sem mexer. O ping compara e acusa a diferença."
+      }
+    }
+  }
+}

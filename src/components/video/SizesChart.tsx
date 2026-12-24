@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl"
+
 import { SIZE_CHART, SIZE_COUNT } from "@/constants/video"
 
 const { width, height, plot, top } = SIZE_CHART
@@ -14,14 +16,15 @@ type SizesChartProps = {
 
 /** Sizes seen on the network over those of a film. A part that does not fit is marked. */
 export default function SizesChart({ seen, film, filmName, mismatch }: SizesChartProps) {
-  const result = mismatch === -1 ? "Todas batem até agora." : `A parte ${mismatch + 1} não bate.`
+  const t = useTranslations("video-sizes.lab.chart")
+  const result = mismatch === -1 ? t("match") : t("mismatch", { part: mismatch + 1 })
   return (
     <figure>
-      <figcaption className="font-display text-lg font-semibold">Visto e catálogo</figcaption>
+      <figcaption className="font-display text-lg font-semibold">{t("title")}</figcaption>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         role="img"
-        aria-label={`Tamanhos de ${seen.length} partes vistas, comparados com ${filmName}. ${seen.length > 0 ? result : ""}`}
+        aria-label={`${t("label", { seen: seen.length, film: filmName })} ${seen.length > 0 ? result : ""}`}
         className="w-full"
       >
         {[0, top / 2, top].map((size) => (
@@ -50,9 +53,7 @@ export default function SizesChart({ seen, film, filmName, mismatch }: SizesChar
           )
         })}
       </svg>
-      <p className="text-xs text-ink-soft">
-        Em MB, parte por parte. As barras passaram pela rede. Os traços são de {filmName}. O vermelho marca onde não bate.
-      </p>
+      <p className="text-xs text-ink-soft">{t("caption", { film: filmName })}</p>
     </figure>
   )
 }

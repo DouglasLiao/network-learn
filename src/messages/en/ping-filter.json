@@ -1,0 +1,194 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "Blocking all of ICMP seems prudent: without an answer, nobody knows which computers exist. But ping is a small part of ICMP. The rest are <strong>warnings</strong> that the network itself needs.",
+      "title1": "What you gain by silencing ping",
+      "text2": "A sweep asks every address and notes who answers. A flood sends too many requests, to keep the machine and the link busy. Blocking or limiting the echo request reduces both.",
+      "title2": "What breaks when you silence everything",
+      "item1": "<strong>Large packets vanish.</strong> The warning of type 3, code 4, does not arrive, and the connection opens and freezes.",
+      "item2": "<strong>Traceroute goes blind.</strong> It depends on type 11.",
+      "item3": "<strong>Pinging the outside fails.</strong> The echo reply is also ICMP coming in.",
+      "title3": "Hiding is not protecting",
+      "text3": "Anyone who tests TCP ports still finds the server. And a limit at the firewall spares the server, but not the link: the flood has already filled the path up to that point.",
+      "title4": "What the simulator simplifies",
+      "text4": "The rules apply to only four messages, and only on the way in. The firewall does not count as a hop. Traceroute sends one ICMP request per TTL. The server insists three times with the same size, and many current systems end up trying a smaller one by themselves."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "One type, one decision",
+      "text1": "The filter reads the type and the code at the start of the ICMP message. A good starting point for what comes from outside:",
+      "title2": "How the server finds out the size",
+      "text2": "TCP uses this in almost every connection. Most networks carry 1,500 bytes, but tunnels and VPNs carry less. That is why the fault shows up only for some visitors and is hard to find.",
+      "title3": "The token bucket",
+      "text3": "The limit keeps some tokens and earns new ones over time. Each message spends one. With no tokens, it is dropped. One ping per second never empties the bucket, and a thousand per second empty it at once.",
+      "title4": "With memory, it is easier",
+      "text4": "A firewall that keeps track of connections recognizes a warning tied to one of them and lets it in. What nobody inside asked for stays out."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "The rules in a Linux firewall",
+      "text1": "They are the ones from the simulator, with the echo request limited. The order matters: the last line drops whatever is left.",
+      "text2": "Test on a machine of your own, preferably a virtual one. They require administrator rights.",
+      "title2": "Inside the limit",
+      "text3": "The 5 saved tokens get through, plus the ones that appear during that second."
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Other precautions",
+      "item1": "In IPv6, blocking everything takes the network down: ICMPv6 also does the job of ARP.",
+      "item2": "Requests to the broadcast address should stay out. Just one would make many machines answer.",
+      "item3": "The source address of a ping can be fake. Allowing by source is not enough.",
+      "title2": "Further reading",
+      "item4": "Kurose and Ross, 6th ed.: sections 4.4.3, ICMP and the sweep, and 8.9.1, packet filters",
+      "item5": "Forouzan, 4th ed.: sections 21.2, ICMP, and 32.4, firewalls",
+      "item6": "<link>RFC 1191</link>, discovering the size that fits the path",
+      "item7": "<link>RFC 2923</link>, section 2.1: the connections that freeze without the warning",
+      "item8": "<link>RFC 4890</link>, how to filter ICMPv6"
+    },
+    "facts": {
+      "filterAdvice": [
+        ["3, code 4", "Let in. Without it, connections freeze with large packets"],
+        ["Others of type 3", "Let in those that answer something that went out. They avoid useless waits"],
+        ["11", "Let in, if anyone needs traceroute"],
+        ["0", "Let in, so that pings from inside to outside work"],
+        ["8", "Limit or block. This is the only one that is a request from outside"],
+        ["5", "Block. A fake redirect would divert the traffic"]
+      ],
+      "tooBigSteps": [
+        ["1", "The server sends large packets, marked not to be split"],
+        ["2", "A router cannot pass them on and drops them"],
+        ["3", "It answers with type 3, code 4, and the size that fits"],
+        ["4", "The server starts using that size"]
+      ]
+    }
+  },
+  "lab": {
+    "places": {
+      "outside": "Outside",
+      "transit": "Transit",
+      "provider": "Provider",
+      "firewall": "Firewall",
+      "server": "Server",
+      "staff": "Employee"
+    },
+    "legend": {
+      "request": "Echo request",
+      "reply": "Echo reply",
+      "warning": "Network warning",
+      "page": "Page"
+    },
+    "rules": {
+      "legend": "Rules for the ICMP that comes from outside",
+      "request": "Echo request (8)",
+      "reply": "Echo reply (0)",
+      "tooBig": "Packet too big (3, code 4)",
+      "expired": "Time exceeded (11)"
+    },
+    "actions": {
+      "allow": "Allow",
+      "limit": "Limit",
+      "block": "Block"
+    },
+    "tests": {
+      "label": "Tests",
+      "sweep": "Sweep",
+      "flood": "Flood",
+      "page": "Heavy page",
+      "route": "Traceroute"
+    },
+    "test": "Test",
+    "results": {
+      "label": "Results",
+      "title": "With these rules",
+      "none": "Not tested",
+      "good": "Good",
+      "bad": "Bad",
+      "note": "Changing a rule clears the results.",
+      "hidden": "Nobody showed up",
+      "found": "{found} of {total} found",
+      "entered": "{passed, number} of {total, number} got in",
+      "delivered": "Arrived, in packets of {size}",
+      "stuck": "Opened and froze"
+    },
+    "titles": {
+      "sweep": "Someone asks {count} addresses",
+      "found": "{count, plural, one {# computer answered} other {# computers answered}}",
+      "flood": "{count, number} requests in one second",
+      "answering": "The server answers {count, number}",
+      "opens": "The connection opens",
+      "sends": "The page leaves in packets of {size} bytes",
+      "resends": "Again, with {size} bytes",
+      "shrinks": "Now with {size} bytes",
+      "tooBig": "Transit warns: too big",
+      "probe": "Request with TTL {ttl}",
+      "arrived": "The destination answers",
+      "expired": "The router warns: time exceeded"
+    },
+    "details": {
+      "sweep": "One echo request for each address of the company. Whoever answers shows that it exists.",
+      "found": "Now whoever is outside knows which addresses are worth attacking.",
+      "flood": "Each request that gets in keeps the server busy and demands a reply.",
+      "answering": "One reply of the same size for each request that got through.",
+      "opens": "The packets that open TCP are small and fit through any link.",
+      "fits": "The server made the packets smaller, and the whole page arrives.",
+      "dropped": "The link after Transit only carries {limit}. The packet asks not to be split, so it is dropped.",
+      "warned": "The message of type 3, code 4, reaches the server and gives the limit: {limit} bytes.",
+      "unwarned": "The firewall drops the warning. The server knows nothing about it and will repeat the same size.",
+      "reaches": "This one has enough left to reach the destination.",
+      "dies": "The TTL reaches zero at this router, which drops the request.",
+      "listed": "The message gets in, and one more line appears in the list.",
+      "asterisk": "The firewall drops the message, and the list gains an asterisk."
+    },
+    "outcomes": {
+      "ready": {
+        "title": "Rules ready to test",
+        "detail": "They apply to the ICMP that comes from outside. What leaves the company always gets through. Choose a test."
+      },
+      "balanced": {
+        "title": "Hidden and working",
+        "detail": "The echo request stays out, and the warnings get in. Filtering by type solves what blocking everything breaks."
+      },
+      "hidden": {
+        "title": "The sweep found nobody",
+        "detail": "Total silence. But anyone who tests port 443 still finds the site."
+      },
+      "foundSome": {
+        "title": "The sweep found {found}",
+        "detail": "The first {burst} requests got through. A slow sweep finds them all: limiting does not hide."
+      },
+      "foundAll": {
+        "title": "The sweep found all {found}",
+        "detail": "Each echo reply gave away an address in use."
+      },
+      "floodBlocked": {
+        "title": "Nothing got in",
+        "detail": "The server is safe, but it does not answer those who only wanted to test the network either."
+      },
+      "floodLimited": {
+        "title": "Only {passed} got in",
+        "detail": "That is {burst} at once plus {perSecond} per second. An ordinary ping sends 1 per second and never notices."
+      },
+      "flooded": {
+        "title": "The server was kept busy answering",
+        "detail": "Every request got in, and each one demanded a reply from it."
+      },
+      "delivered": {
+        "title": "The page arrived",
+        "detail": "The warning of type 3, code 4, taught the server the right size: {size} bytes."
+      },
+      "stuck": {
+        "title": "Opened and froze",
+        "detail": "The connection exists, but packets of {packet} bytes vanish on the way. The warning that would explain it was blocked."
+      },
+      "asterisks": {
+        "title": "Traceroute with asterisks",
+        "detail": "The routers sent their warnings, and the firewall threw them away. Whoever is looking for a fault is left without the map."
+      },
+      "wholeRoute": {
+        "title": "The whole path showed up",
+        "detail": "The time exceeded warnings got in, one for each router, and then the echo reply."
+      }
+    }
+  }
+}

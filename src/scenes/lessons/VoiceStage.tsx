@@ -25,10 +25,10 @@ const { phone: Phone } = DEVICES
 const ANCHORS = { ana: atHeight(SPEAKER, -0.9), beto: atHeight(LISTENER, -0.9), shelf: onScreen(2.64, 2.2) }
 const ON_THE_WAY = new Color(PALETTE.packet)
 const COLORS = {
-  heard: new Color(readColor(FATES.heard.color)),
-  recovered: new Color(readColor(FATES.recovered.color)),
-  late: new Color(readColor(FATES.late.color)),
-  lost: new Color(readColor(FATES.lost.color)),
+  heard: new Color(readColor(FATES.heard)),
+  recovered: new Color(readColor(FATES.recovered)),
+  late: new Color(readColor(FATES.late)),
+  lost: new Color(readColor(FATES.lost)),
 }
 /** Milliseconds that a late packet stays in sight before being thrown away. */
 const FAREWELL = 120

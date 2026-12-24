@@ -12,7 +12,7 @@ describe("correio", () => {
     const { state, steps } = send(START, "bia")
     expect(state.queue).toEqual([])
     expect(state.inbox).toEqual([{ id: 1, waited: 0 }])
-    expect(steps.map(({ text }) => text)).toContain("354 Pode mandar")
+    expect(steps.map(({ line }) => line)).toContain("goAhead")
     // Between the servers, the one that receives speaks first.
     expect(steps.find(({ from, to }) => [from, to].includes("inbox"))?.from).toBe("inbox")
   })
@@ -21,7 +21,7 @@ describe("correio", () => {
     const { state, steps } = send(START, "typo")
     expect(state.inbox).toEqual([])
     expect(state.returned).toEqual([{ id: 1, to: "typo", reason: "unknown" }])
-    expect(steps.map(({ text }) => text)).not.toContain("DATA")
+    expect(steps.map(({ line }) => line)).not.toContain("data")
     expect(steps.at(-1)?.to).toBe("ana")
   })
 
@@ -60,7 +60,7 @@ describe("correio", () => {
     const { state, steps } = wait(toggleServer(send(send(down, "bia").state, "typo").state), RETRY.first)
     expect(state.inbox.map(({ id }) => id)).toEqual([1])
     expect(state.returned.map(({ id }) => id)).toEqual([2])
-    expect(steps.filter(({ text }) => text.startsWith("EHLO"))).toHaveLength(1)
+    expect(steps.filter(({ line }) => line === "ehlo")).toHaveLength(1)
   })
 
   it("para de aceitar quando a fila enche", () => {

@@ -1,4 +1,16 @@
-import { DELAY_CHART, PHRASE_TIME, TALK_FATES, TALK_SHAPE, WEATHERS, type TalkFate, type WeatherId } from "@/constants/voice"
+import { useTranslations } from "next-intl"
+
+import {
+  DELAY_CHART,
+  PHRASE_TIME,
+  TALK_FATE_IDS,
+  TALK_FATES,
+  TALK_SHAPE,
+  WEATHERS,
+  type TalkFate,
+  type WeatherId,
+} from "@/constants/voice"
+import { TAGS } from "@/content/rich"
 import type { Talk, TalkPacket } from "@/engines/voice/talk"
 
 import { MarkList, Marks, type MarkShape } from "./marks"
@@ -6,7 +18,6 @@ import TimeChart from "./TimeChart"
 
 const { plot } = DELAY_CHART
 const SHAPES: Record<TalkFate, MarkShape> = { heard: "dot", hidden: "diamond", late: "triangle", lost: "cross" }
-const FATE_IDS = Object.keys(TALK_FATES) as TalkFate[]
 const SPAN = TALK_SHAPE.phrases * PHRASE_TIME
 
 const tripOf = ({ arrives, sent }: TalkPacket) => (arrives === null ? 0 : arrives - sent)
@@ -21,6 +32,8 @@ type TalkChartProps = {
 
 /** The trip of each packet against the wait of its sentence, which is a step of a stair. */
 export default function TalkChart({ talk: { packets, waits, share }, weather, now, finished }: TalkChartProps) {
+  const t = useTranslations("voice-talk.lab.chart")
+  const shared = useTranslations("voice-shared.lab")
   const { from, to } = WEATHERS.find(({ id }) => id === weather) ?? WEATHERS[0]
   const top = Math.ceil(Math.max(...waits, ...packets.map(tripOf)) / 100) * 100
   const known = packets.filter(({ sent, arrives, plays }) => now >= Math.min(plays, arrives ?? sent))
@@ -29,9 +42,9 @@ export default function TalkChart({ talk: { packets, waits, share }, weather, no
   return (
     <>
       <TimeChart
-        title="Atraso e espera"
-        description="Atraso de cada pacote na rede, em milissegundos, e a espera usada em cada frase. Os totais estão na lista a seguir."
-        note="Em ms, pelo momento da fala. Cada degrau é a espera de uma frase. A faixa clara é a rede ruim."
+        title={t("title")}
+        description={t("description")}
+        note={t("note")}
         span={SPAN}
         top={top}
         about={(time) => {
@@ -42,10 +55,8 @@ export default function TalkChart({ talk: { packets, waits, share }, weather, no
                 at: time,
                 text: (
                   <>
-                    <p className="text-ink-muted">Frase {phrase + 1}</p>
-                    <p>
-                      Espera de <strong>{Math.round(waits[phrase])} ms</strong>
-                    </p>
+                    <p className="text-ink-muted">{t("phrase", { number: phrase + 1 })}</p>
+                    <p>{t.rich("wait", { ...TAGS, value: String(Math.round(waits[phrase])) })}</p>
                   </>
                 ),
               }
@@ -62,11 +73,11 @@ export default function TalkChart({ talk: { packets, waits, share }, weather, no
                 className="fill-danger/15"
               />
             )}
-            {FATE_IDS.map((fate) => (
+            {TALK_FATE_IDS.map((fate) => (
               <Marks
                 key={fate}
                 shape={SHAPES[fate]}
-                color={TALK_FATES[fate].color}
+                color={TALK_FATES[fate]}
                 points={known.filter((packet) => packet.fate === fate).map((packet) => [x(packet.sent), y(tripOf(packet))])}
               />
             ))}
@@ -83,9 +94,10 @@ export default function TalkChart({ talk: { packets, waits, share }, weather, no
         )}
       </TimeChart>
       <MarkList
-        marks={FATE_IDS.map((fate) => ({
+        marks={TALK_FATE_IDS.map((fate) => ({
           shape: SHAPES[fate],
-          ...TALK_FATES[fate],
+          color: TALK_FATES[fate],
+          label: shared(`fates.${fate}`),
           value: finished ? `${Math.round(share[fate])}%` : "–",
         }))}
       />

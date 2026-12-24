@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl"
+
 import {
   BANDS,
   CHANNELS,
@@ -9,13 +11,15 @@ import {
   type Modulation,
 } from "@/constants/wifi"
 import type { Reading } from "@/engines/wifi/coverage"
+import { useDecimal } from "@/hooks/useDecimal"
 import { cssColor } from "@/lib/colors"
 
 /** The ladder of modulations. Each step asks for a cleaner signal and carries more. */
 export function ModulationLadder({ modulation }: { modulation: Modulation | null }) {
+  const t = useTranslations("wifi-coverage.lab")
   const reached = modulation ? MODULATIONS.indexOf(modulation) : -1
   return (
-    <ol aria-label="Modulações, da mais lenta à mais rápida" className="grid grid-cols-3 gap-1 text-xs sm:grid-cols-9">
+    <ol aria-label={t("ladder")} className="grid grid-cols-3 gap-1 text-xs sm:grid-cols-9">
       {MODULATIONS.map(({ name, coding, snr }, i) => (
         <li
           key={i}
@@ -36,36 +40,38 @@ export function ModulationLadder({ modulation }: { modulation: Modulation | null
 }
 
 type BandTableProps = {
-  choices: readonly { id: BandId, label: string, reading: Reading }[]
+  choices: readonly { id: BandId, reading: Reading }[]
   band: BandId
 }
 
 /** The same place in the three bands. */
 export function BandTable({ choices, band }: BandTableProps) {
+  const t = useTranslations("wifi-coverage.lab")
+  const decimal = useDecimal()
   return (
     <table className="w-full text-sm">
-      <caption className="mb-1 text-left font-display text-lg font-semibold">Neste lugar, em cada faixa</caption>
+      <caption className="mb-1 text-left font-display text-lg font-semibold">{t("table.caption")}</caption>
       <thead>
         <tr className="text-right text-xs text-ink-soft">
           <th scope="col" className="text-left font-normal">
-            Faixa
+            {t("band")}
           </th>
           <th scope="col" className="font-normal">
-            Sinal
+            {t("signal")}
           </th>
           <th scope="col" className="font-normal">
-            Sobra do ruído
+            {t("table.snr")}
           </th>
           <th scope="col" className="font-normal">
-            Para você
+            {t("table.rate")}
           </th>
         </tr>
       </thead>
       <tbody>
-        {choices.map(({ id, label, reading: { signal, snr, yours } }) => (
+        {choices.map(({ id, reading: { signal, snr, yours } }) => (
           <tr key={id} className={`border-t border-ink/15 text-right tabular-nums ${id === band ? "text-packet" : ""}`}>
             <th scope="row" className="py-0.5 text-left">
-              {label}
+              {decimal(Number(id))} GHz
             </th>
             <td>{Math.round(signal)} dBm</td>
             <td>{Math.round(snr)} dB</td>
@@ -89,15 +95,19 @@ const shape = (channel: number, top: number) =>
 
 /** Channels of the 2.4 GHz band, and how much of the air each network covers. */
 export function SpectrumChart({ channel }: { channel: number | null }) {
+  const t = useTranslations("wifi-coverage.lab.spectrum")
+  const shared = useTranslations("wifi-shared.lab")
   return (
     <figure className="mt-3">
       <figcaption className="text-sm text-ink-soft">
-        {channel === null ? "Canais de 2,4 GHz. Você está em outra faixa." : "Canais de 2,4 GHz. Cada rede cobre quatro números."}
+        {t(channel === null ? "captionAway" : "caption")}
       </figcaption>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         role="img"
-        aria-label={`O vizinho está no canal ${NEIGHBOR_CHANNEL}${channel === null ? "" : `, e você, no canal ${channel}`}.`}
+        aria-label={
+          channel === null ? t("altAway", { neighbor: NEIGHBOR_CHANNEL }) : t("alt", { neighbor: NEIGHBOR_CHANNEL, channel })
+        }
         className="w-full"
       >
         <path d={shape(NEIGHBOR_CHANNEL, theirs)} fillOpacity="0.35" className="fill-danger stroke-danger" strokeWidth="2" />
@@ -115,12 +125,12 @@ export function SpectrumChart({ channel }: { channel: number | null }) {
         {channel !== null && (
           <span className="flex items-center gap-1.5">
             <span className="size-2.5 bg-packet" aria-hidden="true" />
-            Você
+            {shared("you")}
           </span>
         )}
         <span className="flex items-center gap-1.5">
           <span className="size-2.5 bg-danger" aria-hidden="true" />
-          Vizinho
+          {t("neighbor")}
         </span>
       </p>
     </figure>

@@ -11,7 +11,7 @@ import {
   type RecipientId,
 } from "@/constants/email"
 
-import type { PostStep } from "./step"
+import type { PostStep, StepValues } from "./step"
 
 /** A message that the server of the sender still has to deliver. */
 export type Letter = Readonly<{
@@ -42,7 +42,31 @@ export type MailState = Readonly<{
 
 export const START: MailState = { clock: 0, online: true, sent: 0, queue: [], inbox: [], returned: [] }
 
-export type MailStep = PostStep<MailPlace>
+export type MailLine =
+  | "handOver"
+  | "queued"
+  | "askMx"
+  | "mx"
+  | "noAnswer"
+  | "greeting"
+  | "ehlo"
+  | "ehloOk"
+  | "mailFrom"
+  | "mailFromOk"
+  | "rcptTo"
+  | "rcptToOk"
+  | "noMailbox"
+  | "reset"
+  | "resetOk"
+  | "data"
+  | "goAhead"
+  | "message"
+  | "stored"
+  | "quit"
+  | "bye"
+  | "unknown"
+  | "expired"
+export type MailStep = PostStep<MailPlace, MailLine>
 
 export type MailTurn = { state: MailState, steps: readonly MailStep[] }
 
@@ -52,13 +76,13 @@ export const isQueueFull = ({ queue }: MailState) => queue.length >= QUEUE_LIMIT
 /** Each wait doubles the one before, up to a limit. */
 export const waitAfter = (attempts: number) => Math.min(RETRY.longest, RETRY.first * 2 ** (attempts - 1))
 
-const ask = (text: string, detail: string): MailStep => ({ from: "outbox", to: "inbox", tone: "ask", text, detail })
-const answer = (text: string, detail: string, tone: MailTone = "answer"): MailStep => ({
+const ask = (line: MailLine, values?: StepValues): MailStep => ({ from: "outbox", to: "inbox", tone: "ask", line, values })
+const answer = (line: MailLine, values?: StepValues, tone: MailTone = "answer"): MailStep => ({
   from: "inbox",
   to: "outbox",
   tone,
-  text,
-  detail,
+  line,
+  values,
 })
 
 const LOOKUP: readonly MailStep[] = [
@@ -66,58 +90,53 @@ const LOOKUP: readonly MailStep[] = [
     from: "outbox",
     to: "dns",
     tone: "ask",
-    text: `MX de ${RECIPIENT_DOMAIN}?`,
-    detail: "O registro MX diz qual servidor recebe os e-mails de um domínio.",
+    line: "askMx",
+    values: { domain: RECIPIENT_DOMAIN },
   },
   {
     from: "dns",
     to: "outbox",
     tone: "answer",
-    text: `10 ${RECIPIENT_SERVER}`,
-    detail: "O 10 é a prioridade. Com vários servidores, tenta-se primeiro o de menor número.",
+    line: "mx",
+    values: { server: RECIPIENT_SERVER },
   },
 ]
 
-const NO_ANSWER = ask("Conectar à porta 25", "Ninguém atende. A mensagem fica na fila, e o servidor vai tentar de novo.")
+const NO_ANSWER = ask("noAnswer")
 
 const bounceStep = (to: RecipientId, reason: Bounce["reason"]): MailStep => ({
   from: "outbox",
   to: "ana",
   tone: "error",
-  text: "Mensagem não entregue",
-  detail:
-    reason === "unknown"
-      ? `Seu servidor avisa: ${recipientOf(to).address} não existe. Tentar de novo não adiantaria.`
-      : `Seu servidor avisa: foram cinco dias de tentativas para ${recipientOf(to).address}. Ele desistiu.`,
+  line: reason,
+  values: { address: recipientOf(to).address },
 })
 
 /** The conversation that delivers some letters over a single connection. */
 function dialogue(letters: readonly Letter[]): readonly MailStep[] {
   return [
-    answer(`220 ${RECIPIENT_SERVER}`, "No SMTP, quem fala primeiro é o servidor. O 220 quer dizer: pode começar."),
-    ask(`EHLO ${SENDER_SERVER}`, "Quem envia se apresenta."),
-    answer("250 OK", "Todo código que começa com 2 é um sim."),
+    answer("greeting", { server: RECIPIENT_SERVER }),
+    ask("ehlo", { server: SENDER_SERVER }),
+    answer("ehloOk"),
     ...letters.flatMap(({ to }) => {
       const { address, exists } = recipientOf(to)
       const envelope = [
-        ask(`MAIL FROM:<${SENDER}>`, "O remetente do envelope. É para ele que uma devolução iria."),
-        answer("250 OK", "Aceito. O SMTP, sozinho, não confere se é verdade."),
-        ask(`RCPT TO:<${address}>`, "O destinatário do envelope."),
+        ask("mailFrom", { sender: SENDER }),
+        answer("mailFromOk"),
+        ask("rcptTo", { address }),
       ]
-      if (!exists) {
-        return [...envelope, answer("550 Caixa inexistente", "O 5 no começo é um não definitivo.", "error"), ask("RSET", "Esquece esta. O envelope recomeça em branco."), answer("250 OK", "Esquecida.")]
-      }
+      if (!exists) return [...envelope, answer("noMailbox", undefined, "error"), ask("reset"), answer("resetOk")]
       return [
         ...envelope,
-        answer("250 OK", "Essa caixa existe aqui."),
-        ask("DATA", "Agora vem a mensagem."),
-        answer("354 Pode mandar", "O 3 pede que continue. O fim será uma linha só com um ponto."),
-        ask("Subject: Oi! … .", "Cabeçalhos, uma linha vazia, o texto e o ponto final."),
-        answer("250 Guardada", "A partir daqui, a responsabilidade é do servidor da Bia."),
+        answer("rcptToOk"),
+        ask("data"),
+        answer("goAhead"),
+        ask("message"),
+        answer("stored"),
       ]
     }),
-    ask("QUIT", "Era só isso."),
-    answer("221 Até logo", "A conexão TCP se fecha."),
+    ask("quit"),
+    answer("bye"),
   ]
 }
 
@@ -178,15 +197,14 @@ export function send(state: MailState, to: RecipientId): MailTurn {
         from: "ana",
         to: "outbox",
         tone: "ask",
-        text: `Para ${recipientOf(to).address}`,
-        detail: "Seu programa entrega a mensagem ao seu servidor, também em SMTP, depois de dizer a senha.",
+        line: "handOver",
+        values: { address: recipientOf(to).address },
       },
       {
         from: "outbox",
         to: "ana",
         tone: "answer",
-        text: "250 Na fila",
-        detail: "Você já pode fechar o computador. O resto é com o servidor.",
+        line: "queued",
       },
       ...steps,
     ],

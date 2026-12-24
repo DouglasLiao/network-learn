@@ -1,0 +1,221 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "O SMTP deixou a mensagem no servidor da Bia. Falta levá-la às telas. Há dois jeitos, e a diferença está em <strong>onde a caixa mora</strong>.",
+      "title1": "IMAP: a caixa fica no servidor",
+      "text2": "Os aparelhos mostram uma cópia. Ler, arquivar e apagar são pedidos ao servidor, e por isso aparecem em todas as telas. Sem rede, o aparelho anota as mudanças e as conta na volta.",
+      "title2": "POP3: cada um leva a sua",
+      "text3": "O aparelho baixa as mensagens e, no uso clássico, manda apagá-las do servidor. Quem chega depois não acha nada. Se o servidor guardar as cópias, os dois aparelhos as recebem, mas nenhum sabe o que o outro fez.",
+      "title3": "E o webmail?",
+      "text4": "No navegador, quem fala com a caixa é o site, e você fala com o site por HTTP. O efeito é o do IMAP: tudo fica no servidor.",
+      "title4": "O que o simulador simplifica",
+      "text5": "Não há senha nem TLS. No IMAP, os dois aplicativos ficam sempre à escuta e guardam as mensagens inteiras. Ao mudar de pasta, a mensagem mantém o número; num servidor real, ela ganha outro."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "IMAP",
+      "title2": "POP3",
+      "title3": "Lado a lado",
+      "title4": "Apagar em dois tempos",
+      "text1": "Nos dois protocolos, apagar é marcar primeiro e remover depois. No POP3, se a conexão cai antes do <code>QUIT</code>, as marcas são esquecidas, e nada some."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "Quem chega primeiro leva",
+      "text1": "Um servidor POP3 mínimo e dois aparelhos que baixam e apagam. Tire a linha do <code>pop.dele</code> para que o segundo também receba. Nada sai do seu computador:"
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Portas",
+      "title2": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seção 2.4.4",
+      "item2": "Forouzan, 4ª ed.: seção 26.2",
+      "item3": "<link>RFC 9051</link>, o IMAP",
+      "item4": "<link>RFC 1939</link>, o POP3",
+      "item5": "<link>RFC 8314</link>, sobre o uso de TLS no acesso à caixa"
+    },
+    "facts": {
+      "accessComparison": [
+        ["Onde a caixa mora", "IMAP: no servidor. POP3: em cada aparelho"],
+        ["Lidas e pastas", "IMAP: iguais em todas as telas. POP3: cada tela tem as suas"],
+        ["Aparelho perdido", "IMAP: nada se perde. POP3 que apaga: as mensagens vão junto"],
+        ["Espaço no servidor", "IMAP: cresce sempre. POP3 que apaga: quase nada"]
+      ],
+      "accessPorts": [
+        ["993", "IMAP com TLS desde o início"],
+        ["143", "IMAP que passa a cifrar com STARTTLS"],
+        ["995", "POP3 com TLS desde o início"],
+        ["110", "POP3 que passa a cifrar com STLS"]
+      ],
+      "imapCommands": [
+        ["UID FETCH", "Traz mensagens, partes delas ou só as marcas"],
+        ["UID STORE", "Muda marcas, como \\Seen (lida) e \\Deleted (a apagar)"],
+        ["UID EXPUNGE", "Apaga de vez as que têm a marca \\Deleted"],
+        ["UID MOVE", "Leva para outra pasta do servidor"],
+        ["IDLE", "Fica à escuta: o servidor avisa quando algo muda"]
+      ],
+      "popCommands": [
+        ["UIDL", "Código fixo de cada mensagem, para saber quais já foram baixadas"],
+        ["RETR", "Baixa uma mensagem inteira"],
+        ["DELE", "Marca para apagar"],
+        ["QUIT", "Termina. Só agora o servidor apaga as marcadas"]
+      ]
+    }
+  },
+  "lab": {
+    "places": {
+      "phone": "Celular",
+      "server": "Servidor",
+      "laptop": "Computador"
+    },
+    "offlinePlace": "{place}: sem rede",
+    "subjects": {
+      "hi": "Oi!",
+      "photos": "Fotos",
+      "invitation": "Convite",
+      "bill": "Boleto"
+    },
+    "marks": {
+      "unread": "Não lida",
+      "read": "Lida",
+      "archived": "Arquivada"
+    },
+    "actions": {
+      "read": "Ler",
+      "archive": "Arquivar",
+      "delete": "Apagar"
+    },
+    "actionOn": {
+      "read": "Ler “{subject}”",
+      "archive": "Arquivar “{subject}”",
+      "delete": "Apagar “{subject}”"
+    },
+    "empty": "Vazio.",
+    "fetch": "Buscar",
+    "fetchOn": {
+      "phone": "Buscar no celular",
+      "laptop": "Buscar no computador"
+    },
+    "online": "Com rede",
+    "offline": "Sem rede",
+    "disconnect": {
+      "phone": "Com rede: desligar no celular",
+      "laptop": "Com rede: desligar no computador"
+    },
+    "connect": {
+      "phone": "Sem rede: ligar no celular",
+      "laptop": "Sem rede: ligar no computador"
+    },
+    "protocol": "Protocolo",
+    "protocols": {
+      "imap": "IMAP",
+      "pop-delete": "POP3, baixa e apaga",
+      "pop-keep": "POP3, baixa e deixa"
+    },
+    "arrive": "Chega uma mensagem",
+    "mailboxes": "Caixas",
+    "titles": {
+      "changesToSend": "{place} com mudanças a enviar",
+      "offline": "{place} sem rede",
+      "mirrored": "Uma caixa, duas telas",
+      "onlyOne": "A mensagem mora num aparelho só",
+      "taken": "Baixou e apagou",
+      "waiting": "As mensagens esperam no servidor",
+      "strangers": "Cópias que não se conhecem",
+      "kept": "Baixou, e o servidor guardou"
+    },
+    "details": {
+      "changesToSend": "Sem rede, ele mexe só na própria cópia e anota tudo. Ligue a rede dele para contar ao servidor.",
+      "offline": "Ele ainda mostra o que tinha guardado. Mude algo nele, ou no outro.",
+      "mirrored": "A caixa de verdade é a do servidor. Leia, arquive ou apague num aparelho e olhe o outro.",
+      "onlyOne": "Quem buscou primeiro ficou com ela, e o servidor a apagou. No outro, ela nunca vai aparecer.",
+      "taken": "O servidor ficou sem cópia do que saiu. Busque agora no outro aparelho.",
+      "mustFetch": "No POP3, nada aparece sozinho. Um aparelho tem de buscar.",
+      "strangers": "Leia ou apague num aparelho: o outro e o servidor não ficam sabendo.",
+      "fetchOnBoth": "Busque nos dois aparelhos. Cada um terá a sua cópia."
+    },
+    "lines": {
+      "arrived": {
+        "text": "EXISTS: chegou “{subject}”",
+        "detail": "No IMAP, o servidor avisa os aparelhos que estão conectados."
+      },
+      "read": {
+        "text": "UID STORE {uid} +FLAGS (\\Seen)",
+        "detail": "A mudança é feita no servidor, onde fica a caixa de verdade."
+      },
+      "archive": {
+        "text": "UID MOVE {uid} Arquivo",
+        "detail": "A mudança é feita no servidor, onde fica a caixa de verdade."
+      },
+      "delete": {
+        "text": "UID STORE {uid} +FLAGS (\\Deleted), UID EXPUNGE {uid}",
+        "detail": "A mudança é feita no servidor, onde fica a caixa de verdade."
+      },
+      "readGone": {
+        "text": "UID STORE {uid} +FLAGS (\\Seen)",
+        "detail": "Essa já não existe no servidor. O pedido não muda nada."
+      },
+      "archiveGone": {
+        "text": "UID MOVE {uid} Arquivo",
+        "detail": "Essa já não existe no servidor. O pedido não muda nada."
+      },
+      "deleteGone": {
+        "text": "UID STORE {uid} +FLAGS (\\Deleted), UID EXPUNGE {uid}",
+        "detail": "Essa já não existe no servidor. O pedido não muda nada."
+      },
+      "seenElsewhere": {
+        "text": "FETCH: uma foi lida",
+        "detail": "O outro aparelho mostra a mesma caixa, então muda também."
+      },
+      "goneElsewhere": {
+        "text": "EXPUNGE: uma saiu da entrada",
+        "detail": "O outro aparelho mostra a mesma caixa, então muda também."
+      },
+      "askNews": {
+        "text": "UID FETCH 1:* (FLAGS)",
+        "detail": "O aparelho pergunta como está a caixa agora."
+      },
+      "news": {
+        "text": "Mensagens na caixa: {count}",
+        "detail": "Ele acerta a própria cópia com a do servidor."
+      },
+      "caughtUp": {
+        "text": "Novidades da caixa",
+        "detail": "O que foi feito sem rede agora vale para todos."
+      },
+      "list": {
+        "text": "UIDL",
+        "detail": "Que mensagens há aí?"
+      },
+      "listed": {
+        "text": "+OK, na caixa: {count}",
+        "detail": "Cada uma tem um código. Com ele, o aparelho sabe quais já baixou."
+      },
+      "retrieve": {
+        "text": "RETR {number}",
+        "detail": "O aparelho pede “{subject}” inteira."
+      },
+      "retrieved": {
+        "text": "+OK “{subject}”",
+        "detail": "Agora há uma cópia no aparelho."
+      },
+      "mark": {
+        "text": "DELE {number}",
+        "detail": "Fica marcada para apagar. Se a conexão cair antes do QUIT, nada some."
+      },
+      "quitKeeping": {
+        "text": "QUIT",
+        "detail": "Nada foi marcado. Tudo continua no servidor."
+      },
+      "quitDeleting": {
+        "text": "QUIT",
+        "detail": "Só agora o servidor apaga o que foi marcado."
+      },
+      "bye": {
+        "text": "+OK Até logo",
+        "detail": "A conexão termina. O servidor não vai avisar de novidades."
+      }
+    }
+  }
+}

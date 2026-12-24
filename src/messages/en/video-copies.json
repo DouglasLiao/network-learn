@@ -1,0 +1,141 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "A single server for the whole world would be far from almost everyone, would send the same bytes millions of times and, if it went down, would take everything with it. A <strong>CDN</strong> spreads servers around and keeps in them copies of what people ask for.",
+      "title1": "A copy is born from a request",
+      "text2": "If the server does not have the film, it fetches it from the origin, delivers it and keeps it. Whoever asks next finds the copy there. When there is no room, the film that has gone unwatched the longest leaves.",
+      "title2": "DNS makes the choice",
+      "text3": "The question “what is the address?” gets a different answer in each place. If the closest server is full or down, the answer points to another one.",
+      "title3": "The blind spot",
+      "text4": "The CDN’s DNS does not see you. It sees the <strong>resolver</strong> that asked. If the resolver is in another country, the CDN chooses a server that is good for it and bad for you. One remedy is for the resolver to say which network the question came from.",
+      "title4": "What the simulator simplifies",
+      "text5": "The film is treated as a single piece, although it is stored in segments. The time counted is the time until it starts to arrive, without the transfer. Every request asks DNS again, although in practice an answer is valid for some time. The scene stretches the short legs."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "From the click to the server",
+      "text1": "The simulator combines steps 2 and 3 into a single question.",
+      "title2": "What weighs in the choice",
+      "title3": "Telling the network of who asks",
+      "text2": "RFC 7871 describes a DNS extension in which the resolver sends part of the address of whoever asked. The choice gets better and privacy gets worse: more people learn where the question came from. That is why only a piece of the address is sent.",
+      "title4": "Without depending on DNS",
+      "text3": "Another way is <strong>anycast</strong>: all the servers announce the same IP address, and routing between providers takes each person to the closest one. Then what counts is the route of the viewer, not the resolver’s.",
+      "title5": "Copying before or after",
+      "text4": "The simulator only copies when someone asks. A CDN can also send in advance what it expects many people to watch, at quiet hours."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "Choosing and discarding",
+      "text1": "The program chooses a copy based on where the resolver is. Then it handles four requests with room for two films:"
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Simulator values",
+      "text1": "The values are made up, but plausible. Opening the connection costs two round trips, and asking costs one more.",
+      "title2": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 2.5 and 7.2.4",
+      "item2": "Forouzan, 4th ed.: chapter 25, on DNS",
+      "item3": "<link>RFC 7871</link>, the client’s network in the DNS question"
+    },
+    "facts": {
+      "choiceClues": [
+        ["Distance", "A map says where in the world each IP address is"],
+        ["Measurements", "The CDN measures delays from time to time, because the closest on the map is not always the fastest"],
+        ["Load", "A full server takes no more viewers"],
+        ["Cost", "Some paths between providers are more expensive than others"]
+      ],
+      "copyNumbers": [
+        ["Your city", "10 ms round trip"],
+        ["Another city", "50 ms"],
+        ["Another country", "200 ms"],
+        ["Origin", "300 ms from you, and 120 ms from the server in the other country"],
+        ["Room", "Two films on each server"]
+      ],
+      "copySteps": [
+        ["1. Question", "Your TV asks the resolver for the address of the video server"],
+        ["2. Detour", "The site’s DNS returns a name that belongs to the CDN, instead of an address"],
+        ["3. Choice", "The CDN’s DNS answers with the address of a server"],
+        ["4. Request", "Your TV opens the connection to it and asks for the film over HTTP"]
+      ]
+    }
+  },
+  "lab": {
+    "request": "Request",
+    "servers": "Servers",
+    "film": "Film",
+    "resolver": "DNS resolver",
+    "watch": "Watch",
+    "untilStart": "Until it starts",
+    "originFetches": "Fetches from the origin",
+    "places": {
+      "city": "Your city",
+      "other": "Another city",
+      "abroad": "Another country",
+      "origin": "Origin",
+      "viewer": "You",
+      "resolver": "Resolver",
+      "dns": "CDN’s DNS"
+    },
+    "resolvers": {
+      "provider": "From your provider",
+      "distant": "In another country",
+      "distant-tells": "In another country, tells your network"
+    },
+    "healths": {
+      "ready": "Normal",
+      "full": "Full",
+      "down": "Down"
+    },
+    "message": "Question or request",
+    "start": {
+      "title": "Choose a film",
+      "detail": "The servers start out empty and keep two films each. The origin has them all."
+    },
+    "steps": {
+      "name": {
+        "title": "Asking for the address",
+        "detail": "The resolver asks the CDN’s DNS, which chooses a server and answers."
+      },
+      "open": {
+        "title": "Opening the connection",
+        "detail": "One round trip for TCP and another for TLS, with the chosen server."
+      },
+      "ask": {
+        "title": "Asking for the film",
+        "detail": "If the server does not have the film, it asks the origin itself."
+      },
+      "film": {
+        "title": "The film starts to arrive",
+        "detail": "On the way back, the server keeps a copy of what it did not have."
+      }
+    },
+    "from": {
+      "city": "It came from the server in your city",
+      "other": "It came from the server in the other city",
+      "abroad": "It came from the server in the other country",
+      "origin": "Straight from the origin"
+    },
+    "lessons": {
+      "origin": "No copy server could take the request. The film came from far away, and nothing was kept.",
+      "detour": "The CDN only saw the address of the resolver, in another country. It chose the server closest to the resolver, not to you.",
+      "full": "The one in your city is full. DNS answered with the next closest.",
+      "down": "The one in your city is down. DNS answered with the next closest.",
+      "hit": "{film} was already there. The origin never heard about it.",
+      "stored": "The film was not there, so it came from the origin. Now there is a copy for the next viewer.",
+      "evicted": "The film was not there, so it came from the origin. To make room, {evicted} was dropped: it had gone unwatched the longest.",
+      "returned": "The film had already been discarded, and came back from the origin. To make room, {evicted} was dropped: it had gone unwatched the longest."
+    },
+    "tables": {
+      "copies": "Stored copies",
+      "empty": "empty",
+      "requests": "Latest requests",
+      "film": "Film",
+      "server": "Server",
+      "origin": "Origin",
+      "start": "Start",
+      "unused": "Not used",
+      "fetched": "Fetched"
+    }
+  }
+}

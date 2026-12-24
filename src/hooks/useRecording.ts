@@ -1,16 +1,34 @@
 import { useState } from "react"
 
-import { AIR_TIME_ON_SCREEN, SHARED_PASSWORD, TRAFFIC, type ProtectionId, type WiretapPlace } from "@/constants/wifi"
+import {
+  AIR_TIME_ON_SCREEN,
+  SHARED_PASSWORD,
+  TRAFFIC,
+  type ProtectionId,
+  type TrafficId,
+  type WiretapPlace,
+} from "@/constants/wifi"
 import { createRandom } from "@/engines/random"
 import { readRecording, record, type Recording } from "@/engines/wifi/wiretap"
 
 import { usePlayback } from "./usePlayback"
 
+/** What a message is, whose name the lab writes. */
+export type WiretapMessage =
+  | "key"
+  | TrafficId
+  | "joinRequest"
+  | "joinResponse"
+  | "bankRequest"
+  | "certificate"
+  | "secret"
+  | "encrypted"
+  | "page"
 export type WiretapStep = Readonly<{
   from: WiretapPlace
   to: WiretapPlace
   tone: "key" | "data" | "stolen"
-  text: string
+  message: WiretapMessage
   duration: number
 }>
 type Settings = Readonly<{ protection: ProtectionId, heard: boolean }>
@@ -18,14 +36,14 @@ type Settings = Readonly<{ protection: ProtectionId, heard: boolean }>
 const SEED = 11
 
 const JOINING: readonly WiretapStep[] = [
-  { from: "router", to: "laptop", tone: "key", text: "Combinando a chave", duration: 1 },
-  { from: "laptop", to: "router", tone: "key", text: "Combinando a chave", duration: 1 },
+  { from: "router", to: "laptop", tone: "key", message: "key", duration: 1 },
+  { from: "laptop", to: "router", tone: "key", message: "key", duration: 1 },
 ]
-const USING: readonly WiretapStep[] = TRAFFIC.map(({ name }) => ({
+const USING: readonly WiretapStep[] = TRAFFIC.map((id) => ({
   from: "laptop",
   to: "router",
   tone: "data",
-  text: name,
+  message: id,
   duration: 1,
 }))
 
@@ -55,9 +73,10 @@ export function useRecording(active: boolean) {
       setRecording(null)
       setLeaked(false)
     },
-    use: () => {
+    /** Sends one text for each item of the traffic. */
+    use: (texts: readonly string[]) => {
       if (playing) return
-      setRecording(record(settings.protection, SHARED_PASSWORD, settings.heard, random))
+      setRecording(record(settings.protection, SHARED_PASSWORD, settings.heard, texts, random))
       setLeaked(false)
       start([...(settings.protection === "open" ? [] : JOINING), ...USING])
     },

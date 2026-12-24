@@ -3,7 +3,7 @@
 import { useRef } from "react"
 import { Color } from "three"
 
-import { DISTANCES, LINK_RATE, OPENING_TRIPS, PHASES, type DistanceId } from "@/constants/video"
+import { DISTANCES, LINK_RATE, OPENING_TRIPS, PHASE_COLORS, type DistanceId } from "@/constants/video"
 import { phaseAt, type FetchClock, type Fetching } from "@/engines/video/fetching"
 import { readColor } from "@/lib/colors"
 import AnchorProjector, { type AnchoredElements } from "@/scenes/shared/AnchorProjector"
@@ -25,9 +25,9 @@ const ANCHORS = {
   ...Object.fromEntries(DISTANCES.map(({ id }) => [id, atHeight(SERVERS[id], 3.3)])),
 }
 const COLORS = {
-  open: new Color(readColor(PHASES.open.color)),
-  ask: new Color(readColor(PHASES.ask.color)),
-  send: new Color(readColor(PHASES.send.color)),
+  open: new Color(readColor(PHASE_COLORS.open)),
+  ask: new Color(readColor(PHASE_COLORS.ask)),
+  send: new Color(readColor(PHASE_COLORS.send)),
 }
 
 type FetchStageProps = StageProps & {

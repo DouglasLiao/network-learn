@@ -89,7 +89,7 @@
         "hint": "In Sampling, go down to two per cycle or fewer. Then go back up."
       },
       "fisica-limite": {
-        "goal": "Go past Shannon's limit on the cable",
+        "goal": "Go past Shannon’s limit on the cable",
         "hint": "Stretch the cable or raise the noise until the rate in use is above the limit."
       },
       "fisica-codigos": {
@@ -113,7 +113,7 @@
       },
       "seguranca-chave-publica": {
         "goal": "Send a secret that only Bob can read",
-        "hint": "Use Bob's public key, let Eve intercept it, and decrypt."
+        "hint": "Use Bob’s public key, let Eve intercept it, and decrypt."
       }
     }
   },
@@ -203,7 +203,7 @@
   },
   "ping-seguranca": {
     "title": "Silence does not mean it is down",
-    "body": "Many firewalls drop ICMP so as not to reveal which computers exist. The site opens, but the ping does not come back. Blocking everything has a price: the network's error messages are lost too.",
+    "body": "Many firewalls drop ICMP so as not to reveal which computers exist. The site opens, but the ping does not come back. Blocking everything has a price: the network’s error messages are lost too.",
     "tagline": "Filter ICMP and find out what breaks along with it.",
     "missions": {
       "ping-filtro-trava": {
@@ -264,7 +264,7 @@
   },
   "wifi-enlace": {
     "title": "Find, introduce yourself and prove it",
-    "body": "The computer looks for the network, introduces itself and joins the router's list. Then four messages prove that both know the same password and create a new key. There is still no IP address.",
+    "body": "The computer looks for the network, introduces itself and joins the router’s list. Then four messages prove that both know the same password and create a new key. There is still no IP address.",
     "tagline": "Join the network and see what an eavesdropper can find out.",
     "missions": {
       "wifi-entrar": {
@@ -277,7 +277,7 @@
       },
       "wifi-lista": {
         "goal": "Choose a password that Eve cannot find out",
-        "hint": "Connect and try Eve's list with the weak password. Then do the same with the strong one."
+        "hint": "Connect and try Eve’s list with the weak password. Then do the same with the strong one."
       }
     }
   },
@@ -340,11 +340,11 @@
   },
   "email-inicio": {
     "title": "The message that knows how to wait",
-    "body": "You send an email, and Bia's phone is off. It still arrives: two servers keep the message until the next step is possible. Scroll to follow along."
+    "body": "You send an email, and Bia’s phone is off. It still arrives: two servers keep the message until the next step is possible. Scroll to follow along."
   },
   "email-aplicacao": {
     "title": "A conversation between servers",
-    "body": "Your program hands the message to your server, which puts it in a queue. The server asks DNS who receives Bia's email and talks to that server in SMTP: lines of text, answered with numbers.",
+    "body": "Your program hands the message to your server, which puts it in a queue. The server asks DNS who receives Bia’s email and talks to that server in SMTP: lines of text, answered with numbers.",
     "tagline": "Send messages, take the server down and watch the queue work.",
     "missions": {
       "email-entrega": {
@@ -353,11 +353,11 @@
       },
       "email-fila": {
         "goal": "Make a message wait and arrive later",
-        "hint": "Take Bia's server down and send. Then bring it back up and let the time pass."
+        "hint": "Take Bia’s server down and send. Then bring it back up and let the time pass."
       },
       "email-devolucao": {
         "goal": "Get a message returned to you",
-        "hint": "Get the address wrong. Or leave Bia's server down for five days."
+        "hint": "Get the address wrong. Or leave Bia’s server down for five days."
       }
     }
   },
@@ -382,12 +382,12 @@
   },
   "email-rede": {
     "title": "Routers do not keep letters",
-    "body": "DNS says which servers receive for Bia's domain and in which order to try them. On the way there, the message travels in ordinary packets. With no way out, a router drops the packet; it is the server that keeps the message for days.",
+    "body": "DNS says which servers receive for Bia’s domain and in which order to try them. On the way there, the message travels in ordinary packets. With no way out, a router drops the packet; it is the server that keeps the message for days.",
     "tagline": "Change the MX records and follow the message.",
     "missions": {
       "email-reserva": {
         "goal": "Deliver through the second on the list",
-        "hint": "Take correio1 down, or cut the shop's cable, and send."
+        "hint": "Take correio1 down, or cut the shop’s cable, and send."
       },
       "email-empate": {
         "goal": "Split between two servers that are up",
@@ -401,12 +401,12 @@
   },
   "email-seguranca": {
     "title": "Anyone can sign as they please",
-    "body": "SMTP accepts whatever sender it is told. So Bia's server checks in DNS who may send for that domain and whether the signature matches. What does not pass may become spam or not get in at all.",
+    "body": "SMTP accepts whatever sender it is told. So Bia’s server checks in DNS who may send for that domain and whether the signature matches. What does not pass may become spam or not get in at all.",
     "tagline": "Forge a sender and see which proofs give it away.",
     "missions": {
       "email-falsa-barrada": {
         "goal": "Stop a forgery that passes SPF",
-        "hint": "Put caza.example only on Eve's envelope, and a policy that refuses."
+        "hint": "Put caza.example only on Eve’s envelope, and a policy that refuses."
       },
       "email-encaminhada": {
         "goal": "Deliver one that SPF fails",
@@ -414,22 +414,22 @@
       },
       "email-honesta-barrada": {
         "goal": "See an honest one be stopped",
-        "hint": "Break both of Ana's proofs, with a firm policy."
+        "hint": "Break both of Ana’s proofs, with a firm policy."
       }
     }
   },
   "email-destino": {
     "title": "The mailbox waits for its owner",
-    "body": "SMTP only pushes, and it ends at Bia's server. When she turns her phone on, another protocol, IMAP, fetches what has arrived. The message stays on the server, so it also appears on her computer.",
+    "body": "SMTP only pushes, and it ends at Bia’s server. When she turns her phone on, another protocol, IMAP, fetches what has arrived. The message stays on the server, so it also appears on her computer.",
     "tagline": "Read, archive and delete on two screens, with IMAP and with POP3.",
     "missions": {
       "email-duas-telas": {
-        "goal": "Read it on one device and see it read on the other",
+        "goal": "Read on one device, see it on the other",
         "hint": "With IMAP, use the open envelope beside the message."
       },
       "email-sem-rede": {
-        "goal": "Change something offline and synchronize",
-        "hint": "Still with IMAP, turn off a device's network, change a message and turn it back on."
+        "goal": "Change it offline, then synchronize",
+        "hint": "Still with IMAP, turn off a device’s network, change a message and turn it back on."
       },
       "email-sumiu": {
         "goal": "Make one go missing from a device",
@@ -509,7 +509,7 @@
       },
       "voz-seguranca-repasse": {
         "goal": "Find the network where STUN fails and fix it",
-        "hint": "With Beto's strict NAT, try talking from both sides. Then swap the address for the relay's."
+        "hint": "With Beto’s strict NAT, try talking from both sides. Then swap the address for the relay’s."
       },
       "voz-seguranca-ritmo": {
         "goal": "Identify an encrypted sentence by size alone",
@@ -519,7 +519,7 @@
   },
   "voz-destino": {
     "title": "Wait a little to sound good",
-    "body": "Beto's phone holds the packets for a moment, to give the late ones time. Too little delay cuts the speech; too much makes people talk over each other. It measures the network all the time and adjusts the delay in the pauses, without anyone noticing.",
+    "body": "Beto’s phone holds the packets for a moment, to give the late ones time. Too little delay cuts the speech; too much makes people talk over each other. It measures the network all the time and adjusts the delay in the pauses, without anyone noticing.",
     "tagline": "Let the delay follow the network and disguise the missing pieces.",
     "missions": {
       "voz-destino-fixa": {
@@ -599,7 +599,7 @@
   },
   "video-seguranca": {
     "title": "Encrypted, but not invisible",
-    "body": "With HTTPS, your provider does not see which film you are watching. It sees the server's address, the time and the size of each segment. Studies have recognized the film from this sequence of sizes alone.",
+    "body": "With HTTPS, your provider does not see which film you are watching. It sees the server’s address, the time and the size of each segment. Studies have recognized the film from this sequence of sizes alone.",
     "tagline": "Recognize an encrypted film by its sizes. Then hide it.",
     "missions": {
       "video-tamanhos-filme": {
@@ -618,7 +618,7 @@
   },
   "video-destino": {
     "title": "The pictures come out of the buffer",
-    "body": "The buffer covers the network's hiccups, and the TV takes each picture from it. Few frames come whole. The others only say what changed, and do not open without their neighbors. That makes the video smaller, but an error spreads.",
+    "body": "The buffer covers the network’s hiccups, and the TV takes each picture from it. Few frames come whole. The others only say what changed, and do not open without their neighbors. That makes the video smaller, but an error spreads.",
     "tagline": "Open the video frame by frame and see which depends on which.",
     "missions": {
       "video-quadros-ordem": {
@@ -637,30 +637,30 @@
   },
   "vpn-inicio": {
     "title": "A packet inside another",
-    "body": "You are in a café and need a server that only exists on the company network. The VPN seals your packet inside another one, encrypted, and sends it to the company's door. Scroll to follow along."
+    "body": "You are in a café and need a server that only exists on the company network. The VPN seals your packet inside another one, encrypted, and sends it to the company’s door. Scroll to follow along."
   },
   "vpn-aplicacao": {
     "title": "The programs notice nothing",
-    "body": "The browser asks for the page as always. What changes is who translates the names: the company's DNS knows addresses that the public one does not. If the question escapes the tunnel, the café learns which site you looked for.",
+    "body": "The browser asks for the page as always. What changes is who translates the names: the company’s DNS knows addresses that the public one does not. If the question escapes the tunnel, the café learns which site you looked for.",
     "tagline": "Choose who translates the names and see who finds out.",
     "missions": {
       "vpn-dois-enderecos": {
         "goal": "Get two addresses for the same name",
-        "hint": "Open the company's www twice. Change only who translates."
+        "hint": "Open the company’s www twice. Change only who translates."
       },
       "vpn-vazamento": {
         "goal": "Leak a name with everything in the VPN",
-        "hint": "Put all traffic in the tunnel, but ask the café's DNS."
+        "hint": "Put all traffic in the tunnel, but ask the café’s DNS."
       },
       "vpn-dividido": {
-        "goal": "Open the intranet without the café knowing, and the newspaper without the company knowing",
+        "goal": "Open the intranet without the café knowing, and the newspaper (jornal.example) without the company knowing",
         "hint": "With the same settings for both visits. A single DNS will not do."
       }
     }
   },
   "vpn-transporte": {
     "title": "One TCP inside the other",
-    "body": "TCP links your computer to the internal server and does not see the tunnel in between. The tunnel usually runs over UDP, which resends nothing. If it is TCP too, both try to repair the same loss, and each gets in the other's way.",
+    "body": "TCP links your computer to the internal server and does not see the tunnel in between. The tunnel usually runs over UDP, which resends nothing. If it is TCP too, both try to repair the same loss, and each gets in the other’s way.",
     "tagline": "Download through both tunnels and see what each loss causes.",
     "missions": {
       "vpn-empate": {
@@ -679,7 +679,7 @@
   },
   "vpn-rede": {
     "title": "Two destination addresses",
-    "body": "The inner packet goes to the internal server. The outer one goes only as far as the company's gateway, and it is the only one the routers read. There the wrapper comes off, and the original goes on as if it had been born in the office.",
+    "body": "The inner packet goes to the internal server. The outer one goes only as far as the company’s gateway, and it is the only one the routers read. There the wrapper comes off, and the original goes on as if it had been born in the office.",
     "tagline": "Turn the tunnel on and compare the addresses inside and outside.",
     "missions": {
       "vpn-tunel": {
@@ -691,7 +691,7 @@
         "hint": "With “Company only” in the VPN, send a packet to each destination."
       },
       "vpn-tamanho": {
-        "goal": "Go over the link's limit and make it fit",
+        "goal": "Go over the link’s limit and make it fit",
         "hint": "Through the tunnel, a 1500-byte packet does not pass. Make it smaller and send it again."
       }
     }
@@ -722,7 +722,7 @@
     "missions": {
       "vpn-entrega": {
         "goal": "Open the wrapper and deliver a good packet",
-        "hint": "The packet's SPI points to the right agreement. Use its key."
+        "hint": "The packet’s SPI points to the right agreement. Use its key."
       },
       "vpn-intruso": {
         "goal": "Stop a packet encrypted with a legitimate key",

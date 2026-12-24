@@ -1,0 +1,22 @@
+{
+  "tabs": {},
+  "lab": {
+    "said": "{who}: {text}",
+    "you": "You",
+    "betoHears": "Beto hears",
+    "speaking": "You are speaking",
+    "measurements": "Measurements",
+    "play": "Play",
+    "toEnd": "Go to the end",
+    "call": "Call",
+    "speech": "Speech",
+    "heard": "Speech heard",
+    "fates": {
+      "heard": "Played",
+      "recovered": "Saved by the copy",
+      "hidden": "Disguised",
+      "late": "Late",
+      "lost": "Lost"
+    }
+  }
+}

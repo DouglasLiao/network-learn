@@ -1,0 +1,141 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "One second of film has 24 pictures that are almost the same. Storing all of them whole would be a waste. The video stores a few whole ones and, for the others, only what changed.",
+      "title1": "Three kinds of frame",
+      "title2": "The order gets shuffled",
+      "text2": "A B needs a frame that only appears after it. That is why the file brings the next I or P first, and the TV keeps that picture until its turn comes.",
+      "title3": "The error spreads",
+      "text3": "A frame built on a bad one also comes out bad. A ruined I takes the whole group with it. A B takes nobody. The next I cleans everything up.",
+      "title4": "How many I frames to use",
+      "text4": "With few, the file shrinks, but an error lasts longer, and skipping to the middle means opening more frames. With many, it is the other way around.",
+      "title5": "What the simulator simplifies",
+      "text5": "The clip is only one second long, and each kind has a fixed size. Here no frame is ever built on a B, but newer formats allow it. And a real TV tries to disguise the error, for example by repeating the previous picture."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "Closed groups",
+      "text1": "Each group starts with an I and, here, does not depend on any other. This is what allows the video to be cut into segments: if a segment starts with an I, the TV can change quality or skip to it without having the earlier ones.",
+      "title2": "What happens in a skip",
+      "item1": "The player finds the segment that contains the moment you asked for.",
+      "item2": "It opens the I at the start of the group.",
+      "item3": "It goes from P to P until it is close to the point.",
+      "item4": "Only then does it show the picture you asked for.",
+      "title3": "Why things are resent here",
+      "text2": "In a stored video, TCP replaces what gets lost, and the buffer gives it time to do so. The damage in this lesson shows up in broadcasts over UDP, in video calls and in corrupted files. When something has to be lost, losing a B hurts less.",
+      "title4": "A call hardly uses B frames",
+      "text3": "Waiting for the next frame to build the current one adds delay. In a film nobody notices. In a conversation, they do."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "The order of a group",
+      "text1": "The program finds out in which order to open a group of 12 frames, and how many pictures are lost with a ruined I, P or B:"
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Simulator values",
+      "text1": "The values are made up, but in the usual order: the I is the heaviest, and the B the lightest. Real sizes depend on the scene and on the format.",
+      "title2": "Further reading",
+      "item1": "Forouzan, 4th ed.: section 29.2, in the part on MPEG",
+      "item2": "Kurose and Ross, 6th ed.: section 7.1.1"
+    },
+    "facts": {
+      "frameFacts": [
+        ["I", "A complete picture, compressed on its own. It does not depend on any other"],
+        ["P", "Only what changed since the previous I or P"],
+        ["B", "Built from the previous I or P and the next one"]
+      ],
+      "frameSizes": [
+        ["I", "60 kB"],
+        ["P", "20 kB"],
+        ["B", "8 kB"],
+        ["Rate", "24 frames per second"]
+      ]
+    }
+  },
+  "lab": {
+    "experiment": "Experiment",
+    "modes": {
+      "decode": "Decode",
+      "damage": "Damage"
+    },
+    "kinds": {
+      "I": "I: whole picture",
+      "P": "P: changes the previous one",
+      "B": "B: uses both sides"
+    },
+    "spoiled": "Ruined picture",
+    "onScreen": "Frame {frame}",
+    "row": "Frames {first} to {last}",
+    "groupSize": "An I every",
+    "count": "{size} frames",
+    "framesB": "B frames",
+    "with": "With",
+    "without": "Without",
+    "play": "Play the video",
+    "frames": "Frames",
+    "badPictures": "Bad pictures",
+    "openFrames": "Open frames",
+    "table": {
+      "title": "The price of each I",
+      "rate": "Rate",
+      "error": "An error lasts up to",
+      "inUse": "{size} frames <note>(in use)</note>"
+    },
+    "strip": {
+      "label": "Frames of the video",
+      "good": "Frame {frame} {kind}, good",
+      "bad": "Frame {frame} {kind}, ruined",
+      "open": "Frame {frame} {kind}, opened at turn {turn}",
+      "closed": "Frame {frame} {kind}, closed",
+      "turn": "{turn, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}"
+    },
+    "status": {
+      "playing": {
+        "title": "Playing the video",
+        "detail": "With nothing ruined, all {total} pictures come out whole."
+      },
+      "chooseLoss": {
+        "title": "Choose a frame to ruin",
+        "detail": "One click ruins it, another repairs it. See how many pictures go with it."
+      },
+      "lostI": {
+        "title": "Without frame {frame}, {count, plural, one {# bad picture} other {# bad pictures}}",
+        "detail": "It is an I: everything in the group is built on it, until the next I."
+      },
+      "lostP": {
+        "title": "Without frame {frame}, {count, plural, one {# bad picture} other {# bad pictures}}",
+        "detail": "It is a P: every frame of the group that depends on it goes too."
+      },
+      "lostB": {
+        "title": "Without frame {frame}, {count, plural, one {# bad picture} other {# bad pictures}}",
+        "detail": "It is a B: nothing depends on it. On a bad network, it is the first one that can be lost."
+      },
+      "start": {
+        "title": "You are the decoder",
+        "detail": "Click the frames to open them. Some only open after others. Where do you start?"
+      },
+      "needsOne": {
+        "title": "Frame {frame} does not open yet",
+        "detail": "It is a {kind}, built from others. Frame {first} is missing."
+      },
+      "needsTwo": {
+        "title": "Frame {frame} does not open yet",
+        "detail": "It is a {kind}, built from others. Frames {first} and {second} are missing."
+      },
+      "complete": {
+        "title": "The whole second is ready",
+        "detail": "Compare the number of each frame with the order in which you opened it."
+      },
+      "opened": {
+        "title": "Frame {frame} is open",
+        "detail": "It can go to the screen: all the earlier ones are ready."
+      },
+      "early": {
+        "title": "Frame {frame} is open",
+        "detail": "To play the video from the start, it still has to wait for frame {waiting}. For a skip to this point, it is enough."
+      }
+    }
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "Quem está perto pode gravar tudo o que passa pelo ar. A questão é o que essa pessoa consegue ler, hoje ou daqui a um ano.",
+      "title1": "Gravar agora, ler depois",
+      "item1": "<strong>Rede aberta:</strong> nada é cifrado. Eva lê na hora.",
+      "item2": "<strong>WPA2:</strong> fica fechado até ela saber a senha. Se ela gravou a sua entrada, refaz a chave e abre tudo.",
+      "item3": "<strong>WPA3:</strong> cada visita usa segredos sorteados, que nunca são enviados. A senha não abre o passado. Isso se chama <strong>sigilo futuro</strong>.",
+      "title2": "A rede gêmea",
+      "text2": "O nome da rede não prova nada: qualquer roteador pode anunciar “Casa”. Se a rede é aberta, ou se Eva sabe a senha, o seu aparelho entra na dela sem perceber. Aí, a cifra do Wi-Fi termina em Eva.",
+      "title3": "A última barreira",
+      "text3": "O <strong>HTTPS</strong> vai do navegador até o site, por dentro de qualquer rede. Para fingir ser o banco, Eva precisaria de um certificado assinado por uma autoridade. Sem ele, o navegador avisa. Não ignore esse aviso.",
+      "title4": "O que fazer",
+      "item4": "Em casa, use WPA3, ou WPA2 com uma senha longa.",
+      "item5": "Apague da memória do aparelho as redes abertas que você não usa mais.",
+      "item6": "Na rua, digite senhas só em sites com HTTPS, ou use uma VPN.",
+      "title5": "O que o simulador simplifica",
+      "text4": "As chaves do WPA2 são as de verdade. Os números do WPA3 são pequenos: um computador comum os quebraria. A cifra dos dados é uma troca simples, e não o AES. O HTTPS aparece só pelo resultado."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "A troca do WPA3 (SAE)",
+      "text1": "Depois dela, as quatro mensagens do WPA2 ainda acontecem. A diferença é que partem de uma chave nova a cada visita, e não de uma que só depende da senha.",
+      "title2": "Quem chega atrasado",
+      "text2": "Se Eva não gravou a entrada, a senha do WPA2 não basta. Mas ela pode forjar um aviso de desconexão, e o aparelho entra de novo sozinho. O WPA3 exige que esses avisos sejam autenticados.",
+      "title3": "Redes mistas",
+      "text3": "Muitos roteadores aceitam WPA2 e WPA3 ao mesmo tempo. Quem entra por WPA2 fica com as regras do WPA2.",
+      "title4": "E a rede aberta?",
+      "text4": "Existe uma versão que cifra sem pedir senha, a <strong>OWE</strong>. Ela para quem só escuta, mas não prova quem é o roteador. A rede gêmea continua possível."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "A mesma senha, dois destinos",
+      "text1": "No WPA2, Eva repete a conta com o que ouviu. No WPA3, cada lado usa um segredo próprio, e os dois chegam ao mesmo valor. Eva, não:",
+      "text2": "Descobrir <code>a</code> a partir do que foi enviado é o problema do logaritmo discreto. Com os números grandes de verdade, ninguém sabe resolvê-lo a tempo."
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "O que cada proteção esconde de quem está perto",
+      "title2": "Em empresas",
+      "text1": "Cada pessoa entra com a própria credencial, e não com uma senha comum. O aparelho também confere o certificado da rede, o que barra a gêmea.",
+      "title3": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 8.6, o SSL, e 8.8, a proteção do Wi-Fi",
+      "item2": "Forouzan, 4ª ed.: seção 30.3, com a troca de Diffie-Hellman, e 32.2",
+      "item3": "<link>RFC 7664</link>, a troca em que o SAE se baseia",
+      "item4": "<link>RFC 8110</link>, a OWE. A introdução explica o perigo da senha na parede do café"
+    },
+    "facts": {
+      "saeSteps": [
+        ["Ponto da senha", "Os dois transformam a senha em um mesmo ponto de partida"],
+        ["Segredos", "Cada um sorteia dois números e não conta a ninguém"],
+        ["Compromisso", "Cada um manda dois resultados feitos com eles"],
+        ["Chave", "O segredo de um com o resultado do outro dá o mesmo valor nos dois lados"],
+        ["Confirmação", "Cada um prova que chegou à mesma chave"]
+      ],
+      "whatEachHides": [
+        ["Rede aberta", "Nada"],
+        ["WPA2 com senha", "Os dados, de quem não sabe a senha"],
+        ["WPA3 com senha", "Os dados, até de quem descobrir a senha depois"],
+        ["HTTPS", "O conteúdo, do Wi-Fi até o site. O nome do site costuma aparecer"]
+      ]
+    }
+  },
+  "lab": {
+    "modes": {
+      "recording": "Gravação",
+      "twin": "Rede gêmea"
+    },
+    "protections": {
+      "open": "Aberta",
+      "wpa2": "WPA2",
+      "wpa3": "WPA3"
+    },
+    "stage": {
+      "eve": "Eva, gravando",
+      "real": "Casa, a verdadeira",
+      "twin": "Casa, a de Eva"
+    },
+    "legend": {
+      "joining": "Entrada na rede",
+      "data": "Dados",
+      "closed": "Gravado, fechado",
+      "opened": "Gravado, lido por Eva",
+      "request": "Pedido",
+      "stolen": "Lido por Eva"
+    },
+    "messages": {
+      "key": "Combinando a chave",
+      "dns": "Consulta DNS",
+      "http": "Site sem HTTPS",
+      "https": "Site com HTTPS",
+      "joinRequest": "Pedido de entrada",
+      "joinResponse": "Resposta da rede",
+      "bankRequest": "Pedido ao banco",
+      "certificate": "Certificado",
+      "secret": "Senha do site",
+      "encrypted": "Pedido cifrado",
+      "page": "Página"
+    },
+    "traffic": {
+      "dns": "clube.example?",
+      "http": "POST /entrar senha=girassol",
+      "https": "banco.example"
+    },
+    "secrets": {
+      "http": "senha=girassol",
+      "https": "senha=orquidea"
+    },
+    "sites": {
+      "http": "{host}, sem HTTPS",
+      "https": "{host}, com HTTPS"
+    },
+    "underway": {
+      "recording": "O rádio não escolhe quem ouve. Eva grava, mesmo que ainda não entenda.",
+      "twin": "As duas redes têm o mesmo nome. O notebook escolheu a de sinal mais forte, que é a de Eva."
+    },
+    "events": {
+      "outside": {
+        "title": "Eva está do lado de fora",
+        "detail": "Use a rede como sempre. Ela grava o que passa pelo ar para tentar ler depois."
+      },
+      "open": {
+        "title": "Eva leu na hora",
+        "detail": "Sem senha na rede, nada é cifrado no ar. Só o HTTPS ainda esconde o que vai para o site."
+      },
+      "closed": {
+        "title": "Gravado, mas fechado",
+        "detail": "Eva guardou os quadros e não entende nenhum. E se um dia alguém contar a senha da rede a ela?"
+      },
+      "opened": {
+        "title": "A gravação antiga se abriu",
+        "detail": "No WPA2, a senha e os números da entrada bastam para refazer a chave daquela tarde. O HTTPS seguiu fechado."
+      },
+      "late": {
+        "title": "A senha chegou tarde",
+        "detail": "No WPA3, a chave também saiu de dois segredos sorteados e jogados fora. É o sigilo futuro."
+      },
+      "missing": {
+        "title": "Falta uma peça para Eva",
+        "detail": "Ela tem a senha, mas não gravou a entrada. No WPA2, bastaria ela ouvir você entrar de novo."
+      },
+      "twins": {
+        "title": "Duas redes chamadas Casa",
+        "detail": "Uma é de Eva, com sinal mais forte. Escolha o que ela sabe e faz, e conecte."
+      },
+      "refused": {
+        "title": "A rede falsa foi recusada",
+        "detail": "O nome é igual, mas Eva não sabe a senha. A conta das chaves não bate, e o notebook não entra."
+      },
+      "warned": {
+        "title": "O navegador parou: certificado inválido",
+        "detail": "Eva responde no lugar de {bank}, mas ela mesma assinou o certificado. A senha ainda não saiu. E agora?"
+      },
+      "back": {
+        "title": "Você voltou, e a senha ficou com você",
+        "detail": "A rede era falsa, e mesmo assim o HTTPS protegeu. O aviso do navegador é a última barreira."
+      },
+      "onward": {
+        "title": "Eva leu a senha do banco",
+        "detail": "Ao ignorar o aviso, você cifrou a conversa com ela, e não com o banco."
+      },
+      "clubRead": {
+        "title": "Eva leu a senha do clube",
+        "detail": "Tudo passa por ela, e sem HTTPS nada esconde o conteúdo. Ela também poderia trocar a página."
+      },
+      "nameOnly": {
+        "title": "Eva só viu o nome do site",
+        "detail": "Ela levou os pacotes, mas a cifra vai até {bank}. A cifra do Wi-Fi não ajudou, porque terminava nela."
+      },
+      "nameOnlyOpen": {
+        "title": "Eva só viu o nome do site",
+        "detail": "Ela levou os pacotes, mas a cifra vai até {bank}."
+      }
+    },
+    "panels": {
+      "eve": "Eva",
+      "result": "Resultado"
+    },
+    "experiment": "Experimento",
+    "network": "Rede",
+    "site": "Site",
+    "knows": "Eva sabe a senha da rede",
+    "impersonates": "Eva finge ser o site",
+    "heard": "Eva gravou a sua entrada",
+    "connect": "Conectar e abrir o site",
+    "back": "Voltar",
+    "onward": "Continuar assim mesmo",
+    "use": "Usar a rede",
+    "tell": "Contar a senha a Eva",
+    "tape": {
+      "caption": "O que Eva lê",
+      "encrypted": "cifrado",
+      "password": "Senha nesse site",
+      "byHttps": "cifrada pelo HTTPS"
+    },
+    "twin": {
+      "caption": "O que Eva ficou sabendo",
+      "joined": "Você entrou na rede dela",
+      "yes": "sim",
+      "no": "não",
+      "site": "Site que você abriu",
+      "password": "Senha desse site",
+      "nothing": "nada"
+    }
+  }
+}

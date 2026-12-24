@@ -1,0 +1,140 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "The video is cut into segments of a few seconds, and each segment exists in several qualities. Watching means asking for one segment after another, over <strong>HTTP</strong>, as if they were the files of a page.",
+      "title1": "The player makes the choice",
+      "text2": "The server does not know how your network is doing. The player does: it measures every download and checks how much it already has stored. With that, it chooses the quality of the next segment. This is what <strong>DASH</strong> does.",
+      "title2": "The buffer",
+      "text3": "Segments arrive ahead of time and are kept in store. The buffer covers the seconds when the network gets worse. When it runs out, the video stalls, no matter how good the picture is.",
+      "title3": "Why not store the whole film",
+      "text4": "Because almost nobody watches in a straight line. Anyone who skips ahead or gives up throws away what was already downloaded, and somebody paid for that data.",
+      "title4": "What the simulator simplifies",
+      "text5": "The network only changes when you say so, and nothing is lost. The rates are fixed, although busy scenes weigh more than still ones. Every real player has its own rule for choosing. This one uses up to 80% of the measured rate, or half of it when the buffer is low."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "The pieces of DASH",
+      "title2": "What weighs in the choice",
+      "title3": "Two similar standards",
+      "title4": "Why HTTP",
+      "text1": "It gets through almost every firewall, works with any file server and allows copies along the way. The server keeps nothing about who is watching, so it can serve many people at the same time.",
+      "title5": "Giving up halfway",
+      "text2": "If the network drops during a heavy segment, many players abandon the request and fetch a lighter version of the same segment. They lose what had already arrived, but they do not stall."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "From the list to the requests",
+      "text1": "The program reads a short list, with three versions of a 12-second video. For each segment the measured rate is different, and the request changes with it:"
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Rates used in the simulator",
+      "text1": "These are typical values. The real rate depends on the compression format and on the scene.",
+      "title2": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 7.2.2 and 7.2.3",
+      "item2": "Forouzan, 4th ed.: section 29.3",
+      "item3": "ISO/IEC 23009-1, DASH",
+      "item4": "<link>RFC 8216</link>, HLS"
+    },
+    "facts": {
+      "dashClues": [
+        ["Measured rate", "How much the network gave in the latest downloads"],
+        ["Buffer", "How many seconds are already stored"],
+        ["Screen", "There is no point in asking for 4K on a small screen"]
+      ],
+      "dashPieces": [
+        ["MPD", "The list, in XML: which versions exist and where each segment is"],
+        ["Representation", "One version of the video: resolution, rate and format"],
+        ["Segment", "A piece of a few seconds, which is an ordinary file"]
+      ],
+      "dashVsHls": [
+        ["DASH", "An ISO standard, with a list in XML"],
+        ["HLS", "Created by Apple, with a list in plain text. RFC 8216 describes it"]
+      ],
+      "videoRates": [
+        ["360p", "About 1 Mb/s"],
+        ["720p", "About 3 Mb/s"],
+        ["1080p", "About 5 Mb/s"],
+        ["4K", "About 16 Mb/s"]
+      ]
+    }
+  },
+  "lab": {
+    "video": "Video",
+    "stalled": "Stalled",
+    "stored": "{seconds} s stored",
+    "controls": {
+      "network": "Network",
+      "quality": "Quality",
+      "automatic": "Automatic",
+      "watch": "Watch",
+      "pause": "Pause",
+      "resume": "Resume",
+      "watchAgain": "Watch again",
+      "skip": "Skip {seconds} s"
+    },
+    "figures": {
+      "stalls": "Stalls",
+      "measured": "Mb/s measured",
+      "discarded": "Thrown away"
+    },
+    "parts": {
+      "loading": "Downloading",
+      "stored": "Stored",
+      "watched": "Watched",
+      "discarded": "Thrown away",
+      "height": "Height: from {worst} to {best}"
+    },
+    "chart": {
+      "title": "Stored video",
+      "label": "Seconds of video stored over time. There are {seconds} now, and the video stalled {stalls, plural, one {# time} other {# times}}.",
+      "moment": "At {time} s",
+      "stored": "<strong>{seconds} s</strong> stored",
+      "storedStalled": "<strong>{seconds} s</strong> stored, stalled",
+      "caption": "In seconds of video. The dashed line is the limit, {limit} s. The red bands are the stalls."
+    },
+    "status": {
+      "ready": {
+        "title": "Ready to watch",
+        "detail": "There are {parts} segments of {partTime} s. Change the network and the quality during the video."
+      },
+      "smooth": {
+        "title": "The end, without stalling",
+        "detail": "The stored video covered every dip of the network. Compare the height of the bars."
+      },
+      "interrupted": {
+        "title": "The end, with {stalls, plural, one {# stall} other {# stalls}}",
+        "detail": "Viewers forgive a worse picture before they forgive a stall. Try the automatic quality."
+      },
+      "tooHeavy": {
+        "title": "Stalled",
+        "detail": "{level} needs {rate} Mb/s, and the network only gives {network}."
+      },
+      "empty": {
+        "title": "Stalled",
+        "detail": "The buffer ran out. The video comes back when the next segment has fully arrived."
+      },
+      "skipped": {
+        "title": "Skipped, and downloading again",
+        "detail": "What was stored for those {skip} s is no longer useful."
+      },
+      "filling": {
+        "title": "Filling the buffer",
+        "detail": "The video starts when the first segment has fully arrived."
+      },
+      "abandoned": {
+        "title": "Gave up on a heavy segment",
+        "detail": "It would arrive too late. The player asked for the same segment in another quality."
+      },
+      "downloading": {
+        "title": "Downloading in {level}",
+        "detail": "There are {stored} s stored for when the network gets worse."
+      },
+      "full": {
+        "title": "Buffer full",
+        "detail": "The player rests and only asks for the next segment when there is room for it."
+      }
+    }
+  }
+}

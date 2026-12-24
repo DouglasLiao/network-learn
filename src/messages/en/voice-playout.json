@@ -1,0 +1,152 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "On a page, being late is only annoying. In a conversation, late sound is lost sound: the moment to hear it is gone. That is why voice trades the guarantee of TCP for the speed of <strong>UDP</strong>.",
+      "title1": "Three enemies",
+      "item1": "<strong>Lag:</strong> the time from one person’s mouth to the other’s ear.",
+      "item2": "<strong>Variation (jitter):</strong> each packet takes a slightly different time.",
+      "item3": "<strong>Loss:</strong> some never arrive.",
+      "title2": "The delay at the receiver",
+      "text2": "The phone holds each packet for a moment before playing it. With a short delay, the late ones miss their turn. With a long one, the conversation drags. The right setting is in between.",
+      "title3": "Why not send again",
+      "text3": "Sending again takes one more round trip. Worse, TCP delivers everything in order, so the packets that already arrived are stuck behind the missing one. A copy in the next packet solves it without asking for anything.",
+      "title4": "What the simulator simplifies",
+      "text4": "The delay is fixed, while real phones adjust it during the conversation, as you will see in Destination. The losses are scattered, and on the internet they usually come in a row. In TCP mode, each retransmission always takes 180 ms more and works the first time. The rating only sums up the speech heard and the lag."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "RTP header",
+      "name1": "Fields of the RTP header",
+      "title2": "What it does not do",
+      "text1": "RTP does not send again, promises no deadline and asks nobody for priority. It provides the information, and the program makes do with whatever arrives.",
+      "title3": "Repairing without sending again",
+      "title4": "RTCP, the report",
+      "text2": "From time to time, each side tells the other how much it lost and how much variation it measured. The speaker can then choose a lighter format.",
+      "title5": "With encryption",
+      "text3": "<strong>SRTP</strong> encrypts the sound and protects the packet against changes. The header stays readable."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "A voice packet from the inside",
+      "text1": "The program builds RTP packets and reads them back. From the jump in the number, the receiver knows that one is missing. From the time, it knows how much silence the gap left. At the end, it works out the space that the headers take:"
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Voice numbers",
+      "title2": "Formats",
+      "title3": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 7.3 and 7.4",
+      "item2": "Forouzan, 4th ed.: sections 29.6 to 29.8",
+      "item3": "<link>RFC 3550</link>, RTP and RTCP",
+      "item4": "<link>RFC 3711</link>, SRTP",
+      "item5": "<link>RFC 6716</link>, Opus"
+    },
+    "facts": {
+      "lossRepairs": [
+        ["Copy (FEC)", "A simpler version of the sound also travels in the next packet"],
+        ["Interleaving", "Neighboring pieces go in different packets, and the gap is spread out"],
+        ["Concealment", "The receiver repeats or stretches the previous sound"]
+      ],
+      "rtpHeader": [
+        ["V", "RTP version. It is always 2."],
+        ["P", "Tells whether there is padding at the end of the packet."],
+        ["X", "Tells whether there is an extension after the header."],
+        ["CC", "How many sources were mixed into this sound, as in a conference call."],
+        ["M", "Marks an important point. In voice, the start of speech after a silence."],
+        ["Type", "Sound format. 0 is G.711. From 96 up, SIP agrees on what each number means."],
+        ["Sequence number", "Goes up by 1 per packet. This is how the receiver notices gaps and puts packets back in order."],
+        ["Timestamp", "Time of the first sample, counted in samples. In G.711, it goes up by 160 every 20 ms. It tells when to play, even after a silence without packets."],
+        ["Source (SSRC)", "Random number that identifies who produces the sound. It keeps the voices of the same call apart."]
+      ],
+      "voiceFormats": [
+        ["G.711", "64 kb/s. The sound of a landline, with no compression beyond its scale"],
+        ["G.729", "8 kb/s. Telephone sound, compressed"],
+        ["Opus", "6 to 510 kb/s. Goes from voice to music and can carry a copy of the previous packet"]
+      ],
+      "voiceNumbers": [
+        ["20 ms", "Sound in each packet, in the most common case"],
+        ["40 bytes", "RTP, UDP and IPv4 headers in each packet"],
+        ["80 kb/s", "G.711 with those headers"],
+        ["150 ms", "Lag that almost nobody notices (ITU-T G.114)"],
+        ["400 ms", "Limit for a conversation that is still acceptable"]
+      ]
+    }
+  },
+  "lab": {
+    "legend": {
+      "moving": "On the way"
+    },
+    "stage": {
+      "speaker": "You speak",
+      "wait": "Delay"
+    },
+    "transport": "Transport",
+    "modes": {
+      "plain": "RTP",
+      "copy": "With a copy",
+      "resend": "Like TCP"
+    },
+    "sliders": {
+      "jitter": "Variation: <strong>{value} ms</strong>",
+      "loss": "Loss: <strong>{value}%</strong>",
+      "wait": "Delay: <strong>{value} ms</strong>"
+    },
+    "mouthToEar": "Mouth to ear",
+    "quality": "Quality",
+    "ratings": {
+      "good": "Good",
+      "bearable": "Acceptable",
+      "bad": "Bad"
+    },
+    "chart": {
+      "title": "Time each packet took",
+      "description": "Time each packet took, in milliseconds. To be played, it has to arrive within {deadline}. The totals are in the list below.",
+      "note": "In ms, by the moment of speech. Anything above the dashed line ({deadline} ms) misses its turn.",
+      "packet": "Packet {number}, at {time} ms",
+      "fates": {
+        "heard": "<strong>{value} ms</strong> played",
+        "recovered": "<strong>{value} ms</strong> saved by the copy",
+        "late": "<strong>{value} ms</strong> late",
+        "lost": "<strong>Never arrived</strong>, lost"
+      }
+    },
+    "status": {
+      "ready": {
+        "title": "Ready to play",
+        "detail": "There are 2 seconds of speech, in 100 packets. Press Play and see which ones arrive in time."
+      },
+      "speaking": {
+        "detail": "Each block carries 20 ms of your voice. The scene shows everything more slowly."
+      },
+      "flawless": {
+        "title": "Good conversation",
+        "detail": "All of the speech was heard, and nobody notices the lag."
+      },
+      "good": {
+        "title": "Good conversation",
+        "detail": "A gap of 20 ms here and there is hardly noticed, and neither is the lag."
+      },
+      "heavy": {
+        "title": "The delay weighs on the conversation",
+        "detail": "It is {delay} ms from mouth to ear. Above {limit}, people start to interrupt each other."
+      },
+      "stuck": {
+        "title": "Nothing was lost, but it came late",
+        "detail": "While the lost packet is sent again, the next ones are stuck behind it, even though they already arrived."
+      },
+      "late": {
+        "title": "They arrived too late",
+        "detail": "Most of the gaps come from late packets. Raise the delay."
+      },
+      "copyLost": {
+        "title": "Pieces of the speech are missing",
+        "detail": "The copy cannot help when the next packet is lost too, and it does not arrive in time without a little delay."
+      },
+      "lost": {
+        "title": "Pieces of the speech are missing",
+        "detail": "Waiting longer does not bring back what was lost. Try the mode with a copy."
+      }
+    }
+  }
+}

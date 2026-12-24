@@ -3,6 +3,7 @@
 import { useState, type PointerEvent, type ReactNode } from "react"
 
 import { DELAY_CHART } from "@/constants/voice"
+import { useDecimal } from "@/hooks/useDecimal"
 
 const { width, height, plot } = DELAY_CHART
 
@@ -23,6 +24,7 @@ type TimeChartProps = {
 
 /** Milliseconds of each thing against the moment in which it happened. Marks go inside; axes and tooltip are here. */
 export default function TimeChart({ title, description, note, span, top, about, children }: TimeChartProps) {
+  const decimal = useDecimal()
   const [hovered, setHovered] = useState<number | null>(null)
   const x = (time: number) => plot.left + (time / span) * (plot.right - plot.left)
   const y = (value: number) => plot.bottom - (value / top) * (plot.bottom - plot.top)
@@ -62,7 +64,7 @@ export default function TimeChart({ title, description, note, span, top, about, 
               textAnchor={time === span ? "end" : "middle"}
               className="chart-text"
             >
-              {(time / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} s
+              {`${decimal(time / 1000)} s`}
             </text>
           ))}
           {children({ x, y })}

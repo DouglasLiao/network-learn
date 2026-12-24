@@ -20,7 +20,8 @@ const compare = (a: Uint8Array, b: Uint8Array) => {
 const inOrder = (a: Uint8Array, b: Uint8Array) => (compare(a, b) < 0 ? concat(a, b) : concat(b, a))
 
 /** Key that depends only on the password and on the name of the network. */
-export const networkKey = (password: string) => pbkdf2(encode(password), encode(SSID), KEY_ROUNDS, KEY_LENGTH)
+export const networkKey = (password: string, ssid: string = SSID) =>
+  pbkdf2(encode(password), encode(ssid), KEY_ROUNDS, KEY_LENGTH)
 
 /** Key of this session, as WPA2 derives it: both sides get the same one without ever sending it. */
 export function sessionKey(master: Uint8Array, routerNonce: Uint8Array, laptopNonce: Uint8Array) {
@@ -40,7 +41,7 @@ export const signature = (session: Uint8Array, nonce: Uint8Array) =>
   createHmac(session.slice(0, 16))(concat(encode("mensagem 2"), nonce)).slice(0, 16)
 
 /** What anyone within reach can record. */
-export type Capture = Readonly<{ routerNonce: Uint8Array, laptopNonce: Uint8Array, proof: Uint8Array }>
+export type Capture = Readonly<{ ssid: string, routerNonce: Uint8Array, laptopNonce: Uint8Array, proof: Uint8Array }>
 
 export type Join = Readonly<{
   /** Messages exchanged. With a wrong password, the router goes silent after the second one of the key. */
@@ -53,25 +54,25 @@ export type Join = Readonly<{
 }>
 
 /** The whole conversation of a laptop that types a password into a network that has another, or the same. */
-export function joinNetwork(typed: string, actual: string, random: () => number): Join {
+export function joinNetwork(typed: string, actual: string, random: () => number, ssid: string = SSID): Join {
   const nonce = () => Uint8Array.from({ length: NONCE_LENGTH }, () => Math.floor(random() * 256))
   const [routerNonce, laptopNonce] = [nonce(), nonce()]
-  const master = networkKey(typed)
+  const master = networkKey(typed, ssid)
   const session = sessionKey(master, routerNonce, laptopNonce)
   const proof = signature(session, laptopNonce)
-  const expected = signature(sessionKey(networkKey(actual), routerNonce, laptopNonce), laptopNonce)
+  const expected = signature(sessionKey(networkKey(actual, ssid), routerNonce, laptopNonce), laptopNonce)
   const joined = compare(proof, expected) === 0
   const ids = JOIN_STEPS.map(({ id }) => id)
 
   return {
     steps: joined ? ids : ids.slice(0, ids.indexOf("key-2") + 1),
     joined,
-    capture: { routerNonce, laptopNonce, proof },
+    capture: { ssid, routerNonce, laptopNonce, proof },
     master,
     session,
   }
 }
 
 /** Whether a password explains what was recorded. Nobody has to be asked, so guessing leaves no trace. */
-export const explains = (password: string, { routerNonce, laptopNonce, proof }: Capture) =>
-  compare(signature(sessionKey(networkKey(password), routerNonce, laptopNonce), laptopNonce), proof) === 0
+export const explains = (password: string, { ssid, routerNonce, laptopNonce, proof }: Capture) =>
+  compare(signature(sessionKey(networkKey(password, ssid), routerNonce, laptopNonce), laptopNonce), proof) === 0

@@ -1,0 +1,152 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "Numa página, um atraso só incomoda. Numa conversa, som atrasado é som perdido: a hora de ouvi-lo já passou. Por isso a voz troca a garantia do TCP pela pressa do <strong>UDP</strong>.",
+      "title1": "Três inimigos",
+      "item1": "<strong>Demora:</strong> tempo da boca de um ao ouvido do outro.",
+      "item2": "<strong>Variação (jitter):</strong> cada pacote demora um tanto diferente.",
+      "item3": "<strong>Perda:</strong> alguns não chegam.",
+      "title2": "A espera de quem recebe",
+      "text2": "O telefone guarda cada pacote por um instante antes de tocar. Com espera curta, os atrasados perdem a vez. Com espera longa, a conversa fica arrastada. O ajuste certo fica no meio.",
+      "title3": "Por que não reenviar",
+      "text3": "Reenviar leva uma ida e volta a mais. Pior: o TCP entrega tudo em ordem, então os pacotes que já chegaram ficam presos atrás do que falta. Uma cópia no pacote seguinte resolve sem perguntar nada.",
+      "title4": "O que o simulador simplifica",
+      "text4": "A espera é fixa, quando os telefones reais a ajustam durante a conversa, como você verá em Destino. As perdas são espalhadas, e na internet costumam vir em sequência. No modo do TCP, cada reenvio leva sempre 180 ms a mais e dá certo de primeira. A nota resume só a fala ouvida e a demora."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "Cabeçalho do RTP",
+      "name1": "Campos do cabeçalho RTP",
+      "title2": "O que ele não faz",
+      "text1": "O RTP não reenvia, não garante prazo e não pede prioridade a ninguém. Ele dá as informações para que o programa se vire com o que chegar.",
+      "title3": "Consertar sem reenviar",
+      "title4": "RTCP, o relatório",
+      "text2": "De tempos em tempos, cada lado conta ao outro quanto perdeu e quanta variação mediu. Quem fala pode então escolher um formato mais leve.",
+      "title5": "Com cifra",
+      "text3": "O <strong>SRTP</strong> cifra o som e protege o pacote contra alterações. O cabeçalho continua legível."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "Um pacote de voz por dentro",
+      "text1": "O programa monta pacotes RTP e os lê de volta. Pelo salto no número, quem recebe sabe que um faltou; pela hora, sabe de quanto silêncio foi a falta. No fim, a conta do espaço que os cabeçalhos ocupam:"
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Números da voz",
+      "title2": "Formatos",
+      "title3": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 7.3 e 7.4",
+      "item2": "Forouzan, 4ª ed.: seções 29.6 a 29.8",
+      "item3": "<link>RFC 3550</link>, o RTP e o RTCP",
+      "item4": "<link>RFC 3711</link>, o SRTP",
+      "item5": "<link>RFC 6716</link>, o Opus"
+    },
+    "facts": {
+      "lossRepairs": [
+        ["Cópia (FEC)", "Uma versão mais simples do som viaja também no pacote seguinte"],
+        ["Intercalação", "Pedaços vizinhos vão em pacotes diferentes, e a falha se espalha"],
+        ["Ocultação", "Quem recebe repete ou estica o som anterior"]
+      ],
+      "rtpHeader": [
+        ["V", "Versão do RTP. É sempre 2."],
+        ["P", "Diz se há enchimento no fim do pacote."],
+        ["X", "Diz se há uma extensão depois do cabeçalho."],
+        ["CC", "Quantas fontes foram misturadas neste som, como numa conferência."],
+        ["M", "Marca um ponto importante. Na voz, o começo de uma fala depois do silêncio."],
+        ["Tipo", "Formato do som. 0 é G.711; de 96 em diante, o SIP combina o que cada número quer dizer."],
+        ["Número de sequência", "Cresce 1 por pacote. É como quem recebe nota as faltas e desfaz trocas de ordem."],
+        ["Carimbo de tempo", "Hora da primeira amostra, contada em amostras. No G.711, cresce 160 a cada 20 ms. Diz quando tocar, mesmo depois de um silêncio sem pacotes."],
+        ["Fonte (SSRC)", "Número sorteado que identifica quem produz o som. Separa as vozes de uma mesma chamada."]
+      ],
+      "voiceFormats": [
+        ["G.711", "64 kb/s. É o som do telefone fixo, sem compressão além da escala"],
+        ["G.729", "8 kb/s. Som de telefone, comprimido"],
+        ["Opus", "6 a 510 kb/s. Vai da voz à música e pode levar cópia do pacote anterior"]
+      ],
+      "voiceNumbers": [
+        ["20 ms", "Som em cada pacote, no caso mais comum"],
+        ["40 bytes", "Cabeçalhos RTP, UDP e IPv4 em cada pacote"],
+        ["80 kb/s", "G.711 com esses cabeçalhos"],
+        ["150 ms", "Demora que quase ninguém percebe (ITU-T G.114)"],
+        ["400 ms", "Limite para uma conversa ainda aceitável"]
+      ]
+    }
+  },
+  "lab": {
+    "legend": {
+      "moving": "A caminho"
+    },
+    "stage": {
+      "speaker": "Você fala",
+      "wait": "Espera"
+    },
+    "transport": "Transporte",
+    "modes": {
+      "plain": "RTP",
+      "copy": "Com cópia",
+      "resend": "Como o TCP"
+    },
+    "sliders": {
+      "jitter": "Variação: <strong>{value} ms</strong>",
+      "loss": "Perda: <strong>{value}%</strong>",
+      "wait": "Espera: <strong>{value} ms</strong>"
+    },
+    "mouthToEar": "Boca ao ouvido",
+    "quality": "Qualidade",
+    "ratings": {
+      "good": "Boa",
+      "bearable": "Aceitável",
+      "bad": "Ruim"
+    },
+    "chart": {
+      "title": "Demora de cada pacote",
+      "description": "Demora de cada pacote, em milissegundos. Para ser tocado, ele precisa chegar em até {deadline}. Os totais estão na lista a seguir.",
+      "note": "Em ms, pelo momento da fala. Quem fica acima da linha tracejada ({deadline} ms) perde a vez.",
+      "packet": "Pacote {number}, aos {time} ms",
+      "fates": {
+        "heard": "<strong>{value} ms</strong> tocado",
+        "recovered": "<strong>{value} ms</strong> salvo pela cópia",
+        "late": "<strong>{value} ms</strong> atrasado",
+        "lost": "<strong>Não chegou</strong>, perdido"
+      }
+    },
+    "status": {
+      "ready": {
+        "title": "Pronto para tocar",
+        "detail": "São 2 segundos de fala, em 100 pacotes. Toque e veja quais chegam a tempo."
+      },
+      "speaking": {
+        "detail": "Cada bloco leva 20 ms da sua voz. A cena mostra tudo mais devagar."
+      },
+      "flawless": {
+        "title": "Boa conversa",
+        "detail": "Toda a fala foi ouvida, e a demora não se nota."
+      },
+      "good": {
+        "title": "Boa conversa",
+        "detail": "Uma falha ou outra de 20 ms quase não se nota, e a demora também não."
+      },
+      "heavy": {
+        "title": "A espera pesa na conversa",
+        "detail": "São {delay} ms da boca ao ouvido. Acima de {limit}, um começa a interromper o outro."
+      },
+      "stuck": {
+        "title": "Nada se perdeu, mas chegou tarde",
+        "detail": "Enquanto o pacote perdido é reenviado, os seguintes ficam presos atrás dele, mesmo já tendo chegado."
+      },
+      "late": {
+        "title": "Chegaram depois da hora",
+        "detail": "A maior parte das falhas é de pacotes atrasados. Aumente a espera."
+      },
+      "copyLost": {
+        "title": "Faltam pedaços da fala",
+        "detail": "A cópia não salva quem perde também o pacote seguinte, nem chega sem um pouco de espera."
+      },
+      "lost": {
+        "title": "Faltam pedaços da fala",
+        "detail": "Esperar mais não traz de volta o que se perdeu. Tente o modo com cópia."
+      }
+    }
+  }
+}

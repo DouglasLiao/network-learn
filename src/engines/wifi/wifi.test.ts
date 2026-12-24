@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
 
-import { COMMON_PASSWORDS, DEVICE_IDS, JOIN_STEPS, NETWORK_PASSWORDS } from "@/constants/wifi"
+import { COMMON_PASSWORDS, DEVICE_IDS, JOIN_STEPS } from "@/constants/wifi"
 import { createRandom } from "@/engines/random"
+import en from "@/messages/en/wifi-join.json"
+import pt from "@/messages/pt-BR/wifi-join.json"
 
 import { BROADCAST, connect, disconnect, freeAddresses, isSelfAssigned, START, wait } from "./dhcp"
 import { explains, joinNetwork, networkKey } from "./join"
@@ -27,7 +29,7 @@ describe("hashes", () => {
 })
 
 describe("joining", () => {
-  const [weak, strong] = NETWORK_PASSWORDS.map(({ password }) => password)
+  const { weak } = pt.lab.passwords
   const join = (typed: string, actual: string) => joinNetwork(typed, actual, createRandom(3))
 
   it("goes through all the messages with the right password", () => {
@@ -42,13 +44,18 @@ describe("joining", () => {
     expect(steps.at(-1)).toBe("key-2")
   })
 
-  it("only gives away passwords that are easy to guess", () => {
+  it.each([pt.lab, en.lab])("only gives away passwords that are easy to guess: $ssid", ({ ssid, passwords }) => {
     const guess = (password: string) => {
-      const { capture } = join(password, password)
+      const { capture } = joinNetwork(password, password, createRandom(3), ssid)
       return COMMON_PASSWORDS.filter((candidate) => explains(candidate, capture))
     }
-    expect(guess(weak)).toEqual([weak])
-    expect(guess(strong)).toEqual([])
+    expect(guess(passwords.weak)).toEqual([passwords.weak])
+    expect(guess(passwords.strong)).toEqual([])
+  })
+
+  it("makes another key for a network with another name", () => {
+    expect(hex(networkKey(weak, pt.lab.ssid))).toMatch(/^3d5d924773ae/)
+    expect(hex(networkKey(weak, en.lab.ssid))).not.toBe(hex(networkKey(weak, pt.lab.ssid)))
   })
 
   it("changes the session key every time, but not the key of the network", () => {

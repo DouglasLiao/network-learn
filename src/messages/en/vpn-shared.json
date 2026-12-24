@@ -1,0 +1,12 @@
+{
+  "tabs": {},
+  "lab": {
+    "transcript": "Transcript",
+    "throughVpn": "Through the VPN",
+    "routes": {
+      "off": "Off",
+      "company": "Company only",
+      "all": "Everything"
+    }
+  }
+}

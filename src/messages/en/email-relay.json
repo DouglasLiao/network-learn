@@ -1,0 +1,168 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "The message does not travel over a single connection. There is one from your computer to your server, and <strong>another</strong>, opened later, to Bia’s server. Each one ends where its stretch ends.",
+      "title1": "Whose message it is",
+      "text2": "At every moment, someone answers for it. The sender only forgets it on hearing <strong>250</strong>, the reply to the final dot. That is why a drop in the middle of sending does not make it disappear.",
+      "title2": "The dangerous moment",
+      "text3": "Between the final dot and the 250, the receiver has already stored the message, and the sender does not know it yet. If the connection drops there, both have a copy. The second delivery is a repeat.",
+      "title3": "TCP does not solve it alone",
+      "text4": "TCP resends what is lost <em>inside</em> a connection. When the connection drops for good, TCP does not tell the program how far the other side has read. Keeping track of that is up to SMTP.",
+      "title4": "What the simulator simplifies",
+      "text5": "The conversation is shortened: no EHLO, no password, no TLS and two commands on one line. The cut takes the next line with it. A sender that fails always waits 30 minutes and uses another connection the second time. Bia’s mailbox shows every copy; some real servers recognize the repeated one and hide it."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "Two kinds of yes",
+      "title2": "If it drops",
+      "title3": "Why repeat",
+      "text1": "Without hearing the 250, there are two bets. Assuming that it arrived may lose the message. Assuming that it did not may repeat it. SMTP takes the second one.",
+      "title4": "How to recognize the copy",
+      "text2": "The <code>Message-ID</code> header is unique to each message, and a copy carries the same one. The receiver can compare them and show only one.",
+      "title5": "Answer quickly",
+      "text3": "The longer the server takes between the dot and the 250, the greater the chance of a copy. That is why the recommendation is to store, answer and only then do the slow work."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "One message, two copies",
+      "text1": "This server stores the first message and drops without answering. The sending program does the right thing and tries again, and the mailbox ends up with two. Nothing leaves your computer:"
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "SMTP waits",
+      "text1": "These are the recommended minimums. Each one only applies to its own moment in the conversation.",
+      "title2": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 2.4.1 and 3.5",
+      "item2": "Forouzan, 4th ed.: sections 23.3 and 26.2",
+      "item3": "<link>RFC 5321</link>, SMTP: sections 4.5.3.2, 4.5.4 and 6.1",
+      "item4": "<link>RFC 1047</link>, about repeated messages"
+    },
+    "facts": {
+      "cutMoments": [
+        ["Before the final dot", "The sender answers for it. The other side throws the piece away"],
+        ["Between the dot and the 250", "Both have a copy, and the message arrives twice"],
+        ["After the 250", "The receiver answers for it. Nothing is repeated"]
+      ],
+      "relayNumbers": [
+        ["2 minutes", "Suggested minimum wait for the 354, after DATA"],
+        ["3 minutes", "Wait for each part of the message sent"],
+        ["10 minutes", "Wait for the 250, after the final dot. It is long, to avoid copies"],
+        ["5 minutes", "How long the receiver waits for the next command"],
+        ["30 minutes", "Minimum pause before trying again"]
+      ],
+      "twoYeses": [
+        ["TCP’s ACK", "The bytes reached the other computer. It says nothing about what the program did with them"],
+        ["SMTP’s 250", "The program stored the message and answers for it from now on"]
+      ]
+    }
+  },
+  "lab": {
+    "connections": "Connections",
+    "wait": "Wait",
+    "copies": "{place}: {count} copies",
+    "nextLine": "Next line",
+    "follow": "Follow the connection",
+    "cut": "Cut the connection",
+    "connection": "Connection",
+    "zones": {
+      "early": "Only the sender answers for it",
+      "gap": "Both have a copy",
+      "late": "Only the receiver answers for it"
+    },
+    "risk": {
+      "none": "No open connection.",
+      "early": "Only the sender answers for it. If it drops now, the message waits and goes again.",
+      "gap": "Both have a copy. If it drops now, the message arrives twice.",
+      "late": "Only the receiver answers for it. If it drops now, nothing changes."
+    },
+    "status": {
+      "early": {
+        "title": "It dropped before the final dot",
+        "detail": "The receiver throws the piece away. The sender still has the whole message and will try again."
+      },
+      "gap": {
+        "title": "It dropped before the 250",
+        "detail": "The receiver has already stored the message. The sender did not hear the yes and will send another copy."
+      },
+      "late": {
+        "title": "It dropped after the 250",
+        "detail": "Both already knew about the delivery. There is nothing to repeat."
+      },
+      "repeated": {
+        "title": "It arrived {count} times",
+        "detail": "When in doubt, SMTP repeats. One copy too many bothers people less than a lost message."
+      },
+      "onceAfterCut": {
+        "title": "It arrived only once",
+        "detail": "The connection dropped after the 250. Both already knew about the delivery, so nothing is repeated."
+      },
+      "once": {
+        "title": "It arrived only once",
+        "detail": "It took {connections} connections. Start over and cut at another moment."
+      },
+      "ready": {
+        "title": "Two connections ahead",
+        "detail": "Move on line by line and cut the connection whenever you like."
+      },
+      "oneMore": {
+        "title": "There is still a copy to go",
+        "detail": "You did not hear the 250. Your program waits a little and sends the message again."
+      },
+      "halfway": {
+        "title": "One stretch is done",
+        "detail": "Now your server opens another connection, with Bia’s server. You can turn your computer off now."
+      }
+    },
+    "lines": {
+      "open": {
+        "text": "Open the TCP connection",
+        "detail": "SYN, SYN-ACK and ACK. This connection links only these two computers."
+      },
+      "ready": {
+        "text": "220 Ready",
+        "detail": "Now SMTP begins, inside the connection."
+      },
+      "envelope": {
+        "text": "MAIL FROM and RCPT TO",
+        "detail": "The envelope: who sends and who receives. They are two commands, together here."
+      },
+      "envelopeOk": {
+        "text": "250 OK",
+        "detail": "Envelope accepted. The message has not even left yet."
+      },
+      "data": {
+        "text": "DATA",
+        "detail": "Asks permission to send the message."
+      },
+      "goAhead": {
+        "text": "354 Go ahead",
+        "detail": "The receiver will put the parts together until it reads the final dot."
+      },
+      "firstPart": {
+        "text": "Message, part 1 of 2",
+        "detail": "Half a message is no use. If it drops now, that half goes in the trash."
+      },
+      "secondPart": {
+        "text": "Message, part 2 of 2",
+        "detail": "It is almost all there, but without the final dot it does not count."
+      },
+      "finalDot": {
+        "text": ". (final dot)",
+        "detail": "The receiver has already stored the message. The sender does not know it yet."
+      },
+      "stored": {
+        "text": "250 Stored",
+        "detail": "Now both know. The sender can forget the message."
+      },
+      "quit": {
+        "text": "QUIT",
+        "detail": "Nothing more to say. The message has already changed hands."
+      },
+      "bye": {
+        "text": "221 Goodbye",
+        "detail": "The connection closes. It was only for this stretch."
+      }
+    }
+  }
+}

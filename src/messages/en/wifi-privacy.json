@@ -1,0 +1,207 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "Anyone nearby can record everything that goes through the air. The question is what that person can read, today or a year from now.",
+      "title1": "Record now, read later",
+      "item1": "<strong>Open network:</strong> nothing is encrypted. Eve reads it right away.",
+      "item2": "<strong>WPA2:</strong> it stays closed until she knows the password. If she recorded you joining, she rebuilds the key and opens everything.",
+      "item3": "<strong>WPA3:</strong> each visit uses random secrets that are never sent. The password does not open the past. This is called <strong>forward secrecy</strong>.",
+      "title2": "The twin network",
+      "text2": "The name of a network proves nothing: any router can announce “Home”. If the network is open, or if Eve knows the password, your device joins hers without noticing. From then on, the Wi-Fi encryption ends at Eve.",
+      "title3": "The last barrier",
+      "text3": "<strong>HTTPS</strong> goes from the browser to the site, inside any network. To pretend to be the bank, Eve would need a certificate signed by an authority. Without one, the browser warns you. Do not ignore that warning.",
+      "title4": "What to do",
+      "item4": "At home, use WPA3, or WPA2 with a long password.",
+      "item5": "Make your device forget the open networks you no longer use.",
+      "item6": "Away from home, type passwords only on sites with HTTPS, or use a VPN.",
+      "title5": "What the simulator simplifies",
+      "text4": "The WPA2 keys are the real ones. The WPA3 numbers are small: an ordinary computer could break them. The data encryption is a simple substitution, not AES. HTTPS only appears through its result."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "The WPA3 exchange (SAE)",
+      "text1": "After it, the four WPA2 messages still happen. The difference is that they start from a key that is new on every visit, not from one that depends only on the password.",
+      "title2": "Arriving late",
+      "text2": "If Eve did not record you joining, the WPA2 password is not enough. But she can forge a disconnection notice, and the device joins again by itself. WPA3 requires those notices to be authenticated.",
+      "title3": "Mixed networks",
+      "text3": "Many routers accept WPA2 and WPA3 at the same time. Whoever joins with WPA2 gets the rules of WPA2.",
+      "title4": "What about an open network?",
+      "text4": "There is a version that encrypts without asking for a password, <strong>OWE</strong>. It stops those who only listen, but does not prove who the router is. The twin network is still possible."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "The same password, two outcomes",
+      "text1": "In WPA2, Eve repeats the calculation with what she heard. In WPA3, each side uses a secret of its own, and both reach the same value. Eve does not:",
+      "text2": "Finding <code>a</code> from what was sent is the discrete logarithm problem. With the large numbers used in practice, nobody knows how to solve it in time."
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "What each protection hides from those nearby",
+      "title2": "In companies",
+      "text1": "Each person joins with their own credentials, not with a shared password. The device also checks the network’s certificate, which stops the twin.",
+      "title3": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 8.6, SSL, and 8.8, how Wi-Fi is protected",
+      "item2": "Forouzan, 4th ed.: section 30.3, with the Diffie-Hellman exchange, and 32.2",
+      "item3": "<link>RFC 7664</link>, the exchange that SAE is based on",
+      "item4": "<link>RFC 8110</link>, OWE. The introduction explains the danger of a password on the café wall"
+    },
+    "facts": {
+      "saeSteps": [
+        ["Password point", "Both sides turn the password into the same starting point"],
+        ["Secrets", "Each side draws two random numbers and tells nobody"],
+        ["Commit", "Each side sends two results made with them"],
+        ["Key", "One side’s secret with the other side’s result gives the same value on both sides"],
+        ["Confirm", "Each side proves that it reached the same key"]
+      ],
+      "whatEachHides": [
+        ["Open network", "Nothing"],
+        ["WPA2 with a password", "The data, from those who do not know the password"],
+        ["WPA3 with a password", "The data, even from those who find out the password later"],
+        ["HTTPS", "The content, from Wi-Fi all the way to the site. The name of the site usually shows"]
+      ]
+    }
+  },
+  "lab": {
+    "modes": {
+      "recording": "Recording",
+      "twin": "Twin network"
+    },
+    "protections": {
+      "open": "Open",
+      "wpa2": "WPA2",
+      "wpa3": "WPA3"
+    },
+    "stage": {
+      "eve": "Eve, recording",
+      "real": "Home, the real one",
+      "twin": "Home, Eve’s"
+    },
+    "legend": {
+      "joining": "Joining the network",
+      "data": "Data",
+      "closed": "Recorded, closed",
+      "opened": "Recorded, read by Eve",
+      "request": "Request",
+      "stolen": "Read by Eve"
+    },
+    "messages": {
+      "key": "Agreeing on the key",
+      "dns": "DNS query",
+      "http": "Site without HTTPS",
+      "https": "Site with HTTPS",
+      "joinRequest": "Request to join",
+      "joinResponse": "Answer from the network",
+      "bankRequest": "Request to the bank",
+      "certificate": "Certificate",
+      "secret": "Password for the site",
+      "encrypted": "Encrypted request",
+      "page": "Page"
+    },
+    "traffic": {
+      "dns": "clube.example?",
+      "http": "POST /login password=sunflower",
+      "https": "banco.example"
+    },
+    "secrets": {
+      "http": "password=sunflower",
+      "https": "password=orchid"
+    },
+    "sites": {
+      "http": "{host}, without HTTPS",
+      "https": "{host}, with HTTPS"
+    },
+    "underway": {
+      "recording": "Radio does not choose who hears it. Eve records, even if she cannot understand it yet.",
+      "twin": "Both networks have the same name. The laptop picked the one with the stronger signal, which is Eve’s."
+    },
+    "events": {
+      "outside": {
+        "title": "Eve is outside",
+        "detail": "Use the network as always. She records what goes through the air and tries to read it later."
+      },
+      "open": {
+        "title": "Eve read it right away",
+        "detail": "With no password on the network, nothing is encrypted in the air. Only HTTPS still hides what goes to the site."
+      },
+      "closed": {
+        "title": "Recorded, but closed",
+        "detail": "Eve kept the frames and understands none of them. What if someone tells her the network password one day?"
+      },
+      "opened": {
+        "title": "The old recording opened",
+        "detail": "In WPA2, the password and the numbers from when you joined are enough to rebuild that afternoon’s key. HTTPS stayed closed."
+      },
+      "late": {
+        "title": "The password came too late",
+        "detail": "In WPA3, the key also came from two random secrets that were thrown away. This is forward secrecy."
+      },
+      "missing": {
+        "title": "Eve is missing a piece",
+        "detail": "She has the password, but did not record you joining. In WPA2, hearing you join again would be enough."
+      },
+      "twins": {
+        "title": "Two networks called Home",
+        "detail": "One is Eve’s, with a stronger signal. Choose what she knows and does, then connect."
+      },
+      "refused": {
+        "title": "The fake network was refused",
+        "detail": "The name is the same, but Eve does not know the password. The keys do not match, and the laptop does not join."
+      },
+      "warned": {
+        "title": "The browser stopped: invalid certificate",
+        "detail": "Eve answers in place of {bank}, but she signed the certificate herself. The password has not left yet. What now?"
+      },
+      "back": {
+        "title": "You went back, and kept your password",
+        "detail": "The network was fake, and HTTPS still protected you. The browser’s warning is the last barrier."
+      },
+      "onward": {
+        "title": "Eve read the bank password",
+        "detail": "By ignoring the warning, you encrypted the conversation with her, not with the bank."
+      },
+      "clubRead": {
+        "title": "Eve read the club password",
+        "detail": "Everything goes through her, and without HTTPS nothing hides the content. She could also change the page."
+      },
+      "nameOnly": {
+        "title": "Eve only saw the name of the site",
+        "detail": "She carried the packets, but the encryption goes all the way to {bank}. The Wi-Fi encryption did not help, because it ended at her."
+      },
+      "nameOnlyOpen": {
+        "title": "Eve only saw the name of the site",
+        "detail": "She carried the packets, but the encryption goes all the way to {bank}."
+      }
+    },
+    "panels": {
+      "eve": "Eve",
+      "result": "Result"
+    },
+    "experiment": "Experiment",
+    "network": "Network",
+    "site": "Site",
+    "knows": "Eve knows the network password",
+    "impersonates": "Eve pretends to be the site",
+    "heard": "Eve recorded you joining",
+    "connect": "Connect and open the site",
+    "back": "Go back",
+    "onward": "Continue anyway",
+    "use": "Use the network",
+    "tell": "Tell Eve the password",
+    "tape": {
+      "caption": "What Eve reads",
+      "encrypted": "encrypted",
+      "password": "Password on that site",
+      "byHttps": "encrypted by HTTPS"
+    },
+    "twin": {
+      "caption": "What Eve found out",
+      "joined": "You joined her network",
+      "yes": "yes",
+      "no": "no",
+      "site": "Site you opened",
+      "password": "Password for that site",
+      "nothing": "nothing"
+    }
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "Para falar na internet, um computador precisa de quatro coisas: um endereço, a máscara da rede, a saída e um servidor DNS. O <strong>DHCP</strong> entrega todas, sem ninguém digitar nada.",
+      "title1": "Quatro mensagens",
+      "item1": "<strong>Descoberta:</strong> o aparelho pergunta quem distribui endereços.",
+      "item2": "<strong>Oferta:</strong> o servidor sugere um, com prazo.",
+      "item3": "<strong>Pedido:</strong> o aparelho diz qual oferta aceita.",
+      "item4": "<strong>Confirmação:</strong> o servidor anota o empréstimo.",
+      "title2": "Por que falar com todos",
+      "text2": "O aparelho não sabe o endereço do servidor nem tem o próprio. Só resta a <strong>difusão</strong>: destino 255.255.255.255, origem 0.0.0.0. O pedido também vai para todos, porque pode haver mais de um servidor. Assim os recusados ficam sabendo e liberam o que ofereceram.",
+      "title3": "Emprestado, não dado",
+      "text3": "Aparelhos somem sem se despedir. Se o endereço fosse para sempre, a rede ficaria sem nenhum. Com prazo, quem fica renova, e o de quem saiu volta para a fila.",
+      "title4": "O que o simulador simplifica",
+      "text4": "O prazo é de uma hora, e só há um servidor. No ar, a difusão vai primeiro ao roteador, que a repete para os outros. Um aparelho sem endereço tentaria de novo sozinho, a cada poucos minutos."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "O que vai na mensagem",
+      "text1": "O DHCP usa UDP. O TCP precisaria de um endereço de cada lado para abrir a conexão, e é justamente o que falta.",
+      "title2": "A vida de um empréstimo",
+      "title3": "Quem volta pula etapas",
+      "text2": "O aparelho lembra o último endereço. Ao voltar, vai direto ao Pedido. Se o empréstimo ainda vale, o servidor confirma. Se não, ele recusa, e tudo recomeça pela Descoberta.",
+      "title4": "A difusão não atravessa roteadores",
+      "text3": "Numa empresa com muitas redes, não é preciso um servidor em cada uma. Um roteador pode levar as mensagens até o servidor central e trazer as respostas."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "O que o seu computador recebeu",
+      "title2": "Para que serve a máscara",
+      "text1": "Com ela, o computador decide sozinho se o destino está perto ou se o pacote vai para a saída:",
+      "text2": "Um endereço que começa com 169.254 é um bom sinal de defeito: o aparelho está ligado, mas o DHCP não respondeu."
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Endereços especiais",
+      "title2": "Opções mais usadas",
+      "title3": "No IPv6",
+      "text1": "O roteador anuncia o prefixo da rede, e cada aparelho completa o resto do endereço. Isso dispensa o DHCP em muitas redes.",
+      "title4": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seção 4.4.2, na parte do DHCP",
+      "item2": "Forouzan, 4ª ed.: seção 21.1",
+      "item3": "<link>RFC 2131</link>, o DHCP",
+      "item4": "<link>RFC 3927</link>, os endereços 169.254"
+    },
+    "facts": {
+      "dhcpFields": [
+        ["Portas", "UDP 67 no servidor, 68 no cliente"],
+        ["Identificador da transação", "Sorteado pelo aparelho. Diz de quem é cada resposta"],
+        ["MAC do cliente", "É por ele que o servidor reconhece quem volta"],
+        ["Seu endereço", "O IP oferecido ou confirmado"],
+        ["Opções", "Tipo da mensagem, máscara, saída, DNS e prazo"]
+      ],
+      "dhcpOptions": [
+        ["1", "Máscara de sub-rede"],
+        ["3", "Roteador de saída"],
+        ["6", "Servidores DNS"],
+        ["51", "Prazo do empréstimo"],
+        ["53", "Tipo da mensagem"]
+      ],
+      "leaseMoments": [
+        ["50% do prazo", "Pede a renovação direto ao servidor"],
+        ["87,5%", "Sem resposta, pede a qualquer servidor, por difusão"],
+        ["100%", "Para de usar o endereço e recomeça do zero"]
+      ],
+      "specialAddresses": [
+        ["0.0.0.0", "Ainda não tenho endereço. Só vale como origem"],
+        ["255.255.255.255", "Todos nesta rede. Roteadores não repassam"],
+        ["169.254.0.0/16", "Escolhido pelo próprio aparelho, sem DHCP. Não sai da rede local"]
+      ]
+    }
+  },
+  "lab": {
+    "devices": {
+      "laptop": "Notebook",
+      "phone": "Celular",
+      "tv": "TV",
+      "guest": "Visita"
+    },
+    "deviceAt": "{device}: {address}",
+    "deviceOff": "{device}: desligado",
+    "legend": {
+      "ask": "Aparelho pergunta",
+      "answer": "Roteador responde"
+    },
+    "messages": {
+      "discover": {
+        "name": "Descoberta",
+        "detail": "Para todos: há alguém que distribua endereços?"
+      },
+      "offer": {
+        "name": "Oferta",
+        "detail": "Você pode usar {address} por {minutes} minutos."
+      },
+      "request": {
+        "name": "Pedido",
+        "detail": "Para todos: quero ficar com {address}."
+      },
+      "ack": {
+        "name": "Confirmação",
+        "detail": "{address} é seu. A saída e o DNS são o {router}."
+      }
+    },
+    "events": {
+      "stranded": {
+        "title": "{device} ficou sem endereço",
+        "detail": "Ninguém respondeu, porque acabaram os endereços. O aparelho inventou {address}, que não sai da rede local."
+      },
+      "returned": {
+        "title": "{device} voltou com {address}",
+        "detail": "O empréstimo ainda valia. Bastou pedir o mesmo endereço, sem procurar nem receber oferta."
+      },
+      "gained": {
+        "title": "{device} ganhou {address}",
+        "detail": "Foram quatro mensagens. As do aparelho foram para {broadcast}, porque ele ainda não tinha endereço."
+      },
+      "waited": {
+        "title": "Passaram {minutes} minutos",
+        "detail": "Quem está ligado renova na metade do prazo. O endereço de quem saiu volta a ficar livre no fim."
+      },
+      "empty": {
+        "title": "Ninguém na rede",
+        "detail": "Ligue um aparelho. Ele ainda não sabe nem o próprio endereço."
+      }
+    },
+    "leases": {
+      "panel": "Empréstimos",
+      "caption": "Empréstimos do roteador",
+      "address": "Endereço",
+      "holder": "Com quem",
+      "expires": "Vence em",
+      "away": "{device}, desligado",
+      "free": "livre",
+      "minutes": "{minutes} min"
+    },
+    "freeAddresses": "Endereços livres",
+    "ofTotal": "{free} de {total}",
+    "clock": "Relógio, em min",
+    "group": "Aparelhos",
+    "actions": {
+      "retry": "Tentar de novo: {device}",
+      "off": "Desligar: {device}",
+      "on": "Ligar: {device}"
+    },
+    "wait": "Esperar {minutes} min",
+    "pool": "Endereços para emprestar: <strong>{count}</strong>",
+    "talk": "Conversa",
+    "table": {
+      "message": "Mensagem",
+      "source": "IP de origem",
+      "target": "IP de destino"
+    }
+  }
+}

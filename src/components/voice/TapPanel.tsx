@@ -1,6 +1,7 @@
+import { useTranslations } from "next-intl"
+
 import {
   CALLER_ADDRESS,
-  CIPHERS,
   DRAWN_SAMPLES,
   PACKET_TIME,
   PHONE_PLACES,
@@ -27,6 +28,7 @@ type TapPanelProps = {
 
 /** The latest packet as Eva sees it, and the whole call as heard and as weighed. */
 export default function TapPanel({ packets, cipher, now }: TapPanelProps) {
+  const t = useTranslations("voice-security.lab.tap")
   const copied = packets.filter((_, i) => i * PACKET_TIME + TAP_TRAVEL / 2 <= now)
   const last = copied.at(-1)
   const sealed = cipher === "sealed"
@@ -37,17 +39,17 @@ export default function TapPanel({ packets, cipher, now }: TapPanelProps) {
     .join("L")
   const fill = sealed ? "fill-layer-link" : "fill-layer-transport"
   const rows = [
-    ["De, para", last && `${PHONE_PLACES.home.address} → ${CALLER_ADDRESS}`],
-    ["Número, hora", last && `${last.number}, ${last.timestamp}`],
-    ["Tamanho", last && `${last.size} bytes`],
-    ["Som", last && hex(last.sound)],
+    [t("fromTo"), last && `${PHONE_PLACES.home.address} → ${CALLER_ADDRESS}`],
+    [t("numberTime"), last && `${last.number}, ${last.timestamp}`],
+    [t("size"), last && t("sizeValue", { value: last.size })],
+    [t("sound"), last && hex(last.sound)],
   ]
 
   return (
     <>
-      <h2 className="mb-1 font-display text-lg font-semibold">O que Eva copiou</h2>
+      <h2 className="mb-1 font-display text-lg font-semibold">{t("copied")}</h2>
       <table className="w-full text-sm">
-        <caption className="sr-only">Último pacote copiado, em {CIPHERS.find(({ id }) => id === cipher)?.label}</caption>
+        <caption className="sr-only">{t("caption", { cipher: t(`ciphers.${cipher}`) })}</caption>
         <tbody>
           {rows.map(([name, value]) => (
             <tr key={name} className="border-t border-ink/15">
@@ -60,11 +62,11 @@ export default function TapPanel({ packets, cipher, now }: TapPanelProps) {
         </tbody>
       </table>
       <figure className="mt-3">
-        <figcaption className="text-sm font-semibold">Som, como ela o toca</figcaption>
+        <figcaption className="text-sm font-semibold">{t("heard")}</figcaption>
         <svg
           viewBox={`0 0 ${width} ${height}`}
           role="img"
-          aria-label={sealed ? "Ruído do começo ao fim, sem pausas." : "Onda da fala, com as pausas à vista."}
+          aria-label={t(sealed ? "noise" : "wave")}
           className="w-full"
         >
           <path d={`M0 ${height / 2}H${width}`} className="stroke-ink/15" />
@@ -72,11 +74,11 @@ export default function TapPanel({ packets, cipher, now }: TapPanelProps) {
         </svg>
       </figure>
       <figure className="mt-2">
-        <figcaption className="text-sm font-semibold">Tamanho de cada pacote</figcaption>
+        <figcaption className="text-sm font-semibold">{t("sizes")}</figcaption>
         <svg
           viewBox={`0 0 ${width} ${height}`}
           role="img"
-          aria-label={`Tamanhos dos pacotes, em bytes: ${copied.map(({ size }) => size).join(", ")}.`}
+          aria-label={t("sizesList", { sizes: copied.map(({ size }) => size).join(", ") })}
           className="w-full"
         >
           <path d={`M0 ${height - 0.5}H${width}`} className="stroke-ink/15" />

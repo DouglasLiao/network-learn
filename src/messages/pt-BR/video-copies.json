@@ -1,0 +1,141 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "Um só servidor para o mundo todo ficaria longe de quase todos, mandaria os mesmos bytes milhões de vezes e, se caísse, levaria tudo junto. Uma <strong>CDN</strong> espalha servidores e guarda neles cópias do que é pedido.",
+      "title1": "A cópia nasce de um pedido",
+      "text2": "Se o servidor não tem o filme, busca na origem, entrega e guarda. Quem pede depois já encontra a cópia. Sem espaço, sai o filme que ninguém vê há mais tempo.",
+      "title2": "Quem escolhe é o DNS",
+      "text3": "A pergunta “qual é o endereço?” recebe uma resposta diferente em cada lugar. Se o servidor mais próximo está lotado ou caiu, a resposta aponta para outro.",
+      "title3": "O ponto cego",
+      "text4": "O DNS da CDN não vê você. Vê o <strong>resolvedor</strong> que perguntou. Se ele fica em outro país, a CDN escolhe um servidor bom para ele e ruim para você. Um remédio é o resolvedor avisar de que rede veio a pergunta.",
+      "title4": "O que o simulador simplifica",
+      "text5": "O filme é tratado como uma peça só, embora seja guardado em partes. Conta-se o tempo até ele começar a chegar, sem a transmissão. Cada pedido refaz a pergunta ao DNS, que na prática vale por algum tempo. A cena alonga os trechos curtos."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "Do clique ao servidor",
+      "text1": "O simulador junta os passos 2 e 3 em uma só pergunta.",
+      "title2": "O que pesa na escolha",
+      "title3": "Avisar a rede de quem pergunta",
+      "text2": "A RFC 7871 descreve uma extensão do DNS em que o resolvedor envia parte do endereço de quem perguntou. A escolha melhora, e a privacidade piora: mais gente fica sabendo de onde veio a pergunta. Por isso só vai um pedaço do endereço.",
+      "title4": "Sem depender do DNS",
+      "text3": "Outra saída é o <strong>anycast</strong>: todos os servidores anunciam o mesmo endereço IP, e o roteamento entre provedores leva cada um ao mais próximo. Aí conta a rota de quem assiste, não a do resolvedor.",
+      "title5": "Copiar antes ou depois",
+      "text4": "O simulador só copia quando alguém pede. Uma CDN também pode enviar antes o que espera ser muito visto, em horas de pouco uso."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "Escolher e descartar",
+      "text1": "O programa escolhe uma cópia pelo lugar do resolvedor. Depois, atende quatro pedidos com espaço para dois filmes:"
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Valores do simulador",
+      "text1": "São valores inventados, mas plausíveis. Abrir a conexão custa duas idas e voltas, e pedir, mais uma.",
+      "title2": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 2.5 e 7.2.4",
+      "item2": "Forouzan, 4ª ed.: capítulo 25, sobre o DNS",
+      "item3": "<link>RFC 7871</link>, a rede do cliente na pergunta ao DNS"
+    },
+    "facts": {
+      "choiceClues": [
+        ["Distância", "Um mapa diz em que lugar do mundo fica cada endereço IP"],
+        ["Medições", "A CDN mede atrasos de tempos em tempos, porque o mais perto no mapa nem sempre é o mais rápido"],
+        ["Carga", "Um servidor cheio não recebe mais gente"],
+        ["Custo", "Alguns caminhos entre provedores saem mais caros que outros"]
+      ],
+      "copyNumbers": [
+        ["Sua cidade", "10 ms de ida e volta"],
+        ["Outra cidade", "50 ms"],
+        ["Outro país", "200 ms"],
+        ["Origem", "300 ms de você, e 120 ms do servidor no outro país"],
+        ["Espaço", "Dois filmes em cada servidor"]
+      ],
+      "copySteps": [
+        ["1. Pergunta", "Sua TV pede ao resolvedor o endereço do servidor de vídeo"],
+        ["2. Desvio", "O DNS do site devolve um nome da CDN, em vez de um endereço"],
+        ["3. Escolha", "O DNS da CDN responde com o endereço de um servidor"],
+        ["4. Pedido", "Sua TV abre a conexão com ele e pede o filme por HTTP"]
+      ]
+    }
+  },
+  "lab": {
+    "request": "Pedido",
+    "servers": "Servidores",
+    "film": "Filme",
+    "resolver": "Resolvedor de DNS",
+    "watch": "Assistir",
+    "untilStart": "Até começar",
+    "originFetches": "Buscas na origem",
+    "places": {
+      "city": "Sua cidade",
+      "other": "Outra cidade",
+      "abroad": "Outro país",
+      "origin": "Origem",
+      "viewer": "Você",
+      "resolver": "Resolvedor",
+      "dns": "DNS da CDN"
+    },
+    "resolvers": {
+      "provider": "Do seu provedor",
+      "distant": "Em outro país",
+      "distant-tells": "Em outro país, com aviso"
+    },
+    "healths": {
+      "ready": "Normal",
+      "full": "Lotado",
+      "down": "Fora do ar"
+    },
+    "message": "Pergunta ou pedido",
+    "start": {
+      "title": "Escolha um filme",
+      "detail": "Os servidores começam vazios e guardam dois filmes cada. A origem tem todos."
+    },
+    "steps": {
+      "name": {
+        "title": "Perguntando o endereço",
+        "detail": "O resolvedor pergunta ao DNS da CDN, que escolhe um servidor e responde."
+      },
+      "open": {
+        "title": "Abrindo a conexão",
+        "detail": "Uma ida e volta para o TCP e outra para o TLS, com o servidor escolhido."
+      },
+      "ask": {
+        "title": "Pedindo o filme",
+        "detail": "Se o servidor não tem o filme, ele mesmo pede à origem."
+      },
+      "film": {
+        "title": "O filme começa a chegar",
+        "detail": "No caminho de volta, o servidor guarda uma cópia do que não tinha."
+      }
+    },
+    "from": {
+      "city": "Veio do servidor da sua cidade",
+      "other": "Veio do servidor da outra cidade",
+      "abroad": "Veio do servidor do outro país",
+      "origin": "Direto da origem"
+    },
+    "lessons": {
+      "origin": "Nenhum servidor de cópias podia atender. O filme veio de longe, e nada ficou guardado.",
+      "detour": "A CDN só viu o endereço do resolvedor, em outro país. Escolheu o servidor mais perto dele, não de você.",
+      "full": "O da sua cidade está lotado. O DNS respondeu com o seguinte mais próximo.",
+      "down": "O da sua cidade está fora do ar. O DNS respondeu com o seguinte mais próximo.",
+      "hit": "{film} já estava lá. A origem nem ficou sabendo.",
+      "stored": "O filme não estava lá, e veio da origem. Agora há uma cópia para o próximo.",
+      "evicted": "O filme não estava lá, e veio da origem. Para caber, saiu {evicted}, o visto há mais tempo.",
+      "returned": "O filme já tinha sido descartado, e voltou da origem. Para caber, saiu {evicted}, o visto há mais tempo."
+    },
+    "tables": {
+      "copies": "Cópias guardadas",
+      "empty": "vazio",
+      "requests": "Últimos pedidos",
+      "film": "Filme",
+      "server": "Servidor",
+      "origin": "Origem",
+      "start": "Início",
+      "unused": "Não usada",
+      "fetched": "Buscou"
+    }
+  }
+}

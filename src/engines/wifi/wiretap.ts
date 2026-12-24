@@ -1,4 +1,4 @@
-import { TRAFFIC, TWIN_SITES, type ProtectionId, type TwinSiteId } from "@/constants/wifi"
+import { TWIN_SITES, type ProtectionId, type TwinSiteId } from "@/constants/wifi"
 
 import { joinNetwork, networkKey, sessionKey } from "./join"
 import { commit, type Commit } from "./sae"
@@ -51,18 +51,19 @@ function agree(protection: ProtectionId, laptop: string, other: string, random: 
   }
 }
 
-/** An afternoon at the network, as Eva hears it from outside. */
+/** An afternoon at the network, as Eva hears it from outside. `texts` is what the notebook sends, one per frame. */
 export function record(
   protection: ProtectionId,
   password: string,
   heardJoining: boolean,
+  texts: readonly string[],
   random: () => number,
 ): Recording {
   const session = agree(protection, password, password, random)
   return {
     protection,
     joining: heardJoining ? (session?.heard ?? null) : null,
-    frames: TRAFFIC.map(({ text }, position) => {
+    frames: texts.map((text, position) => {
       const data = encode(text)
       if (!session?.key) return data
       const body = cipher(session.key, position, data)
@@ -108,7 +109,7 @@ export function visitTwin(
   password: string,
   random: () => number,
 ): TwinOutcome {
-  if (!agree(protection, password, knows ? password : "não sei", random)) return "refused"
+  if (!agree(protection, password, knows ? password : "a wrong guess", random)) return "refused"
   const { host } = TWIN_SITES.find(({ id }) => id === site) ?? TWIN_SITES[0]
   if (site === "http") return "read"
   // No authority signs a certificate of the bank for Eva, so she signs it herself.

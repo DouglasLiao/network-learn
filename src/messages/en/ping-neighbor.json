@@ -1,0 +1,164 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "You ping an IP. The network card, however, only delivers frames to a <strong>MAC</strong> address. What turns one into the other is <strong>ARP</strong>, with a question to everyone and an answer from the owner.",
+      "title1": "Whose MAC it is",
+      "text2": "For a site, the frame goes to the router’s MAC, and the packet inside it carries the site’s IP. Each router on the path puts the packet into a new frame.",
+      "title2": "Why the first ping takes longer",
+      "text3": "It waits for the ARP question and answer. The next ones find the MAC in the table and leave right away. Inside the house, the difference is clear. For a distant site, it disappears in the travel time.",
+      "title3": "Two messages, two places",
+      "text4": "If nobody answers ARP, the ping does not leave. “Host unreachable” is your own computer speaking. If the MAC is still in the table, the ping leaves and vanishes, and the message is “request timed out”.",
+      "title4": "What the simulator simplifies",
+      "text5": "Each answer is valid for 60 seconds. Real systems have their own time limits and, before forgetting, usually check whether the neighbor is still there. Here the devices use cables, and the router already knows the way to the sites."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "The ARP message",
+      "text1": "It goes straight in the Ethernet frame, without IP. The last two fields are shown in short form: each one carries a MAC and an IP.",
+      "name1": "Fields of the ARP message",
+      "title2": "A question to everyone, an answer to one",
+      "item1": "The question goes to ff:ff:ff:ff:ff:ff, and the switch delivers it to everyone.",
+      "item2": "Each device compares the IP being looked for with its own. Only the owner answers.",
+      "item3": "The owner notes who asked, so it does not have to ask back.",
+      "title3": "Anyone can answer",
+      "text2": "ARP does not check who is speaking. A device on the same network can claim to be the router and receive what was meant for it. Better switches block fake answers, and HTTPS protects the content even if they get through.",
+      "title4": "In IPv6",
+      "text3": "ARP does not exist. The same question is asked with ICMPv6, in neighbor discovery."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "The question, byte by byte",
+      "text1": "The program decides whose MAC is missing and builds the frame with the question. It does not send anything:",
+      "title2": "In your terminal",
+      "text2": "The last ping should fail with a message from your own address. The text depends on the system."
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Who is speaking",
+      "title2": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: section 5.4.1",
+      "item2": "Forouzan, 4th ed.: section 21.1",
+      "item3": "<link>RFC 826</link>, ARP",
+      "item4": "<link>RFC 1122</link>, section 2.3.2: how long the table is valid, and the packet that waits"
+    },
+    "facts": {
+      "arpMessage": [
+        ["Network", "Kind of network of the link. 1 is Ethernet."],
+        ["Protocol", "Which kind of address is being translated. 0x0800 is IPv4."],
+        ["MAC len.", "Bytes in a link address. On Ethernet, 6."],
+        ["IP len.", "Bytes in an IP address. In IPv4, 4."],
+        ["Operation", "1 is a question, 2 is an answer."],
+        ["Sender’s MAC and IP", "80 bits in all. From them, whoever receives the question already learns the address of the one who asked."],
+        ["MAC and IP looked for", "80 bits in all. In the question, the MAC is not known and is usually set to zero."]
+      ],
+      "arpNumbers": [
+        ["0x0806", "Type of the Ethernet frame that carries ARP"],
+        ["28 bytes", "ARP message for IPv4 on Ethernet"],
+        ["1 per second", "Recommended maximum of questions about the same address"],
+        ["Validity", "Depends on the system: from seconds to many minutes. The books mention 20"]
+      ],
+      "localMessages": [
+        ["Host unreachable, said by your own IP", "ARP failed. The target is off, or nobody has the address"],
+        ["Destination unreachable, said by another IP", "A router on the path could not deliver"],
+        ["Request timed out", "The request left, and nothing came back"]
+      ],
+      "nextHops": [
+        ["Same network", "Asks for the MAC of the target itself"],
+        ["Another network", "Asks for the MAC of the router"],
+        ["MAC in the table", "Asks nothing"]
+      ]
+    }
+  },
+  "lab": {
+    "places": {
+      "you": "You",
+      "switch": "Switch",
+      "phone": "Phone",
+      "tv": "TV",
+      "router": "Home router",
+      "shop": "loja.example",
+      "blog": "blog.example"
+    },
+    "tvOff": "TV off",
+    "legend": {
+      "arp": "ARP",
+      "request": "Echo request",
+      "reply": "Echo reply"
+    },
+    "table": "Table",
+    "turnOff": "Switch off the TV",
+    "turnOn": "Switch on the TV",
+    "wait": "Wait 1 minute",
+    "arpTable": {
+      "title": "ARP table",
+      "owner": "Whose",
+      "ip": "IP",
+      "mac": "MAC",
+      "expires": "Valid for"
+    },
+    "log": {
+      "title": "What ping said",
+      "empty": "Nothing sent yet.",
+      "unreachable": "From {address}: host unreachable",
+      "answered": "Reply from {address}: {time} ms"
+    },
+    "frame": {
+      "label": "Frame",
+      "none": "none sent yet",
+      "to": "Destination MAC",
+      "from": "Source MAC",
+      "type": "Type",
+      "inside": "Inside",
+      "macs": {
+        "next-router": "the next router’s",
+        "home-router": "the home router’s"
+      },
+      "contents": {
+        "question": "Who has {address}?",
+        "answer": "{address} is at this MAC",
+        "echo": "Echo: {from} → {to}"
+      }
+    },
+    "titles": {
+      "question": "Who has {hop}?",
+      "insists": "Who has {hop}? Attempt {attempt}",
+      "nobody": "Nobody answered",
+      "owner": "{hop} is mine",
+      "lost": "The request leaves, and nobody receives it",
+      "leaves": "Now the request can leave",
+      "known": "The MAC was already in the table",
+      "relay": "Another frame, same packet",
+      "site": "The site answered",
+      "arrived": "The reply arrived"
+    },
+    "details": {
+      "everybody": "The ping waits. The question goes to everyone on the network, because the owner is not known yet.",
+      "router": "{address} is on another network. The ping goes through the router, so the question is about its MAC.",
+      "nobody": "Without a MAC, there is no way to address the frame. The echo request is dropped without leaving the computer.",
+      "owner": "Only the owner answers, and only to the one who asked. It has already noted your MAC, which came in the question.",
+      "lost": "The table still has the MAC, so there is no question. The frame goes out, but the device is off.",
+      "neighbor": "The destination MAC and IP belong to the same device.",
+      "outside": "The destination MAC is the router’s. The destination IP is the site’s.",
+      "relay": "The router takes the packet out of the frame and puts it into another one, with new MACs. Your MAC does not leave the house.",
+      "site": "The reply comes back to your IP and enters the house through the router.",
+      "arrived": "The other side already knew your MAC and did not have to ask."
+    },
+    "results": {
+      "ready": {
+        "title": "The table is empty",
+        "detail": "The computer knows the target’s IP, but does not know anyone’s MAC yet. Send a ping."
+      },
+      "unreachable": {
+        "title": "Host unreachable",
+        "detail": "It is your own computer that says so. Nobody answered ARP for {address}, and the ping did not even leave."
+      },
+      "silence": "The ping left for a MAC that was still in the table, and nothing came back. Once the table forgets it, the message changes.",
+      "answered": "{name} answered",
+      "askedNeighbor": "This ping waited for an ARP question. The next one leaves right away.",
+      "askedRouter": "This ping waited for an ARP question. The table kept the router’s MAC, not the site’s.",
+      "knownNeighbor": "The MAC was in the table, so the request left right away and the time dropped by half.",
+      "knownRouter": "The router’s MAC was enough. It works for any outside address."
+    }
+  }
+}

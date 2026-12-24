@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import dynamic from "next/dynamic"
+import { useTranslations } from "next-intl"
 import { Ear, Wifi } from "lucide-react"
 
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
@@ -13,7 +14,7 @@ import {
   COMMON_PASSWORDS,
   JOIN_LEGEND,
   JOIN_STEPS,
-  NETWORK_PASSWORDS,
+  PASSWORD_IDS,
   PASSWORD_LENGTH,
   type PasswordId,
 } from "@/constants/wifi"
@@ -26,10 +27,13 @@ import { JoinProgress, KeyTable } from "./JoinPanels"
 const AirStage = dynamic(() => import("@/scenes/lessons/AirStage"), { ssr: false })
 
 export default function JoinLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const t = useTranslations("wifi-join.lab")
+  const shared = useTranslations("wifi-shared.lab")
+  const common = useTranslations("common.lesson")
   const { playback, playing, current, attempt, guess, tested, shown, connect, guessPassword, forget } = useJoin()
   const [network, setNetwork] = useState<PasswordId>("weak")
-  const actual = NETWORK_PASSWORDS.find(({ id }) => id === network)?.password ?? ""
-  const [typed, setTyped] = useState<string>(actual)
+  const actual = t(`passwords.${network}`)
+  const [typed, setTyped] = useState(actual)
   const valid = typed.length >= PASSWORD_LENGTH.min
   const joined = !playing && attempt?.joined === true
   const refused = !playing && attempt?.joined === false
@@ -41,31 +45,26 @@ export default function JoinLab({ missions, tabs }: { missions: readonly Mission
   }, [joined, refused, tested])
 
   const step = current && JOIN_STEPS[current.position]
-  const { title, detail } = step
-    ? { title: `${JOIN_STEPS.indexOf(step) + 1} de ${JOIN_STEPS.length}: ${step.name}`, detail: step.detail }
-    : guess?.found
-      ? {
-          title: `Eva descobriu: ${guess.found}`,
-          detail: "Ela refez a conta com senhas comuns até a assinatura bater. Ninguém na rede percebeu.",
-        }
-      : guess
-        ? {
-            title: "A lista de Eva falhou",
-            detail: `Nenhuma das ${COMMON_PASSWORDS.length} senhas explica a assinatura. Uma senha longa e só sua não está em lista nenhuma.`,
-          }
-        : joined
-          ? { title: "Conectado, com chave nova", detail: "Eva ouviu as dez mensagens. Será que elas bastam para descobrir a senha?" }
-          : refused
-            ? {
-                title: "Senha errada, percebida na 2 de 4",
-                detail: "A assinatura não bateu com a do roteador. Ele se cala, e é por isso que a recusa demora a aparecer.",
-              }
-            : { title: "Fora da rede", detail: "O roteador anuncia a rede Casa. Digite a senha e conecte." }
+  let title = t("events.outside.title")
+  let detail = t("events.outside.detail")
+  if (step) {
+    const number = JOIN_STEPS.indexOf(step) + 1
+    title = t("position", { number, total: JOIN_STEPS.length, name: t(`steps.${step.id}.name`) })
+    detail = t(`steps.${step.id}.detail`)
+  } else if (guess) {
+    const event = guess.found ? "cracked" : "resisted"
+    title = t(`events.${event}.title`, { password: guess.found ?? "" })
+    detail = t(`events.${event}.detail`, { count: COMMON_PASSWORDS.length })
+  } else if (joined || refused) {
+    const event = joined ? "joined" : "refused"
+    title = t(`events.${event}.title`)
+    detail = t(`events.${event}.detail`)
+  }
 
   const labels = [
-    { id: "laptop", text: "Você" },
-    { id: "router", text: "Roteador" },
-    { id: "eve", text: "Eva, ouvindo" },
+    { id: "laptop", text: shared("you") },
+    { id: "router", text: shared("router") },
+    { id: "eve", text: t("eve") },
   ].map(({ id, text }) => ({
     id,
     text,
@@ -77,12 +76,12 @@ export default function JoinLab({ missions, tabs }: { missions: readonly Mission
       missions={missions}
       tabs={tabs}
       details={
-        <Panel label="Chaves" className="p-4 pb-1">
+        <Panel label={t("panels.keys")} className="p-4 pb-1">
           <KeyTable attempt={attempt} shown={shown} />
         </Panel>
       }
     >
-      <LessonStage missions={missions} legend={JOIN_LEGEND}>
+      <LessonStage missions={missions} legend={JOIN_LEGEND.map((id) => ({ color: AIR_COLORS[id], label: t(`legend.${id}`) }))}>
         {(stage) => (
           <AirStage
             layout="join"
@@ -96,28 +95,28 @@ export default function JoinLab({ missions, tabs }: { missions: readonly Mission
         )}
       </LessonStage>
 
-      <Panel label="Controles" className="flex flex-wrap items-end gap-3 p-3">
+      <Panel label={common("controls")} className="flex flex-wrap items-end gap-3 p-3">
         <fieldset disabled={playing} className="contents">
           <label className="control">
-            Senha da rede
+            {t("networkPassword")}
             <select
               value={network}
               onChange={({ target }) => {
-                const chosen = NETWORK_PASSWORDS.find(({ id }) => id === target.value) ?? NETWORK_PASSWORDS[0]
-                setNetwork(chosen.id)
-                setTyped(chosen.password)
+                const chosen = PASSWORD_IDS.find((id) => id === target.value) ?? PASSWORD_IDS[0]
+                setNetwork(chosen)
+                setTyped(t(`passwords.${chosen}`))
                 forget()
               }}
             >
-              {NETWORK_PASSWORDS.map(({ id, label }) => (
+              {PASSWORD_IDS.map((id) => (
                 <option key={id} value={id}>
-                  {label}
+                  {t(`strength.${id}`, { password: t(`passwords.${id}`) })}
                 </option>
               ))}
             </select>
           </label>
           <label className="control">
-            Senha que você digita
+            {t("typedPassword")}
             <input
               type="text"
               className="border-2 border-ink-muted bg-night px-2"
@@ -134,21 +133,21 @@ export default function JoinLab({ missions, tabs }: { missions: readonly Mission
             type="button"
             className="button button-primary"
             aria-disabled={playing || !valid}
-            onClick={() => valid && connect(typed, actual)}
+            onClick={() => valid && connect(typed, actual, t("ssid"))}
           >
             <Wifi aria-hidden="true" className="size-4" />
-            Conectar
+            {t("connect")}
           </button>
           <button type="button" className="button" aria-disabled={!joined} onClick={guessPassword}>
             <Ear aria-hidden="true" className="size-4" />
-            Testar a lista de Eva
+            {t("tryList")}
           </button>
-          {!valid && <p className="text-xs text-ink-soft">{`No WPA2, a senha tem pelo menos ${PASSWORD_LENGTH.min} caracteres.`}</p>}
+          {!valid && <p className="text-xs text-ink-soft">{t("tooShort", { min: PASSWORD_LENGTH.min })}</p>}
         </div>
         <SpeedSelect />
       </Panel>
 
-      <Panel label="Conversa">
+      <Panel label={t("panels.talk")}>
         <div aria-live="polite" className="mb-2 min-h-16">
           <h2 className="font-display text-xl font-semibold">{title}</h2>
           <p className="text-sm text-ink-soft">{detail}</p>

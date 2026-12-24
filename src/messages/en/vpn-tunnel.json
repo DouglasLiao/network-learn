@@ -1,0 +1,174 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "A <strong>VPN</strong> makes your computer look connected to a network it is not in. To do that, it puts each whole packet inside another one, which the internet knows how to deliver.",
+      "title1": "Two IP headers",
+      "item1": "<strong>The inner one</strong> has the real destination, often a private address.",
+      "item2": "<strong>The outer one</strong> goes from your computer to the gateway. It is the only one the routers read.",
+      "title2": "Everything or just a part",
+      "text2": "The VPN can carry all the traffic or only the company’s. With everything, the café only sees that there is a conversation with the gateway, when, and of what size, but every site gets farther away. With a part, the rest goes directly, in view of anyone on the path.",
+      "title3": "Who knows what",
+      "text3": "The VPN does not erase your tracks, it only changes who sees them. The café no longer knows where you go, and the owner of the gateway now does.",
+      "title4": "What the simulator simplifies",
+      "text4": "The tunnel is already set up, and you only see the way there. The key was agreed on beforehand. The café applies NAT to the outer address, which is why ESP travels inside a UDP packet."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "The wrapper, from the outside in",
+      "title2": "Why it did not fit",
+      "text1": "An Ethernet link carries up to 1500 bytes per packet. If the original already has 1500, there is no room left. That is why the VPN’s network card announces a smaller limit, and programs send packets that fit.",
+      "title3": "Two modes",
+      "title4": "Other VPNs"
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "Wrapping and unwrapping",
+      "text1": "The program builds an IP packet and puts it inside another, still without encryption. Then it works out the space with ESP. The largest packet that fits has 1438 bytes:"
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Addresses the internet does not carry",
+      "title2": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 8.7.1 and 8.7.4",
+      "item2": "Forouzan, 4th ed.: section 32.1",
+      "item3": "<link>RFC 4301</link>, the IPsec architecture",
+      "item4": "<link>RFC 3948</link>, ESP inside UDP",
+      "item5": "<link>RFC 4106</link>, ESP with AES-GCM"
+    },
+    "facts": {
+      "ipsecModes": [
+        ["Tunnel", "The whole packet goes inside another. This is the VPN mode"],
+        ["Transport", "Only the payload is protected, and the original IP stays. Used between two computers"]
+      ],
+      "privateRanges": [
+        ["10.0.0.0/8", "From 10.0.0.0 to 10.255.255.255"],
+        ["172.16.0.0/12", "From 172.16.0.0 to 172.31.255.255"],
+        ["192.168.0.0/16", "From 192.168.0.0 to 192.168.255.255"]
+      ],
+      "tunnelBytes": [
+        ["Outer IP", "20 bytes, from your computer to the gateway"],
+        ["UDP", "8 bytes, to get through routers that apply NAT"],
+        ["ESP", "8 bytes: which keys to use (SPI) and the packet number"],
+        ["Initial value", "8 bytes, to encrypt equal texts in different ways"],
+        ["Original packet", "Encrypted whole, header and all"],
+        ["Trailer", "2 bytes, plus 0 to 3 of padding"],
+        ["Integrity check", "16 bytes, which give away any change"]
+      ],
+      "vpnKinds": [
+        ["IPsec", "At the network layer, usually inside the system itself and the routers"],
+        ["OpenVPN", "A program that uses TLS to agree on the keys"],
+        ["WireGuard", "Newer and smaller, always over UDP"]
+      ]
+    }
+  },
+  "lab": {
+    "places": {
+      "you": "You",
+      "cafe": "Café Wi-Fi",
+      "isp": "Provider",
+      "gateway": "Company gateway",
+      "internal": "Internal server",
+      "site": "Public site"
+    },
+    "legend": {
+      "plain": "Original",
+      "sealed": "Inside another",
+      "lost": "Dropped"
+    },
+    "to": "To",
+    "size": "Size",
+    "bytes": "{bytes} bytes",
+    "packet": "Packet",
+    "seenByCafe": "The café saw you talk to",
+    "seenByTarget": "The destination saw a packet from",
+    "seenNothing": "nothing",
+    "boxes": {
+      "original": "Original IP",
+      "outer": "Outer IP",
+      "sealed": "ESP: from here inward, only the gateway can read",
+      "plainSize": "<strong>{bytes} bytes</strong> on the wire",
+      "wrappedSize": "<strong>{bytes} bytes</strong> on the wire, with {header} of outer IP and the rest of the wrapper"
+    },
+    "steps": {
+      "leaves": {
+        "text": "To {to}",
+        "detail": "The packet leaves as always. Anyone on the café’s network can read the destination."
+      },
+      "translated": {
+        "text": "From {from}",
+        "detail": "The café’s router replaces the source with its own public address."
+      },
+      "noRoute": {
+        "text": "No route",
+        "detail": "{to} is a private address. It exists on many networks, and the internet does not lead to any of them."
+      },
+      "answered": {
+        "text": "Delivered",
+        "detail": "The site replies to the café’s address."
+      },
+      "tooBig": {
+        "text": "{bytes} bytes do not fit in {limit}",
+        "detail": "The wrapper took up the space that was left. Packets of up to {largest} bytes get through here."
+      },
+      "wrapped": {
+        "text": "To {to}",
+        "detail": "The whole packet was encrypted and became the payload of another. The café only sees the gateway’s address."
+      },
+      "wrapperTranslated": {
+        "text": "From {from}",
+        "detail": "The café changes the source of the outer packet. The inner one goes on untouched."
+      },
+      "carried": {
+        "text": "Just another packet",
+        "detail": "To the routers, it is a packet like any other. None of them knows that there is another one inside."
+      },
+      "unwrapped": {
+        "text": "To {to}",
+        "detail": "The gateway opens the outer packet and delivers the inner one, as if you were in the office."
+      },
+      "forwarded": {
+        "text": "From {from}",
+        "detail": "The gateway opens the packet, replaces the source with its own and sends it back to the internet, without the wrapper."
+      },
+      "answeredCompany": {
+        "text": "Delivered",
+        "detail": "The site thinks you are at the company. The packet took a longer way because of that."
+      }
+    },
+    "status": {
+      "private": {
+        "title": "The internet does not know where it is",
+        "detail": "The internal server has a private address. Turn on the VPN to reach it."
+      },
+      "size": {
+        "title": "It did not fit in the tunnel",
+        "detail": "With the wrapper, it would go over the link’s limit. Send packets of up to {largest} bytes."
+      },
+      "internal": {
+        "title": "It reached the internal server",
+        "detail": "To the server, you are in the office. To the café, you only talked to the gateway."
+      },
+      "siteByCompany": {
+        "title": "It reached the site, through the company",
+        "detail": "The site sees the company’s address, and the café does not know which site it is."
+      },
+      "siteDirect": {
+        "title": "It reached the site directly",
+        "detail": "The path was shorter, and the café saw where you went."
+      },
+      "off": {
+        "title": "You are in a café",
+        "detail": "Without a VPN, your packets leave like everyone else’s."
+      },
+      "all": {
+        "title": "Everything goes through the tunnel",
+        "detail": "Even what is not the company’s goes through it."
+      },
+      "company": {
+        "title": "Only the company goes through the tunnel",
+        "detail": "The rest leaves directly, without the detour."
+      }
+    }
+  }
+}

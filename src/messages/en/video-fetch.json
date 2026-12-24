@@ -1,0 +1,142 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "A fast network is not enough. Between a request and its response there is a <strong>round trip</strong>, and during that time nothing arrives. With hundreds of segments, these waits add up.",
+      "title1": "Three costs",
+      "item1": "<strong>Opening the connection:</strong> one round trip for TCP and another for TLS.",
+      "item2": "<strong>Asking:</strong> one round trip until the first byte.",
+      "item3": "<strong>Speeding up:</strong> TCP starts by sending only about 15 kB and doubles at every round trip.",
+      "title2": "Three remedies",
+      "item4": "<strong>Keeping the connection:</strong> it is already open and already up to speed.",
+      "item5": "<strong>Asking fewer times:</strong> long segments or requests sent together.",
+      "item6": "<strong>Bringing the server closer:</strong> every cost shrinks. This is what a CDN does.",
+      "title3": "Long segments have a price",
+      "text2": "The player only changes quality between one segment and the next. The longer they are, the longer it takes to react.",
+      "title4": "What the simulator simplifies",
+      "text3": "Nothing is lost, and the segments are downloaded without a break. In a real video, once the buffer is full, the connection rests between requests, and TCP may go back to starting slowly. The network is the same for the three distances, so that only the round trip changes."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "HTTP learned to wait less",
+      "title2": "Why TCP, and not plain UDP",
+      "text1": "In a call, a late packet is no longer useful. Here there are seconds in store, so there is time to resend. And a compressed video suffers from losses, because each picture depends on the ones before it.",
+      "title3": "CDN, copies nearby"
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "Counting the connections",
+      "text1": "The program starts a server on your computer and asks for five segments in two ways. The server counts how many connections it received:"
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "The cost of starting",
+      "title2": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 2.2.2, 3.7 and 7.2.4",
+      "item2": "Forouzan, 4th ed.: sections 24.4 and 27.3",
+      "item3": "<link>RFC 6928</link>, the first window",
+      "item4": "<link>RFC 9112</link>, HTTP/1.1",
+      "item5": "<link>RFC 9114</link>, HTTP/3"
+    },
+    "facts": {
+      "cdnFacts": [
+        ["Copies", "The most watched content is sent in advance, at quiet hours, or stored at the first request"],
+        ["Choice", "The CDN’s DNS answers with a server that is close and not too busy"],
+        ["Inside the provider", "Some CDNs install servers in the network of the internet provider itself"]
+      ],
+      "httpVersions": [
+        ["HTTP/1.0", "One connection per request, in common use"],
+        ["HTTP/1.1", "The connection stays open. The standard allows requests to be queued, but browsers make one at a time"],
+        ["HTTP/2", "Several requests at the same time on the same TCP connection"],
+        ["HTTP/3", "The same over QUIC, which uses UDP: one loss does not hold back the other requests"]
+      ],
+      "openingCosts": [
+        ["TCP", "1 round trip"],
+        ["TLS 1.3", "1 more round trip"],
+        ["QUIC", "1 round trip for both together"],
+        ["First window", "10 TCP segments, about 15 kB"]
+      ]
+    }
+  },
+  "lab": {
+    "requests": "Requests",
+    "download": "Download",
+    "partsOf": "Segments of",
+    "start": "Download",
+    "time": "Time",
+    "use": "Network use",
+    "modes": {
+      "fresh": "New connection",
+      "reused": "Same connection",
+      "together": "Requests together"
+    },
+    "distances": {
+      "near": "In your city",
+      "country": "In your country",
+      "far": "Across the ocean"
+    },
+    "shortDistances": {
+      "near": "Near",
+      "country": "Country",
+      "far": "Far"
+    },
+    "place": "{distance}: {milliseconds} ms",
+    "phases": {
+      "open": {
+        "title": "Opening the connection",
+        "detail": "One round trip for TCP and another for TLS. No video yet."
+      },
+      "ask": {
+        "title": "Waiting for the response",
+        "detail": "The request goes out, and the first byte takes a round trip to show up."
+      },
+      "send": {
+        "title": "Video arriving",
+        "detail": "The window doubles at every round trip, until it fills the network."
+      }
+    },
+    "status": {
+      "ready": {
+        "title": "Ready to download",
+        "detail": "There are {seconds} s of video in 1080p, over a {rate} Mb/s network."
+      },
+      "wasteOpening": {
+        "title": "More waiting than video",
+        "detail": "The network spent {idle} s without bringing any video. Each new connection costs round trips, and it also starts slowly."
+      },
+      "wasteAsking": {
+        "title": "More waiting than video",
+        "detail": "The network spent {idle} s without bringing any video. Each request waits for a round trip."
+      },
+      "fairOpening": {
+        "title": "It could be better used",
+        "detail": "The network spent {idle} s without bringing any video. Try keeping the same connection."
+      },
+      "fairAsking": {
+        "title": "It could be better used",
+        "detail": "The network spent {idle} s without bringing any video. Longer segments mean fewer requests."
+      },
+      "goodNear": {
+        "title": "Network well used",
+        "detail": "With the server nearby, each round trip costs so little that almost anything works."
+      },
+      "goodFar": {
+        "title": "Network well used",
+        "detail": "Even from far away, few waits and a connection already up to speed keep the network full."
+      }
+    },
+    "chart": {
+      "label": "Rate over {total} seconds, in megabits per second, up to the limit of {limit}.",
+      "moment": "At {time} s",
+      "caption": "In Mb/s. The strip under the axis shows the waits."
+    },
+    "runs": {
+      "title": "Latest downloads",
+      "mode": "Requests",
+      "server": "Server",
+      "part": "Segments",
+      "total": "Time",
+      "used": "Use"
+    }
+  }
+}

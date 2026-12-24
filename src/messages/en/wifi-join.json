@@ -1,0 +1,179 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "With a cable, being plugged in already means being on the network. In the air, anyone nearby can reach the router. That is why Wi-Fi has one more step: <strong>joining</strong>.",
+      "title1": "Three moments",
+      "item1": "<strong>Find it:</strong> the router announces the network, and the computer can also ask for it.",
+      "item2": "<strong>Introduce yourself:</strong> the router writes the computer down in its list of associated devices. The password has not come into play yet.",
+      "item3": "<strong>Agree on the key:</strong> four messages prove that both know the password and create the key that encrypts everything afterward.",
+      "title2": "Proving without telling",
+      "text2": "Each side draws a random number and sends it in the clear. With both numbers and the password, each one calculates the same key on its own. What travels is a <strong>signature</strong> made with it. If the computer’s signature matches the router’s calculation, the password is the same.",
+      "title3": "What Eve can do",
+      "text3": "She records the numbers and the signature, and that is enough to test guesses at home: she repeats the calculation with each password until the signature matches. A common password falls quickly. A long one that is on no list does not fall in practice.",
+      "title4": "What the simulator simplifies",
+      "text4": "The calculations are those of WPA2, but the signature covers a short text, not the whole message. The acknowledgment of each frame is not shown. A real router repeats message 1 of 4 a few times before giving up."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "Where each key comes from",
+      "title2": "The Wi-Fi frame",
+      "text1": "It has three addresses, not two, because the one transmitting over the air may not be the source. The router receives the frame, changes its format and forwards it over Ethernet.",
+      "title3": "Why a collision cannot be detected",
+      "text2": "A radio’s own signal is so much stronger than everyone else’s that it hears nobody while it talks. Instead of detecting collisions, Wi-Fi <strong>avoids</strong> them: it listens, waits a random time, transmits and waits for the acknowledgment. If none comes, it tries again. This is CSMA/CA.",
+      "title4": "The hidden terminal",
+      "text3": "Two computers may both reach the router without hearing each other. Each one thinks the air is free, and the frames collide in the middle. With RTS and CTS, the router tells everyone whose turn it is."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "The password becomes a key",
+      "text1": "The last line depends on your computer. The 4,096 rounds exist to keep that number low, but graphics cards test hundreds of thousands per second, or more. What protects you is a password nobody can predict.",
+      "text2": "The name of the network is part of the calculation, so a list computed for “Home” is useless for another network. That is one more reason to change the factory name."
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "The generations of protection",
+      "title2": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 6.3, Wi-Fi, and 8.8, how it is protected",
+      "item2": "Forouzan, 4th ed.: section 14.1",
+      "item3": "IEEE 802.11, the standard",
+      "item4": "<link>RFC 8018</link>, PBKDF2, which turns the password into a key"
+    },
+    "facts": {
+      "keyParts": [
+        ["Network key (PMK)", "Comes from the password and the name of the network, with 4,096 rounds of HMAC-SHA1"],
+        ["Session key (PTK)", "Combines the network key, the two random numbers and the two MAC addresses"],
+        ["Signature (MIC)", "Proves that the message came from someone who has the session key"],
+        ["Group key (GTK)", "Travels encrypted in 3 of 4. Protects what is meant for everyone"]
+      ],
+      "securityVersions": [
+        ["WEP, 1997", "Broken. The key can be found in minutes"],
+        ["WPA, 2003", "A patch for WEP. Abandoned"],
+        ["WPA2, 2004", "AES. Safe with a strong password"],
+        ["WPA3, 2018", "SAE key exchange: every guess requires talking to the router"]
+      ],
+      "wifiFrame": [
+        ["Control and duration", "4 bytes. Type of the frame, and how long the air stays busy"],
+        ["Address 1", "6 bytes. Who should receive it over the air"],
+        ["Address 2", "6 bytes. Who is transmitting"],
+        ["Address 3", "6 bytes. The network, or who is on the other side of the router"],
+        ["Sequence", "2 bytes. Discards repeats, since Wi-Fi retransmits"],
+        ["Content", "Up to 2,304 bytes, encrypted after the handshake"],
+        ["FCS", "4 bytes. The same CRC-32 as Ethernet"]
+      ],
+      "wifiSpecs": [
+        ["Family", "IEEE 802.11"],
+        ["Bands", "2.4, 5 and 6 GHz"],
+        ["Network announcement", "Every 102.4 ms, by default"],
+        ["Network name (SSID)", "Up to 32 bytes"],
+        ["WPA2 password", "8 to 63 characters"],
+        ["Access to the medium", "CSMA/CA, with an acknowledgment for each frame"]
+      ]
+    }
+  },
+  "lab": {
+    "ssid": "Home",
+    "passwords": {
+      "weak": "sun12345",
+      "strong": "trail-cloud-7-giraffe"
+    },
+    "strength": {
+      "weak": "{password} (weak)",
+      "strong": "{password} (strong)"
+    },
+    "eve": "Eve, listening",
+    "legend": {
+      "open": "In the clear",
+      "key": "Key"
+    },
+    "phases": {
+      "find": "Find the network",
+      "introduce": "Introduce yourself",
+      "key": "Agree on the key"
+    },
+    "steps": {
+      "probe-request": {
+        "name": "Probe",
+        "detail": "To everyone: is there a network called Home around?"
+      },
+      "probe-response": {
+        "name": "Response",
+        "detail": "That’s me. I use WPA2, and these are the speeds I accept."
+      },
+      "auth-request": {
+        "name": "Authentication",
+        "detail": "I want to join. Despite the name, nothing is proved here."
+      },
+      "auth-response": {
+        "name": "Accepted",
+        "detail": "I accept. In WPA2, this step always works."
+      },
+      "association-request": {
+        "name": "Association",
+        "detail": "I want to be one of yours. These are my capabilities."
+      },
+      "association-response": {
+        "name": "Associated",
+        "detail": "You are number 1 on my list. You still have to prove you know the password."
+      },
+      "key-1": {
+        "name": "1 of 4",
+        "detail": "The router sends a random number, in the clear."
+      },
+      "key-2": {
+        "name": "2 of 4",
+        "detail": "The laptop calculates the key, then sends its own number and a signature made with that key."
+      },
+      "key-3": {
+        "name": "3 of 4",
+        "detail": "The signature matches. The router signs too and sends the group key, already encrypted."
+      },
+      "key-4": {
+        "name": "4 of 4",
+        "detail": "All set. From here on, the data travels encrypted."
+      }
+    },
+    "position": "{number} of {total}: {name}",
+    "events": {
+      "cracked": {
+        "title": "Eve found it: {password}",
+        "detail": "She repeated the calculation with common passwords until the signature matched. Nobody on the network noticed."
+      },
+      "resisted": {
+        "title": "Eve’s list failed",
+        "detail": "None of the {count} passwords explains the signature. A long password that only you use is on no list."
+      },
+      "joined": {
+        "title": "Connected, with a new key",
+        "detail": "Eve heard all ten messages. Are they enough to find out the password?"
+      },
+      "refused": {
+        "title": "Wrong password, noticed at 2 of 4",
+        "detail": "The signature did not match the router’s. The router goes silent, and that is why the refusal takes a while to show."
+      },
+      "outside": {
+        "title": "Not on the network",
+        "detail": "The router announces the network Home. Type the password and connect."
+      }
+    },
+    "panels": {
+      "keys": "Keys",
+      "talk": "Conversation"
+    },
+    "networkPassword": "Network password",
+    "typedPassword": "Password you type",
+    "connect": "Connect",
+    "tryList": "Try Eve’s list",
+    "tooShort": "In WPA2, a password has at least {min} characters.",
+    "notSent": "(not sent)",
+    "keys": {
+      "onAir": "Went through the air",
+      "kept": "Never left the laptop",
+      "routerNonce": "Router’s number",
+      "laptopNonce": "Laptop’s number",
+      "proof": "Signature",
+      "master": "Network key",
+      "session": "Session key"
+    }
+  }
+}

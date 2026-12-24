@@ -39,9 +39,9 @@ const ANCHORS = {
   ...LINE_LABELS,
 }
 const COLORS = {
-  mine: new Color(readColor(TRAFFIC.mine.color)),
-  others: new Color(readColor(TRAFFIC.others.color)),
-  download: new Color(readColor(TRAFFIC.download.color)),
+  mine: new Color(readColor(TRAFFIC.mine)),
+  others: new Color(readColor(TRAFFIC.others)),
+  download: new Color(readColor(TRAFFIC.download)),
 }
 const DROPPED = new Color(PALETTE.threat)
 /** Seconds that a dropped packet stays in sight. */

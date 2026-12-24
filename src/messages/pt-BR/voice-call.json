@@ -1,0 +1,188 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "Antes de haver voz, é preciso achar a outra pessoa, fazer o telefone dela tocar e combinar como o som será escrito. O <strong>SIP</strong> cuida disso, e só disso: ele não leva a voz.",
+      "title1": "Um nome, muitos lugares",
+      "text2": "Você liga para <code>beto@voz.example</code>, não para um IP. O telefone do Beto avisa o servidor sempre que muda de endereço. Por isso, a mesma ligação o encontra em casa ou no trabalho.",
+      "title2": "Convite e resposta",
+      "item1": "<strong>INVITE:</strong> leva os formatos que você entende e o endereço que espera a voz.",
+      "item2": "<strong>180:</strong> o telefone do outro está tocando.",
+      "item3": "<strong>200:</strong> ele atendeu, e diz o formato e o endereço dele.",
+      "item4": "<strong>ACK:</strong> você confirma, e a conversa começa.",
+      "title3": "O servidor sai de cena",
+      "text3": "Depois das apresentações, um telefone já sabe o endereço do outro. A voz vai direto, pelo caminho mais curto.",
+      "title4": "O que o simulador simplifica",
+      "text4": "Os dois usam o mesmo servidor, sem pedir senha, e os telefones têm endereços públicos. Com NAT ou firewall no caminho, eles precisam de ajuda para se alcançar, e às vezes a voz passa por um intermediário. É o assunto de Segurança."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "Pedidos",
+      "title2": "Respostas",
+      "text1": "Os códigos lembram os do HTTP, e não por acaso: o SIP tomou dele o formato em texto, com uma linha de pedido e cabeçalhos.",
+      "title3": "O som combinado",
+      "text2": "Dentro do convite vai outro texto, o <strong>SDP</strong>:",
+      "title4": "Por que o ACK",
+      "text3": "O SIP costuma ir por UDP, que não garante a entrega. Entre o toque e o atendimento podem passar muitos segundos, e quem atendeu precisa saber que a resposta chegou."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "Escrever um convite e responder a ele",
+      "text1": "O programa monta o texto que o seu telefone enviaria. Depois, três telefones diferentes procuram nele um formato que conheçam:"
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Portas e prazos",
+      "title2": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seção 7.4",
+      "item2": "Forouzan, 4ª ed.: seção 29.8",
+      "item3": "<link>RFC 3261</link>, o SIP",
+      "item4": "<link>RFC 8866</link>, o SDP"
+    },
+    "facts": {
+      "sdpLines": [
+        ["c=", "Endereço para onde mandar o som"],
+        ["m=", "Tipo de mídia, porta e formatos, do preferido ao menos querido"],
+        ["a=rtpmap", "Que formato cada número representa"]
+      ],
+      "sipCodes": [
+        ["1xx", "Em andamento. 100 é \"recebi\", 180 é \"está tocando\""],
+        ["200", "Aceito. No convite, quer dizer que atenderam"],
+        ["3xx", "Tente em outro endereço"],
+        ["4xx", "Não deu. 480 fora do ar, 486 ocupado, 488 formato não aceito"],
+        ["6xx", "Não, em lugar nenhum"]
+      ],
+      "sipMethods": [
+        ["REGISTER", "Diz ao servidor em que endereço a pessoa atende agora"],
+        ["INVITE", "Convida para uma ligação, com os formatos de som aceitos"],
+        ["ACK", "Confirma a resposta final ao convite"],
+        ["CANCEL", "Desiste de um convite ainda sem resposta final"],
+        ["BYE", "Encerra uma ligação em andamento"]
+      ],
+      "sipNumbers": [
+        ["5060", "Porta do SIP, por UDP ou TCP"],
+        ["5061", "Porta do SIP com TLS"],
+        ["3600 s", "Prazo de um registro, se ninguém pedir outro"],
+        ["32 s", "Quanto um convite por UDP insiste sem nenhuma resposta"]
+      ]
+    }
+  },
+  "lab": {
+    "legend": {
+      "ask": "Pedido",
+      "answer": "Resposta",
+      "refusal": "Recusa",
+      "voice": "Voz"
+    },
+    "sip": "Servidor SIP",
+    "places": {
+      "home": {
+        "name": "Em casa",
+        "withBeto": "Beto, casa"
+      },
+      "work": {
+        "name": "No trabalho",
+        "withBeto": "Beto, trabalho"
+      }
+    },
+    "formats": {
+      "modern": "Opus e G.711",
+      "classic": "Só G.711",
+      "other": "Só G.729"
+    },
+    "transcript": "Transcrição",
+    "conversation": "Conversa",
+    "phone": "Telefone do Beto",
+    "off": "Desligado",
+    "hisFormats": "Formatos dele",
+    "actions": {
+      "idle": "Ligar",
+      "ringing": "Beto atende",
+      "talking": "Desligar",
+      "refuse": "Beto recusa",
+      "giveUp": "Você desiste"
+    },
+    "table": {
+      "caption": "Estado da ligação",
+      "format": "Formato combinado",
+      "path": "Caminho da voz",
+      "noPhone": "nenhum telefone",
+      "none": "nenhum"
+    },
+    "messages": {
+      "invite": "INVITE sip:{callee}",
+      "trying": "100 Trying",
+      "ringing": "180 Ringing",
+      "ok": "200 OK",
+      "ack": "ACK",
+      "bye": "BYE",
+      "cancel": "CANCEL",
+      "register": "REGISTER",
+      "unregister": "REGISTER, prazo 0",
+      "unavailable": "480 Indisponível",
+      "notAcceptable": "488 Não aceitável",
+      "busy": "486 Ocupado",
+      "canceled": "487 Cancelado"
+    },
+    "notes": {
+      "wantToTalk": "Quero falar com o Beto. Aceito {formats}, e a voz deve vir para {address}.",
+      "lookedUp": "O servidor olha no registro onde o Beto está e leva o convite até lá.",
+      "searching": "Recebi. Não precisa repetir, estou procurando.",
+      "understood": "Entendido.",
+      "refusalConfirmed": "Entendido. O convite está encerrado deste lado.",
+      "refusalRelayed": "O servidor repassa a recusa.",
+      "nobodyRegistered": "O registro não tem nenhum telefone ligado para o Beto.",
+      "noFormat": "O telefone não conhece nenhum dos formatos. Nem chega a tocar.",
+      "ringingHere": "Está tocando aqui.",
+      "ringback": "É por causa desta mensagem que você ouve o tom de chamada.",
+      "answered": "Atendi. Vamos de {codec}, e a voz deve vir para {address}.",
+      "addressesKnown": "Agora os dois sabem o endereço um do outro.",
+      "direct": "Vai direto, sem passar pelo servidor. A voz fará o mesmo.",
+      "cannotNow": "Agora não posso.",
+      "goodbye": "Tchau. Também vai direto.",
+      "over": "A ligação acabou, e a voz para dos dois lados.",
+      "gaveUp": "Desisti. Pode parar de tocar.",
+      "willTell": "Vou avisar.",
+      "callerGaveUp": "Quem ligava desistiu.",
+      "stoppedRinging": "Parei de tocar.",
+      "finalResponse": "É a resposta final ao convite, que ainda estava em aberto.",
+      "turningOff": "O telefone avisa que vai desligar. O servidor apaga o registro.",
+      "moved": "O Beto agora atende em {address}. O nome dele continua o mesmo.",
+      "noted": "Anotado."
+    },
+    "status": {
+      "ringing": {
+        "title": "Está tocando",
+        "detail": "Ainda não há voz. Decida pelo Beto: atender ou recusar."
+      },
+      "talking": {
+        "title": "Vocês estão conversando",
+        "detail": "A voz vai direto de um telefone ao outro. O servidor SIP saiu de cena."
+      },
+      "unavailable": {
+        "title": "Ninguém para atender",
+        "detail": "O telefone do Beto está desligado, e o servidor só leva a quem se registrou."
+      },
+      "format": {
+        "title": "Sem formato em comum",
+        "detail": "Os telefones se acharam, mas nenhum entenderia o som do outro."
+      },
+      "busy": {
+        "title": "O Beto recusou",
+        "detail": "Para você, soa como ocupado. Nenhuma voz foi enviada."
+      },
+      "moved": {
+        "title": "O Beto mudou o registro",
+        "detail": "Ligue para o mesmo nome: o servidor sabe aonde levar."
+      },
+      "over": {
+        "title": "Ligação encerrada",
+        "detail": "Ligue de novo, ou mude antes o telefone do Beto."
+      },
+      "ready": {
+        "title": "Pronto para ligar",
+        "detail": "Você só sabe o nome do Beto. Achar o telefone dele é trabalho do SIP."
+      }
+    }
+  }
+}

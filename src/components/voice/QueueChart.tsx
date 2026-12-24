@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl"
+
 import { DOWNLOAD, PACKET_COUNT, PACKET_TIME, DELAY_CHART, TRAFFIC } from "@/constants/voice"
 import { delayOf, type QueuedPacket } from "@/engines/voice/queue"
 
@@ -16,6 +18,7 @@ type QueueChartProps = {
 
 /** How long each piece of your voice took to leave the router. */
 export default function QueueChart({ mine, now, finished }: QueueChartProps) {
+  const t = useTranslations("voice-queue.lab.chart")
   const delays = mine.map((packet) => delayOf(packet) ?? 0)
   const top = Math.max(40, Math.ceil(Math.max(...delays) / 40) * 40)
   const known = mine.filter(({ arrives, ends }) => now >= (ends ?? arrives))
@@ -26,9 +29,9 @@ export default function QueueChart({ mine, now, finished }: QueueChartProps) {
   return (
     <>
       <TimeChart
-        title="Tempo da sua voz no roteador"
-        description={`Milissegundos entre a chegada de cada pacote de voz ao roteador e a saída dele. O download dura de ${DOWNLOAD.from} a ${DOWNLOAD.to}.`}
-        note="Em ms, pelo momento da chegada. A faixa clara é o tempo do download."
+        title={t("title")}
+        description={t("description", { from: String(DOWNLOAD.from), to: String(DOWNLOAD.to) })}
+        note={t("note")}
         span={PACKET_COUNT * PACKET_TIME}
         top={top}
         about={(time) => {
@@ -38,8 +41,10 @@ export default function QueueChart({ mine, now, finished }: QueueChartProps) {
               at: packet.arrives,
               text: (
                 <>
-                  <p className="text-ink-muted">Chegou aos {packet.arrives} ms</p>
-                  <strong>{packet.ends === null ? "Descartado" : `Saiu ${Math.round(packet.ends - packet.arrives)} ms depois`}</strong>
+                  <p className="text-ink-muted">{t("arrived", { time: String(packet.arrives) })}</p>
+                  <strong>
+                    {packet.ends === null ? t("dropped") : t("left", { time: String(Math.round(packet.ends - packet.arrives)) })}
+                  </strong>
                 </>
               ),
             }
@@ -57,7 +62,7 @@ export default function QueueChart({ mine, now, finished }: QueueChartProps) {
             />
             <Marks
               shape="dot"
-              color={TRAFFIC.mine.color}
+              color={TRAFFIC.mine}
               points={left.map((packet) => [x(packet.arrives), y(delayOf(packet) ?? 0)])}
             />
             <Marks shape="cross" color="danger" points={dropped.map(({ arrives }) => [x(arrives), y(0)])} />
@@ -66,8 +71,8 @@ export default function QueueChart({ mine, now, finished }: QueueChartProps) {
       </TimeChart>
       <MarkList
         marks={[
-          { shape: "dot", color: TRAFFIC.mine.color, label: "Saíram", value: value(left) },
-          { shape: "cross", color: "danger", label: "Descartados", value: value(dropped) },
+          { shape: "dot", color: TRAFFIC.mine, label: t("totalLeft"), value: value(left) },
+          { shape: "cross", color: "danger", label: t("totalDropped"), value: value(dropped) },
         ]}
       />
     </>

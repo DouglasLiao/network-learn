@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl"
+
 import { JOIN_PHASES, JOIN_STEPS } from "@/constants/wifi"
 import type { Join } from "@/engines/wifi/join"
 
@@ -10,11 +12,12 @@ const positionOf = (id: string) => JOIN_STEPS.findIndex((step) => step.id === id
 
 /** The ten messages, by phase. The ones that never happened stay dim. */
 export function JoinProgress({ shown, current }: { shown: number, current: number | undefined }) {
+  const t = useTranslations("wifi-join.lab")
   return (
     <ol className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-3">
-      {JOIN_PHASES.map(({ id: phase, name: phaseName }) => (
+      {JOIN_PHASES.map((phase) => (
         <li key={phase}>
-          <h3 className="font-display font-semibold">{phaseName}</h3>
+          <h3 className="font-display font-semibold">{t(`phases.${phase}`)}</h3>
           <ol className="flex flex-wrap gap-1">
             {JOIN_STEPS.map((step, position) => {
               if (step.phase !== phase) return null
@@ -27,8 +30,8 @@ export function JoinProgress({ shown, current }: { shown: number, current: numbe
                     : "border-dashed border-ink-muted/50 text-ink-muted"
               return (
                 <li key={step.id} className={`border px-1.5 py-0.5 text-xs ${look}`}>
-                  {step.name}
-                  {!happened && <span className="sr-only"> (não enviada)</span>}
+                  {t(`steps.${step.id}.name`)}
+                  {!happened && <span className="sr-only">{` ${t("notSent")}`}</span>}
                 </li>
               )
             })}
@@ -41,30 +44,28 @@ export function JoinProgress({ shown, current }: { shown: number, current: numbe
 
 /** What went through the air, side by side with what each computer calculated and kept. */
 export function KeyTable({ attempt, shown }: { attempt: Join | null, shown: number }) {
+  const t = useTranslations("wifi-join.lab.keys")
   const after = (id: string, value: Uint8Array | undefined) =>
     value && shown > positionOf(id) ? hex(value) : "…"
   const onAir = [
-    { name: "Número do roteador", value: after("key-1", attempt?.capture.routerNonce) },
-    { name: "Número do notebook", value: after("key-2", attempt?.capture.laptopNonce) },
-    { name: "Assinatura", value: after("key-2", attempt?.capture.proof) },
-  ]
+    { id: "routerNonce", value: after("key-1", attempt?.capture.routerNonce) },
+    { id: "laptopNonce", value: after("key-2", attempt?.capture.laptopNonce) },
+    { id: "proof", value: after("key-2", attempt?.capture.proof) },
+  ] as const
   const kept = [
-    { name: "Chave da rede", value: after("probe-response", attempt?.master) },
-    { name: "Chave da sessão", value: after("key-1", attempt?.session) },
-  ]
+    { id: "master", value: after("probe-response", attempt?.master) },
+    { id: "session", value: after("key-1", attempt?.session) },
+  ] as const
 
   return (
     <>
-      {[
-        { title: "Passou pelo ar", rows: onAir },
-        { title: "Nunca saiu do notebook", rows: kept },
-      ].map(({ title, rows }) => (
-        <section key={title} className="mb-3">
-          <h2 className="mb-1 font-display text-lg font-semibold">{title}</h2>
+      {([["onAir", onAir], ["kept", kept]] as const).map(([part, rows]) => (
+        <section key={part} className="mb-3">
+          <h2 className="mb-1 font-display text-lg font-semibold">{t(part)}</h2>
           <dl className="space-y-0.5 bg-night p-2 text-xs">
-            {rows.map(({ name, value }) => (
-              <div key={name} className="flex justify-between gap-3">
-                <dt className="text-ink-soft">{name}</dt>
+            {rows.map(({ id, value }) => (
+              <div key={id} className="flex justify-between gap-3">
+                <dt className="text-ink-soft">{t(id)}</dt>
                 <dd className="font-mono">{value}</dd>
               </div>
             ))}

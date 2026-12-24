@@ -1,0 +1,164 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "O endereço <code>bia@loja.example</code> não diz a que máquina ir. O IP precisa de um número, e quem o dá é o DNS, em dois passos: o domínio leva a um <strong>servidor de e-mail</strong>, e o nome dele leva a um <strong>IP</strong>.",
+      "title1": "Uma lista, não um só",
+      "text2": "O registro <strong>MX</strong> pode citar vários servidores, cada um com uma prioridade. Tenta-se primeiro o de menor número. Se ele não atende, vem o seguinte.",
+      "title2": "O roteador descarta, o servidor guarda",
+      "text3": "Os roteadores veem pacotes, não mensagens. Sem saída, um pacote é descartado, e o roteador não tenta de novo. Quem insiste é o seu servidor, que tem a mensagem inteira em disco.",
+      "title3": "Um reserva em outra rede",
+      "text4": "Se os dois servidores ficam no mesmo lugar, um cabo cortado leva ambos. Aqui, o <code>correio2</code> fica antes do cabo da loja, e continua acessível.",
+      "title4": "O que o simulador simplifica",
+      "text5": "As mudanças no DNS valem na hora, sem cópias antigas guardadas. Cada tentativa falha com um só pacote, quando o TCP insistiria algumas vezes. Os três servidores entregam na caixa da Bia; na prática, um reserva pode só guardar e repassar ao principal. O site também atende na porta 25, o que nem sempre acontece."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "Registros",
+      "title2": "Que servidor tentar",
+      "title3": "Quem guarda o quê",
+      "title4": "Por que o MX aponta para um nome",
+      "text1": "Assim o servidor pode mudar de IP sem que ninguém mexa no MX. E a loja pode deixar o site numa empresa e o e-mail em outra."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "A ordem das tentativas",
+      "text1": "O programa ordena os registros, sorteia os empates e pula quem está fora do ar. No fim, mil mensagens para dois servidores iguais:",
+      "title2": "Num domínio de verdade",
+      "text2": "O comando <code>dig +short MX</code>, seguido de um domínio, mostra os registros publicados. No Windows, use <code>nslookup -type=mx</code>."
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Números",
+      "title2": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 2.4, 2.5 e 4.3",
+      "item2": "Forouzan, 4ª ed.: seções 22.2, 25 e 26.2",
+      "item3": "<link>RFC 5321</link>, o SMTP: seção 5, sobre como achar o servidor",
+      "item4": "<link>RFC 7505</link>, o MX nulo"
+    },
+    "facts": {
+      "mailRecords": [
+        ["MX", "Servidor que recebe as mensagens do domínio, com a prioridade dele"],
+        ["A e AAAA", "Endereço IPv4 e IPv6 de um nome. O MX aponta para um nome, nunca para um IP"],
+        ["MX 0 .", "MX nulo: o domínio avisa que não recebe mensagens"]
+      ],
+      "mxRules": [
+        ["Ordem", "Do menor número para o maior"],
+        ["Empate", "Sorteio, para dividir a carga"],
+        ["Sem resposta", "Passa ao próximo. Se acabarem, a mensagem fica na fila"],
+        ["Nenhum MX", "Vale o endereço do próprio domínio"],
+        ["Há MX, mas nenhum atende", "O endereço do domínio não é tentado"]
+      ],
+      "routeNumbers": [
+        ["0 a 65535", "Prioridades possíveis num MX. O menor número ganha"],
+        ["2", "Endereços que um servidor deve tentar, no mínimo, se houver"],
+        ["25", "Porta em que os servidores do MX atendem"]
+      ],
+      "whoKeeps": [
+        ["Roteador", "Guarda um pacote por instantes. Sem saída, descarta"],
+        ["Servidor de e-mail", "Guarda a mensagem inteira em disco, por dias"]
+      ]
+    }
+  },
+  "lab": {
+    "hostDown": "{host}: caiu",
+    "droppedPackets": "Pacotes descartados",
+    "inQueue": "Na fila",
+    "delivered": "Entregues",
+    "send": "Enviar {count}",
+    "wait": "Esperar {minutes} min",
+    "cutCable": "Cortar cabo da loja",
+    "fixCable": "Religar cabo da loja",
+    "deleteMx": "Apagar os MX",
+    "publishMx": "Publicar os MX",
+    "records": "Registros",
+    "table": {
+      "caption": "Registros do domínio",
+      "columns": {
+        "record": "Registro",
+        "priority": "Prioridade",
+        "server": "Servidor",
+        "received": "Recebeu",
+        "state": "Estado"
+      },
+      "deleted": "apagado",
+      "priorityOf": "Prioridade do {host}",
+      "up": "No ar",
+      "down": "Fora do ar",
+      "turnOff": "No ar: derrubar {host}",
+      "turnOn": "Fora do ar: religar {host}"
+    },
+    "status": {
+      "keptWithMx": {
+        "title": "Pacote descartado, mensagem guardada",
+        "detail": "Nenhum dos servidores do MX atendeu. O site não serve de reserva: com MX, o endereço do domínio nem é tentado."
+      },
+      "keptWithoutMx": {
+        "title": "Pacote descartado, mensagem guardada",
+        "detail": "Sem MX, só havia o endereço do domínio para tentar. Os roteadores esqueceram o pacote; o seu servidor guarda a mensagem."
+      },
+      "site": {
+        "title": "Entregue sem MX",
+        "detail": "Foi para o endereço do próprio domínio, a máquina do site."
+      },
+      "fallback": {
+        "title": "O {host} salvou a entrega",
+        "detail": "O primeiro da lista não atendeu. O seu servidor passou ao seguinte, na mesma hora."
+      },
+      "drawn": {
+        "title": "Um sorteio a cada mensagem",
+        "detail": "Com prioridades iguais, ninguém é o primeiro. A última foi para o {host}."
+      },
+      "first": {
+        "title": "Entregue ao {host}",
+        "detail": "Ele tem o menor número, então foi o primeiro da lista."
+      },
+      "noMx": {
+        "title": "O domínio não tem MX",
+        "detail": "Envie uma mensagem e veja a que endereço ela vai."
+      },
+      "tied": {
+        "title": "Dois servidores empatados",
+        "detail": "Envie várias mensagens e veja quem recebe cada uma."
+      },
+      "ready": {
+        "title": "O menor número vem primeiro",
+        "detail": "Envie uma mensagem. Depois mude os registros ou derrube alguém."
+      }
+    },
+    "lines": {
+      "askMx": {
+        "text": "MX de {domain}?",
+        "detail": "Quem recebe as mensagens deste domínio?"
+      },
+      "mx": {
+        "text": "{records}",
+        "detail": "O menor número vem primeiro. O endereço IP de cada um veio junto."
+      },
+      "noMx": {
+        "text": "Nenhum MX",
+        "detail": "O domínio existe, mas não diz quem recebe as mensagens dele."
+      },
+      "askAddress": {
+        "text": "A de {domain}?",
+        "detail": "Sem MX, vale o endereço do próprio domínio."
+      },
+      "address": {
+        "text": "{address}",
+        "detail": "É a máquina do site. A mensagem vai para lá."
+      },
+      "knock": {
+        "text": "SYN para {address}, porta 25",
+        "detail": "Os roteadores só leem o IP. Eles não sabem que é uma mensagem. O {host} atende."
+      },
+      "lost": {
+        "text": "SYN para {address}, porta 25",
+        "detail": "Um roteador não tem como entregar o pacote e o descarta. O {host} não responde."
+      },
+      "delivery": {
+        "text": "Mensagem por SMTP",
+        "detail": "O {host} respondeu 250. Só agora o seu servidor a esquece."
+      }
+    }
+  }
+}

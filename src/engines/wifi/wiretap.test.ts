@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest"
 
 import { SAE_PRIME, SHARED_PASSWORD, TRAFFIC, type ProtectionId } from "@/constants/wifi"
 import { createRandom } from "@/engines/random"
+import en from "@/messages/en/wifi-privacy.json"
+import pt from "@/messages/pt-BR/wifi-privacy.json"
 
 import { commit, passwordElement } from "./sae"
 import { readRecording, record, visitTwin, type TwinSettings } from "./wiretap"
 
-const sent = TRAFFIC.map(({ text }) => text)
+const sent = TRAFFIC.map((id) => pt.lab.traffic[id])
 const closed = TRAFFIC.map(() => null)
 
 describe("SAE", () => {
@@ -36,7 +38,7 @@ describe("SAE", () => {
 
 describe("recording", () => {
   const listen = (protection: ProtectionId, heard: boolean, password: string | null) =>
-    readRecording(record(protection, SHARED_PASSWORD, heard, createRandom(4)), password)
+    readRecording(record(protection, SHARED_PASSWORD, heard, sent, createRandom(4)), password)
 
   it("is an open book in a network without a password", () => {
     expect(listen("open", false, null)).toEqual(sent)
@@ -57,9 +59,11 @@ describe("recording", () => {
     expect(listen("wpa3", true, SHARED_PASSWORD)).toEqual(closed)
   })
 
-  it("never carries what HTTPS hides", () => {
-    const [, , secure] = TRAFFIC
-    expect(listen("open", true, null).join()).not.toContain(secure.inside)
+  it.each([pt.lab, en.lab])("never carries what HTTPS hides, but does carry the rest", ({ traffic, secrets }) => {
+    const texts = TRAFFIC.map((id) => traffic[id])
+    const heard = readRecording(record("open", SHARED_PASSWORD, true, texts, createRandom(4)), null).join()
+    expect(heard).toContain(secrets.http)
+    expect(heard).not.toContain(secrets.https)
   })
 })
 

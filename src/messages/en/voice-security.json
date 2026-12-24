@@ -1,0 +1,278 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "A call has two opposite security problems: letting in the voice of the person you called, and not letting others hear it.",
+      "title1": "The voice that does not get in",
+      "text2": "At home, the phone has a private address, and the router swaps that address on the way out. This is <strong>NAT</strong>. It only lets in replies to something that went out. Beto’s voice arrives without having been requested, and stays outside.",
+      "title2": "Opening the door from the inside",
+      "item1": "<strong>STUN:</strong> a server tells you which address and port the world sees you by.",
+      "item2": "<strong>Speaking first:</strong> your packet may be blocked over there, but it opens your door for the reply.",
+      "item3": "<strong>TURN:</strong> if none of that works, a server relays the voice.",
+      "title3": "The voice that leaks out",
+      "text3": "RTP hides nothing: whoever copies the packets can play the conversation. <strong>SRTP</strong> encrypts the sound. Addresses, number, time and size are still in plain sight, and with a variable rate the size follows the rhythm of speech.",
+      "title4": "What the simulator simplifies",
+      "text4": "Each phone uses only the address in the invitation. ICE tests several at the same time, and can use the address that the voice comes from. The ports do not expire. One server does everything. In the wiretap, the sound has 8 samples per packet, the encryption uses HMAC-SHA1 instead of AES, and the rhythm of the sentences was exaggerated. Recognizing free speech is much harder."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "Two ways to open ports",
+      "text1": "In both, a reply only gets in if it comes from an address that the phone has already sent something to. Other NATs are less strict.",
+      "title2": "Tools to reach each other",
+      "title3": "What SRTP protects",
+      "title4": "Where the key comes from",
+      "text2": "SRTP does not agree on the key. In <strong>DTLS-SRTP</strong>, used by calls in the browser, the two sides agree on it over the path of the voice itself. Another option is to carry it in the invitation, which then has to be encrypted too.",
+      "title5": "Hiding the rhythm",
+      "text3": "RFC 6562 asks that recorded messages and very confidential conversations do not use a variable rate. Padding every packet to the same size also works, at the cost of more bandwidth."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "Asking STUN who I am",
+      "text1": "The program builds the 20-byte question, plays the part of the server and reads the reply. The address is mixed with a fixed mark (XOR), because some routers used to replace any address they found inside the packet:"
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Ports, sizes and time limits",
+      "title2": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 4.4.2 (NAT), 7.3.4 (relaying in Skype) and 8.2",
+      "item2": "Forouzan, 4th ed.: section 19.1 (NAT)",
+      "item3": "<link>RFC 3711</link>, SRTP, and <link2>RFC 5764</link2>, DTLS-SRTP",
+      "item4": "<link>RFC 4787</link>, how a NAT should treat UDP",
+      "item5": "<link>RFC 6562</link>, variable rate with SRTP",
+      "item6": "<link>RFC 8489</link>, STUN; <link2>RFC 8656</link2>, TURN; <link3>RFC 8445</link3>, ICE"
+    },
+    "facts": {
+      "natKinds": [
+        ["Ordinary", "The phone always goes out by the same port. The address seen by STUN works for everyone"],
+        ["Strict", "One port for each destination. Many people still call it symmetric NAT"]
+      ],
+      "pathTools": [
+        ["STUN", "An outside server says which address and port your request came from"],
+        ["TURN", "A server receives the voice of one and relays it to the other. It is the last resort"],
+        ["ICE", "Gathers all the possible addresses of both sides, tests the pairs and keeps the best one"]
+      ],
+      "securityNumbers": [
+        ["3478", "STUN and TURN port"],
+        ["20 bytes", "Simplest STUN question"],
+        ["10 bytes", "Seal that SRTP puts on each packet, by default"],
+        ["5 min", "Recommended time for a NAT to keep an unused UDP port. The minimum is 2 min"]
+      ],
+      "srtpView": [
+        ["In plain sight", "Addresses, ports, number, time, source and size"],
+        ["Encrypted", "The sound. The default is AES in counter mode, which does not change the size"],
+        ["Protected", "Header and sound. The seal gives away any change"]
+      ]
+    }
+  },
+  "lab": {
+    "experiment": "Experiment",
+    "modes": {
+      "path": "Open a way",
+      "spy": "Who is listening"
+    },
+    "legend": {
+      "setup": "Setup",
+      "voice": "Voice",
+      "blocked": "Blocked",
+      "open": "Open door",
+      "plain": "Readable sound",
+      "sealed": "Encrypted sound"
+    },
+    "places": {
+      "routerA": "Your router",
+      "server": "Server",
+      "routerB": "Beto’s router",
+      "beto": "Beto",
+      "eve": "Eve"
+    },
+    "servers": {
+      "own": "SIP server",
+      "stun": "STUN server",
+      "relay": "Relay (TURN)"
+    },
+    "panels": {
+      "tap": "Wiretap",
+      "doors": "Ports",
+      "path": "Path"
+    },
+    "network": "Beto’s network",
+    "networks": {
+      "common": "Ordinary NAT",
+      "strict": "Strict NAT",
+      "public": "Public IP, no barrier"
+    },
+    "offer": "Address in the invitation",
+    "offers": {
+      "own": "The device’s own",
+      "stun": "Seen by STUN",
+      "relay": "The relay’s (TURN)"
+    },
+    "callGroup": "Call",
+    "call": "Call",
+    "speak": {
+      "ana": "You speak",
+      "beto": "Beto speaks"
+    },
+    "ways": {
+      "ana": "You to Beto:",
+      "beto": "Beto to you:",
+      "reached": "gets through",
+      "missed": "does not get through"
+    },
+    "doors": {
+      "told": "In the invitation: <code>{address}</code>",
+      "untold": "Invitation not sent yet",
+      "open": "Open port",
+      "guests": "Who may come in",
+      "noBarrier": "No barrier: anyone gets in",
+      "none": "None"
+    },
+    "messages": {
+      "invite": "Invitation",
+      "answer": "Response",
+      "askPlace": "Asks for a place on the relay",
+      "placeKept": "Place reserved",
+      "askAddress": "Which address do you see?",
+      "addressSeen": "I see {source}",
+      "voiceTo": "Voice to {target}",
+      "nowhere": "Nowhere to go",
+      "toRelay": "To the relay",
+      "fromRelay": "From the relay to the other side",
+      "entered": "It got in",
+      "leavesFrom": "Leaves from {source}",
+      "blocked": "Blocked"
+    },
+    "notes": {
+      "ownAddress": "Send the voice to {target}. It is the address that your device knows.",
+      "otherAddress": "Beto expects the voice at {target}.",
+      "opensOutward": "The door opens from the inside, as with any request.",
+      "sameDoor": "Whatever arrives here for you, the server delivers through this same door.",
+      "lendsDoor": "The router lends a port for the request to go out.",
+      "seenByWorld": "This is the port that the world sees this phone by. It goes in the invitation.",
+      "asInvited": "It is the address that came in the invitation.",
+      "privateOnly": "192.168 addresses only work inside the house. On the internet, nobody knows how to get there.",
+      "leavesOpen": "On its way out, the packet leaves the door open for replies from this address.",
+      "knowOnlyServer": "Both only talk to the server, and each one opened their door to it.",
+      "knownReply": "To the router, it is a reply from someone it knows.",
+      "relayCost": "It always works, but all the voice takes this detour and keeps the server busy.",
+      "straightTo": "It goes straight to {target}.",
+      "heardByAna": "You heard it.",
+      "heardByBeto": "Beto heard it.",
+      "strangerToAna": "The port exists, but you have not sent anything to {source} yet.",
+      "strangerToBeto": "The port exists, but Beto has not sent anything to {source} yet.",
+      "doorClosed": "That port is not open."
+    },
+    "path": {
+      "before": {
+        "title": "Before the voice, the addresses",
+        "detail": "In the invitation, each phone says where to send the voice. Choose the address that goes in it and call."
+      },
+      "relayed": {
+        "title": "You hear each other, through the relay",
+        "detail": "It always works, but all the voice takes a detour and keeps a server busy."
+      },
+      "direct": {
+        "title": "You hear each other, directly",
+        "detail": "Each one spoke, and so opened their own door to the reply of the other."
+      },
+      "oneSided": {
+        "title": "Voice on one side only",
+        "detail": "Beto hears you, but replies to an address that only exists inside your house."
+      },
+      "betoHears": {
+        "title": "Beto can hear you now",
+        "detail": "By speaking, you also opened your door to his reply. It is his turn."
+      },
+      "youHear": {
+        "title": "You can hear Beto now",
+        "detail": "And by speaking, he opened his door to you. Speak again."
+      },
+      "exchanged": {
+        "title": "Addresses exchanged",
+        "detail": "Now send voice from each side and see which router lets it in."
+      },
+      "nobody": {
+        "title": "Nobody hears anything",
+        "detail": "The invitation carried an address from inside the house. To the world, you are {address}."
+      },
+      "stunFailed": {
+        "title": "STUN was not enough",
+        "detail": "The strict NAT uses a different port for each destination. The one that STUN saw is not the one that talks to you."
+      },
+      "blocked": {
+        "title": "Blocked, but not in vain",
+        "detail": "The packet did not get in, but it opened the sender’s door. Now it is the other side’s turn to speak."
+      }
+    },
+    "tap": {
+      "protection": "Protection",
+      "coding": "Sound format",
+      "ciphers": {
+        "plain": "RTP",
+        "sealed": "SRTP"
+      },
+      "codings": {
+        "fixed": "Fixed rate",
+        "variable": "Variable rate"
+      },
+      "listen": "Listen",
+      "listenAgain": "Listen to another",
+      "question": "Which sentence was it?",
+      "sentences": {
+        "yes": "Yes.",
+        "busy": "I’m busy. Call later.",
+        "come": "Come on in."
+      },
+      "copied": "What Eve copied",
+      "caption": "Last packet copied, in {cipher}",
+      "fromTo": "From, to",
+      "numberTime": "Number, time",
+      "size": "Size",
+      "sizeValue": "{value} bytes",
+      "sound": "Sound",
+      "heard": "Sound, as she plays it",
+      "noise": "Noise from start to end, with no pauses.",
+      "wave": "Wave of the speech, with the pauses in plain sight.",
+      "sizes": "Size of each packet",
+      "sizesList": "Sizes of the packets, in bytes: {sizes}."
+    },
+    "ear": {
+      "ready": {
+        "title": "Eve is on the path",
+        "detail": "Beto will say one of three sentences. Listen to the call the way Eve hears it."
+      },
+      "speaking": {
+        "title": "Beto is speaking",
+        "detail": "Eve copies every packet that goes by. The voice reaches you all the same."
+      },
+      "open": {
+        "title": "Eve heard: “{sentence}”",
+        "detail": "All it took was to copy the packets and play their sound, in the order of the numbers. Nobody noticed."
+      },
+      "sizesSeen": {
+        "title": "Eve only heard hiss, but she saw the sizes",
+        "detail": "Loud sound makes a big packet. Count the hills in the strip of sizes: each one is a syllable. Which sentence was it?"
+      },
+      "hiss": {
+        "title": "Eve only heard hiss",
+        "detail": "The sound is encrypted, and all the packets are the same size. All that is left is to guess: which sentence was it?"
+      },
+      "lucky": {
+        "title": "Right, by luck",
+        "detail": "The sentence was “{sentence}” With equal sizes, all three sentences draw the same picture."
+      },
+      "unlucky": {
+        "title": "Wrong, and there was no way to know",
+        "detail": "The sentence was “{sentence}” With equal sizes, all three sentences draw the same picture."
+      },
+      "right": {
+        "title": "Right, without breaking the cipher",
+        "detail": "The sentence was “{sentence}” The rhythm of the speech leaked through the size of the packets."
+      },
+      "wrong": {
+        "title": "Wrong this time",
+        "detail": "The sentence was “{sentence}” Compare the number of hills with the number of syllables and listen to another."
+      }
+    }
+  }
+}

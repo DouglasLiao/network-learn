@@ -1,24 +1,22 @@
 import { describe, expect, it } from "vitest"
 
-import { answer, commonFormat, dial, hangUp, move, refuse, START, withFormats } from "./call"
+import { CALLER_ADDRESS, PHONE_PLACES } from "@/constants/voice"
 
-const texts = (steps: readonly { text: string }[]) => steps.map(({ text }) => text)
+import { answer, commonFormat, dial, hangUp, move, refuse, START, withFormats, type CallStep } from "./call"
+
+const messages = (steps: readonly CallStep[]) => steps.map(({ message }) => message)
 
 describe("ligação por SIP", () => {
   it("toca, é atendida e segue direto entre os telefones", () => {
     const ringing = dial(START)
     expect(ringing.state.phase).toBe("ringing")
-    expect(texts(ringing.steps)).toEqual([
-      "INVITE sip:beto@voz.example",
-      "100 Trying",
-      "INVITE sip:beto@voz.example",
-      "180 Ringing",
-      "180 Ringing",
-    ])
+    expect(messages(ringing.steps)).toEqual(["invite", "trying", "invite", "ringing", "ringing"])
+    expect(ringing.steps[0]).toMatchObject({ note: "wantToTalk", values: { address: CALLER_ADDRESS } })
 
     const { state, steps } = answer(ringing.state)
     expect(state).toMatchObject({ phase: "talking", codec: "Opus", answeredAt: ["home"] })
-    expect(steps.at(-1)).toMatchObject({ from: "ana", to: "beto", text: "ACK" })
+    expect(steps.at(-1)).toMatchObject({ from: "ana", to: "beto", message: "ack" })
+    expect(steps[0]).toMatchObject({ note: "answered", values: { codec: "Opus", address: PHONE_PLACES.home.address } })
     expect(hangUp(state).state.phase).toBe("idle")
   })
 
@@ -31,20 +29,22 @@ describe("ligação por SIP", () => {
   it("não toca quando falta um formato em comum", () => {
     const { state, steps } = dial(withFormats(START, "other"))
     expect(state).toMatchObject({ phase: "idle", failure: "format", missedFormat: true })
-    expect(texts(steps)).not.toContain("180 Ringing")
+    expect(messages(steps)).not.toContain("ringing")
     // Every refusal is confirmed on both stretches.
-    expect(texts(steps).filter((text) => text === "ACK")).toHaveLength(2)
+    expect(messages(steps).filter((message) => message === "ack")).toHaveLength(2)
   })
 
   it("acha o Beto pelo mesmo nome depois que ele muda de lugar", () => {
     const first = hangUp(answer(dial(START).state).state).state
     const moved = move(first, "work")
-    expect(moved.steps[0].text).toBe("REGISTER")
+    expect(moved.steps[0]).toMatchObject({ message: "register", values: { address: PHONE_PLACES.work.address } })
     expect(answer(dial(moved.state).state).state.answeredAt).toEqual(["home", "work"])
   })
 
   it("responde pelo Beto quando o telefone dele está desligado", () => {
-    const { state, steps } = dial(move(START, null).state)
+    const off = move(START, null)
+    expect(off.steps[0].message).toBe("unregister")
+    const { state, steps } = dial(off.state)
     expect(state.failure).toBe("unavailable")
     expect(steps.some(({ from, to }) => from === "beto" || to === "beto")).toBe(false)
   })
@@ -52,7 +52,7 @@ describe("ligação por SIP", () => {
   it("aceita a recusa e a desistência enquanto toca", () => {
     const { state } = dial(START)
     expect(refuse(state).state).toMatchObject({ phase: "idle", failure: "busy" })
-    expect(texts(hangUp(state).steps)).toContain("487 Cancelado")
+    expect(messages(hangUp(state).steps)).toContain("canceled")
   })
 
   it("ignora o que não cabe no momento", () => {

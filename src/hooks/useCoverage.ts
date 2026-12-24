@@ -20,7 +20,7 @@ export function useCoverage() {
     reading: measure(centerOf(settings), band, channel),
     readings: useMemo(() => survey(band, channel), [band, channel]),
     /** Each band at the same place. */
-    choices: BANDS.map(({ id, label }) => ({ id, label, reading: measure(centerOf({ column, row }), id, channel) })),
+    choices: BANDS.map(({ id }) => ({ id, reading: measure(centerOf({ column, row }), id, channel) })),
     configure: (change: Partial<Settings>) => {
       const next = { ...settings, ...change }
       const moved = next.column !== column || next.row !== row

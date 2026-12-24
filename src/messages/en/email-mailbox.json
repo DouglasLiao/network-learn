@@ -1,0 +1,221 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "SMTP left the message on Bia’s server. It still has to reach her screens. There are two ways, and the difference is <strong>where the mailbox lives</strong>.",
+      "title1": "IMAP: the mailbox stays on the server",
+      "text2": "The devices show a copy. Reading, archiving and deleting are requests to the server, so they show up on every screen. Offline, the device writes down the changes and reports them when it comes back.",
+      "title2": "POP3: each one takes its own",
+      "text3": "The device downloads the messages and, in classic use, tells the server to delete them. Whoever comes later finds nothing. If the server keeps the copies, both devices get them, but neither knows what the other has done.",
+      "title3": "What about webmail?",
+      "text4": "In the browser, it is the website that talks to the mailbox, and you talk to the website over HTTP. The effect is the same as with IMAP: everything stays on the server.",
+      "title4": "What the simulator simplifies",
+      "text5": "There is no password and no TLS. With IMAP, both apps are always listening and keep the whole messages. When it moves to another folder, the message keeps its number; on a real server, it gets a new one."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "IMAP",
+      "title2": "POP3",
+      "title3": "Side by side",
+      "title4": "Deleting in two steps",
+      "text1": "In both protocols, deleting means marking first and removing later. In POP3, if the connection drops before <code>QUIT</code>, the marks are forgotten, and nothing disappears."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "First come, first served",
+      "text1": "A minimal POP3 server and two devices that download and delete. Remove the <code>pop.dele</code> line so that the second one also gets them. Nothing leaves your computer:"
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Ports",
+      "title2": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: section 2.4.4",
+      "item2": "Forouzan, 4th ed.: section 26.2",
+      "item3": "<link>RFC 9051</link>, IMAP",
+      "item4": "<link>RFC 1939</link>, POP3",
+      "item5": "<link>RFC 8314</link>, on the use of TLS to access the mailbox"
+    },
+    "facts": {
+      "accessComparison": [
+        ["Where the mailbox lives", "IMAP: on the server. POP3: on each device"],
+        ["Read marks and folders", "IMAP: the same on every screen. POP3: each screen has its own"],
+        ["Lost device", "IMAP: nothing is lost. POP3 that deletes: the messages go with it"],
+        ["Space on the server", "IMAP: keeps growing. POP3 that deletes: almost none"]
+      ],
+      "accessPorts": [
+        ["993", "IMAP with TLS from the start"],
+        ["143", "IMAP that starts encrypting with STARTTLS"],
+        ["995", "POP3 with TLS from the start"],
+        ["110", "POP3 that starts encrypting with STLS"]
+      ],
+      "imapCommands": [
+        ["UID FETCH", "Brings messages, parts of them or just the flags"],
+        ["UID STORE", "Changes flags, such as \\Seen (read) and \\Deleted (to be deleted)"],
+        ["UID EXPUNGE", "Permanently deletes the ones flagged \\Deleted"],
+        ["UID MOVE", "Moves to another folder on the server"],
+        ["IDLE", "Keeps listening: the server tells when something changes"]
+      ],
+      "popCommands": [
+        ["UIDL", "Fixed code of each message, to know which ones were already downloaded"],
+        ["RETR", "Downloads a whole message"],
+        ["DELE", "Marks for deletion"],
+        ["QUIT", "Ends. Only now does the server delete the marked ones"]
+      ]
+    }
+  },
+  "lab": {
+    "places": {
+      "phone": "Phone",
+      "server": "Server",
+      "laptop": "Computer"
+    },
+    "offlinePlace": "{place}: offline",
+    "subjects": {
+      "hi": "Hi!",
+      "photos": "Photos",
+      "invitation": "Invitation",
+      "bill": "Bill"
+    },
+    "marks": {
+      "unread": "Unread",
+      "read": "Read",
+      "archived": "Archived"
+    },
+    "actions": {
+      "read": "Read",
+      "archive": "Archive",
+      "delete": "Delete"
+    },
+    "actionOn": {
+      "read": "Read “{subject}”",
+      "archive": "Archive “{subject}”",
+      "delete": "Delete “{subject}”"
+    },
+    "empty": "Empty.",
+    "fetch": "Fetch",
+    "fetchOn": {
+      "phone": "Fetch on the phone",
+      "laptop": "Fetch on the computer"
+    },
+    "online": "Online",
+    "offline": "Offline",
+    "disconnect": {
+      "phone": "Online: turn off the phone’s network",
+      "laptop": "Online: turn off the computer’s network"
+    },
+    "connect": {
+      "phone": "Offline: turn on the phone’s network",
+      "laptop": "Offline: turn on the computer’s network"
+    },
+    "protocol": "Protocol",
+    "protocols": {
+      "imap": "IMAP",
+      "pop-delete": "POP3, download and delete",
+      "pop-keep": "POP3, download and leave"
+    },
+    "arrive": "A message arrives",
+    "mailboxes": "Mailboxes",
+    "titles": {
+      "changesToSend": "{place} with changes to send",
+      "offline": "{place} offline",
+      "mirrored": "One mailbox, two screens",
+      "onlyOne": "The message lives on one device only",
+      "taken": "Downloaded and deleted",
+      "waiting": "The messages wait on the server",
+      "strangers": "Copies that do not know each other",
+      "kept": "Downloaded, and the server kept them"
+    },
+    "details": {
+      "changesToSend": "Offline, it changes only its own copy and writes everything down. Turn its network on to tell the server.",
+      "offline": "It still shows what it had stored. Change something on it, or on the other one.",
+      "mirrored": "The real mailbox is the one on the server. Read, archive or delete on one device and look at the other.",
+      "onlyOne": "The device that fetched first kept it, and the server deleted it. It will never show up on the other one.",
+      "taken": "The server has no copy of what left. Now fetch on the other device.",
+      "mustFetch": "With POP3, nothing shows up on its own. A device has to fetch it.",
+      "strangers": "Read or delete on one device: the other one and the server never find out.",
+      "fetchOnBoth": "Fetch on both devices. Each one will have its own copy."
+    },
+    "lines": {
+      "arrived": {
+        "text": "EXISTS: “{subject}” arrived",
+        "detail": "With IMAP, the server tells the devices that are connected."
+      },
+      "read": {
+        "text": "UID STORE {uid} +FLAGS (\\Seen)",
+        "detail": "The change is made on the server, where the real mailbox is."
+      },
+      "archive": {
+        "text": "UID MOVE {uid} Archive",
+        "detail": "The change is made on the server, where the real mailbox is."
+      },
+      "delete": {
+        "text": "UID STORE {uid} +FLAGS (\\Deleted), UID EXPUNGE {uid}",
+        "detail": "The change is made on the server, where the real mailbox is."
+      },
+      "readGone": {
+        "text": "UID STORE {uid} +FLAGS (\\Seen)",
+        "detail": "That one no longer exists on the server. The request changes nothing."
+      },
+      "archiveGone": {
+        "text": "UID MOVE {uid} Archive",
+        "detail": "That one no longer exists on the server. The request changes nothing."
+      },
+      "deleteGone": {
+        "text": "UID STORE {uid} +FLAGS (\\Deleted), UID EXPUNGE {uid}",
+        "detail": "That one no longer exists on the server. The request changes nothing."
+      },
+      "seenElsewhere": {
+        "text": "FETCH: one was read",
+        "detail": "The other device shows the same mailbox, so it changes too."
+      },
+      "goneElsewhere": {
+        "text": "EXPUNGE: one left the inbox",
+        "detail": "The other device shows the same mailbox, so it changes too."
+      },
+      "askNews": {
+        "text": "UID FETCH 1:* (FLAGS)",
+        "detail": "The device asks how the mailbox is now."
+      },
+      "news": {
+        "text": "Messages in the mailbox: {count}",
+        "detail": "It brings its own copy in line with the server’s."
+      },
+      "caughtUp": {
+        "text": "News from the mailbox",
+        "detail": "What was done offline now holds for everyone."
+      },
+      "list": {
+        "text": "UIDL",
+        "detail": "Which messages are there?"
+      },
+      "listed": {
+        "text": "+OK, in the mailbox: {count}",
+        "detail": "Each one has a code. With it, the device knows which ones it has already downloaded."
+      },
+      "retrieve": {
+        "text": "RETR {number}",
+        "detail": "The device asks for all of “{subject}”."
+      },
+      "retrieved": {
+        "text": "+OK “{subject}”",
+        "detail": "Now there is a copy on the device."
+      },
+      "mark": {
+        "text": "DELE {number}",
+        "detail": "It is marked for deletion. If the connection drops before QUIT, nothing disappears."
+      },
+      "quitKeeping": {
+        "text": "QUIT",
+        "detail": "Nothing was marked. Everything stays on the server."
+      },
+      "quitDeleting": {
+        "text": "QUIT",
+        "detail": "Only now does the server delete what was marked."
+      },
+      "bye": {
+        "text": "+OK Goodbye",
+        "detail": "The connection ends. The server will not tell of any news."
+      }
+    }
+  }
+}

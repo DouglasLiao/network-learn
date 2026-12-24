@@ -1,19 +1,22 @@
+import { useTranslations } from "next-intl"
+
 import { REPLAY_WINDOW, STRIP_LENGTH } from "@/constants/vpn"
 import { highestOf, type GatewayState } from "@/engines/vpn/gateway"
 
 /** Numbers as the gateway sees them: the ones that came, the ones still accepted and the ones too old. */
 export default function WindowStrip({ state }: { state: GatewayState }) {
+  const t = useTranslations("vpn-gateway.lab.strip")
   const highest = highestOf(state)
   const last = Math.max(STRIP_LENGTH, highest + 1)
   const oldest = highest - REPLAY_WINDOW + 1
   const numbers = Array.from({ length: STRIP_LENGTH }, (_, i) => last - STRIP_LENGTH + 1 + i)
 
   if (state.protection === "none") {
-    return <p className="min-h-14 text-sm text-ink-soft">Só com túnel, os pacotes não têm número, e o gateway aceita qualquer um.</p>
+    return <p className="min-h-14 text-sm text-ink-soft">{t("noNumbers")}</p>
   }
   return (
     <div className="min-h-14">
-      <ol aria-label="Números recebidos pelo gateway" className="flex gap-0.5">
+      <ol aria-label={t("label")} className="flex gap-0.5">
         {numbers.map((number) => {
           const arrived = state.accepted.includes(number)
           const inside = highest > 0 && number >= oldest && number <= highest
@@ -26,14 +29,14 @@ export default function WindowStrip({ state }: { state: GatewayState }) {
             >
               {number}
               <span className="sr-only">
-                {arrived ? ", recebido" : number < oldest ? ", velho demais" : ", não recebido"}
+                {`, ${t(arrived ? "arrived" : number < oldest ? "tooOld" : "missing")}`}
               </span>
             </li>
           )
         })}
       </ol>
       <p className="mt-1.5 text-xs text-ink-soft">
-        Cheio: recebido. Borda amarela: a janela, com os últimos {REPLAY_WINDOW} números. Atrás dela, nada mais entra.
+        {t("note", { window: REPLAY_WINDOW })}
       </p>
     </div>
   )

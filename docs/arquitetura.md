@@ -75,7 +75,7 @@ Os temas têm o mesmo nome em todas as pastas:
 
 O português fica em `/ping`, e o inglês, em `/en/ping`. As duas páginas são geradas no build. Os componentes leem os textos com
 `useTranslations("tema.grupo")`, e os links internos usam `LocaleLink`. O motivo está na
-[decisão 0022](adr/0022-idiomas-no-endereco.md), e o que falta traduzir, em [traducao](traducao/README.md).
+[decisão 0022](adr/0022-idiomas-no-endereco.md), e o jeito de escrever, em [desenvolvimento](desenvolvimento.md#textos).
 
 ## Cores
 

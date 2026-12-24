@@ -13,11 +13,24 @@ import {
 
 import type { Step } from "./flight"
 
-/** What the card of the computer writes on the wire. */
-export type Frame = Readonly<{ to: string, from: string, type: "ARP" | "IPv4", content: string }>
-export type LanStep = Step<LanPlace> & Readonly<{ frame: Frame }>
+/** A MAC, or whose it is when the reader never gets to see it. */
+export type MacAddress = `${string}:${string}` | "next-router" | "home-router"
 
-export type Neighbor = Readonly<{ address: string, mac: string, learned: number }>
+/** What the frame carries, as told to the reader. */
+export type FrameContent =
+  | Readonly<{ id: "question" | "answer", address: string }>
+  | Readonly<{ id: "echo", from: string, to: string }>
+
+/** What the card of the computer writes on the wire. */
+export type Frame = Readonly<{ to: MacAddress, from: MacAddress, type: "ARP" | "IPv4", content: FrameContent }>
+export type LanStep = Step<
+  LanPlace,
+  "question" | "insists" | "nobody" | "owner" | "lost" | "leaves" | "known" | "relay" | "site" | "arrived",
+  "everybody" | "router" | "nobody" | "owner" | "lost" | "neighbor" | "outside" | "relay" | "site" | "arrived"
+> &
+  Readonly<{ frame: Frame }>
+
+export type Neighbor = Readonly<{ address: string, mac: MacAddress, learned: number }>
 
 export type LanPing = Readonly<{
   target: NeighborTarget
@@ -67,7 +80,7 @@ const OTHERS: readonly LanHost[] = ["phone", "tv", "router"]
 
 /** Sends one echo request, asking for the MAC first if it is not known. */
 export function ping(state: LanState, target: NeighborTarget): LanTurn {
-  const { address } = NEIGHBOR_TARGETS[target]
+  const address = NEIGHBOR_TARGETS[target]
   const inside = isNeighbor(address)
   const hop = nextHopTo(address)
   const you = LAN_HOSTS.you
@@ -78,19 +91,18 @@ export function ping(state: LanState, target: NeighborTarget): LanTurn {
 
   if (!known) {
     const question = (attempt: number): LanStep => ({
-      title: attempt === 1 ? `Quem tem ${hop}?` : `Quem tem ${hop}? Tentativa ${attempt}`,
-      detail: inside
-        ? "O ping espera. A pergunta vai a todos da rede, porque ainda não se sabe quem é o dono."
-        : `${address} é de outra rede. O ping vai pelo roteador, então a pergunta é pelo MAC dele.`,
+      title: attempt === 1 ? "question" : "insists",
+      detail: inside ? "everybody" : "router",
+      values: { hop, attempt, address },
       flights: awake.map((id) => ({ path: ["you", "switch", id], tone: "arp" })),
-      frame: { to: BROADCAST_MAC, from: you.mac, type: "ARP", content: `Quem tem ${hop}?` },
+      frame: { to: BROADCAST_MAC, from: you.mac, type: "ARP", content: { id: "question", address: hop } },
     })
     if (!owner) {
       const last = question(ARP_ATTEMPTS)
       steps.push(...Array.from({ length: ARP_ATTEMPTS }, (_, i) => question(i + 1)), {
         ...last,
-        title: "Ninguém respondeu",
-        detail: "Sem MAC, não há como endereçar o quadro. O pedido de eco é descartado sem sair do computador.",
+        title: "nobody",
+        detail: "nobody",
         flights: [],
       })
       return {
@@ -99,17 +111,23 @@ export function ping(state: LanState, target: NeighborTarget): LanTurn {
       }
     }
     steps.push(question(1), {
-      title: `${hop} é meu`,
-      detail: "Só o dono responde, e só a quem perguntou. Ele já anotou o seu MAC, que veio na pergunta.",
+      title: "owner",
+      detail: "owner",
+      values: { hop },
       flights: [{ path: [owner, "switch", "you"], tone: "arp" }],
-      frame: { to: you.mac, from: LAN_HOSTS[owner].mac, type: "ARP", content: `${hop} está neste MAC` },
+      frame: { to: you.mac, from: LAN_HOSTS[owner].mac, type: "ARP", content: { id: "answer", address: hop } },
     })
   }
 
   const mac = known?.mac ?? (owner ? LAN_HOSTS[owner].mac : BROADCAST_MAC)
   const table = known ? state.table : [...knownNeighbors(state), { address: hop, mac, learned: state.now }]
   const asked = !known
-  const request = { to: mac, from: you.mac, type: "IPv4", content: `Eco: ${you.address} → ${address}` } as const
+  const request: Frame = {
+    to: mac,
+    from: you.mac,
+    type: "IPv4",
+    content: { id: "echo", from: you.address, to: address },
+  }
   const finish = (result: LanPing["result"], time: number | null): LanTurn => ({
     state: record(wait({ ...state, table }, 1), { target, asked, result, time }),
     steps,
@@ -117,8 +135,8 @@ export function ping(state: LanState, target: NeighborTarget): LanTurn {
 
   if (!owner) {
     steps.push({
-      title: "O pedido sai, e ninguém recebe",
-      detail: "A tabela ainda tem o MAC, então não há pergunta. O quadro vai, mas o aparelho está desligado.",
+      title: "lost",
+      detail: "lost",
       flights: [{ path: ["you", "switch"], tone: "request", lost: true }],
       frame: request,
     })
@@ -126,35 +144,38 @@ export function ping(state: LanState, target: NeighborTarget): LanTurn {
   }
 
   const { lan, outside } = NEIGHBOR_DELAYS
-  const reply = { to: you.mac, from: mac, type: "IPv4", content: `Eco: ${address} → ${you.address}` } as const
+  const reply: Frame = {
+    to: you.mac,
+    from: mac,
+    type: "IPv4",
+    content: { id: "echo", from: address, to: you.address },
+  }
   steps.push({
-    title: asked ? "Agora o pedido pode sair" : "O MAC já estava na tabela",
-    detail: inside
-      ? "O MAC e o IP de destino são do mesmo aparelho."
-      : "O MAC de destino é do roteador. O IP de destino é do site.",
+    title: asked ? "leaves" : "known",
+    detail: inside ? "neighbor" : "outside",
     flights: [{ path: ["you", "switch", owner], tone: "request" }],
     frame: request,
   })
   if (target === "shop" || target === "blog") {
-    const outer = { to: "do próximo roteador", from: "do roteador de casa" }
+    const [next, home] = ["next-router", "home-router"] as const
     steps.push(
       {
-        title: "Outro quadro, mesmo pacote",
-        detail: "O roteador tira o pacote do quadro e o põe em outro, com novos MACs. O seu MAC não sai de casa.",
+        title: "relay",
+        detail: "relay",
         flights: [{ path: ["router", target], tone: "request" }],
-        frame: { ...outer, type: "IPv4", content: request.content },
+        frame: { to: next, from: home, type: "IPv4", content: request.content },
       },
       {
-        title: "O site respondeu",
-        detail: "A resposta volta para o seu IP e entra em casa pelo roteador.",
+        title: "site",
+        detail: "site",
         flights: [{ path: [target, "router"], tone: "reply" }],
-        frame: { to: outer.from, from: outer.to, type: "IPv4", content: reply.content },
+        frame: { to: home, from: next, type: "IPv4", content: reply.content },
       },
     )
   }
   steps.push({
-    title: "A resposta chegou",
-    detail: "O outro lado já sabia o seu MAC e não precisou perguntar.",
+    title: "arrived",
+    detail: "arrived",
     flights: [{ path: [owner, "switch", "you"], tone: "reply" }],
     frame: reply,
   })
@@ -165,7 +186,7 @@ const record = (state: LanState, result: LanPing): LanState => ({ ...state, ping
 
 /** What the pings so far have shown. */
 export function findingsOf(pings: readonly LanPing[]) {
-  const outside = ({ target }: LanPing) => !isNeighbor(NEIGHBOR_TARGETS[target].address)
+  const outside = ({ target }: LanPing) => !isNeighbor(NEIGHBOR_TARGETS[target])
   const answered = pings.filter(({ result }) => result === "answered")
   const toTv = pings.filter(({ target }) => target === "tv")
   return {

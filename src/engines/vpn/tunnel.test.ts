@@ -9,8 +9,8 @@ const run = (settings: Partial<TunnelSettings>, state = START) => send(withSetti
 describe("túnel de uma VPN", () => {
   it("sem VPN, o endereço privado não chega a lugar nenhum", () => {
     const { state, steps } = run({ route: "off", target: "internal" })
-    expect(state).toMatchObject({ result: "private", reachedInternal: false })
-    expect(steps.at(-1)).toMatchObject({ from: "isp", tone: "lost" })
+    expect(state).toMatchObject({ result: "private", reachedInternal: false, seen: { target: null } })
+    expect(steps.at(-1)).toMatchObject({ id: "noRoute", from: "isp", tone: "lost" })
     expect(steps.every(({ outer }) => outer === null)).toBe(true)
   })
 

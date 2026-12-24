@@ -1,0 +1,164 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "Você manda um ping para um IP. A placa de rede, porém, só entrega quadros a um endereço <strong>MAC</strong>. Quem traduz um no outro é o <strong>ARP</strong>, com uma pergunta a todos e uma resposta do dono.",
+      "title1": "De quem é o MAC",
+      "text2": "Para um site, o quadro vai ao MAC do roteador, e o pacote dentro dele leva o IP do site. Cada roteador do caminho põe o pacote num quadro novo.",
+      "title2": "Por que o primeiro ping demora mais",
+      "text3": "Ele espera a pergunta e a resposta do ARP. Os seguintes acham o MAC na tabela e saem direto. Dentro de casa, a diferença é clara. Para um site distante, ela some no tempo da viagem.",
+      "title3": "Duas mensagens, dois lugares",
+      "text4": "Se ninguém responde ao ARP, o ping não sai. \"Host inacessível\" é o seu computador falando. Se o MAC ainda está na tabela, o ping sai, some, e a mensagem é \"esgotado o tempo\".",
+      "title4": "O que o simulador simplifica",
+      "text5": "Cada resposta vale 60 segundos. Sistemas reais têm prazos próprios e, antes de esquecer, costumam conferir se o vizinho ainda está lá. Aqui os aparelhos usam cabo, e o roteador já sabe o caminho dos sites."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "A mensagem ARP",
+      "text1": "Ela vai direto no quadro Ethernet, sem IP. Os dois últimos campos aparecem resumidos: cada um leva um MAC e um IP.",
+      "name1": "Campos da mensagem ARP",
+      "title2": "Pergunta a todos, resposta a um",
+      "item1": "A pergunta vai para ff:ff:ff:ff:ff:ff, e o switch a entrega a todos.",
+      "item2": "Cada aparelho compara o IP procurado com o próprio. Só o dono responde.",
+      "item3": "O dono anota quem perguntou, então não precisa perguntar de volta.",
+      "title3": "Qualquer um pode responder",
+      "text2": "O ARP não confere quem fala. Um aparelho da mesma rede pode dizer que é o roteador e receber o que era dele. Switches melhores barram respostas falsas, e o HTTPS protege o conteúdo mesmo que elas passem.",
+      "title4": "No IPv6",
+      "text3": "O ARP não existe. A mesma pergunta é feita por ICMPv6, na descoberta de vizinhos."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "A pergunta, byte a byte",
+      "text1": "O programa decide de quem é o MAC que falta e monta o quadro com a pergunta. Ele não envia nada:",
+      "title2": "No seu terminal",
+      "text2": "O último ping deve falhar com uma mensagem do seu próprio endereço. O texto muda com o sistema."
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Quem está falando",
+      "title2": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seção 5.4.1",
+      "item2": "Forouzan, 4ª ed.: seção 21.1",
+      "item3": "<link>RFC 826</link>, o ARP",
+      "item4": "<link>RFC 1122</link>, seção 2.3.2: validade da tabela e o pacote que espera"
+    },
+    "facts": {
+      "arpMessage": [
+        ["Rede", "Tipo de rede do enlace. 1 é Ethernet."],
+        ["Protocolo", "Que endereço se quer traduzir. 0x0800 é IPv4."],
+        ["Tam. MAC", "Bytes de um endereço do enlace. No Ethernet, 6."],
+        ["Tam. IP", "Bytes de um endereço IP. No IPv4, 4."],
+        ["Operação", "1 é pergunta, 2 é resposta."],
+        ["MAC e IP de quem envia", "São 80 bits ao todo. Quem recebe a pergunta já aprende com eles o endereço de quem perguntou."],
+        ["MAC e IP procurados", "São 80 bits ao todo. Na pergunta, o MAC não é conhecido e costuma ir zerado."]
+      ],
+      "arpNumbers": [
+        ["0x0806", "Tipo do quadro Ethernet que leva ARP"],
+        ["28 bytes", "Mensagem ARP para IPv4 no Ethernet"],
+        ["1 por segundo", "Máximo recomendado de perguntas pelo mesmo endereço"],
+        ["Validade", "Muda com o sistema: de segundos a muitos minutos. Os livros citam 20"]
+      ],
+      "localMessages": [
+        ["Host inacessível, dito pelo seu IP", "O ARP falhou. O alvo está desligado, ou o endereço não tem dono"],
+        ["Destino inalcançável, dito por outro IP", "Um roteador do caminho não conseguiu entregar"],
+        ["Esgotado o tempo", "O pedido saiu, e nada voltou"]
+      ],
+      "nextHops": [
+        ["Mesma rede", "Pergunta pelo MAC do próprio alvo"],
+        ["Outra rede", "Pergunta pelo MAC do roteador"],
+        ["MAC na tabela", "Não pergunta nada"]
+      ]
+    }
+  },
+  "lab": {
+    "places": {
+      "you": "Você",
+      "switch": "Switch",
+      "phone": "Celular",
+      "tv": "TV",
+      "router": "Roteador de casa",
+      "shop": "loja.example",
+      "blog": "blog.example"
+    },
+    "tvOff": "TV desligada",
+    "legend": {
+      "arp": "ARP",
+      "request": "Pedido de eco",
+      "reply": "Resposta de eco"
+    },
+    "table": "Tabela",
+    "turnOff": "Desligar a TV",
+    "turnOn": "Ligar a TV",
+    "wait": "Esperar 1 minuto",
+    "arpTable": {
+      "title": "Tabela ARP",
+      "owner": "De quem",
+      "ip": "IP",
+      "mac": "MAC",
+      "expires": "Vale"
+    },
+    "log": {
+      "title": "O que o ping disse",
+      "empty": "Nada enviado ainda.",
+      "unreachable": "De {address}: host inacessível",
+      "answered": "Resposta de {address}: {time} ms"
+    },
+    "frame": {
+      "label": "Quadro",
+      "none": "nenhum enviado ainda",
+      "to": "MAC de destino",
+      "from": "MAC de origem",
+      "type": "Tipo",
+      "inside": "Dentro",
+      "macs": {
+        "next-router": "do próximo roteador",
+        "home-router": "do roteador de casa"
+      },
+      "contents": {
+        "question": "Quem tem {address}?",
+        "answer": "{address} está neste MAC",
+        "echo": "Eco: {from} → {to}"
+      }
+    },
+    "titles": {
+      "question": "Quem tem {hop}?",
+      "insists": "Quem tem {hop}? Tentativa {attempt}",
+      "nobody": "Ninguém respondeu",
+      "owner": "{hop} é meu",
+      "lost": "O pedido sai, e ninguém recebe",
+      "leaves": "Agora o pedido pode sair",
+      "known": "O MAC já estava na tabela",
+      "relay": "Outro quadro, mesmo pacote",
+      "site": "O site respondeu",
+      "arrived": "A resposta chegou"
+    },
+    "details": {
+      "everybody": "O ping espera. A pergunta vai a todos da rede, porque ainda não se sabe quem é o dono.",
+      "router": "{address} é de outra rede. O ping vai pelo roteador, então a pergunta é pelo MAC dele.",
+      "nobody": "Sem MAC, não há como endereçar o quadro. O pedido de eco é descartado sem sair do computador.",
+      "owner": "Só o dono responde, e só a quem perguntou. Ele já anotou o seu MAC, que veio na pergunta.",
+      "lost": "A tabela ainda tem o MAC, então não há pergunta. O quadro vai, mas o aparelho está desligado.",
+      "neighbor": "O MAC e o IP de destino são do mesmo aparelho.",
+      "outside": "O MAC de destino é do roteador. O IP de destino é do site.",
+      "relay": "O roteador tira o pacote do quadro e o põe em outro, com novos MACs. O seu MAC não sai de casa.",
+      "site": "A resposta volta para o seu IP e entra em casa pelo roteador.",
+      "arrived": "O outro lado já sabia o seu MAC e não precisou perguntar."
+    },
+    "results": {
+      "ready": {
+        "title": "A tabela está vazia",
+        "detail": "O computador sabe o IP do alvo, mas ainda não sabe o MAC de ninguém. Envie um ping."
+      },
+      "unreachable": {
+        "title": "Host inacessível",
+        "detail": "Quem diz isso é o seu próprio computador. Ninguém respondeu ao ARP por {address}, e o ping nem saiu."
+      },
+      "silence": "O ping saiu para um MAC que ainda estava na tabela, e ninguém voltou. Depois que ela esquecer, a mensagem muda.",
+      "answered": "{name} respondeu",
+      "askedNeighbor": "Este ping esperou uma pergunta ARP. O próximo sai direto.",
+      "askedRouter": "Este ping esperou uma pergunta ARP. A tabela guardou o MAC do roteador, não o do site.",
+      "knownNeighbor": "O MAC estava na tabela, então o pedido saiu direto e o tempo caiu pela metade.",
+      "knownRouter": "Bastou o MAC do roteador. Ele serve para qualquer endereço de fora."
+    }
+  }
+}

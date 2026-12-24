@@ -1,0 +1,146 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "Seus downloads usam <strong>TCP</strong>, dentro do túnel ou fora dele. A dúvida é o que leva o túnel. Sobre <strong>UDP</strong>, cada pacote vai por conta própria. Sobre TCP, há um TCP dentro de outro.",
+      "title1": "O que dá errado",
+      "item1": "<strong>Freio único:</strong> o TCP desacelera a cada perda. Se o túnel é um TCP só, todos os downloads desaceleram juntos.",
+      "item2": "<strong>Fila única:</strong> uma parte perdida segura as que vêm atrás, mesmo as de outros downloads.",
+      "item3": "<strong>Trabalho em dobro:</strong> o download não vê a perda, só a demora. Cansa de esperar e reenvia o que ainda está na fila.",
+      "title2": "Quando faz pouca diferença",
+      "text2": "Sem perdas, os dois túneis quase empatam. Com um download só também: em vez de um TCP frear, freia o outro. O estrago cresce com perdas e vários downloads.",
+      "title3": "Por que alguém usa",
+      "text3": "Algumas redes barram o UDP. Nelas, um túnel sobre TCP é melhor que nenhum.",
+      "title4": "O que o simulador simplifica",
+      "text4": "Os downloads já estão abertos, as confirmações nunca se perdem e a fila para entrar na rede não tem limite. Os dois TCPs seguem as regras clássicas. Sistemas atuais têm defesas que reduzem o reenvio à toa, como SACK e F-RTO. As perdas saem sempre do mesmo sorteio. Na cena, a travessia aparece mais longa do que é."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "Três andares",
+      "title2": "Dois relógios que não se falam",
+      "text1": "Cada TCP mede quanto a confirmação costuma demorar e espera um pouco mais que isso. Quando o túnel para e reenvia, o download só percebe um atraso. Se o atraso passa da espera dele, ele também reenvia.",
+      "text2": "O túnel não sabe que a cópia é inútil. Ela entra na fila, ocupa a rede e atrasa ainda mais o resto.",
+      "title3": "O que diz a norma",
+      "text3": "O IPsec pode ir sobre TCP, mas só quando não há como ir direto nem sobre UDP. O WireGuard usa apenas UDP. O OpenVPN aceita os dois.",
+      "title4": "O segmento encolhe",
+      "text4": "O TCP combina o tamanho dos segmentos na abertura. Dentro do túnel ele precisa ser menor, para sobrar lugar para o embrulho."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "Uma queda, contada duas vezes",
+      "text1": "A rede cai por alguns segundos, e um download insiste na mesma parte. Sobre UDP, as tentativas feitas na queda se perdem. Sobre TCP, o túnel guarda todas e entrega uma por uma:",
+      "text2": "No programa, os dois TCPs começam a contar juntos e esperam sempre os mesmos tempos."
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Números do TCP no túnel",
+      "title2": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 3.5.3, 3.5.4 e 3.7",
+      "item2": "Forouzan, 4ª ed.: seções 23.3, 24.3 e 24.4",
+      "item3": "<link>RFC 9329</link>, o IPsec sobre TCP, com os riscos na seção 9.1",
+      "item4": "<link>RFC 6298</link>, a espera antes do reenvio",
+      "item5": "<link>RFC 5681</link>, o controle de congestionamento",
+      "item6": "<link>RFC 6582</link>, a recuperação de várias perdas"
+    },
+    "facts": {
+      "stackNumbers": [
+        ["1 s", "Menor espera recomendada antes de um reenvio. Muitos sistemas usam menos"],
+        ["2 vezes", "Quanto a espera cresce a cada tentativa sem resposta"],
+        ["3 repetidas", "Confirmações iguais que valem como aviso de perda"],
+        ["1398 bytes", "Dados que cabem num segmento dentro do túnel da lição Rede: 1438 menos 40 de IP e TCP"],
+        ["TCP 4500", "Porta do IPsec sobre TCP, para redes que barram o UDP"]
+      ],
+      "stackedLayers": [
+        ["TCP do download", "Quer entregar o arquivo inteiro. Reenvia o que não foi confirmado a tempo"],
+        ["TCP do túnel", "Quer entregar cada pacote, em ordem. Também reenvia o que não foi confirmado"],
+        ["Rede", "Perde pacotes de vez em quando, sem avisar"]
+      ]
+    }
+  },
+  "lab": {
+    "places": {
+      "you": "Você",
+      "gateway": "Gateway",
+      "line": "Fila para entrar",
+      "held": "Esperando a vez"
+    },
+    "legend": {
+      "first": "Parte do arquivo",
+      "again": "Reenvio",
+      "held": "Presa atrás de outra",
+      "lost": "Perdida"
+    },
+    "tunnel": "Túnel",
+    "carriers": {
+      "udp": "Sobre UDP",
+      "tcp": "Sobre TCP"
+    },
+    "atOnce": "Downloads ao mesmo tempo",
+    "downloads": "{count, plural, one {# download} other {# downloads}}",
+    "loss": "Perda: <strong>{loss}%</strong>",
+    "start": "Baixar",
+    "download": "Download",
+    "delivered": "Entregue",
+    "networkTime": "Tempo na rede",
+    "repeated": "Partes em dobro",
+    "measurements": "Medições",
+    "seconds": "{time, number, ::.0} s",
+    "chart": {
+      "title": "Quanto já chegou",
+      "label": "Parte dos arquivos entregue ao longo do tempo, com cada túnel. Os tempos finais estão na tabela a seguir.",
+      "tick": "{time, number} s",
+      "moment": "Aos {time, number, ::.0} s",
+      "share": "<strong>{percent}%</strong> {carrier}"
+    },
+    "table": {
+      "caption": "Últimas execuções",
+      "tunnel": "Túnel",
+      "downloads": "Downloads",
+      "loss": "Perda",
+      "repeated": "Em dobro",
+      "time": "Tempo"
+    },
+    "status": {
+      "ready": {
+        "title": "Pronto para baixar",
+        "detail": "São {parts} partes no total, com um ou com quatro downloads."
+      },
+      "watchingUdp": {
+        "title": "Cada download cuida do seu",
+        "detail": "O túnel não reenvia nada. Quando uma parte se perde, só o download dela freia e a manda de novo."
+      },
+      "watchingTcp": {
+        "title": "Tudo numa fila só",
+        "detail": "O túnel também é TCP. Ele reenvia o que se perde e segura o que vem atrás, de todos os downloads."
+      },
+      "firstUdp": {
+        "title": "Pronto em {time, number, ::.0} s",
+        "detail": "Guarde esse tempo. Agora baixe o mesmo com o túnel sobre TCP."
+      },
+      "firstTcp": {
+        "title": "Pronto em {time, number, ::.0} s",
+        "detail": "{share}% dos arquivos passou duas vezes pelo túnel. Compare com o túnel sobre UDP."
+      },
+      "collapse": {
+        "title": "Sobre TCP, {ratio, number, ::.#} vezes mais lento",
+        "detail": "Cada perda freia o túnel, e com ele todos os downloads. Cansados de esperar, eles reenviam o que já estava na fila."
+      },
+      "tieNoLoss": {
+        "title": "Quase um empate",
+        "detail": "Sem perdas, ninguém reenvia nada, e tanto faz o que leva o túnel."
+      },
+      "tieSingle": {
+        "title": "Quase um empate",
+        "detail": "Com um download só, freia um TCP ou freia o outro. Tente com quatro."
+      },
+      "tieLucky": {
+        "title": "Quase um empate",
+        "detail": "Desta vez o túnel de fora não atrapalhou."
+      },
+      "behind": {
+        "title": "Sobre TCP, já ficou para trás",
+        "detail": "O túnel freou todos os downloads a cada perda. Aumente a perda e a distância cresce."
+      }
+    }
+  }
+}

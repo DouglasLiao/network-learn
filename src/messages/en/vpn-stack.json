@@ -1,0 +1,146 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "Your downloads use <strong>TCP</strong>, inside the tunnel or outside it. The question is what carries the tunnel. Over <strong>UDP</strong>, each packet travels on its own. Over TCP, there is one TCP inside another.",
+      "title1": "What goes wrong",
+      "item1": "<strong>A single brake:</strong> TCP slows down at each loss. If the tunnel is a single TCP, all the downloads slow down together.",
+      "item2": "<strong>A single queue:</strong> a lost part holds back the ones behind it, even those of other downloads.",
+      "item3": "<strong>Double work:</strong> the download does not see the loss, only the delay. It gets tired of waiting and resends what is still in the queue.",
+      "title2": "When it makes little difference",
+      "text2": "Without losses, the two tunnels almost tie. With a single download they do too: instead of one TCP braking, the other one does. The damage grows with losses and several downloads.",
+      "title3": "Why anyone uses it",
+      "text3": "Some networks block UDP. On those, a tunnel over TCP is better than none.",
+      "title4": "What the simulator simplifies",
+      "text4": "The downloads are already open, the acknowledgments never get lost and the queue to enter the network has no limit. Both TCPs follow the classic rules. Current systems have defenses that reduce needless resending, such as SACK and F-RTO. The losses always come from the same draw. On the stage, the crossing looks longer than it is."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "Three floors",
+      "title2": "Two clocks that do not talk to each other",
+      "text1": "Each TCP measures how long the acknowledgment usually takes and waits a little longer than that. When the tunnel stops and resends, the download only notices a delay. If the delay is longer than it is willing to wait, it resends too.",
+      "text2": "The tunnel does not know that the copy is useless. It joins the queue, takes up the network and delays the rest even more.",
+      "title3": "What the standard says",
+      "text3": "IPsec can run over TCP, but only when it cannot go directly or over UDP. WireGuard uses only UDP. OpenVPN accepts both.",
+      "title4": "The segment shrinks",
+      "text4": "TCP agrees on the segment size when it opens. Inside the tunnel it has to be smaller, to leave room for the wrapper."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "One outage, counted twice",
+      "text1": "The network goes down for a few seconds, and a download keeps trying the same part. Over UDP, the attempts made during the outage are lost. Over TCP, the tunnel keeps them all and delivers them one by one:",
+      "text2": "In the program, both TCPs start counting together and always wait the same times."
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Numbers of TCP in the tunnel",
+      "title2": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 3.5.3, 3.5.4 and 3.7",
+      "item2": "Forouzan, 4th ed.: sections 23.3, 24.3 and 24.4",
+      "item3": "<link>RFC 9329</link>, IPsec over TCP, with the risks in section 9.1",
+      "item4": "<link>RFC 6298</link>, the wait before resending",
+      "item5": "<link>RFC 5681</link>, congestion control",
+      "item6": "<link>RFC 6582</link>, recovering from several losses"
+    },
+    "facts": {
+      "stackNumbers": [
+        ["1 s", "Shortest recommended wait before resending. Many systems use less"],
+        ["2 times", "How much the wait grows with each attempt that gets no answer"],
+        ["3 repeated", "Identical acknowledgments that count as a sign of loss"],
+        ["1398 bytes", "Data that fits in a segment inside the tunnel of the Network lesson: 1438 minus 40 of IP and TCP"],
+        ["TCP 4500", "Port of IPsec over TCP, for networks that block UDP"]
+      ],
+      "stackedLayers": [
+        ["The download’s TCP", "Wants to deliver the whole file. Resends what was not acknowledged in time"],
+        ["The tunnel’s TCP", "Wants to deliver every packet, in order. Also resends what was not acknowledged"],
+        ["Network", "Loses packets now and then, without warning"]
+      ]
+    }
+  },
+  "lab": {
+    "places": {
+      "you": "You",
+      "gateway": "Gateway",
+      "line": "Queue to get in",
+      "held": "Waiting their turn"
+    },
+    "legend": {
+      "first": "Part of a file",
+      "again": "Resend",
+      "held": "Stuck behind another",
+      "lost": "Lost"
+    },
+    "tunnel": "Tunnel",
+    "carriers": {
+      "udp": "Over UDP",
+      "tcp": "Over TCP"
+    },
+    "atOnce": "Downloads at the same time",
+    "downloads": "{count, plural, one {# download} other {# downloads}}",
+    "loss": "Loss: <strong>{loss}%</strong>",
+    "start": "Download",
+    "download": "Download",
+    "delivered": "Delivered",
+    "networkTime": "Time on the network",
+    "repeated": "Repeated parts",
+    "measurements": "Measurements",
+    "seconds": "{time, number, ::.0} s",
+    "chart": {
+      "title": "How much has arrived",
+      "label": "Share of the files delivered over time, with each tunnel. The final times are in the table below.",
+      "tick": "{time, number} s",
+      "moment": "At {time, number, ::.0} s",
+      "share": "<strong>{percent}%</strong> {carrier}"
+    },
+    "table": {
+      "caption": "Latest runs",
+      "tunnel": "Tunnel",
+      "downloads": "Downloads",
+      "loss": "Loss",
+      "repeated": "Repeated",
+      "time": "Time"
+    },
+    "status": {
+      "ready": {
+        "title": "Ready to download",
+        "detail": "There are {parts} parts in all, with one download or with four."
+      },
+      "watchingUdp": {
+        "title": "Each download minds its own",
+        "detail": "The tunnel resends nothing. When a part is lost, only its own download slows down and sends it again."
+      },
+      "watchingTcp": {
+        "title": "Everything in a single queue",
+        "detail": "The tunnel is TCP too. It resends what is lost and holds back what comes behind, from every download."
+      },
+      "firstUdp": {
+        "title": "Done in {time, number, ::.0} s",
+        "detail": "Remember that time. Now download the same with the tunnel over TCP."
+      },
+      "firstTcp": {
+        "title": "Done in {time, number, ::.0} s",
+        "detail": "{share}% of the files went through the tunnel twice. Compare with the tunnel over UDP."
+      },
+      "collapse": {
+        "title": "Over TCP, {ratio, number, ::.#} times slower",
+        "detail": "Each loss slows down the tunnel, and all the downloads with it. Tired of waiting, they resend what was already in the queue."
+      },
+      "tieNoLoss": {
+        "title": "Almost a tie",
+        "detail": "Without losses, nobody resends anything, and it does not matter what carries the tunnel."
+      },
+      "tieSingle": {
+        "title": "Almost a tie",
+        "detail": "With a single download, either one TCP slows down or the other does. Try four."
+      },
+      "tieLucky": {
+        "title": "Almost a tie",
+        "detail": "This time the outer tunnel did not get in the way."
+      },
+      "behind": {
+        "title": "Over TCP, it has already fallen behind",
+        "detail": "The tunnel slowed down every download at each loss. Raise the loss and the gap grows."
+      }
+    }
+  }
+}

@@ -1,0 +1,226 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "Numa página, os dois lados precisam estar ligados ao mesmo tempo. No e-mail, não. A mensagem é <strong>guardada e repassada</strong>: cada servidor só a esquece depois que o próximo diz que a recebeu.",
+      "title1": "Três papéis",
+      "item1": "<strong>Programa de e-mail:</strong> onde você escreve e lê. Pode ser um site.",
+      "item2": "<strong>Servidor:</strong> guarda as caixas de entrada e a fila de saída.",
+      "item3": "<strong>SMTP:</strong> a conversa que leva a mensagem adiante.",
+      "title2": "A fila",
+      "text2": "Se o outro servidor não atende, a mensagem fica na fila e o seu tenta de novo, cada vez com menos pressa. Depois de alguns dias, ele desiste e avisa você.",
+      "title3": "Dois tipos de não",
+      "text3": "Um código que começa com <strong>4</strong> é passageiro: vale tentar mais tarde. Um que começa com <strong>5</strong> é definitivo, e a mensagem volta na hora.",
+      "title4": "O que o simulador simplifica",
+      "text4": "O servidor da Bia está no ar ou não, sem recusas passageiras. A conversa não mostra o STARTTLS nem as conferências contra spam. Os intervalos dobram a partir de 30 minutos, até 4 horas; cada servidor real escolhe os seus."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "Comandos",
+      "title2": "Respostas",
+      "title3": "Envelope e carta",
+      "text1": "O remetente do <code>MAIL FROM</code> é o do envelope. O <code>From</code> que você lê fica dentro da mensagem, e o SMTP não compara os dois. É por essa brecha que passam os remetentes falsos.",
+      "title4": "Quem pode usar este domínio",
+      "title5": "Empurrar e puxar",
+      "text2": "O SMTP empurra: quem tem a mensagem abre a conexão. O HTTP e o IMAP puxam: quem quer a informação é que pede. Por isso o último trecho, até o celular, não é SMTP."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "Um servidor em poucas linhas",
+      "text1": "O programa faz os dois papéis, e nada sai do seu computador. Troque <code>bia</code> por <code>bai</code> para ver a recusa:",
+      "title2": "A mensagem por dentro",
+      "text2": "O SMTP nasceu para texto. Um anexo viaja como letras, em Base64, e o padrão MIME diz onde começa cada parte:"
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Portas",
+      "title2": "Limites e prazos",
+      "title3": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 2.4 e 8.5",
+      "item2": "Forouzan, 4ª ed.: seção 26.2",
+      "item3": "<link>RFC 5321</link>, o SMTP",
+      "item4": "<link>RFC 5322</link>, o formato da mensagem",
+      "item5": "<link>RFC 9051</link>, o IMAP"
+    },
+    "facts": {
+      "mailLimits": [
+        ["Linha", "Até 998 caracteres, mais o fim de linha"],
+        ["Primeira nova tentativa", "Depois de pelo menos 30 minutos, na recomendação"],
+        ["Desistência", "Depois de 4 a 5 dias"],
+        ["Anexos em Base64", "Cada 3 bytes viram 4: um terço a mais"]
+      ],
+      "mailPorts": [
+        ["25", "SMTP entre servidores"],
+        ["587 e 465", "Do seu programa ao seu servidor, com senha"],
+        ["993", "IMAP com TLS, para ler"],
+        ["995", "POP3 com TLS, para baixar"]
+      ],
+      "senderChecks": [
+        ["SPF", "Quais servidores podem enviar pelo domínio"],
+        ["DKIM", "Assinatura da mensagem, com a chave pública no DNS"],
+        ["DMARC", "Exige que uma das duas valha para o domínio do From, e diz o que fazer se não valer"]
+      ],
+      "smtpCodes": [
+        ["2xx", "Sim. 250 é o mais comum"],
+        ["354", "Continue: pode mandar o texto"],
+        ["4xx", "Agora não. Fica na fila, para tentar depois"],
+        ["5xx", "Não, e não adianta insistir. Volta para o remetente"]
+      ],
+      "smtpCommands": [
+        ["EHLO", "Apresenta quem envia e pergunta que extensões o outro aceita"],
+        ["MAIL FROM", "Remetente do envelope, para onde vão as devoluções"],
+        ["RCPT TO", "Destinatário do envelope. Repete-se para cada um"],
+        ["DATA", "Começa a mensagem, que termina numa linha só com um ponto"],
+        ["STARTTLS", "Passa a cifrar a conexão já aberta"],
+        ["QUIT", "Encerra"]
+      ]
+    }
+  },
+  "lab": {
+    "clock": "Relógio",
+    "returned": "Devolvidas",
+    "serverDown": "{place}: desligado",
+    "to": "Para",
+    "typo": "{address} (com erro)",
+    "takeDown": "Derrubar servidor",
+    "bringUp": "Religar servidor",
+    "time": "Tempo",
+    "wait": {
+      "halfHour": "Esperar 30 min",
+      "day": "Esperar 1 dia"
+    },
+    "conversation": "Conversa",
+    "table": {
+      "caption": "Fila do seu servidor",
+      "to": "Na fila, para",
+      "attempts": "Tentativas",
+      "next": "Próxima em",
+      "free": "livre"
+    },
+    "cameBack": "A mensagem voltou",
+    "status": {
+      "full": {
+        "title": "A fila está cheia",
+        "detail": "São {count} mensagens à espera. Religue o servidor da Bia e deixe o tempo passar."
+      },
+      "unaware": {
+        "title": "O servidor voltou, mas o seu não sabe",
+        "detail": "Ele só descobre na próxima tentativa. Deixe o tempo passar."
+      },
+      "waiting": {
+        "title": "A mensagem espera na fila",
+        "detail": "Seu servidor tenta de novo sozinho, com intervalos cada vez maiores."
+      },
+      "late": {
+        "title": "Chegou, com atraso",
+        "detail": "Foram {time} de espera, e você não precisou fazer nada."
+      },
+      "arrived": {
+        "title": "Chegou à caixa da Bia",
+        "detail": "Ela pode ler quando quiser. O SMTP termina aqui; quem busca a mensagem é o IMAP."
+      },
+      "ready": {
+        "title": "Tudo no ar",
+        "detail": "Envie uma mensagem e leia a conversa entre os servidores."
+      },
+      "down": {
+        "title": "O servidor da Bia está desligado",
+        "detail": "Envie uma mensagem mesmo assim e veja onde ela para."
+      }
+    },
+    "lines": {
+      "handOver": {
+        "text": "Para {address}",
+        "detail": "Seu programa entrega a mensagem ao seu servidor, também em SMTP, depois de dizer a senha."
+      },
+      "queued": {
+        "text": "250 Na fila",
+        "detail": "Você já pode fechar o computador. O resto é com o servidor."
+      },
+      "askMx": {
+        "text": "MX de {domain}?",
+        "detail": "O registro MX diz qual servidor recebe os e-mails de um domínio."
+      },
+      "mx": {
+        "text": "10 {server}",
+        "detail": "O 10 é a prioridade. Com vários servidores, tenta-se primeiro o de menor número."
+      },
+      "noAnswer": {
+        "text": "Conectar à porta 25",
+        "detail": "Ninguém atende. A mensagem fica na fila, e o servidor vai tentar de novo."
+      },
+      "greeting": {
+        "text": "220 {server}",
+        "detail": "No SMTP, quem fala primeiro é o servidor. O 220 quer dizer: pode começar."
+      },
+      "ehlo": {
+        "text": "EHLO {server}",
+        "detail": "Quem envia se apresenta."
+      },
+      "ehloOk": {
+        "text": "250 OK",
+        "detail": "Todo código que começa com 2 é um sim."
+      },
+      "mailFrom": {
+        "text": "MAIL FROM:'<'{sender}'>'",
+        "detail": "O remetente do envelope. É para ele que uma devolução iria."
+      },
+      "mailFromOk": {
+        "text": "250 OK",
+        "detail": "Aceito. O SMTP, sozinho, não confere se é verdade."
+      },
+      "rcptTo": {
+        "text": "RCPT TO:'<'{address}'>'",
+        "detail": "O destinatário do envelope."
+      },
+      "rcptToOk": {
+        "text": "250 OK",
+        "detail": "Essa caixa existe aqui."
+      },
+      "noMailbox": {
+        "text": "550 Caixa inexistente",
+        "detail": "O 5 no começo é um não definitivo."
+      },
+      "reset": {
+        "text": "RSET",
+        "detail": "Esquece esta. O envelope recomeça em branco."
+      },
+      "resetOk": {
+        "text": "250 OK",
+        "detail": "Esquecida."
+      },
+      "data": {
+        "text": "DATA",
+        "detail": "Agora vem a mensagem."
+      },
+      "goAhead": {
+        "text": "354 Pode mandar",
+        "detail": "O 3 pede que continue. O fim será uma linha só com um ponto."
+      },
+      "message": {
+        "text": "Subject: Oi! … .",
+        "detail": "Cabeçalhos, uma linha vazia, o texto e o ponto final."
+      },
+      "stored": {
+        "text": "250 Guardada",
+        "detail": "A partir daqui, a responsabilidade é do servidor da Bia."
+      },
+      "quit": {
+        "text": "QUIT",
+        "detail": "Era só isso."
+      },
+      "bye": {
+        "text": "221 Até logo",
+        "detail": "A conexão TCP se fecha."
+      },
+      "unknown": {
+        "text": "Mensagem não entregue",
+        "detail": "Seu servidor avisa: {address} não existe. Tentar de novo não adiantaria."
+      },
+      "expired": {
+        "text": "Mensagem não entregue",
+        "detail": "Seu servidor avisa: foram cinco dias de tentativas para {address}. Ele desistiu."
+      }
+    }
+  }
+}

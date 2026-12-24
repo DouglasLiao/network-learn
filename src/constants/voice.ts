@@ -1,4 +1,6 @@
-import type { ColorToken, LegendItem } from "@/constants/colors"
+import type { ColorToken } from "@/constants/colors"
+
+type LegendEntry = { id: string, color: ColorToken }
 
 /* ---- Making it ring ---- */
 
@@ -6,8 +8,8 @@ export const CALLEE = "beto@voz.example"
 
 /** Where the phone of the callee is on, and its address there. */
 export const PHONE_PLACES = {
-  home: { name: "Em casa", short: "casa", address: "203.0.113.20" },
-  work: { name: "No trabalho", short: "trabalho", address: "198.51.100.7" },
+  home: { address: "203.0.113.20" },
+  work: { address: "198.51.100.7" },
 } as const
 export type PhonePlace = keyof typeof PHONE_PLACES
 export const CALLER_ADDRESS = "192.0.2.10"
@@ -15,23 +17,22 @@ export const CALLER_ADDRESS = "192.0.2.10"
 /** Audio formats, the preferred one first. */
 export const CALLER_FORMATS = ["Opus", "G.711"] as const
 export const CALLEE_FORMATS = [
-  { id: "modern", label: "Opus e G.711", formats: ["Opus", "G.711"] },
-  { id: "classic", label: "Só G.711", formats: ["G.711"] },
-  { id: "other", label: "Só G.729", formats: ["G.729"] },
-] as const satisfies readonly { id: string, label: string, formats: readonly string[] }[]
+  { id: "modern", formats: ["Opus", "G.711"] },
+  { id: "classic", formats: ["G.711"] },
+  { id: "other", formats: ["G.729"] },
+] as const satisfies readonly { id: string, formats: readonly string[] }[]
 export type FormatsId = (typeof CALLEE_FORMATS)[number]["id"]
 
 export type CallParty = "ana" | "sip" | "beto"
-export const CALL_PARTIES: Record<CallParty, string> = { ana: "Você", sip: "Servidor SIP", beto: "Beto" }
 
 export type CallTone = "ask" | "answer" | "refusal"
 export const CALL_COLORS: Record<CallTone, ColorToken> = { ask: "packet", answer: "layer-network", refusal: "danger" }
-export const CALL_LEGEND: readonly LegendItem[] = [
-  { color: "packet", label: "Pedido" },
-  { color: "layer-network", label: "Resposta" },
-  { color: "danger", label: "Recusa" },
-  { color: "layer-transport", label: "Voz" },
-]
+export const CALL_LEGEND = [
+  { id: "ask", color: "packet" },
+  { id: "answer", color: "layer-network" },
+  { id: "refusal", color: "danger" },
+  { id: "voice", color: "layer-transport" },
+] as const satisfies readonly LegendEntry[]
 /** Seconds that each message stays on the way. */
 export const CALL_TIME_ON_SCREEN = { min: 0.9, max: 0.9 }
 
@@ -53,29 +54,24 @@ export const LOSS_RANGE = { min: 0, max: 20 }
 export const WAIT_RANGE = { min: 0, max: 300, step: 10 }
 export const VOICE_START = { mode: "plain", jitter: 50, loss: 2, wait: 0 } as const
 
-export const VOICE_MODES = [
-  { id: "plain", label: "RTP" },
-  { id: "copy", label: "Com cópia" },
-  { id: "resend", label: "Como o TCP" },
-] as const
-export type VoiceMode = (typeof VOICE_MODES)[number]["id"]
+export const VOICE_MODES = ["plain", "copy", "resend"] as const
+export type VoiceMode = (typeof VOICE_MODES)[number]
 
 /** Longest delay that goes unnoticed, and the longest that people put up with (ITU-T G.114). */
 export const DELAY_LIMITS = { good: 150, bearable: 400 }
 /** Least share of the speech that has to be heard, in percent. */
 export const HEARD_LIMITS = { good: 97, bearable: 90 }
 
-export type Fate = "heard" | "recovered" | "late" | "lost"
-export const FATES: Record<Fate, { label: string, color: ColorToken }> = {
-  heard: { label: "Tocado", color: "chart-teal" },
-  recovered: { label: "Salvo pela cópia", color: "chart-violet" },
-  late: { label: "Atrasado", color: "chart-orange" },
-  lost: { label: "Perdido", color: "danger" },
+export const FATE_IDS = ["heard", "recovered", "late", "lost"] as const
+export type Fate = (typeof FATE_IDS)[number]
+export const FATES: Record<Fate, ColorToken> = {
+  heard: "chart-teal",
+  recovered: "chart-violet",
+  late: "chart-orange",
+  lost: "danger",
 }
-export const VOICE_LEGEND: readonly LegendItem[] = [
-  { color: "packet", label: "A caminho" },
-  ...Object.values(FATES),
-]
+/** Color of what has not met its fate yet. */
+export const PENDING_COLOR: ColorToken = "packet"
 
 /** Simulated milliseconds shown in one second. */
 export const VOICE_RATE = 350
@@ -85,12 +81,8 @@ export const DELAY_CHART = { width: 380, height: 150, plot: { left: 34, right: 3
 
 /* ---- One way out for everybody. Times in milliseconds, rates in kb/s, sizes in bytes ---- */
 
-export const DISCIPLINES = [
-  { id: "single", label: "Fila única" },
-  { id: "priority", label: "Voz primeiro" },
-  { id: "halves", label: "Meio a meio" },
-] as const
-export type Discipline = (typeof DISCIPLINES)[number]["id"]
+export const DISCIPLINES = ["single", "priority", "halves"] as const
+export type Discipline = (typeof DISCIPLINES)[number]
 
 export const LINK_RATES = [
   { rate: 512, label: "512 kb/s" },
@@ -113,48 +105,35 @@ export const OTHER_CALLS = { shake: 4, seed: 11 }
 export const QUEUE_LIMITS = { variation: 40, wait: 20, lost: 5 }
 
 export type Traffic = "mine" | "others" | "download"
-export const TRAFFIC: Record<Traffic, { label: string, color: ColorToken }> = {
-  mine: { label: "Sua voz", color: "packet" },
-  others: { label: "Outras ligações", color: "chart-violet" },
-  download: { label: "Download", color: "layer-network" },
+export const TRAFFIC: Record<Traffic, ColorToken> = {
+  mine: "packet",
+  others: "chart-violet",
+  download: "layer-network",
 }
-export const QUEUE_LEGEND: readonly LegendItem[] = [
-  ...Object.values(TRAFFIC),
-  { color: "danger", label: "Descartado" },
-]
+export const QUEUE_LEGEND = [
+  { id: "mine", color: TRAFFIC.mine },
+  { id: "others", color: TRAFFIC.others },
+  { id: "download", color: TRAFFIC.download },
+  { id: "dropped", color: "danger" },
+] as const satisfies readonly LegendEntry[]
 /** Simulated milliseconds shown in one second, and what a packet takes to come and to go. */
 export const QUEUE_RATE = 220
 export const QUEUE_TRAVEL = 90
 
 /* ---- Getting in, and who listens ---- */
 
-export const SECURITY_MODES = [
-  { id: "path", label: "Abrir caminho" },
-  { id: "spy", label: "Quem escuta" },
-] as const
-export type SecurityMode = (typeof SECURITY_MODES)[number]["id"]
+export const SECURITY_MODES = ["path", "spy"] as const
+export type SecurityMode = (typeof SECURITY_MODES)[number]
 
 export type Talker = "ana" | "beto"
-export type PathPlace = "ana" | "routerA" | "server" | "routerB" | "beto"
-export const PATH_PLACES: Record<PathPlace, string> = {
-  ana: "Você",
-  routerA: "Seu roteador",
-  server: "Servidor",
-  routerB: "Roteador do Beto",
-  beto: "Beto",
-}
-export const CALLEE_NETWORKS = [
-  { id: "common", label: "NAT comum" },
-  { id: "strict", label: "NAT exigente" },
-  { id: "public", label: "IP público, sem barreira" },
-] as const
-export type CalleeNetwork = (typeof CALLEE_NETWORKS)[number]["id"]
-export const OFFERS = [
-  { id: "own", label: "O do aparelho" },
-  { id: "stun", label: "Visto pelo STUN" },
-  { id: "relay", label: "Do repasse (TURN)" },
-] as const
-export type Offer = (typeof OFFERS)[number]["id"]
+export const PATH_PLACES = ["ana", "routerA", "server", "routerB", "beto"] as const
+export type PathPlace = (typeof PATH_PLACES)[number]
+/** Kinds of NAT that may be at the callee's, or none at all. */
+export const CALLEE_NETWORKS = ["common", "strict", "public"] as const
+export type CalleeNetwork = (typeof CALLEE_NETWORKS)[number]
+/** Address given in the invitation: the one of the device, the one seen by STUN or the one of the relay. */
+export const OFFERS = ["own", "stun", "relay"] as const
+export type Offer = (typeof OFFERS)[number]
 
 /** Addresses inside each house, the ones of the routers, and the one of the server. */
 export const INSIDE = { ana: "192.168.0.10:40000", beto: "192.168.1.20:40000" }
@@ -165,35 +144,33 @@ export const FIRST_DOOR = { ana: 61001, beto: 62001 }
 
 export type PathTone = "setup" | "voice" | "blocked"
 export const PATH_TONES: Record<PathTone, ColorToken> = { setup: "packet", voice: "layer-transport", blocked: "danger" }
-export const PATH_LEGEND: readonly LegendItem[] = [
-  { color: "packet", label: "Preparação" },
-  { color: "layer-transport", label: "Voz" },
-  { color: "danger", label: "Barrado" },
-  { color: "scene-led", label: "Porta aberta" },
-]
+export const PATH_LEGEND = [
+  { id: "setup", color: "packet" },
+  { id: "voice", color: "layer-transport" },
+  { id: "blocked", color: "danger" },
+  { id: "open", color: "scene-led" },
+] as const satisfies readonly LegendEntry[]
 export const PATH_TIME_ON_SCREEN = { min: 0.8, max: 0.8 }
 
-export const CIPHERS = [
-  { id: "plain", label: "RTP" },
-  { id: "sealed", label: "SRTP" },
-] as const
-export type CipherId = (typeof CIPHERS)[number]["id"]
-export const CODINGS = [
-  { id: "fixed", label: "Taxa fixa" },
-  { id: "variable", label: "Taxa variável" },
-] as const
-export type Coding = (typeof CODINGS)[number]["id"]
+export const CIPHERS = ["plain", "sealed"] as const
+export type CipherId = (typeof CIPHERS)[number]
+/** Bit rate of the sound. */
+export const CODINGS = ["fixed", "variable"] as const
+export type Coding = (typeof CODINGS)[number]
 
 export const TAP_START = { cipher: "plain", coding: "fixed", call: 0 } as const
 
-/** What Beto may say, as syllables: the packet where each one starts, how many it takes, and how loud it is (0 to 1). */
+/**
+ * What Beto may say, as syllables: the packet where each one starts, how many it takes, and how loud it is (0 to 1).
+ * The text of each sentence, in every language, must have these syllables, with the stress on the loud ones.
+ */
 export const SENTENCES = [
-  { text: "Sim.", syllables: [[8, 14, 1]] },
+  { id: "yes", syllables: [[8, 14, 1]] },
   {
-    text: "Agora não posso.",
+    id: "busy",
     syllables: [[6, 5, 0.5], [12, 7, 0.95], [20, 5, 0.5], [30, 9, 1], [44, 7, 0.95], [52, 5, 0.45]],
   },
-  { text: "Pode vir.", syllables: [[8, 7, 0.95], [16, 5, 0.5], [28, 12, 1]] },
+  { id: "come", syllables: [[8, 7, 0.95], [16, 5, 0.5], [28, 12, 1]] },
 ] as const
 export const SENTENCE_PACKETS = 64
 export const SENTENCE_SEED = 3
@@ -203,10 +180,10 @@ export const DRAWN_SAMPLES = 8
 export const SOUND_BYTES = { fixed: 160, variable: { silence: 6, loud: 90 } }
 /** Seal that SRTP adds to each packet. */
 export const SEAL_BYTES = 10
-export const TAP_LEGEND: readonly LegendItem[] = [
-  { color: "layer-transport", label: "Som legível" },
-  { color: "layer-link", label: "Som cifrado" },
-]
+export const TAP_LEGEND = [
+  { id: "plain", color: "layer-transport" },
+  { id: "sealed", color: "layer-link" },
+] as const satisfies readonly LegendEntry[]
 export const TAP_RATE = 260
 /** Milliseconds between the two phones in this scene. */
 export const TAP_TRAVEL = 400
@@ -223,31 +200,24 @@ export const CALM = { base: BASE_DELAY, jitter: 30 }
 export const STORM = { base: BASE_DELAY + 120, jitter: 80 }
 /** Sentences spoken under the storm, from the first one to the one after the last. */
 export const WEATHERS = [
-  { id: "storm", label: "Piora e melhora", from: 3, to: 7 },
-  { id: "worse", label: "Piora de vez", from: 6, to: TALK_SHAPE.phrases },
-  { id: "calm", label: "Sempre calma", from: 0, to: 0 },
+  { id: "storm", from: 3, to: 7 },
+  { id: "worse", from: 6, to: TALK_SHAPE.phrases },
+  { id: "calm", from: 0, to: 0 },
 ] as const
 export type WeatherId = (typeof WEATHERS)[number]["id"]
 
-export const LOSS_KINDS = [
-  { id: "none", label: "Nenhuma" },
-  { id: "spread", label: "Espalhada" },
-  { id: "burst", label: "Em sequência" },
-] as const
-export type LossKind = (typeof LOSS_KINDS)[number]["id"]
+export const LOSS_KINDS = ["none", "spread", "burst"] as const
+export type LossKind = (typeof LOSS_KINDS)[number]
 /** Chance of losing each packet, or of starting a sequence of lost ones. */
 export const TALK_LOSS = { spread: 0.06, burst: 0.018, burstLength: 6 }
 
-export const WAIT_MODES = [
-  { id: "fixed", label: "Fixa" },
-  { id: "adaptive", label: "Adaptada" },
-] as const
-export type WaitMode = (typeof WAIT_MODES)[number]["id"]
+export const WAIT_MODES = ["fixed", "adaptive"] as const
+export type WaitMode = (typeof WAIT_MODES)[number]
 /** Weight of the newest packet in the averages (the u of the formula). */
 export const MEMORIES = [
-  { weight: 0.01, label: "Longa (1%)" },
-  { weight: 0.05, label: "Média (5%)" },
-  { weight: 0.3, label: "Curta (30%)" },
+  { id: "long", weight: 0.01 },
+  { id: "medium", weight: 0.05 },
+  { id: "short", weight: 0.3 },
 ] as const
 export const MARGIN_RANGE = { min: 0, max: 6 }
 /** What the receiver assumes before the first packet. */
@@ -269,17 +239,14 @@ export const HIDDEN_LIMIT = 2
  */
 export const TALK_GOALS = { heard: 90, delay: 220, disguised: 1, exposed: 2 }
 
-export type TalkFate = "heard" | "hidden" | "late" | "lost"
-export const TALK_FATES: Record<TalkFate, { label: string, color: ColorToken }> = {
+export const TALK_FATE_IDS = ["heard", "hidden", "late", "lost"] as const
+export type TalkFate = (typeof TALK_FATE_IDS)[number]
+export const TALK_FATES: Record<TalkFate, ColorToken> = {
   heard: FATES.heard,
-  hidden: { label: "Disfarçado", color: "chart-violet" },
+  hidden: "chart-violet",
   late: FATES.late,
   lost: FATES.lost,
 }
-export const TALK_LEGEND: readonly LegendItem[] = [
-  { color: "packet", label: "À espera da vez" },
-  ...Object.values(TALK_FATES),
-]
 export const TALK_RATE = 700
 export const TALK_SEED = 21
 export const TALK_HISTORY = 4

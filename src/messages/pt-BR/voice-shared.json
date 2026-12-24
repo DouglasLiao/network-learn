@@ -1,0 +1,22 @@
+{
+  "tabs": {},
+  "lab": {
+    "said": "{who}: {text}",
+    "you": "Você",
+    "betoHears": "Beto ouve",
+    "speaking": "Você está falando",
+    "measurements": "Medições",
+    "play": "Tocar",
+    "toEnd": "Ir ao fim",
+    "call": "Ligação",
+    "speech": "Fala",
+    "heard": "Fala ouvida",
+    "fates": {
+      "heard": "Tocado",
+      "recovered": "Salvo pela cópia",
+      "hidden": "Disfarçado",
+      "late": "Atrasado",
+      "lost": "Perdido"
+    }
+  }
+}

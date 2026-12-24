@@ -3,7 +3,7 @@
 import { useRef } from "react"
 import { Color } from "three"
 
-import { PIECES, STACK_FLIGHT, STACK_ONE_WAY, STACK_SPEED, type Carrier } from "@/constants/vpn"
+import { PIECE_COLORS, STACK_FLIGHT, STACK_ONE_WAY, STACK_SPEED, type Carrier } from "@/constants/vpn"
 import type { Run, StackClock } from "@/engines/vpn/stacked"
 import { readColor } from "@/lib/colors"
 import AnchorProjector, { type AnchoredElements } from "@/scenes/shared/AnchorProjector"
@@ -36,10 +36,10 @@ const ANCHORS = {
   ...HEAP_LABELS,
 }
 const COLORS = {
-  first: new Color(readColor(PIECES.first.color)),
-  again: new Color(readColor(PIECES.again.color)),
-  held: new Color(readColor(PIECES.held.color)),
-  lost: new Color(readColor(PIECES.lost.color)),
+  first: new Color(readColor(PIECE_COLORS.first)),
+  again: new Color(readColor(PIECE_COLORS.again)),
+  held: new Color(readColor(PIECE_COLORS.held)),
+  lost: new Color(readColor(PIECE_COLORS.lost)),
 }
 const TUNNEL_COLOR = readColor("layer-link")
 /** The stage stretches the crossings, so what happens on arrival is shown this much later. */

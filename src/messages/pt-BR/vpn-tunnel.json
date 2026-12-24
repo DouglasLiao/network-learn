@@ -1,0 +1,174 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "Uma <strong>VPN</strong> faz seu computador parecer ligado a uma rede em que ele não está. Para isso, põe cada pacote inteiro dentro de outro, que a internet sabe entregar.",
+      "title1": "Dois cabeçalhos IP",
+      "item1": "<strong>O de dentro</strong> tem o destino de verdade, muitas vezes um endereço privado.",
+      "item2": "<strong>O de fora</strong> vai do seu computador até o gateway. É só ele que os roteadores leem.",
+      "title2": "Tudo ou só uma parte",
+      "text2": "A VPN pode levar todo o tráfego ou só o da empresa. Com tudo, o café só vê que há uma conversa com o gateway, quando e de que tamanho, mas cada site fica mais longe. Com uma parte, o resto vai direto, à vista de quem estiver no caminho.",
+      "title3": "Quem sabe o quê",
+      "text3": "A VPN não apaga seus rastros, só muda quem os vê. O café deixa de saber aonde você vai, e o dono do gateway passa a saber.",
+      "title4": "O que o simulador simplifica",
+      "text4": "O túnel já está montado, e só se vê a ida. A chave foi combinada antes. No endereço de fora, o café faz NAT, por isso o ESP vai dentro de um pacote UDP."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "O embrulho, de fora para dentro",
+      "title2": "Por que não coube",
+      "text1": "Um enlace Ethernet leva até 1500 bytes por pacote. Se o original já tem 1500, não sobra lugar. Por isso, a placa de rede da VPN anuncia um limite menor, e os programas mandam pacotes que cabem.",
+      "title3": "Dois modos",
+      "title4": "Outras VPNs"
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "Embrulhar e desembrulhar",
+      "text1": "O programa monta um pacote IP e o coloca dentro de outro, ainda sem cifra. Depois faz a conta do espaço com o ESP. O maior pacote que cabe tem 1438 bytes:"
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Endereços que a internet não leva",
+      "title2": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 8.7.1 e 8.7.4",
+      "item2": "Forouzan, 4ª ed.: seção 32.1",
+      "item3": "<link>RFC 4301</link>, a arquitetura do IPsec",
+      "item4": "<link>RFC 3948</link>, o ESP dentro de UDP",
+      "item5": "<link>RFC 4106</link>, o ESP com AES-GCM"
+    },
+    "facts": {
+      "ipsecModes": [
+        ["Túnel", "O pacote inteiro vai dentro de outro. É o das VPNs"],
+        ["Transporte", "Só a carga é protegida, e o IP original fica. Serve entre dois computadores"]
+      ],
+      "privateRanges": [
+        ["10.0.0.0/8", "De 10.0.0.0 a 10.255.255.255"],
+        ["172.16.0.0/12", "De 172.16.0.0 a 172.31.255.255"],
+        ["192.168.0.0/16", "De 192.168.0.0 a 192.168.255.255"]
+      ],
+      "tunnelBytes": [
+        ["IP de fora", "20 bytes, do seu computador ao gateway"],
+        ["UDP", "8 bytes, para passar por roteadores que fazem NAT"],
+        ["ESP", "8 bytes: que chaves usar (SPI) e o número do pacote"],
+        ["Valor inicial", "8 bytes, para cifrar textos iguais de formas diferentes"],
+        ["Pacote original", "Cifrado inteiro, com o cabeçalho e tudo"],
+        ["Fecho", "2 bytes, mais 0 a 3 de enchimento"],
+        ["Conferência", "16 bytes, que denunciam qualquer mudança"]
+      ],
+      "vpnKinds": [
+        ["IPsec", "Na camada de rede, em geral dentro do próprio sistema e dos roteadores"],
+        ["OpenVPN", "Um programa que usa TLS para combinar as chaves"],
+        ["WireGuard", "Mais novo e pequeno, sempre sobre UDP"]
+      ]
+    }
+  },
+  "lab": {
+    "places": {
+      "you": "Você",
+      "cafe": "Wi-Fi do café",
+      "isp": "Provedor",
+      "gateway": "Gateway da empresa",
+      "internal": "Servidor interno",
+      "site": "Site público"
+    },
+    "legend": {
+      "plain": "Original",
+      "sealed": "Dentro de outro",
+      "lost": "Descartado"
+    },
+    "to": "Para",
+    "size": "Tamanho",
+    "bytes": "{bytes} bytes",
+    "packet": "Pacote",
+    "seenByCafe": "O café viu você falar com",
+    "seenByTarget": "O destino viu um pacote de",
+    "seenNothing": "nada",
+    "boxes": {
+      "original": "IP original",
+      "outer": "IP de fora",
+      "sealed": "ESP: daqui para dentro, só o gateway lê",
+      "plainSize": "<strong>{bytes} bytes</strong> no cabo",
+      "wrappedSize": "<strong>{bytes} bytes</strong> no cabo, com {header} do IP de fora e o restante do embrulho"
+    },
+    "steps": {
+      "leaves": {
+        "text": "Para {to}",
+        "detail": "O pacote sai como sempre. Quem estiver na rede do café lê o destino."
+      },
+      "translated": {
+        "text": "De {from}",
+        "detail": "O roteador do café troca a origem pelo endereço público dele."
+      },
+      "noRoute": {
+        "text": "Sem rota",
+        "detail": "{to} é um endereço privado. Existe em muitas redes, e a internet não leva a nenhuma delas."
+      },
+      "answered": {
+        "text": "Entregue",
+        "detail": "O site responde para o endereço do café."
+      },
+      "tooBig": {
+        "text": "{bytes} bytes não cabem em {limit}",
+        "detail": "O embrulho ocupou o espaço que faltava. Por aqui passam pacotes de até {largest} bytes."
+      },
+      "wrapped": {
+        "text": "Para {to}",
+        "detail": "O pacote inteiro foi cifrado e virou a carga de outro. O café só vê o endereço do gateway."
+      },
+      "wrapperTranslated": {
+        "text": "De {from}",
+        "detail": "O café troca a origem do pacote de fora. O de dentro segue intacto."
+      },
+      "carried": {
+        "text": "Mais um pacote comum",
+        "detail": "Para os roteadores, é um pacote como outro qualquer. Nenhum deles sabe que há outro dentro."
+      },
+      "unwrapped": {
+        "text": "Para {to}",
+        "detail": "O gateway abre o pacote de fora e entrega o de dentro, como se você estivesse no escritório."
+      },
+      "forwarded": {
+        "text": "De {from}",
+        "detail": "O gateway abre o pacote, troca a origem pela dele e o devolve à internet, sem o embrulho."
+      },
+      "answeredCompany": {
+        "text": "Entregue",
+        "detail": "O site acha que você está na empresa. O pacote deu uma volta maior por isso."
+      }
+    },
+    "status": {
+      "private": {
+        "title": "A internet não sabe onde fica",
+        "detail": "O servidor interno tem um endereço privado. Ligue a VPN para alcançá-lo."
+      },
+      "size": {
+        "title": "Não coube no túnel",
+        "detail": "Com o embrulho, passaria do limite do enlace. Mande pacotes de até {largest} bytes."
+      },
+      "internal": {
+        "title": "Chegou ao servidor interno",
+        "detail": "Para ele, você está no escritório. Para o café, você só falou com o gateway."
+      },
+      "siteByCompany": {
+        "title": "Chegou ao site, pela empresa",
+        "detail": "O site vê o endereço da empresa, e o café não sabe que site é."
+      },
+      "siteDirect": {
+        "title": "Chegou ao site, direto",
+        "detail": "O caminho foi mais curto, e o café viu para onde você foi."
+      },
+      "off": {
+        "title": "Você está num café",
+        "detail": "Sem VPN, seus pacotes saem como os de todo mundo."
+      },
+      "all": {
+        "title": "Tudo vai pelo túnel",
+        "detail": "Até o que não é da empresa passa por ela."
+      },
+      "company": {
+        "title": "Só a empresa vai pelo túnel",
+        "detail": "O resto sai direto, sem dar a volta."
+      }
+    }
+  }
+}

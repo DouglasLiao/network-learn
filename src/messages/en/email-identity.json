@@ -1,0 +1,224 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "On a paper letter, anyone can write any sender. In email too. SMTP was born without checking anything, and the proofs came later, published in <strong>DNS</strong> by whoever owns the domain.",
+      "title1": "Two senders",
+      "text2": "The one on the <strong>envelope</strong> serves the servers and the returned messages. The <strong>From</strong>, inside the letter, is what Bia reads. Nothing in SMTP forces the two to match.",
+      "title2": "Three pieces",
+      "item1": "<strong>SPF:</strong> which IP addresses may send for the domain on the envelope.",
+      "item2": "<strong>DKIM:</strong> a signature that travels with the message.",
+      "item3": "<strong>DMARC:</strong> requires one of the two to hold for the domain in From, and says what to do if neither does.",
+      "title3": "What they do not prove",
+      "text3": "They say which <em>domain</em> the message came from, not whether it is honest. A lookalike domain, registered by Eve, passes everything. Reading the address carefully is still up to you.",
+      "title4": "What the simulator simplifies",
+      "text4": "The domains have to be identical; under the usual rule, <code>news.casa.example</code> would also count for <code>casa.example</code>. The signature covers only the text, while a real one also covers headers. Eve’s domain always asks for <code>none</code>. Bia’s server follows the policy to the letter; real ones weigh many other signals."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "What each one asks",
+      "title2": "What is kept in DNS",
+      "text1": "The <code>s1</code> is the selector. The signature says which one to use, so the domain can have several keys.",
+      "title3": "What breaks the proofs",
+      "title4": "Policies",
+      "text2": "The safe path is to start with <code>none</code>, read the reports until you have found every server that sends in your name, and only then tighten it."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "The math behind the checks",
+      "text1": "First, Eve passes SPF with her own domain, and DMARC notices. Then one more line in the text changes the digest that DKIM signs:",
+      "title2": "In your own messages",
+      "text2": "Look for “show original” or “view headers” in your program. The <code>Authentication-Results</code> line has what the server concluded."
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Further reading",
+      "text1": "The three pieces are newer than the books. What they build on, the digital signature, is in them.",
+      "item1": "Kurose and Ross, 6th ed.: sections 8.3 and 8.5",
+      "item2": "Forouzan, 4th ed.: sections 26.2 and 31.5",
+      "item3": "<link>RFC 7208</link>, SPF",
+      "item4": "<link>RFC 6376</link>, DKIM",
+      "item5": "<link>RFC 9989</link>, DMARC. In 2026, it replaced RFC 7489",
+      "title2": "Other protections",
+      "text2": "TLS encrypts each stretch, but the servers along the way can read the message. For only Bia to read it, you have to encrypt it end to end, with PGP or S/MIME."
+    },
+    "facts": {
+      "dmarcPolicies": [
+        ["none", "Changes nothing. The owner only wants to receive reports"],
+        ["quarantine", "Treat it as suspicious. It usually goes to spam"],
+        ["reject", "Refuse it"]
+      ],
+      "identityRecords": [
+        ["casa.example", "TXT \"v=spf1 ip4:192.0.2.25 -all\""],
+        ["s1._domainkey.casa.example", "TXT \"v=DKIM1; p=…\", with the public key"],
+        ["_dmarc.casa.example", "TXT \"v=DMARC1; p=reject\""]
+      ],
+      "proofs": [
+        ["SPF", "Is the IP address of whoever delivers on the list of the domain on the envelope?"],
+        ["DKIM", "Is the signature valid, with the public key of the domain that signs?"],
+        ["DMARC", "Did one of the two pass, and for the same domain as in From?"]
+      ],
+      "whatBreaks": [
+        ["Forwarding", "Changes the IP address of whoever delivers. SPF fails, DKIM still holds"],
+        ["Changing the text", "The signed digest no longer matches. DKIM fails, SPF still holds"],
+        ["Both", "This is what many mailing lists do. Nothing is left for DMARC"]
+      ]
+    }
+  },
+  "lab": {
+    "places": {
+      "ana": "Ana’s server",
+      "eva": "Eve",
+      "forwarder": "College",
+      "inbox": "Inbox",
+      "spam": "Spam"
+    },
+    "received": "Received message",
+    "tally": {
+      "inbox": "Inbox",
+      "spam": "Spam",
+      "rejected": "Refused"
+    },
+    "sentBy": "Who sends",
+    "senders": {
+      "ana": "Ana",
+      "eva": "Eve"
+    },
+    "author": "From (Bia reads it)",
+    "envelope": "Envelope",
+    "signature": "Signature",
+    "noSignature": "none",
+    "onTheWay": "On the way",
+    "forward": "Forward",
+    "footer": "Add a footer",
+    "policy": "Policy of {domain}",
+    "policies": {
+      "none": "none (just watch)",
+      "quarantine": "quarantine (spam)",
+      "reject": "reject (refuse)"
+    },
+    "checks": "Checks",
+    "headers": {
+      "title": "Headers of the latest one",
+      "empty": "Send a message to see how it arrives.",
+      "from": "from [{ip}]",
+      "none": "(none)"
+    },
+    "table": {
+      "caption": "Check of the sender",
+      "columns": {
+        "proof": "Proof",
+        "domain": "Domain",
+        "result": "Result",
+        "aligned": "Same as From?"
+      },
+      "looksAt": {
+        "spf": "IP and envelope",
+        "dkim": "signature"
+      },
+      "results": {
+        "pass": "Passed",
+        "fail": "Failed",
+        "none": "None"
+      },
+      "outcomes": {
+        "inbox": "inbox",
+        "spam": "spam",
+        "rejected": "refused"
+      },
+      "yes": "Yes",
+      "no": "No",
+      "dmarc": {
+        "waiting": "<strong>DMARC:</strong> waiting for the proofs.",
+        "passed": "<strong>DMARC:</strong> passed. Outcome: {outcome}.",
+        "failed": "<strong>DMARC:</strong> failed, with policy {policy}. Outcome: {outcome}."
+      }
+    },
+    "titles": {
+      "evaWrites": "Eve writes to Bia",
+      "anaWrites": "Ana writes to Bia",
+      "forgedInbox": "The forgery got in",
+      "forgedSpam": "The forgery went to spam",
+      "forgedRejected": "The forgery was refused",
+      "honestInbox": "It got in, but with no proof",
+      "honestSpam": "Honest, and in spam",
+      "honestRejected": "Honest, and refused",
+      "forwarded": "DKIM saved the forwarded one",
+      "footer": "SPF saved the changed message",
+      "allGood": "Everything checks out",
+      "lookalike": "It got in, and rightly so",
+      "lookalikeUnproven": "It got in with no proof"
+    },
+    "details": {
+      "evaWrites": "She chooses what goes in From, on the envelope and in the signature. Send it and see what Bia’s server concludes.",
+      "anaWrites": "Change the path or the text and see which proofs survive.",
+      "onlyWatching": "The proofs failed, but Ana’s domain only asks to watch. Publish a firmer policy.",
+      "ownDomain": "Eve proved that she owns her own domain, not the one Bia would read. DMARC noticed the difference.",
+      "nothingToShow": "Eve has neither the address nor the key of Ana’s domain.",
+      "bothBroken": "Forwarding broke SPF, and the footer broke DKIM. A firm policy also hits people who did nothing wrong.",
+      "forwarded": "The IP address is the college’s, so SPF fails. The signature travels with the message and still holds.",
+      "footer": "The text is no longer the one that was signed, but the message came from the right server.",
+      "allGood": "The IP address is on the list, the signature is valid and the domain is the one Bia reads.",
+      "lookalike": "The lookalike domain really is Eve’s. DMARC does not read for you: check every letter of the address.",
+      "lookalikeUnproven": "The lookalike domain is Eve’s, and she does not ask anyone to protect it."
+    },
+    "lines": {
+      "toForwarder": {
+        "text": "To {address}",
+        "detail": "Bia asked the college to pass everything on to her current mailbox."
+      },
+      "mailFrom": {
+        "text": "MAIL FROM:'<'ana@{envelope}'>'",
+        "detail": "The IP address of whoever delivers is {ip}. In the letter, Bia will read: From ana@{author}."
+      },
+      "askSpf": {
+        "text": "SPF for {domain}?",
+        "detail": "Which addresses may send for this domain, the one on the envelope?"
+      },
+      "listed": {
+        "text": "Only {allowed}",
+        "detail": "The one that knocked was {ip}. It is on the list."
+      },
+      "unlisted": {
+        "text": "Only {allowed}",
+        "detail": "The one that knocked was {ip}. It is not on the list."
+      },
+      "askKey": {
+        "text": "Key of {domain}?",
+        "detail": "It is the domain that the DKIM signature claims. Its public key is in DNS."
+      },
+      "signed": {
+        "text": "Public key",
+        "detail": "The signature matches, and the text is the same one that was signed."
+      },
+      "unsigned": {
+        "text": "Public key",
+        "detail": "The signature does not match: either the key is another one or the text has changed."
+      },
+      "askDmarc": {
+        "text": "DMARC for {domain}?",
+        "detail": "What counts now is the domain that Bia will read. One of the proofs has to be for it."
+      },
+      "proven": {
+        "text": "p={policy}",
+        "detail": "One of the proofs holds for that domain. The policy is not even used."
+      },
+      "unproven": {
+        "text": "p={policy}",
+        "detail": "No proof holds for that domain. Its owner says what to do."
+      },
+      "inbox": {
+        "text": "250 Accepted, to the inbox",
+        "detail": "Bia will see this message among the others."
+      },
+      "spam": {
+        "text": "250 Accepted, to spam",
+        "detail": "It gets in, but is kept apart, under suspicion."
+      },
+      "rejected": {
+        "text": "550 Refused",
+        "detail": "It does not even get in. Whoever tried to deliver it is told."
+      }
+    }
+  }
+}

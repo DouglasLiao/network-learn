@@ -1,5 +1,4 @@
 import {
-  CALLEE,
   CALLEE_FORMATS,
   CALLER_ADDRESS,
   CALLER_FORMATS,
@@ -35,16 +34,68 @@ export const START: CallState = {
   missedFormat: false,
 }
 
-export type CallStep = { from: CallParty, to: CallParty, tone: CallTone, text: string, detail: string }
+/** What travels, from the invitation to the refusals. */
+export type CallMessage =
+  | "invite"
+  | "trying"
+  | "ringing"
+  | "ok"
+  | "ack"
+  | "bye"
+  | "cancel"
+  | "register"
+  | "unregister"
+  | "unavailable"
+  | "notAcceptable"
+  | "busy"
+  | "canceled"
+/** What the message means at that point. */
+export type CallNote =
+  | "wantToTalk"
+  | "lookedUp"
+  | "searching"
+  | "understood"
+  | "refusalConfirmed"
+  | "refusalRelayed"
+  | "nobodyRegistered"
+  | "noFormat"
+  | "ringingHere"
+  | "ringback"
+  | "answered"
+  | "addressesKnown"
+  | "direct"
+  | "cannotNow"
+  | "goodbye"
+  | "over"
+  | "gaveUp"
+  | "willTell"
+  | "callerGaveUp"
+  | "stoppedRinging"
+  | "finalResponse"
+  | "turningOff"
+  | "moved"
+  | "noted"
+/** What the note mentions, when it mentions something. */
+type NoteValues = { address?: string, codec?: string }
+
+export type CallStep = {
+  from: CallParty
+  to: CallParty
+  tone: CallTone
+  message: CallMessage
+  note: CallNote
+  values: NoteValues
+}
 export type CallTurn = { state: CallState, steps: readonly CallStep[] }
 
-const step = (from: CallParty, to: CallParty, tone: CallTone, text: string, detail: string): CallStep => ({
-  from,
-  to,
-  tone,
-  text,
-  detail,
-})
+const step = (
+  from: CallParty,
+  to: CallParty,
+  tone: CallTone,
+  message: CallMessage,
+  note: CallNote,
+  values: NoteValues = {},
+): CallStep => ({ from, to, tone, message, note, values })
 
 /** First format of the caller that the callee also knows. */
 export const commonFormat = (id: FormatsId): string | null => {
@@ -52,68 +103,57 @@ export const commonFormat = (id: FormatsId): string | null => {
   return CALLER_FORMATS.find((format) => known.includes(format)) ?? null
 }
 
-const invite = (from: CallParty, to: CallParty) =>
-  step(
-    from,
-    to,
-    "ask",
-    `INVITE sip:${CALLEE}`,
-    from === "ana"
-      ? `Quero falar com o Beto. Aceito ${CALLER_FORMATS.join(" ou ")}, e a voz deve vir para ${CALLER_ADDRESS}.`
-      : "O servidor olha no registro onde o Beto está e leva o convite até lá.",
-  )
-
 /** A refusal goes back over the server, and each side confirms that it heard. */
-const refusal = (text: string, detail: string): readonly CallStep[] => [
-  step("beto", "sip", "refusal", text, detail),
-  step("sip", "beto", "ask", "ACK", "Entendido. O convite está encerrado deste lado."),
-  step("sip", "ana", "refusal", text, "O servidor repassa a recusa."),
-  step("ana", "sip", "ask", "ACK", "Entendido."),
+const refusal = (message: CallMessage, note: CallNote): readonly CallStep[] => [
+  step("beto", "sip", "refusal", message, note),
+  step("sip", "beto", "ask", "ack", "refusalConfirmed"),
+  step("sip", "ana", "refusal", message, "refusalRelayed"),
+  step("ana", "sip", "ask", "ack", "understood"),
 ]
 
 export function dial(state: CallState): CallTurn {
   if (state.phase !== "idle") return { state, steps: [] }
   const opening = [
-    invite("ana", "sip"),
-    step("sip", "ana", "answer", "100 Trying", "Recebi. Não precisa repetir, estou procurando."),
+    step("ana", "sip", "ask", "invite", "wantToTalk", { address: CALLER_ADDRESS }),
+    step("sip", "ana", "answer", "trying", "searching"),
   ]
   if (state.place === null) {
     return {
       state: { ...state, failure: "unavailable" },
       steps: [
         ...opening,
-        step("sip", "ana", "refusal", "480 Indisponível", "O registro não tem nenhum telefone ligado para o Beto."),
-        step("ana", "sip", "ask", "ACK", "Entendido."),
+        step("sip", "ana", "refusal", "unavailable", "nobodyRegistered"),
+        step("ana", "sip", "ask", "ack", "understood"),
       ],
     }
   }
-  const reaching = [...opening, invite("sip", "beto")]
+  const reaching = [...opening, step("sip", "beto", "ask", "invite", "lookedUp")]
   if (commonFormat(state.formats) === null) {
     return {
       state: { ...state, failure: "format", missedFormat: true },
-      steps: [...reaching, ...refusal("488 Não aceitável", "O telefone não conhece nenhum dos formatos. Nem chega a tocar.")],
+      steps: [...reaching, ...refusal("notAcceptable", "noFormat")],
     }
   }
   return {
     state: { ...state, phase: "ringing", failure: null },
     steps: [
       ...reaching,
-      step("beto", "sip", "answer", "180 Ringing", "Está tocando aqui."),
-      step("sip", "ana", "answer", "180 Ringing", "É por causa desta mensagem que você ouve o tom de chamada."),
+      step("beto", "sip", "answer", "ringing", "ringingHere"),
+      step("sip", "ana", "answer", "ringing", "ringback"),
     ],
   }
 }
 
 export function answer(state: CallState): CallTurn {
-  if (state.phase !== "ringing" || state.place === null) return { state, steps: [] }
   const codec = commonFormat(state.formats)
+  if (state.phase !== "ringing" || state.place === null || codec === null) return { state, steps: [] }
   const { address } = PHONE_PLACES[state.place]
   return {
     state: { ...state, phase: "talking", codec, answeredAt: [...new Set([...state.answeredAt, state.place])] },
     steps: [
-      step("beto", "sip", "answer", "200 OK", `Atendi. Vamos de ${codec}, e a voz deve vir para ${address}.`),
-      step("sip", "ana", "answer", "200 OK", "Agora os dois sabem o endereço um do outro."),
-      step("ana", "beto", "ask", "ACK", "Vai direto, sem passar pelo servidor. A voz fará o mesmo."),
+      step("beto", "sip", "answer", "ok", "answered", { codec, address }),
+      step("sip", "ana", "answer", "ok", "addressesKnown"),
+      step("ana", "beto", "ask", "ack", "direct"),
     ],
   }
 }
@@ -122,7 +162,7 @@ export function refuse(state: CallState): CallTurn {
   if (state.phase !== "ringing") return { state, steps: [] }
   return {
     state: { ...state, phase: "idle", failure: "busy" },
-    steps: refusal("486 Ocupado", "Agora não posso."),
+    steps: refusal("busy", "cannotNow"),
   }
 }
 
@@ -132,8 +172,8 @@ export function hangUp(state: CallState): CallTurn {
     return {
       state: { ...state, phase: "idle", codec: null },
       steps: [
-        step("ana", "beto", "ask", "BYE", "Tchau. Também vai direto."),
-        step("beto", "ana", "answer", "200 OK", "A ligação acabou, e a voz para dos dois lados."),
+        step("ana", "beto", "ask", "bye", "goodbye"),
+        step("beto", "ana", "answer", "ok", "over"),
       ],
     }
   }
@@ -141,11 +181,11 @@ export function hangUp(state: CallState): CallTurn {
     return {
       state: { ...state, phase: "idle" },
       steps: [
-        step("ana", "sip", "ask", "CANCEL", "Desisti. Pode parar de tocar."),
-        step("sip", "ana", "answer", "200 OK", "Vou avisar."),
-        step("sip", "beto", "ask", "CANCEL", "Quem ligava desistiu."),
-        step("beto", "sip", "answer", "200 OK", "Parei de tocar."),
-        ...refusal("487 Cancelado", "É a resposta final ao convite, que ainda estava em aberto."),
+        step("ana", "sip", "ask", "cancel", "gaveUp"),
+        step("sip", "ana", "answer", "ok", "willTell"),
+        step("sip", "beto", "ask", "cancel", "callerGaveUp"),
+        step("beto", "sip", "answer", "ok", "stoppedRinging"),
+        ...refusal("canceled", "finalResponse"),
       ],
     }
   }
@@ -155,15 +195,13 @@ export function hangUp(state: CallState): CallTurn {
 /** The phone of the callee goes on somewhere else, or off, and tells the server. */
 export function move(state: CallState, place: PhonePlace | null): CallTurn {
   if (state.phase !== "idle" || place === state.place) return { state, steps: [] }
-  const detail =
-    place === null
-      ? "O telefone avisa que vai desligar. O servidor apaga o registro."
-      : `O Beto agora atende em ${PHONE_PLACES[place].address}. O nome dele continua o mesmo.`
   return {
     state: { ...state, place, failure: null },
     steps: [
-      step("beto", "sip", "ask", place === null ? "REGISTER, prazo 0" : "REGISTER", detail),
-      step("sip", "beto", "answer", "200 OK", "Anotado."),
+      place === null
+        ? step("beto", "sip", "ask", "unregister", "turningOff")
+        : step("beto", "sip", "ask", "register", "moved", { address: PHONE_PLACES[place].address }),
+      step("sip", "beto", "answer", "ok", "noted"),
     ],
   }
 }

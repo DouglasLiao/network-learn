@@ -1,12 +1,12 @@
 "use client"
 
 import { useState, type PointerEvent } from "react"
+import { useTranslations } from "next-intl"
 
-import { LINK_RATE, PHASES, RATE_CHART } from "@/constants/video"
+import { LINK_RATE, PHASE_COLORS, RATE_CHART } from "@/constants/video"
 import { phaseAt, type Fetching } from "@/engines/video/fetching"
+import { useDecimal } from "@/hooks/useDecimal"
 import { cssColor } from "@/lib/colors"
-
-import { formatNumber } from "./describe-player"
 
 const { width, height, plot, strip } = RATE_CHART
 
@@ -18,6 +18,8 @@ type RateChartProps = {
 
 /** How much of the link was in use, and what the gaps were spent on. */
 export default function RateChart({ fetching, now }: RateChartProps) {
+  const t = useTranslations("video-fetch.lab")
+  const decimal = useDecimal()
   const [hoverRatio, setHoverRatio] = useState<number | null>(null)
   const span = Math.ceil(fetching.total / 5) * 5
   const x = (time: number) => plot.left + (time / span) * (plot.right - plot.left)
@@ -33,12 +35,12 @@ export default function RateChart({ fetching, now }: RateChartProps) {
 
   return (
     <figure>
-      <figcaption className="font-display text-lg font-semibold">Uso da rede</figcaption>
+      <figcaption className="font-display text-lg font-semibold">{t("use")}</figcaption>
       <div className="relative">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           role="img"
-          aria-label={`Taxa ao longo de ${formatNumber(fetching.total)} segundos, em megabits por segundo, até o limite de ${LINK_RATE}.`}
+          aria-label={t("chart.label", { total: decimal(fetching.total), limit: LINK_RATE })}
           className="w-full touch-pan-y"
           onPointerMove={onPointerMove}
           onPointerLeave={() => setHoverRatio(null)}
@@ -59,12 +61,12 @@ export default function RateChart({ fetching, now }: RateChartProps) {
               textAnchor={time === span ? "end" : "middle"}
               className="chart-text"
             >
-              {formatNumber(time)} s
+              {decimal(time)} s
             </text>
           ))}
           {past.map(({ kind, start, end, rate }) => {
             const box = { x: x(start), width: x(Math.min(end, now)) - x(start) }
-            const fill = cssColor(PHASES[kind].color)
+            const fill = cssColor(PHASE_COLORS[kind])
             // Waiting has no height, so it shows under the axis.
             return kind === "send" ? (
               <rect key={start} {...box} y={y(rate)} height={plot.bottom - y(rate)} fill={fill} />
@@ -81,15 +83,15 @@ export default function RateChart({ fetching, now }: RateChartProps) {
             className="pointer-events-none absolute top-0 border border-ink/30 bg-night px-2 py-1 text-xs"
             style={hoverRatio > 0.5 ? { left: "2.5rem" } : { right: "0.5rem" }}
           >
-            <p className="text-ink-muted">Aos {formatNumber(hoverRatio * span)} s</p>
-            <p>{PHASES[hovered.kind].label}</p>
+            <p className="text-ink-muted">{t("chart.moment", { time: decimal(hoverRatio * span) })}</p>
+            <p>{t(`phases.${hovered.kind}.title`)}</p>
             <p>
-              <strong>{formatNumber(hovered.rate)}</strong> Mb/s
+              <strong>{decimal(hovered.rate)}</strong> Mb/s
             </p>
           </div>
         )}
       </div>
-      <p className="text-xs text-ink-soft">Em Mb/s. A faixa sob o eixo mostra as esperas.</p>
+      <p className="text-xs text-ink-soft">{t("chart.caption")}</p>
     </figure>
   )
 }

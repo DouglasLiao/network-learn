@@ -1,10 +1,15 @@
 import LessonPage from "@/components/lesson/LessonPage"
 import TunnelLab from "@/components/vpn/TunnelLab"
-import { TUNNEL_TABS } from "@/content/vpn/tunnel-tabs"
+import { tunnelTabs } from "@/content/vpn/tunnel-tabs"
 import { pageMetadata } from "@/i18n/page-metadata"
 
 export const generateMetadata = () => pageMetadata("vpn-rede")
 
-export default function VpnNetworkPage() {
-  return <LessonPage id="vpn-rede">{(missions) => <TunnelLab missions={missions} tabs={TUNNEL_TABS} />}</LessonPage>
+export default async function VpnNetworkPage() {
+  const tabs = await tunnelTabs()
+  return (
+    <LessonPage id="vpn-rede" theme="vpn-tunnel">
+      {(missions) => <TunnelLab missions={missions} tabs={tabs} />}
+    </LessonPage>
+  )
 }

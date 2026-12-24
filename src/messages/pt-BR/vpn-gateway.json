@@ -1,0 +1,229 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "Quem está no caminho pode mais do que ler. Pode <strong>mudar</strong> um pacote, <strong>repetir</strong> um que gravou ou <strong>atrasar</strong> outro. Cada ataque pede uma defesa diferente.",
+      "title1": "Três defesas",
+      "item1": "<strong>Cifra:</strong> sem a chave, o conteúdo não faz sentido.",
+      "item2": "<strong>Integridade:</strong> uma conta feita com a chave acompanha o pacote. Se um bit muda, ela não bate.",
+      "item3": "<strong>Número:</strong> cada pacote tem o seu, e o gateway não aceita o mesmo duas vezes.",
+      "title2": "AH ou ESP",
+      "text2": "O <strong>AH</strong> confere, mas não cifra. O <strong>ESP</strong> faz as duas coisas, e por isso é o usado nas VPNs.",
+      "title3": "Por que uma janela",
+      "text3": "Pacotes podem chegar fora de ordem sem ataque nenhum. O gateway aceita atrasos pequenos: lembra os últimos números e recusa o que ficou para trás. Assim não precisa guardar uma lista sem fim.",
+      "title4": "O que o simulador simplifica",
+      "text4": "A janela tem 8 números, quando as reais têm 64 ou mais. As chaves já estão combinadas, e trocar a proteção recomeça a contagem. Um pacote segurado por Eva não é reenviado; numa conexão TCP, seria."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "As partes do IPsec",
+      "title2": "O que o gateway faz com cada pacote",
+      "text1": "A ordem importa. Se o número fosse anotado antes da conferência, Eva poderia gastar números com pacotes falsos e fazer o gateway recusar os verdadeiros.",
+      "title3": "Associação de segurança",
+      "text2": "É o acordo entre os dois lados: cifra, chaves e contagem. Vale para um sentido só, então uma VPN usa pelo menos duas.",
+      "title4": "AH e NAT não combinam",
+      "text3": "O AH protege também os endereços de fora. Quando o roteador do café troca a origem, a conta deixa de bater. O simulador deixa o AH passar para que se veja o que ele faz."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "Um gateway que não se deixa enganar",
+      "text1": "O programa confere o número e a integridade, com uma chave que só os dois lados têm. Passam por ele um pacote bom, uma cópia, um alterado e um atrasado:"
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Números do IPsec",
+      "title2": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 8.7.2 a 8.7.5",
+      "item2": "Forouzan, 4ª ed.: seção 32.1",
+      "item3": "<link>RFC 4302</link>, o AH",
+      "item4": "<link>RFC 4303</link>, o ESP",
+      "item5": "<link>RFC 7296</link>, o IKEv2"
+    },
+    "facts": {
+      "ipsecNumbers": [
+        ["50 e 51", "Números de protocolo do ESP e do AH, no cabeçalho IP"],
+        ["UDP 500", "Porta do IKE"],
+        ["UDP 4500", "Porta do IKE e do ESP quando há NAT no caminho"],
+        ["32 bits", "Número de sequência. Antes de acabar, trocam-se as chaves"],
+        ["64", "Tamanho recomendado da janela. O mínimo é 32"]
+      ],
+      "ipsecProtocols": [
+        ["AH", "Confere quem enviou e se algo mudou. Não cifra"],
+        ["ESP", "Cifra e confere. É o que se usa na prática"],
+        ["IKE", "Apresenta os dois lados e combina as chaves, antes de tudo"]
+      ],
+      "receiverChecks": [
+        ["1. SPI", "Diz qual associação usar: que chaves e que cifra"],
+        ["2. Número", "Velho demais ou repetido? Descarta sem gastar mais nada"],
+        ["3. Integridade", "Refaz a conta com a chave. Se não bate, descarta"],
+        ["4. Janela", "Só agora anota o número como recebido"],
+        ["5. Decifra", "Tira o embrulho e entrega o pacote original"]
+      ]
+    }
+  },
+  "lab": {
+    "places": {
+      "you": "Você",
+      "eve": "Eva",
+      "gateway": "Gateway",
+      "internal": "Servidor interno"
+    },
+    "eveHolding": "Eva, com um pacote",
+    "legend": {
+      "readable": "Legível",
+      "sealed": "Cifrado",
+      "attack": "Mexido por Eva",
+      "lost": "Recusado"
+    },
+    "protection": "Proteção",
+    "protections": {
+      "none": "Só túnel",
+      "ah": "AH",
+      "esp": "ESP"
+    },
+    "eve": "Eva",
+    "actions": {
+      "watch": "Só olha",
+      "alter": "Altera",
+      "hold": "Segura"
+    },
+    "packets": "Pacotes",
+    "burst": "Mais {count}",
+    "replay": "Repetir",
+    "release": "Soltar",
+    "gateway": "Gateway",
+    "order": {
+      "original": "Pague R$ 100",
+      "altered": "Pague R$ 900"
+    },
+    "view": {
+      "title": "O que Eva vê",
+      "outer": "IP de fora",
+      "number": "Número",
+      "noNumber": "não tem",
+      "inner": "IP original",
+      "sealed": "cifrado",
+      "content": "Conteúdo"
+    },
+    "strip": {
+      "noNumbers": "Só com túnel, os pacotes não têm número, e o gateway aceita qualquer um.",
+      "label": "Números recebidos pelo gateway",
+      "arrived": "recebido",
+      "tooOld": "velho demais",
+      "missing": "não recebido",
+      "note": "Cheio: recebido. Borda amarela: a janela, com os últimos {window} números. Atrás dela, nada mais entra."
+    },
+    "steps": {
+      "altered": {
+        "text": "Recusado: foi mexido",
+        "detail": "A conta de integridade não bate. Sem a chave, Eva não consegue refazê-la."
+      },
+      "repeated": {
+        "text": "Recusado: repetido",
+        "detail": "Este número já chegou uma vez. A cópia é perfeita, e não adianta."
+      },
+      "late": {
+        "text": "Recusado: velho demais",
+        "detail": "O número ficou {window} ou mais atrás do maior já recebido. O gateway não sabe mais se é repetido."
+      },
+      "accepted": {
+        "text": "“{order}”",
+        "detail": "O pacote passou em tudo o que o gateway confere."
+      },
+      "obeyed": {
+        "text": "“{order}”",
+        "detail": "O servidor obedece. Nada no pacote dizia que não era para obedecer."
+      },
+      "readAnonymous": {
+        "text": "Pacote sem número",
+        "detail": "Eva lê tudo. O túnel sozinho só embrulha, não esconde."
+      },
+      "readNumbered": {
+        "text": "Pacote {number}",
+        "detail": "Eva lê tudo. O AH garante quem enviou, mas não esconde nada."
+      },
+      "copiedSealed": {
+        "text": "Pacote {number}",
+        "detail": "Eva copia, mas só enxerga os endereços de fora, o número e bytes sem sentido."
+      },
+      "heldAnonymous": {
+        "text": "Segurou: pacote sem número",
+        "detail": "O gateway nem fica sabendo. Sem número, a falta não aparece."
+      },
+      "heldNumbered": {
+        "text": "Segurou: pacote {number}",
+        "detail": "O gateway nem fica sabendo. Só vai notar que falta um número."
+      },
+      "letThrough": {
+        "text": "Segue adiante",
+        "detail": "Eva só ficou com uma cópia."
+      },
+      "alteredBlindly": {
+        "text": "Mexeu no pacote",
+        "detail": "Sem conseguir ler, ela troca um byte às cegas."
+      },
+      "alteredOrder": {
+        "text": "Mexeu no pacote",
+        "detail": "Ela troca 100 por 900."
+      },
+      "burstAnonymous": {
+        "text": "{count} pacotes",
+        "detail": "Mais {count} pacotes comuns. Todos entram, e a janela anda para a frente."
+      },
+      "burstNumbered": {
+        "text": "Pacotes {first} a {number}",
+        "detail": "Mais {count} pacotes comuns. Todos entram, e a janela anda para a frente."
+      },
+      "replayed": {
+        "text": "Repete a cópia",
+        "detail": "Ela não precisa entender o pacote para mandá-lo de novo."
+      },
+      "released": {
+        "text": "Solta o pacote",
+        "detail": "É o pacote original, sem nenhuma mudança. Só está atrasado."
+      }
+    },
+    "status": {
+      "altered": {
+        "title": "O gateway notou a mudança",
+        "detail": "Um byte trocado já basta. O número continua livre para o pacote verdadeiro."
+      },
+      "repeated": {
+        "title": "A cópia foi barrada",
+        "detail": "Era idêntica ao original, mas o número já tinha chegado."
+      },
+      "late": {
+        "title": "Um pacote bom ficou de fora",
+        "detail": "Eva não quebrou nada, só atrasou. Quem enviou vai precisar mandar outro."
+      },
+      "heldAnonymous": {
+        "title": "Eva está com um pacote",
+        "detail": "Sem número, ninguém percebe a falta."
+      },
+      "heldNumbered": {
+        "title": "Eva está com um pacote",
+        "detail": "Solte-o já, e ele entra. Mande outros antes, e a janela pode deixá-lo para trás."
+      },
+      "none": {
+        "title": "Um túnel, e mais nada",
+        "detail": "Os pacotes vão um dentro do outro, sem cifra nem conferência."
+      },
+      "ah": {
+        "title": "Com AH, tudo é conferido",
+        "detail": "Cada pacote leva um número e uma conta feita com a chave."
+      },
+      "esp": {
+        "title": "Com ESP, conferido e cifrado",
+        "detail": "Número, conta de integridade e conteúdo que só o gateway lê."
+      },
+      "fooled": {
+        "title": "O servidor foi enganado",
+        "detail": "Um pacote de Eva foi obedecido como se fosse seu. Escolha AH ou ESP."
+      },
+      "delivered": {
+        "title": "Tudo entregue",
+        "detail": "O servidor recebeu {count, plural, =0 {# pacotes} one {# pacote} other {# pacotes}}, todos seus."
+      }
+    }
+  }
+}

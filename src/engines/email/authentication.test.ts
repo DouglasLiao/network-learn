@@ -64,14 +64,14 @@ describe("remetente forjado", () => {
 
 describe("envio", () => {
   it("consulta o DNS só pelo que a carta traz", () => {
-    const texts = send(START).steps.map(({ text }) => text)
-    expect(texts).toContain(`SPF de ${HOME_DOMAIN}?`)
-    expect(texts.some((text) => text.startsWith("Chave de"))).toBe(false)
+    const { steps } = send(START)
+    expect(steps).toContainEqual(expect.objectContaining({ line: "askSpf", values: { domain: HOME_DOMAIN } }))
+    expect(steps.map(({ line }) => line)).not.toContain("askKey")
   })
 
   it("devolve a recusa a quem bateu à porta", () => {
     const { steps, state } = send(configure(START, { sender: "ana", forwarded: true, footer: true, policy: "reject" }))
-    expect(steps.at(-1)).toMatchObject({ to: "forwarder", text: "550 Recusada" })
+    expect(steps.at(-1)).toMatchObject({ to: "forwarder", line: "rejected" })
     expect(state.tally).toEqual({ inbox: 0, spam: 0, rejected: 1 })
   })
 

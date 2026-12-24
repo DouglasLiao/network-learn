@@ -1,0 +1,141 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "Um segundo de filme tem 24 imagens quase iguais. Guardar todas inteiras seria desperdício. O vídeo guarda poucas inteiras e, nas outras, só o que mudou.",
+      "title1": "Três tipos de quadro",
+      "title2": "A ordem se embaralha",
+      "text2": "Um B precisa de um quadro que só aparece depois dele. Por isso o arquivo traz primeiro o I ou P seguinte, e a TV guarda essa imagem até chegar a vez dela.",
+      "title3": "O erro se espalha",
+      "text3": "Quem se apoia num quadro ruim também sai ruim. Um I estragado leva o grupo inteiro. Um B não leva ninguém. O próximo I limpa tudo.",
+      "title4": "Quantos I usar",
+      "text4": "Com poucos, o arquivo encolhe, mas um erro dura mais, e pular para o meio obriga a abrir mais quadros. Com muitos, é o contrário.",
+      "title5": "O que o simulador simplifica",
+      "text5": "O trecho tem só um segundo, e cada tipo, um tamanho fixo. Aqui um B nunca serve de apoio a outro quadro, mas formatos mais novos permitem isso. E uma TV de verdade tenta disfarçar o erro, por exemplo repetindo a imagem anterior."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "Grupos fechados",
+      "text1": "Cada grupo começa num I e, aqui, não depende de nenhum outro. É o que permite cortar o vídeo em partes: se a parte começa num I, a TV pode trocar de qualidade ou pular para ela sem ter as anteriores.",
+      "title2": "O que acontece num pulo",
+      "item1": "O tocador acha a parte que contém o momento pedido.",
+      "item2": "Abre o I do começo do grupo.",
+      "item3": "Segue de P em P até perto do ponto.",
+      "item4": "Só então mostra a imagem pedida.",
+      "title3": "Por que aqui se reenvia",
+      "text2": "Num vídeo guardado, o TCP repõe o que se perde, e a reserva dá tempo para isso. O estrago desta lição aparece em transmissões por UDP, em chamadas de vídeo e em arquivos corrompidos. Quando é preciso perder algo, perder um B dói menos.",
+      "title4": "Uma chamada quase não usa B",
+      "text3": "Esperar o quadro seguinte para montar o atual aumenta o atraso. Num filme ninguém nota. Numa conversa, sim."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "A ordem de um grupo",
+      "text1": "O programa descobre em que ordem abrir um grupo de 12 quadros e quantas imagens se perdem com um I, um P ou um B estragado:"
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Valores do simulador",
+      "text1": "São valores inventados, mas na ordem comum: o I é o mais pesado, e o B, o mais leve. Os tamanhos reais dependem da cena e do formato.",
+      "title2": "Para aprofundar",
+      "item1": "Forouzan, 4ª ed.: seção 29.2, na parte sobre MPEG",
+      "item2": "Kurose e Ross, 6ª ed.: seção 7.1.1"
+    },
+    "facts": {
+      "frameFacts": [
+        ["I", "Uma imagem completa, comprimida sozinha. Não depende de nenhuma outra"],
+        ["P", "Só o que mudou desde o I ou P anterior"],
+        ["B", "Construído com o I ou P anterior e o seguinte"]
+      ],
+      "frameSizes": [
+        ["I", "60 kB"],
+        ["P", "20 kB"],
+        ["B", "8 kB"],
+        ["Ritmo", "24 quadros por segundo"]
+      ]
+    }
+  },
+  "lab": {
+    "experiment": "Experimento",
+    "modes": {
+      "decode": "Decodificar",
+      "damage": "Estragar"
+    },
+    "kinds": {
+      "I": "I: imagem inteira",
+      "P": "P: muda o anterior",
+      "B": "B: usa os dois lados"
+    },
+    "spoiled": "Imagem estragada",
+    "onScreen": "Quadro {frame}",
+    "row": "Quadros {first} a {last}",
+    "groupSize": "Um I a cada",
+    "count": "{size} quadros",
+    "framesB": "Quadros B",
+    "with": "Com",
+    "without": "Sem",
+    "play": "Passar o vídeo",
+    "frames": "Quadros",
+    "badPictures": "Imagens ruins",
+    "openFrames": "Quadros abertos",
+    "table": {
+      "title": "O preço de cada I",
+      "rate": "Taxa",
+      "error": "Um erro dura até",
+      "inUse": "{size} quadros <note>(em uso)</note>"
+    },
+    "strip": {
+      "label": "Quadros do vídeo",
+      "good": "Quadro {frame} {kind}, bom",
+      "bad": "Quadro {frame} {kind}, estragado",
+      "open": "Quadro {frame} {kind}, aberto na vez {turn}",
+      "closed": "Quadro {frame} {kind}, fechado",
+      "turn": "{turn}º"
+    },
+    "status": {
+      "playing": {
+        "title": "Passando o vídeo",
+        "detail": "Sem nada estragado, as {total} imagens saem inteiras."
+      },
+      "chooseLoss": {
+        "title": "Escolha um quadro para estragar",
+        "detail": "Um clique estraga, outro conserta. Veja quantas imagens vão junto."
+      },
+      "lostI": {
+        "title": "Sem o quadro {frame}, {count, plural, one {# imagem ruim} other {# imagens ruins}}",
+        "detail": "É um I: tudo no grupo se apoia nele, até o próximo I."
+      },
+      "lostP": {
+        "title": "Sem o quadro {frame}, {count, plural, one {# imagem ruim} other {# imagens ruins}}",
+        "detail": "É um P: vão junto todos os quadros do grupo que dependem dele."
+      },
+      "lostB": {
+        "title": "Sem o quadro {frame}, {count, plural, one {# imagem ruim} other {# imagens ruins}}",
+        "detail": "É um B: ninguém depende dele. Numa rede ruim, ele é o primeiro que se pode perder."
+      },
+      "start": {
+        "title": "Você é o decodificador",
+        "detail": "Clique nos quadros para abrir. Alguns só abrem depois de outros. Por onde começar?"
+      },
+      "needsOne": {
+        "title": "O quadro {frame} ainda não abre",
+        "detail": "Ele é um {kind}, feito a partir de outros. Falta o {first}."
+      },
+      "needsTwo": {
+        "title": "O quadro {frame} ainda não abre",
+        "detail": "Ele é um {kind}, feito a partir de outros. Falta o {first} e o {second}."
+      },
+      "complete": {
+        "title": "O segundo inteiro está pronto",
+        "detail": "Compare o número de cada quadro com a ordem em que você o abriu."
+      },
+      "opened": {
+        "title": "Quadro {frame} aberto",
+        "detail": "Pode ir para a tela: todos os anteriores já estão prontos."
+      },
+      "early": {
+        "title": "Quadro {frame} aberto",
+        "detail": "Para passar o vídeo desde o início, ele ainda espera o {waiting}. Para um pulo até aqui, já serve."
+      }
+    }
+  }
+}

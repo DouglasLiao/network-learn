@@ -1,23 +1,26 @@
+import { useTranslations } from "next-intl"
+
 import { COPY_HISTORY, COPY_SERVERS, COPY_SPACE, FILMS } from "@/constants/video"
 import type { Copies, Delivery } from "@/engines/video/copies"
 import { cssColor } from "@/lib/colors"
 
-import { filmName, formatMilliseconds, placeName } from "./describe-copies"
-
 const SLOTS = Array.from({ length: COPY_SPACE }, (_, i) => i)
+const COLUMNS = ["film", "server", "origin", "start"] as const
 
 /** Films kept in each server, the latest watched first, and the latest requests. Empty rows keep the size of the panel. */
 export default function CopyTables({ copies, history }: { copies: Copies, history: readonly Delivery[] }) {
+  const t = useTranslations("video-copies.lab")
+  const shared = useTranslations("video-shared.lab")
   const latest = history.slice(-COPY_HISTORY).reverse()
   return (
     <>
       <table className="w-full text-sm">
-        <caption className="text-left font-display text-lg font-semibold">Cópias guardadas</caption>
+        <caption className="text-left font-display text-lg font-semibold">{t("tables.copies")}</caption>
         <tbody>
-          {COPY_SERVERS.map(({ id, label }) => (
+          {COPY_SERVERS.map((id) => (
             <tr key={id} className="h-6 border-t border-ink/15">
               <th scope="row" className="w-28 text-left font-normal text-ink-soft">
-                {label}
+                {t(`places.${id}`)}
               </th>
               {SLOTS.map((slot) => {
                 const film = FILMS.find((option) => option.id === copies.stored[id][slot])
@@ -26,10 +29,10 @@ export default function CopyTables({ copies, history }: { copies: Copies, histor
                     {film ? (
                       <span className="flex items-center gap-1.5">
                         <span className="size-2.5" style={{ backgroundColor: cssColor(film.color) }} aria-hidden="true" />
-                        {film.name}
+                        {shared(`films.${film.id}`)}
                       </span>
                     ) : (
-                      <span className="text-ink-muted">vazio</span>
+                      <span className="text-ink-muted">{t("tables.empty")}</span>
                     )}
                   </td>
                 )
@@ -39,12 +42,12 @@ export default function CopyTables({ copies, history }: { copies: Copies, histor
         </tbody>
       </table>
       <table className="mt-3 w-full text-sm">
-        <caption className="sr-only">Últimos pedidos</caption>
+        <caption className="sr-only">{t("tables.requests")}</caption>
         <thead>
           <tr className="text-left text-xs text-ink-soft">
-            {["Filme", "Servidor", "Origem", "Início"].map((name, i) => (
-              <th key={name} scope="col" className={`font-normal ${i === 3 ? "text-right" : ""}`}>
-                {name}
+            {COLUMNS.map((id, i) => (
+              <th key={id} scope="col" className={`font-normal ${i === 3 ? "text-right" : ""}`}>
+                {t(`tables.${id}`)}
               </th>
             ))}
           </tr>
@@ -54,10 +57,10 @@ export default function CopyTables({ copies, history }: { copies: Copies, histor
             const run = latest[i]
             return (
               <tr key={i} className="h-6 border-t border-ink/15 tabular-nums">
-                <td>{run && filmName(run.film)}</td>
-                <td>{run && placeName(run.server)}</td>
-                <td>{run && (run.hit && run.server !== "origin" ? "Não usada" : "Buscou")}</td>
-                <td className="text-right">{run && formatMilliseconds(run.total)}</td>
+                <td>{run && shared(`films.${run.film}`)}</td>
+                <td>{run && t(`places.${run.server}`)}</td>
+                <td>{run && t(`tables.${run.hit && run.server !== "origin" ? "unused" : "fetched"}`)}</td>
+                <td className="text-right">{run && `${Math.round(run.total)} ms`}</td>
               </tr>
             )
           })}

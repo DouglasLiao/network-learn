@@ -2,6 +2,7 @@
 
 import { useEffect } from "react"
 import dynamic from "next/dynamic"
+import { useTranslations } from "next-intl"
 import { Eye, EyeOff, Globe } from "lucide-react"
 
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
@@ -10,28 +11,31 @@ import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import Transcript from "@/components/lesson/Transcript"
 import {
+  ADDRESSES,
   NAME_COLORS,
-  NAME_LEGEND,
   NAME_PLACES,
   NAME_ROUTES,
+  NAME_TONES,
+  RESOLVER_ADDRESSES,
   RESOLVERS,
   SITE_NAMES,
-  type NamePlace,
+  WITNESSES,
   type ResolverChoice,
   type SiteName,
 } from "@/constants/vpn"
 import type { Mission } from "@/content/lessons"
-import { hasLeak, hasTwoAnswers, isDivided, type NameSettings } from "@/engines/vpn/names"
+import { hasLeak, hasTwoAnswers, isDivided, type NameSettings, type NameStep } from "@/engines/vpn/names"
 import { useNames } from "@/hooks/useNames"
 import { completeMission } from "@/lib/progress"
 
-import { describeNames, whoKnows } from "./describe-names"
+import { describeNames } from "./describe-names"
 
 const RouteStage = dynamic(() => import("@/scenes/lessons/RouteStage"), { ssr: false })
 
-const PLACES = Object.keys(NAME_PLACES) as NamePlace[]
-
 export default function NamesLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const t = useTranslations("vpn-names.lab")
+  const shared = useTranslations("vpn-shared.lab")
+  const common = useTranslations("common.lesson")
   const { playback, playing, current, said, state, next, open, configure } = useNames()
   const { site, resolver, route } = next.settings
   const { visits } = state
@@ -42,28 +46,49 @@ export default function NamesLab({ missions, tabs }: { missions: readonly Missio
     if (isDivided(visits)) completeMission("vpn-dividido")
   }, [visits])
 
-  const labels = PLACES.map((id) => ({
+  const replyOf = ({ answer }: NameStep) => answer ?? t("unknownName")
+  /** What the texts of a step may mention. */
+  const valuesOf = (step: NameStep) => ({
+    site: step.site,
+    answer: replyOf(step),
+    cafeDns: RESOLVER_ADDRESSES.cafe,
+    officeDns: RESOLVER_ADDRESSES.office,
+    internal: ADDRESSES.internal,
+  })
+  /** What can be read on the packet of a step. */
+  const captionOf = (step: NameStep) =>
+    ({ question: `${step.site}?`, answer: replyOf(step), sealed: t("sealed"), site: step.site })[step.caption]
+
+  const labels = NAME_PLACES.map((id) => ({
     id,
-    text: NAME_PLACES[id],
+    text: t(`places.${id}`),
     settled: id === "you" || current?.from === id || current?.to === id,
   }))
+  const status = describeNames(state)
   const { title, detail } = current
-    ? { title: `${NAME_PLACES[current.from]}: ${current.text}`, detail: current.detail }
-    : describeNames(state)
+    ? {
+        title: `${t(`places.${current.from}`)}: ${t(`steps.${current.id}.text`, valuesOf(current))}`,
+        detail: t(`steps.${current.id}.detail`, valuesOf(current)),
+      }
+    : { title: t(`status.${status}.title`, { site: state.settings.site }), detail: t(`status.${status}.detail`) }
 
   return (
     <LabLayout
       missions={missions}
       tabs={tabs}
       details={
-        <Panel label="Transcrição" className="p-4">
+        <Panel label={shared("transcript")} className="p-4">
           <Transcript
-            lines={said.map(({ from, tone, text }) => ({ speaker: NAME_PLACES[from], text, color: NAME_COLORS[tone] }))}
+            lines={said.map((step) => ({
+              speaker: t(`places.${step.from}`),
+              text: t(`steps.${step.id}.text`, valuesOf(step)),
+              color: NAME_COLORS[step.tone],
+            }))}
           />
         </Panel>
       }
     >
-      <LessonStage missions={missions} legend={NAME_LEGEND}>
+      <LessonStage missions={missions} legend={NAME_TONES.map((tone) => ({ color: NAME_COLORS[tone], label: t(`legend.${tone}`) }))}>
         {(stage) => (
           <RouteStage
             layout="names"
@@ -75,7 +100,7 @@ export default function NamesLab({ missions, tabs }: { missions: readonly Missio
                 to: current.to,
                 color: NAME_COLORS[current.tone],
                 sealed: current.tone === "sealed",
-                caption: current.caption,
+                caption: captionOf(current),
               }
             }
             playback={playback}
@@ -84,11 +109,11 @@ export default function NamesLab({ missions, tabs }: { missions: readonly Missio
         )}
       </LessonStage>
 
-      <Panel label="Controles" className="flex flex-wrap items-end gap-3 p-3">
+      <Panel label={common("controls")} className="flex flex-wrap items-end gap-3 p-3">
         {/* A visit keeps the settings that it started with. */}
         <fieldset disabled={playing} className="contents">
           <label className="control">
-            <span>Site</span>
+            <span>{t("site")}</span>
             <select value={site} onChange={({ target }) => configure({ site: target.value as SiteName })}>
               {SITE_NAMES.map((name) => (
                 <option key={name}>{name}</option>
@@ -96,21 +121,21 @@ export default function NamesLab({ missions, tabs }: { missions: readonly Missio
             </select>
           </label>
           <label className="control">
-            <span>Quem traduz</span>
+            <span>{t("resolver")}</span>
             <select value={resolver} onChange={({ target }) => configure({ resolver: target.value as ResolverChoice })}>
-              {RESOLVERS.map(({ id, label }) => (
+              {RESOLVERS.map((id) => (
                 <option key={id} value={id}>
-                  {label}
+                  {t(`resolvers.${id}`)}
                 </option>
               ))}
             </select>
           </label>
           <label className="control">
-            <span>Pela VPN</span>
+            <span>{shared("throughVpn")}</span>
             <select value={route} onChange={({ target }) => configure({ route: target.value as NameSettings["route"] })}>
-              {NAME_ROUTES.map(({ id, label }) => (
+              {NAME_ROUTES.map((id) => (
                 <option key={id} value={id}>
-                  {label}
+                  {shared(`routes.${id}`)}
                 </option>
               ))}
             </select>
@@ -118,29 +143,30 @@ export default function NamesLab({ missions, tabs }: { missions: readonly Missio
         </fieldset>
         <button type="button" className="button button-primary" aria-disabled={playing} onClick={open}>
           <Globe aria-hidden="true" className="size-4" />
-          Abrir
+          {t("open")}
         </button>
         <SpeedSelect />
       </Panel>
 
-      <Panel label="Nomes" className="grid gap-x-6 gap-y-2 p-3 xl:grid-cols-2">
+      <Panel label={t("names")} className="grid gap-x-6 gap-y-2 p-3 xl:grid-cols-2">
         <div aria-live="polite" className="min-h-20">
           <h2 className="font-display text-xl font-semibold break-words">{title}</h2>
           <p className="text-sm text-ink-soft">{detail}</p>
         </div>
         <table className="w-full self-start text-sm">
-          <caption className="text-left text-xs text-ink-soft">Quem ficou sabendo, na última visita</caption>
+          <caption className="text-left text-xs text-ink-soft">{t("witnesses.caption")}</caption>
           <tbody>
-            {whoKnows(state.latest).map(({ id, who, knows, text }) => {
-              const Icon = knows ? Eye : EyeOff
+            {WITNESSES.map((id) => {
+              const clue = state.latest?.[id]
+              const Icon = clue ? Eye : EyeOff
               return (
                 <tr key={id} className="border-t border-ink/15">
                   <th scope="row" className="py-0.5 pr-3 text-left font-semibold">
-                    {who}
+                    {t(`witnesses.${id}`)}
                   </th>
-                  <td className={knows ? "" : "text-ink-soft"}>
+                  <td className={clue ? "" : "text-ink-soft"}>
                     <span className="flex items-center justify-end gap-2">
-                      {text}
+                      {state.latest ? t(`witnesses.${clue ?? "nothing"}`) : "–"}
                       {state.latest && <Icon aria-hidden="true" className="size-4 shrink-0" />}
                     </span>
                   </td>

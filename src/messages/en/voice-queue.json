@@ -1,0 +1,142 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "Voice leaves the phone at a steady pace: one packet every 20 ms. What spoils the pace is the <strong>queue</strong> of each router, because its size changes all the time.",
+      "title1": "Where the variation comes from",
+      "text2": "The link carries one packet at a time. If a download fills the queue, the voice waits behind it. The next packet may find the queue empty. The difference between the two waits is <strong>jitter</strong>.",
+      "title2": "Three ways to organize the exit",
+      "item1": "<strong>Single queue:</strong> first in, first out. It is fair to the packets and bad for voice.",
+      "item2": "<strong>Voice first:</strong> it goes ahead of the rest. With too much voice, the download almost stops.",
+      "item3": "<strong>Half and half:</strong> each side is guaranteed one half. The voice is only safe while it fits in its own.",
+      "title3": "Not even priority brings the wait down to zero",
+      "text3": "A packet that has started to leave is not interrupted. On a slow link, the 1500 bytes of a download take longer than the 20 ms of sound in a voice packet.",
+      "title4": "Short queue or long queue?",
+      "text4": "The long one keeps everything and makes you wait. The short one hardly makes you wait, but it fills up quickly, and whoever arrives then is dropped, voice included.",
+      "title5": "What the simulator simplifies",
+      "text5": "The download arrives in fixed bursts, while a real TCP would slow down when it lost packets. Only the queue of one router is shown, and every link on the path has its own. The places count packets, not bytes. The link layer headers were left out of the calculation."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "Who leaves now?",
+      "text1": "In all three cases, the link never sits idle while someone is waiting. Only who leaves first changes. No rule can fit in more than the link carries.",
+      "title2": "How the router knows it is voice",
+      "text2": "The IP header has 6 bits for this, the <strong>DSCP</strong>. The phone, or the first router, marks the packet:",
+      "title3": "A mark is not a promise",
+      "text3": "Each network decides what to do with the mark, and many erase it at the entrance. If anyone could go first, everyone would mark everything. That is why priority usually works inside a company or a provider, not across the whole internet.",
+      "title4": "Working out the wait",
+      "text4": "The time to leave is the size in bits divided by the rate of the link. The wait is the sum of the times of everyone ahead."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "Same arrivals, two orders of departure",
+      "text1": "Ten download packets arrive together in the middle of a call. The program measures the longest wait of the voice in a single queue and with priority. At the end, it shows how long a big packet keeps each link busy:"
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Time to leave",
+      "title2": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 7.3.1 and 7.5",
+      "item2": "Forouzan, 4th ed.: sections 24.5, 24.6 and 24.8",
+      "item3": "<link>RFC 2474</link>, the DSCP field",
+      "item4": "<link>RFC 3246</link>, low-wait treatment (EF)"
+    },
+    "facts": {
+      "packetMarks": [
+        ["DSCP 46 (EF)", "Voice: little waiting, little variation and little loss"],
+        ["DSCP 0", "The usual: best effort, with no special treatment"]
+      ],
+      "queueNumbers": [
+        ["23.4 ms", "1500 bytes leaving at 512 kb/s"],
+        ["12 ms", "1500 bytes leaving at 1 Mb/s"],
+        ["1.2 ms", "1500 bytes leaving at 10 Mb/s"],
+        ["1.6 ms", "A G.711 voice packet, with 200 bytes, at 1 Mb/s"],
+        ["480 ms", "40 packets of 1500 bytes ahead, at 1 Mb/s"]
+      ],
+      "queueRules": [
+        ["Single queue (FIFO)", "Whoever arrived first leaves first. Voice and download wait together"],
+        ["Priority", "Voice always leaves first, if there is any. The download gets what is left"],
+        ["Weighted fair queuing (WFQ)", "Each queue has a guaranteed share of the link. What one does not use goes to the other"]
+      ]
+    }
+  },
+  "lab": {
+    "legend": {
+      "mine": "Your voice",
+      "others": "Other calls",
+      "download": "Download",
+      "dropped": "Dropped"
+    },
+    "stage": {
+      "callers": "{others, plural, =0 {You} other {You and # more}}",
+      "download": "Download",
+      "single": "Single queue",
+      "voice": "Voice queue",
+      "data": "Download queue",
+      "exit": "Exit: {rate}",
+      "beto": "Other side"
+    },
+    "whoLeaves": "Who leaves first",
+    "disciplines": {
+      "single": "Single queue",
+      "priority": "Voice first",
+      "halves": "Half and half"
+    },
+    "link": "Link",
+    "calls": "Calls",
+    "room": "Places per queue: <strong>{value}</strong>",
+    "queue": "Queue",
+    "longestWait": "Longest wait",
+    "variation": "Variation",
+    "lost": "Voice lost",
+    "downloadRate": "Download kb/s",
+    "chart": {
+      "title": "Time your voice spent in the router",
+      "description": "Milliseconds between the arrival of each voice packet at the router and its departure. The download lasts from {from} to {to}.",
+      "note": "In ms, by the moment of arrival. The light band is the time of the download.",
+      "arrived": "Arrived at {time} ms",
+      "dropped": "Dropped",
+      "left": "Left {time} ms later",
+      "totalLeft": "Left",
+      "totalDropped": "Dropped"
+    },
+    "status": {
+      "ready": {
+        "title": "Ready to play",
+        "detail": "The call lasts 2 s. A heavy download starts at 0.4 s and competes for the same exit."
+      },
+      "playing": {
+        "title": "Everyone wants to leave",
+        "detail": "One packet leaves at a time. Whoever arrives before their turn waits in the queue."
+      },
+      "full": {
+        "title": "The queue filled up, and voice was left out",
+        "detail": "Whoever arrives when the queue is full is dropped, be it voice or download. A short queue waits less, but fills up sooner."
+      },
+      "halfTooSmall": {
+        "title": "Half was not enough for so much voice",
+        "detail": "The calls ask for more than their half, and the voice queue overflows. The download kept {rate} kb/s."
+      },
+      "noRoom": {
+        "title": "Not even going first makes room",
+        "detail": "The calls alone ask for more than the link carries or the queue holds. Priority only changes who loses."
+      },
+      "behind": {
+        "title": "Voice waits behind the download",
+        "detail": "Before it, no packet had to wait. After it, each one finds a queue of a different size. That difference is jitter."
+      },
+      "firstButWaiting": {
+        "title": "First in the queue, and still waiting",
+        "detail": "A packet that has already started to leave is not interrupted. On a slow link, the 1500 bytes of the download take a while to pass."
+      },
+      "fastLink": {
+        "title": "Voice goes through almost without waiting",
+        "detail": "On this link, each burst of the download drains quickly, and the queue soon disappears."
+      },
+      "goesAhead": {
+        "title": "Voice goes through almost without waiting",
+        "detail": "At most, it waits for the packet that was already leaving to finish, and for a little of another voice."
+      }
+    }
+  }
+}

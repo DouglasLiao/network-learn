@@ -1,11 +1,13 @@
-import { BASE_DELAY, DELAY_CHART, FATES, PACKET_COUNT, PACKET_TIME, type Fate } from "@/constants/voice"
+import { useTranslations } from "next-intl"
+
+import { BASE_DELAY, DELAY_CHART, FATE_IDS, FATES, PACKET_COUNT, PACKET_TIME, type Fate } from "@/constants/voice"
+import { TAGS } from "@/content/rich"
 import type { VoicePacket } from "@/engines/voice/playout"
 
 import { MarkList, Marks, type MarkShape } from "./marks"
 import TimeChart, { LimitLine } from "./TimeChart"
 
 const SHAPES: Record<Fate, MarkShape> = { heard: "dot", recovered: "diamond", late: "triangle", lost: "cross" }
-const FATE_IDS = Object.keys(FATES) as Fate[]
 
 type DelayChartProps = {
   packets: readonly VoicePacket[]
@@ -18,6 +20,8 @@ type DelayChartProps = {
 
 /** How long each piece took, against the moment in which it had to be there. */
 export default function DelayChart({ packets, wait, now, count, finished }: DelayChartProps) {
+  const t = useTranslations("voice-playout.lab.chart")
+  const shared = useTranslations("voice-shared.lab")
   const deadline = BASE_DELAY + wait
   const delayOf = ({ ready, sent }: VoicePacket) => (ready === null ? 0 : ready - sent)
   const top = Math.max(DELAY_CHART.minTop, Math.ceil(Math.max(deadline, ...packets.map(delayOf)) / 100) * 100)
@@ -27,9 +31,9 @@ export default function DelayChart({ packets, wait, now, count, finished }: Dela
   return (
     <>
       <TimeChart
-        title="Demora de cada pacote"
-        description={`Demora de cada pacote, em milissegundos. Para ser tocado, ele precisa chegar em até ${deadline}. Os totais estão na lista a seguir.`}
-        note={`Em ms, pelo momento da fala. Quem fica acima da linha tracejada (${deadline} ms) perde a vez.`}
+        title={t("title")}
+        description={t("description", { deadline: String(deadline) })}
+        note={t("note", { deadline: String(deadline) })}
         span={PACKET_COUNT * PACKET_TIME}
         top={top}
         about={(time) => {
@@ -40,12 +44,9 @@ export default function DelayChart({ packets, wait, now, count, finished }: Dela
               text: (
                 <>
                   <p className="text-ink-muted">
-                    Pacote {packet.index + 1}, aos {packet.sent} ms
+                    {t("packet", { number: packet.index + 1, time: String(packet.sent) })}
                   </p>
-                  <p>
-                    <strong>{packet.ready === null ? "Nunca" : `${Math.round(delayOf(packet))} ms`}</strong>{" "}
-                    {FATES[packet.fate].label.toLowerCase()}
-                  </p>
+                  <p>{t.rich(`fates.${packet.fate}`, { ...TAGS, value: String(Math.round(delayOf(packet))) })}</p>
                 </>
               ),
             }
@@ -59,7 +60,7 @@ export default function DelayChart({ packets, wait, now, count, finished }: Dela
               <Marks
                 key={fate}
                 shape={SHAPES[fate]}
-                color={FATES[fate].color}
+                color={FATES[fate]}
                 points={known.filter((packet) => packet.fate === fate).map((packet) => [x(middleOf(packet)), y(delayOf(packet))])}
               />
             ))}
@@ -69,7 +70,8 @@ export default function DelayChart({ packets, wait, now, count, finished }: Dela
       <MarkList
         marks={FATE_IDS.map((fate) => ({
           shape: SHAPES[fate],
-          ...FATES[fate],
+          color: FATES[fate],
+          label: shared(`fates.${fate}`),
           value: finished ? String(count(fate)) : "–",
         }))}
       />

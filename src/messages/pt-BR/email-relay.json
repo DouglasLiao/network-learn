@@ -1,0 +1,168 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "A mensagem não viaja por uma conexão só. Há uma do seu computador ao seu servidor, e <strong>outra</strong>, aberta depois, até o servidor da Bia. Cada uma termina no fim do seu trecho.",
+      "title1": "De quem é a mensagem",
+      "text2": "Em cada instante, alguém responde por ela. Quem envia só a esquece ao ouvir <strong>250</strong>, a resposta ao ponto final. Por isso uma queda no meio do envio não a faz sumir.",
+      "title2": "O instante perigoso",
+      "text3": "Entre o ponto final e o 250, quem recebe já guardou a mensagem, e quem envia ainda não sabe. Se a conexão cai aí, os dois têm cópia. A segunda entrega é uma repetição.",
+      "title3": "O TCP não resolve sozinho",
+      "text4": "O TCP reenvia o que se perde <em>dentro</em> de uma conexão. Quando ela cai de vez, ele não diz ao programa até onde o outro lado leu. Essa conta é do SMTP.",
+      "title4": "O que o simulador simplifica",
+      "text5": "A conversa está encurtada: sem EHLO, sem senha, sem TLS e com dois comandos numa linha. O corte leva junto a próxima linha. Quem falha espera sempre 30 minutos e, na segunda vez, usa outra conexão. A caixa da Bia mostra todas as cópias; alguns servidores reais reconhecem a repetida e a escondem."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "Dois tipos de sim",
+      "title2": "Se cair",
+      "title3": "Por que repetir",
+      "text1": "Sem ouvir o 250, há duas apostas. Supor que chegou pode perder a mensagem. Supor que não chegou pode repeti-la. O SMTP fica com a segunda.",
+      "title4": "Como reconhecer a cópia",
+      "text2": "O cabeçalho <code>Message-ID</code> é único para cada mensagem, e uma cópia traz o mesmo. Quem recebe pode comparar e mostrar uma só.",
+      "title5": "Responder depressa",
+      "text3": "Quanto mais o servidor demora entre o ponto e o 250, maior a chance de cópia. Por isso a recomendação é guardar, responder e só depois fazer o trabalho demorado."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "Uma mensagem, duas cópias",
+      "text1": "Este servidor guarda a primeira mensagem e cai sem responder. O programa que envia faz o certo, tenta de novo, e a caixa fica com duas. Nada sai do seu computador:"
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Esperas do SMTP",
+      "text1": "São os mínimos recomendados. Cada um só vale para o seu momento da conversa.",
+      "title2": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 2.4.1 e 3.5",
+      "item2": "Forouzan, 4ª ed.: seções 23.3 e 26.2",
+      "item3": "<link>RFC 5321</link>, o SMTP: seções 4.5.3.2, 4.5.4 e 6.1",
+      "item4": "<link>RFC 1047</link>, sobre mensagens repetidas"
+    },
+    "facts": {
+      "cutMoments": [
+        ["Antes do ponto final", "Quem envia responde. O outro lado joga fora o pedaço"],
+        ["Entre o ponto e o 250", "Os dois têm cópia, e a mensagem chega repetida"],
+        ["Depois do 250", "Quem recebeu responde. Nada se repete"]
+      ],
+      "relayNumbers": [
+        ["2 minutos", "Espera mínima sugerida pelo 354, depois do DATA"],
+        ["3 minutos", "Espera por parte enviada da mensagem"],
+        ["10 minutos", "Espera pelo 250, depois do ponto final. É longa para evitar cópias"],
+        ["5 minutos", "Quanto quem recebe espera pelo próximo comando"],
+        ["30 minutos", "Pausa mínima antes de tentar de novo"]
+      ],
+      "twoYeses": [
+        ["ACK do TCP", "Os bytes chegaram ao outro computador. Nada diz sobre o que o programa fez com eles"],
+        ["250 do SMTP", "O programa guardou a mensagem e responde por ela daqui em diante"]
+      ]
+    }
+  },
+  "lab": {
+    "connections": "Conexões",
+    "wait": "Espera",
+    "copies": "{place}: {count} cópias",
+    "nextLine": "Próxima linha",
+    "follow": "Seguir a conexão",
+    "cut": "Cortar a conexão",
+    "connection": "Conexão",
+    "zones": {
+      "early": "Só quem envia responde",
+      "gap": "Os dois têm cópia",
+      "late": "Só quem recebeu responde"
+    },
+    "risk": {
+      "none": "Sem conexão aberta.",
+      "early": "Só quem envia responde. Se cair agora, a mensagem espera e vai de novo.",
+      "gap": "Os dois têm cópia. Se cair agora, a mensagem chega repetida.",
+      "late": "Só quem recebeu responde. Se cair agora, nada muda."
+    },
+    "status": {
+      "early": {
+        "title": "Caiu antes do ponto final",
+        "detail": "Quem recebia joga fora o pedaço. Quem enviava ainda tem a mensagem inteira e vai tentar de novo."
+      },
+      "gap": {
+        "title": "Caiu antes do 250",
+        "detail": "Quem recebia já guardou a mensagem. Quem enviava não ouviu o sim e vai mandar outra cópia."
+      },
+      "late": {
+        "title": "Caiu depois do 250",
+        "detail": "Os dois já sabiam da entrega. Não há nada a repetir."
+      },
+      "repeated": {
+        "title": "Chegou {count} vezes",
+        "detail": "Na dúvida, o SMTP repete. Uma cópia a mais incomoda menos do que uma mensagem perdida."
+      },
+      "onceAfterCut": {
+        "title": "Chegou uma vez só",
+        "detail": "A conexão caiu depois do 250. Os dois já sabiam da entrega, então nada se repete."
+      },
+      "once": {
+        "title": "Chegou uma vez só",
+        "detail": "Foram {connections} conexões. Recomece e corte em outro momento."
+      },
+      "ready": {
+        "title": "Duas conexões pela frente",
+        "detail": "Avance linha por linha e corte a conexão quando quiser."
+      },
+      "oneMore": {
+        "title": "Ainda falta uma cópia",
+        "detail": "Você não ouviu o 250. Seu programa espera um pouco e manda a mensagem de novo."
+      },
+      "halfway": {
+        "title": "Um trecho já foi",
+        "detail": "Agora seu servidor abre outra conexão, com o servidor da Bia. Você já pode desligar o computador."
+      }
+    },
+    "lines": {
+      "open": {
+        "text": "Abrir a conexão TCP",
+        "detail": "SYN, SYN-ACK e ACK. Esta conexão só liga estes dois computadores."
+      },
+      "ready": {
+        "text": "220 Pronto",
+        "detail": "Agora começa o SMTP, dentro da conexão."
+      },
+      "envelope": {
+        "text": "MAIL FROM e RCPT TO",
+        "detail": "O envelope: quem envia e quem recebe. São dois comandos, juntos aqui."
+      },
+      "envelopeOk": {
+        "text": "250 OK",
+        "detail": "Envelope aceito. A mensagem ainda nem saiu."
+      },
+      "data": {
+        "text": "DATA",
+        "detail": "Pede licença para mandar a mensagem."
+      },
+      "goAhead": {
+        "text": "354 Pode mandar",
+        "detail": "Quem recebe vai juntar as partes até ler o ponto final."
+      },
+      "firstPart": {
+        "text": "Mensagem, parte 1 de 2",
+        "detail": "Metade de uma mensagem não serve para nada. Se cair agora, vai para o lixo."
+      },
+      "secondPart": {
+        "text": "Mensagem, parte 2 de 2",
+        "detail": "Está quase toda lá, mas sem o ponto final ela não vale."
+      },
+      "finalDot": {
+        "text": ". (ponto final)",
+        "detail": "Quem recebe já guardou a mensagem. Quem envia ainda não sabe disso."
+      },
+      "stored": {
+        "text": "250 Guardada",
+        "detail": "Agora os dois sabem. Quem enviou pode esquecer a mensagem."
+      },
+      "quit": {
+        "text": "QUIT",
+        "detail": "Nada mais a dizer. A mensagem já trocou de mãos."
+      },
+      "bye": {
+        "text": "221 Até logo",
+        "detail": "A conexão se fecha. Ela só servia para este trecho."
+      }
+    }
+  }
+}

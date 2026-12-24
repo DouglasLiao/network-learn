@@ -1,0 +1,229 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "Someone on the path can do more than read. They can <strong>change</strong> a packet, <strong>replay</strong> one they recorded or <strong>delay</strong> another. Each attack calls for a different defense.",
+      "title1": "Three defenses",
+      "item1": "<strong>Encryption:</strong> without the key, the content makes no sense.",
+      "item2": "<strong>Integrity:</strong> a value calculated with the key travels with the packet. If one bit changes, it does not match.",
+      "item3": "<strong>Number:</strong> each packet has its own, and the gateway does not accept the same one twice.",
+      "title2": "AH or ESP",
+      "text2": "<strong>AH</strong> checks, but does not encrypt. <strong>ESP</strong> does both, and that is why VPNs use it.",
+      "title3": "Why a window",
+      "text3": "Packets can arrive out of order without any attack. The gateway accepts small delays: it remembers the latest numbers and refuses what fell behind. That way it does not have to keep an endless list.",
+      "title4": "What the simulator simplifies",
+      "text4": "The window has 8 numbers, while real ones have 64 or more. The keys are already agreed on, and changing the protection restarts the count. A packet held by Eve is not resent; in a TCP connection, it would be."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "The parts of IPsec",
+      "title2": "What the gateway does with each packet",
+      "text1": "The order matters. If the number were noted before the check, Eve could use up numbers with fake packets and make the gateway refuse the real ones.",
+      "title3": "Security association",
+      "text2": "It is the agreement between the two sides: cipher, keys and count. It covers one direction only, so a VPN uses at least two.",
+      "title4": "AH and NAT do not mix",
+      "text3": "AH also protects the outer addresses. When the café’s router changes the source, the value no longer matches. The simulator lets AH through so that you can see what it does."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "A gateway that is not fooled",
+      "text1": "The program checks the number and the integrity, with a key that only the two sides have. A good packet, a copy, an altered one and a late one go through it:"
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "IPsec numbers",
+      "title2": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 8.7.2 to 8.7.5",
+      "item2": "Forouzan, 4th ed.: section 32.1",
+      "item3": "<link>RFC 4302</link>, AH",
+      "item4": "<link>RFC 4303</link>, ESP",
+      "item5": "<link>RFC 7296</link>, IKEv2"
+    },
+    "facts": {
+      "ipsecNumbers": [
+        ["50 and 51", "Protocol numbers of ESP and AH, in the IP header"],
+        ["UDP 500", "Port of IKE"],
+        ["UDP 4500", "Port of IKE and ESP when there is NAT on the path"],
+        ["32 bits", "Sequence number. The keys are changed before it runs out"],
+        ["64", "Recommended window size. The minimum is 32"]
+      ],
+      "ipsecProtocols": [
+        ["AH", "Checks who sent it and whether anything changed. Does not encrypt"],
+        ["ESP", "Encrypts and checks. It is what is used in practice"],
+        ["IKE", "Introduces the two sides and agrees on the keys, before anything else"]
+      ],
+      "receiverChecks": [
+        ["1. SPI", "Says which association to use: which keys and which cipher"],
+        ["2. Number", "Too old or repeated? Drops it without spending anything more"],
+        ["3. Integrity", "Redoes the calculation with the key. If it does not match, drops it"],
+        ["4. Window", "Only now notes the number as received"],
+        ["5. Decryption", "Takes off the wrapper and delivers the original packet"]
+      ]
+    }
+  },
+  "lab": {
+    "places": {
+      "you": "You",
+      "eve": "Eve",
+      "gateway": "Gateway",
+      "internal": "Internal server"
+    },
+    "eveHolding": "Eve, with a packet",
+    "legend": {
+      "readable": "Readable",
+      "sealed": "Encrypted",
+      "attack": "Touched by Eve",
+      "lost": "Refused"
+    },
+    "protection": "Protection",
+    "protections": {
+      "none": "Tunnel only",
+      "ah": "AH",
+      "esp": "ESP"
+    },
+    "eve": "Eve",
+    "actions": {
+      "watch": "Just watches",
+      "alter": "Alters",
+      "hold": "Holds"
+    },
+    "packets": "Packets",
+    "burst": "{count} more",
+    "replay": "Replay",
+    "release": "Let go",
+    "gateway": "Gateway",
+    "order": {
+      "original": "Pay $100",
+      "altered": "Pay $900"
+    },
+    "view": {
+      "title": "What Eve sees",
+      "outer": "Outer IP",
+      "number": "Number",
+      "noNumber": "none",
+      "inner": "Original IP",
+      "sealed": "encrypted",
+      "content": "Content"
+    },
+    "strip": {
+      "noNumbers": "With only the tunnel, packets have no number, and the gateway accepts any of them.",
+      "label": "Numbers received by the gateway",
+      "arrived": "received",
+      "tooOld": "too old",
+      "missing": "not received",
+      "note": "Filled: received. Yellow border: the window, with the last {window} numbers. Behind it, nothing gets in anymore."
+    },
+    "steps": {
+      "altered": {
+        "text": "Refused: it was tampered with",
+        "detail": "The integrity value does not match. Without the key, Eve cannot calculate a new one."
+      },
+      "repeated": {
+        "text": "Refused: repeated",
+        "detail": "This number has already arrived once. The copy is perfect, and it does not help."
+      },
+      "late": {
+        "text": "Refused: too old",
+        "detail": "The number is {window} or more behind the highest one received. The gateway can no longer tell whether it is repeated."
+      },
+      "accepted": {
+        "text": "“{order}”",
+        "detail": "The packet passed everything the gateway checks."
+      },
+      "obeyed": {
+        "text": "“{order}”",
+        "detail": "The server obeys. Nothing in the packet said that it should not."
+      },
+      "readAnonymous": {
+        "text": "Packet with no number",
+        "detail": "Eve reads everything. The tunnel alone only wraps, it does not hide."
+      },
+      "readNumbered": {
+        "text": "Packet {number}",
+        "detail": "Eve reads everything. AH proves who sent it, but hides nothing."
+      },
+      "copiedSealed": {
+        "text": "Packet {number}",
+        "detail": "Eve copies it, but only sees the outer addresses, the number and meaningless bytes."
+      },
+      "heldAnonymous": {
+        "text": "Held: packet with no number",
+        "detail": "The gateway does not even know. Without a number, the gap does not show."
+      },
+      "heldNumbered": {
+        "text": "Held: packet {number}",
+        "detail": "The gateway does not even know. It will only notice that a number is missing."
+      },
+      "letThrough": {
+        "text": "On it goes",
+        "detail": "Eve only kept a copy."
+      },
+      "alteredBlindly": {
+        "text": "Tampered with the packet",
+        "detail": "Unable to read it, she changes a byte blindly."
+      },
+      "alteredOrder": {
+        "text": "Tampered with the packet",
+        "detail": "She changes 100 to 900."
+      },
+      "burstAnonymous": {
+        "text": "{count} packets",
+        "detail": "{count} more ordinary packets. They all get in, and the window moves forward."
+      },
+      "burstNumbered": {
+        "text": "Packets {first} to {number}",
+        "detail": "{count} more ordinary packets. They all get in, and the window moves forward."
+      },
+      "replayed": {
+        "text": "Replays the copy",
+        "detail": "She does not need to understand the packet to send it again."
+      },
+      "released": {
+        "text": "Lets the packet go",
+        "detail": "It is the original packet, with no change at all. It is just late."
+      }
+    },
+    "status": {
+      "altered": {
+        "title": "The gateway noticed the change",
+        "detail": "One changed byte is enough. The number stays free for the real packet."
+      },
+      "repeated": {
+        "title": "The copy was stopped",
+        "detail": "It was identical to the original, but the number had already arrived."
+      },
+      "late": {
+        "title": "A good packet was left out",
+        "detail": "Eve broke nothing, she only delayed it. The sender will have to send another."
+      },
+      "heldAnonymous": {
+        "title": "Eve is holding a packet",
+        "detail": "Without a number, nobody notices it is missing."
+      },
+      "heldNumbered": {
+        "title": "Eve is holding a packet",
+        "detail": "Let it go now, and it gets in. Send others first, and the window may leave it behind."
+      },
+      "none": {
+        "title": "A tunnel, and nothing else",
+        "detail": "Packets go one inside the other, with no encryption and no checks."
+      },
+      "ah": {
+        "title": "With AH, everything is checked",
+        "detail": "Each packet carries a number and a value calculated with the key."
+      },
+      "esp": {
+        "title": "With ESP, checked and encrypted",
+        "detail": "A number, an integrity value and content that only the gateway can read."
+      },
+      "fooled": {
+        "title": "The server was fooled",
+        "detail": "A packet from Eve was obeyed as if it were yours. Choose AH or ESP."
+      },
+      "delivered": {
+        "title": "All delivered",
+        "detail": "The server got {count, plural, one {# packet} other {# packets}}, and nothing from Eve."
+      }
+    }
+  }
+}

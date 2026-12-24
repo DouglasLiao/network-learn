@@ -1,4 +1,5 @@
 import {
+  FORWARDED_ADDRESS,
   HOME_DOMAIN,
   LOOKALIKE_DOMAIN,
   SENDER_ADDRESSES,
@@ -9,7 +10,7 @@ import {
   type Verdict,
 } from "@/constants/email"
 
-import type { PostStep } from "./step"
+import type { PostStep, StepValues } from "./step"
 
 export type IdentitySettings = Readonly<{
   sender: SenderId
@@ -36,8 +37,9 @@ export type SignedLetter = Readonly<{
 
 type DomainRecords = Readonly<{ spf: readonly string[], dkimKey: string, policy: Policy }>
 
-const KEYS: Record<SenderId, string> = { ana: "chave da casa", eva: "chave da Eva" }
-const BODY = "Oi! Segue o boleto."
+const KEYS: Record<SenderId, string> = { ana: "home-key", eva: "eve-key" }
+/** Never shown: only whether it changed on the way matters. */
+const BODY = "Hi! The bill is attached."
 
 /** What each domain publishes in the DNS. Eva owns the lookalike, and takes good care of it. */
 export const recordsOf = (domain: SenderDomain, policy: Policy): DomainRecords =>
@@ -63,7 +65,7 @@ export function letterOf(settings: IdentitySettings): SignedLetter {
     author: HOME_DOMAIN,
     envelope: HOME_DOMAIN,
     signature: { domain: HOME_DOMAIN, key: KEYS.ana, signedBody: BODY },
-    body: settings.footer ? `${BODY}\nEnviado pela lista` : BODY,
+    body: settings.footer ? `${BODY}\nSent by the list` : BODY,
   }
 }
 
@@ -102,7 +104,20 @@ export type IdentityState = Readonly<{
   report: Report | null
   tally: Readonly<Record<Verdict, number>>
 }>
-export type IdentityStep = PostStep<IdentityPlace>
+export type IdentityLine =
+  | "toForwarder"
+  | "mailFrom"
+  | "askSpf"
+  | "listed"
+  | "unlisted"
+  | "askKey"
+  | "signed"
+  | "unsigned"
+  | "askDmarc"
+  | "proven"
+  | "unproven"
+  | Verdict
+export type IdentityStep = PostStep<IdentityPlace, IdentityLine>
 export type IdentityTurn = { state: IdentityState, steps: readonly IdentityStep[] }
 
 export const START: IdentityState = {
@@ -126,42 +141,27 @@ export const configure = (state: IdentityState, change: Partial<IdentitySettings
   report: null,
 })
 
-const ask = (text: string, detail: string): IdentityStep => ({ from: "gate", to: "dns", tone: "ask", text, detail })
-const answer = (text: string, detail: string, good: boolean): IdentityStep => ({
+const ask = (line: IdentityLine, values: StepValues): IdentityStep => ({ from: "gate", to: "dns", tone: "ask", line, values })
+const answer = (line: IdentityLine, good: boolean, values?: StepValues): IdentityStep => ({
   from: "dns",
   to: "gate",
   tone: good ? "answer" : "error",
-  text,
-  detail,
+  line,
+  values,
 })
 
 function checks({ letter, spf, dkim, passed, policy }: Report, settings: IdentitySettings): readonly IdentityStep[] {
   const allowed = recordsOf(letter.envelope, settings.policy).spf.join(", ")
-  const { signature } = letter
+  const { signature, ip } = letter
+  const listed = spf.result === "pass"
+  const signed = dkim.result === "pass"
   return [
-    ask(`SPF de ${letter.envelope}?`, "Que endereços podem enviar por este domínio, o do envelope?"),
-    spf.result === "pass"
-      ? answer(`Só ${allowed}`, `Quem bateu à porta foi ${letter.ip}. Está na lista.`, true)
-      : answer(`Só ${allowed}`, `Quem bateu à porta foi ${letter.ip}. Não está na lista.`, false),
-    ...(signature
-      ? [
-          ask(`Chave de ${signature.domain}?`, "É o domínio que a assinatura DKIM diz ter. A chave pública dele está no DNS."),
-          dkim.result === "pass"
-            ? answer("Chave pública", "A assinatura confere, e o texto é o mesmo que foi assinado.", true)
-            : answer("Chave pública", "A assinatura não confere: ou a chave é outra, ou o texto mudou.", false),
-        ]
-      : []),
-    ask(`DMARC de ${letter.author}?`, "Agora vale o domínio que a Bia vai ler. Uma das provas tem de ser dele."),
-    passed
-      ? answer(`p=${policy}`, "Uma das provas vale para esse domínio. A política nem é usada.", true)
-      : answer(`p=${policy}`, "Nenhuma prova vale para esse domínio. O dono dele diz o que fazer.", false),
+    ask("askSpf", { domain: letter.envelope }),
+    answer(listed ? "listed" : "unlisted", listed, { allowed, ip }),
+    ...(signature ? [ask("askKey", { domain: signature.domain }), answer(signed ? "signed" : "unsigned", signed)] : []),
+    ask("askDmarc", { domain: letter.author }),
+    answer(passed ? "proven" : "unproven", passed, { policy }),
   ]
-}
-
-const OUTCOMES: Record<Verdict, { text: string, detail: string }> = {
-  inbox: { text: "250 Aceita, na entrada", detail: "A Bia vai ver esta mensagem entre as outras." },
-  spam: { text: "250 Aceita, no spam", detail: "Ela entra, mas fica separada, sob suspeita." },
-  rejected: { text: "550 Recusada", detail: "Ela nem entra. Quem tentou entregar recebe o aviso." },
 }
 
 /** Sends the letter described by the settings, up to where it ends. */
@@ -178,8 +178,8 @@ export function send(state: IdentityState): IdentityTurn {
             from: "ana",
             to: "forwarder",
             tone: "ask",
-            text: "Para bia@faculdade.example",
-            detail: "A Bia pediu à faculdade que repasse tudo para a caixa atual dela.",
+            line: "toForwarder",
+            values: { address: FORWARDED_ADDRESS },
           } as const,
         ]
       : []),
@@ -187,8 +187,8 @@ export function send(state: IdentityState): IdentityTurn {
       from: courier,
       to: "gate",
       tone: "ask",
-      text: `MAIL FROM:<ana@${letter.envelope}>`,
-      detail: `O IP de quem entrega é ${letter.ip}. Na carta, a Bia vai ler: De ana@${letter.author}.`,
+      line: "mailFrom",
+      values: { envelope: letter.envelope, author: letter.author, ip: letter.ip },
     },
   ]
   return {
@@ -200,7 +200,7 @@ export function send(state: IdentityState): IdentityTurn {
         from: "gate",
         to: verdict === "rejected" ? courier : verdict,
         tone: verdict === "inbox" ? "answer" : "error",
-        ...OUTCOMES[verdict],
+        line: verdict,
       },
     ],
   }

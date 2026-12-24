@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import dynamic from "next/dynamic"
+import { useTranslations } from "next-intl"
 import { Eye } from "lucide-react"
 
 import Figure from "@/components/lesson/Figure"
@@ -10,26 +11,21 @@ import LessonStage from "@/components/lesson/LessonStage"
 import ModeSwitch from "@/components/lesson/ModeSwitch"
 import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
-import { FILMS, PADDINGS, SIZE_LEGEND, type FilmId, type PaddingBlock } from "@/constants/video"
+import { FILMS, PADDINGS, type FilmId, type PaddingBlock } from "@/constants/video"
 import type { Mission } from "@/content/lessons"
 import { firstMismatch, paddedFilm, paddingCost } from "@/engines/video/sizes"
 import { useSizes } from "@/hooks/useSizes"
 import { completeMission } from "@/lib/progress"
 
-import { filmName } from "./describe-copies"
 import { describeSizes } from "./describe-sizes"
 import SizesChart from "./SizesChart"
 
 const SizesStage = dynamic(() => import("@/scenes/lessons/SizesStage"), { ssr: false })
 
-const LABELS = [
-  { id: "server", text: "Servidor", settled: true },
-  { id: "observer", text: "Você observa", settled: true },
-  { id: "tv", text: "TV de alguém", settled: true },
-]
-const CATALOG = FILMS.map(({ id, name }) => ({ id, label: name }))
-
 export default function SizesLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const t = useTranslations("video-sizes.lab")
+  const shared = useTranslations("video-shared.lab")
+  const common = useTranslations("common.lesson")
   const { block, clock, phase, seen, sizes, guess, answer, suspects, canGuess, start, setPadding, accuse } = useSizes()
   const [candidate, setCandidate] = useState<FilmId>(FILMS[0].id)
   const watching = phase === "watching"
@@ -43,68 +39,81 @@ export default function SizesLab({ missions, tabs }: { missions: readonly Missio
     if (hidden) completeMission("video-tamanhos-iguais")
   }, [recognized, hidden, block])
 
-  const { title, detail } = describeSizes({
-    phase,
-    block,
+  const labels = [
+    { id: "server", text: shared("server"), settled: true },
+    { id: "observer", text: t("observer"), settled: true },
+    { id: "tv", text: t("tv"), settled: true },
+  ]
+  const legend = [
+    { color: "packet" as const, label: t("legend.seen") },
+    { color: "chart-violet" as const, label: t("legend.catalog") },
+  ]
+  const filmName = shared(`films.${candidate}`)
+  const status = describeSizes({ phase, block, seen: seen.length, suspects: suspects.length, mismatch, guess, answer })
+  const values = {
+    candidate: filmName,
+    answer: answer ? shared(`films.${answer}`) : "",
     seen: seen.length,
     suspects: suspects.length,
-    candidate,
-    mismatch,
-    guess,
-    answer,
-  })
+    part: mismatch + 1,
+  }
 
   return (
     <LabLayout
       missions={missions}
       tabs={tabs}
       details={
-        <Panel label="Medições" className="p-4">
-          <SizesChart seen={seen} film={film} filmName={filmName(candidate)} mismatch={mismatch} />
+        <Panel label={shared("measurements")} className="p-4">
+          <SizesChart seen={seen} film={film} filmName={filmName} mismatch={mismatch} />
         </Panel>
       }
     >
-      <LessonStage missions={missions} legend={SIZE_LEGEND}>
+      <LessonStage missions={missions} legend={legend}>
         {(stage) => (
-          <SizesStage labels={LABELS} sizes={sizes} film={film} seen={seen.length} clock={clock} running={watching} {...stage} />
+          <SizesStage labels={labels} sizes={sizes} film={film} seen={seen.length} clock={clock} running={watching} {...stage} />
         )}
       </LessonStage>
 
-      <Panel label="Controles" className="flex flex-wrap items-end gap-3 p-3">
+      <Panel label={common("controls")} className="flex flex-wrap items-end gap-3 p-3">
         <label className="control">
-          <span>Enchimento</span>
+          <span>{t("padding")}</span>
           <select
             disabled={watching}
             value={block}
             onChange={({ target }) => setPadding(Number(target.value) as PaddingBlock)}
           >
             {PADDINGS.map((option) => (
-              <option key={option.block} value={option.block}>
-                {option.label}
+              <option key={option} value={option}>
+                {t(`paddings.${option}`)}
               </option>
             ))}
           </select>
         </label>
         <button type="button" className="button button-primary" aria-disabled={watching} onClick={() => !watching && start()}>
           <Eye aria-hidden="true" className="size-4" />
-          Observar
+          {t("watch")}
         </button>
-        <ModeSwitch label="Comparar com" options={CATALOG} value={candidate} onChange={setCandidate} />
+        <ModeSwitch
+          label={t("compare")}
+          options={FILMS.map(({ id }) => ({ id, label: shared(`films.${id}`) }))}
+          value={candidate}
+          onChange={setCandidate}
+        />
         <SpeedSelect />
       </Panel>
 
-      <Panel label="Observação">
+      <Panel label={t("observation")}>
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
           <div aria-live="polite" className="min-h-17 min-w-60 flex-1">
-            <h2 className="font-display text-xl font-semibold">{title}</h2>
-            <p className="text-sm text-ink-soft">{detail}</p>
+            <h2 className="font-display text-xl font-semibold">{t(`status.${status}.title`, values)}</h2>
+            <p className="text-sm text-ink-soft">{t(`status.${status}.detail`, values)}</p>
           </div>
           <button type="button" className="button" aria-disabled={!canGuess} onClick={() => accuse(candidate)}>
-            É este
+            {t("accuse")}
           </button>
           <dl className="flex gap-6">
-            <Figure label="Partes vistas" value={String(seen.length)} />
-            <Figure label="Bytes a mais" value={`${Math.round(paddingCost(block))}%`} />
+            <Figure label={t("partsSeen")} value={String(seen.length)} />
+            <Figure label={t("extra")} value={`${Math.round(paddingCost(block))}%`} />
           </dl>
         </div>
       </Panel>

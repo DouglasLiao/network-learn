@@ -1,0 +1,170 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "O túnel acaba no <strong>gateway</strong>. É ele que tira o embrulho, decide se o pacote de dentro pode entrar e o manda ao servidor.",
+      "title1": "Ter a chave não basta",
+      "text2": "Um parceiro legítimo pode mandar, bem cifrado, um pacote que não devia: com a origem de outra pessoa ou para um servidor que não é da conta dele. A cifra confere. O que denuncia é comparar os endereços de dentro com o que foi combinado.",
+      "title2": "O acordo",
+      "text3": "Cada <strong>associação de segurança</strong> tem um número, o SPI, as chaves e os endereços permitidos. Quem recebe usa o SPI para achar a linha certa.",
+      "title3": "Depois da porta",
+      "text4": "Do gateway ao servidor, o pacote vai sem VPN. Quem tem acesso a esse trecho lê tudo que não estiver cifrado por outro meio. O HTTPS cobre o caminho inteiro.",
+      "title4": "O que o simulador simplifica",
+      "text5": "O número e a integridade são conferidos sozinhos, porque a lição Segurança trata deles. O acordo tem só endereços, e os reais podem ter também portas e protocolos. O colega está num ponto por onde o pacote passa; numa rede com switch, ele precisaria de acesso a esse ponto."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "Do embrulho à entrega",
+      "text1": "O quarto passo só é possível depois de decifrar. Antes disso, o gateway nem sabe de quem é o pacote de dentro.",
+      "title2": "De onde vem o acordo",
+      "text2": "O <strong>IKE</strong> combina os endereços junto com as chaves. Cada lado propõe os que quer usar, e o outro pode aceitar só uma parte.",
+      "title3": "Até onde cada um protege",
+      "title4": "E a resposta?",
+      "text3": "O servidor responde ao endereço de dentro. O pacote passa pelo gateway, que acha a associação do outro sentido e faz um embrulho novo."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "A conferência que falta",
+      "text1": "O programa recebe pacotes já decifrados e compara os endereços com o acordo de cada SPI. Os dois do meio vêm de parceiros legítimos, e mesmo assim não entram:"
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Números do acordo",
+      "title2": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 8.6, 8.7.3 e 8.7.4",
+      "item2": "Forouzan, 4ª ed.: seção 32.1",
+      "item3": "<link>RFC 4301</link>, a arquitetura do IPsec, com a chegada na seção 5.2",
+      "item4": "<link>RFC 7296</link>, o IKEv2, com os endereços na seção 2.9",
+      "item5": "<link>RFC 9110</link>, o HTTP e o HTTPS"
+    },
+    "facts": {
+      "doorChecks": [
+        ["1. SPI", "Acha a associação. Se não existe, descarta"],
+        ["2. Número e integridade", "Vê se é novo e se nada mudou, com a chave dela"],
+        ["3. Decifra", "Tira o embrulho. Só agora os endereços de dentro aparecem"],
+        ["4. Seletores", "Origem e destino de dentro cabem no acordo? Se não, descarta"],
+        ["5. Entrega", "Manda o pacote original pela rede interna"]
+      ],
+      "doorNumbers": [
+        ["32 bits", "Tamanho do SPI. Quem recebe é quem o escolhe"],
+        ["/32", "Um endereço só, como o de um notebook"],
+        ["/24", "256 endereços, de 10.0.0.0 a 10.0.0.255"],
+        ["/16", "65.536 endereços, de 10.2.0.0 a 10.2.255.255"]
+      ],
+      "doorReach": [
+        ["VPN", "Do seu computador ao gateway"],
+        ["HTTPS", "Do navegador ao servidor, com VPN ou sem ela"],
+        ["Os dois", "O café não vê aonde você vai, e a empresa não vê o que você escreve"]
+      ]
+    }
+  },
+  "lab": {
+    "legend": {
+      "wrapped": "Fechado pela VPN",
+      "http": "Aberto",
+      "https": "Fechado pelo HTTPS",
+      "refused": "Recusado"
+    },
+    "places": {
+      "tunnel": "Fim do túnel",
+      "gateway": "Gateway da empresa",
+      "internal": "Servidor interno",
+      "curious": "Colega curioso",
+      "http": "Colega: leu tudo",
+      "https": "Colega: só viu endereços"
+    },
+    "partners": {
+      "ana": "Notebook da Ana",
+      "branch": "Filial"
+    },
+    "packet": {
+      "title": "O pacote",
+      "outer": "IP de fora",
+      "spi": "SPI e número",
+      "source": "Origem de dentro",
+      "destination": "Destino de dentro",
+      "sealedSource": "cifrada",
+      "sealedDestination": "cifrado"
+    },
+    "agreements": {
+      "title": "Os acordos do gateway",
+      "partner": "SPI e parceiro",
+      "source": "Origem permitida",
+      "destination": "Destino permitido",
+      "key": "Chave",
+      "from": "<soft>de</soft> {range}",
+      "to": "<soft>a</soft> {range}",
+      "use": "Usar",
+      "useKey": "Usar a chave de {partner, select, ana {Notebook da Ana} other {Filial}}"
+    },
+    "colleague": {
+      "title": "O que o colega viu passar",
+      "vpn": "VPN",
+      "vpnOver": "acabou no gateway",
+      "addresses": "Endereços",
+      "inView": "à vista",
+      "request": "Pedido",
+      "requestText": "GET /salarios",
+      "sealed": "cifrado"
+    },
+    "network": "Rede interna",
+    "right": "Decisões certas",
+    "seen": "Pacotes vistos",
+    "server": "Servidor interno",
+    "web": {
+      "http": "Site com HTTP",
+      "https": "Site com HTTPS"
+    },
+    "decision": "Decisão",
+    "next": "Próximo pacote",
+    "deliver": "Entregar",
+    "discard": "Descartar",
+    "inspection": "Inspeção",
+    "status": {
+      "arrived": {
+        "title": "Chegou um embrulho",
+        "detail": "O SPI diz qual acordo usar. Ache a linha com o mesmo número."
+      },
+      "wrongKey": {
+        "title": "Essa chave não serve",
+        "detail": "Com a chave de {partner, select, ana {Notebook da Ana} other {Filial}}, a conta de integridade não bate. Compare o SPI."
+      },
+      "opened": {
+        "title": "Aberto. Pode entrar?",
+        "detail": "Número novo e integridade certa. Falta ver se os endereços de dentro cabem no acordo."
+      },
+      "delivered-http": {
+        "title": "Entregue, e lido no caminho",
+        "detail": "A VPN acabou na porta. O colega da rede interna leu o pedido inteiro."
+      },
+      "delivered-https": {
+        "title": "Entregue, e fechado até o fim",
+        "detail": "O HTTPS vai do navegador ao servidor. O colega só viu entre quem era a conversa."
+      },
+      "blocked-source": {
+        "title": "Bem barrado",
+        "detail": "O túnel era legítimo, mas a origem de dentro não é dele. Alguém fingia ser outro."
+      },
+      "blocked-destination": {
+        "title": "Bem barrado",
+        "detail": "O túnel era legítimo, mas não dava direito a esse destino."
+      },
+      "intruder-source": {
+        "title": "Esse não podia entrar",
+        "detail": "O servidor acha que falou com outra pessoa. A origem de dentro não era a combinada para este túnel."
+      },
+      "intruder-destination": {
+        "title": "Esse não podia entrar",
+        "detail": "O pacote chegou a um servidor que ficava fora do combinado para este túnel."
+      },
+      "unknown": {
+        "title": "Bem barrado",
+        "detail": "Nenhum acordo tem esse SPI. Sem ele não há chave, e o gateway nem tenta abrir."
+      },
+      "wasted": {
+        "title": "Esse pacote era bom",
+        "detail": "O acordo existe e permitia. Quem enviou vai ter de mandar outro."
+      }
+    }
+  }
+}

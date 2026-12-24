@@ -24,7 +24,7 @@ describe("IMAP: a caixa fica no servidor", () => {
     expect(back.devices.laptop.mails).toEqual(back.server)
     expect(back.devices.phone.waiting).toEqual([])
     expect(back.caughtUp).toBe(true)
-    expect(steps[0].text).toBe("UID STORE 1 +FLAGS (\\Seen)")
+    expect(steps[0]).toMatchObject({ line: "read", values: { uid: 1 } })
   })
 
   it("quem volta recebe também o que mudou sem ele", () => {
@@ -58,17 +58,17 @@ describe("POP3: cada aparelho baixa a sua cópia", () => {
     expect(state.server).toEqual([])
     expect(uids(state.devices.phone.mails)).toEqual([1, 2])
     expect(state.missed).toBe(false)
-    expect(steps.map(({ text }) => text)).toEqual([
-      "UIDL",
-      "+OK, na caixa: 2",
-      "RETR 1",
-      "+OK “Oi!”",
-      "DELE 1",
-      "RETR 2",
-      "+OK “Fotos”",
-      "DELE 2",
-      "QUIT",
-      "+OK Até logo",
+    expect(steps.map(({ line, values }) => [line, values])).toEqual([
+      ["list", undefined],
+      ["listed", { count: 2 }],
+      ["retrieve", { number: 1, uid: 1 }],
+      ["retrieved", { uid: 1 }],
+      ["mark", { number: 1 }],
+      ["retrieve", { number: 2, uid: 2 }],
+      ["retrieved", { uid: 2 }],
+      ["mark", { number: 2 }],
+      ["quitDeleting", undefined],
+      ["bye", undefined],
     ])
 
     const other = download(state, "laptop").state
@@ -91,7 +91,7 @@ describe("POP3: cada aparelho baixa a sua cópia", () => {
     const { state: again, steps } = download(arrive(state).state, "phone")
     expect(uids(again.devices.phone.mails)).toEqual([2, 3])
     // The third one in the list of the server, though the only one that is new.
-    expect(steps.map(({ text }) => text)).toContain("RETR 3")
+    expect(steps).toContainEqual(expect.objectContaining({ line: "retrieve", values: { number: 3, uid: 3 } }))
   })
 
   it("não busca sem rede", () => {

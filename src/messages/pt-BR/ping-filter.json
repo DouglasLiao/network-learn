@@ -1,0 +1,194 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "Bloquear o ICMP inteiro parece prudente: sem resposta, ninguém sabe quais computadores existem. Só que o ping é uma parte pequena do ICMP. O resto são <strong>avisos</strong> de que a própria rede precisa.",
+      "title1": "O que se ganha ao calar o ping",
+      "text2": "Uma varredura pergunta a cada endereço e anota quem responde. Uma inundação envia pedidos demais para ocupar a máquina e o enlace. Barrar ou limitar o pedido de eco reduz os dois.",
+      "title2": "O que quebra ao calar tudo",
+      "item1": "<strong>Pacotes grandes somem.</strong> O aviso de tipo 3, código 4, não chega, e a conexão abre e trava.",
+      "item2": "<strong>O traceroute fica cego.</strong> Ele depende do tipo 11.",
+      "item3": "<strong>O ping para fora falha.</strong> A resposta de eco também é ICMP que entra.",
+      "title3": "Esconder não é proteger",
+      "text3": "Quem testa portas TCP ainda acha o servidor. E um limite no firewall poupa o servidor, mas não o enlace: a inundação já ocupou o caminho até ali.",
+      "title4": "O que o simulador simplifica",
+      "text4": "As regras valem só para quatro mensagens, e só na entrada. O firewall não conta como salto. O traceroute envia um pedido ICMP por TTL. O servidor insiste três vezes com o mesmo tamanho, e muitos sistemas atuais acabam tentando um menor sozinhos."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "Um tipo, uma decisão",
+      "text1": "O filtro lê o tipo e o código no começo da mensagem ICMP. Um bom ponto de partida para o que chega de fora:",
+      "title2": "Como o servidor descobre o tamanho",
+      "text2": "O TCP usa isso em quase toda conexão. A maior parte das redes leva 1.500 bytes, mas túneis e VPNs levam menos. Por isso a falha aparece só para alguns visitantes e é difícil de achar.",
+      "title3": "O balde de fichas",
+      "text3": "O limite guarda algumas fichas e ganha novas com o tempo. Cada mensagem gasta uma. Sem fichas, ela é descartada. Um ping por segundo nunca esvazia o balde, e mil por segundo o esvaziam na hora.",
+      "title4": "Com memória, é mais fácil",
+      "text4": "Um firewall que acompanha conexões reconhece o aviso ligado a uma delas e o deixa entrar. Fica barrado o que ninguém de dentro provocou."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "As regras num firewall Linux",
+      "text1": "São as do simulador, com o pedido de eco limitado. A ordem importa: a última linha descarta o que sobrou.",
+      "text2": "Teste numa máquina sua, de preferência virtual. Elas exigem administrador.",
+      "title2": "O limite por dentro",
+      "text3": "Passam as 5 fichas guardadas e mais as que nascem durante aquele segundo."
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Outros cuidados",
+      "item1": "No IPv6, bloquear tudo derruba a rede: o ICMPv6 faz também o trabalho do ARP.",
+      "item2": "Pedidos para o endereço de difusão devem ficar de fora. Um só faria muitas máquinas responderem.",
+      "item3": "O endereço de origem de um ping pode ser falso. Liberar por origem não basta.",
+      "title2": "Para aprofundar",
+      "item4": "Kurose e Ross, 6ª ed.: seções 4.4.3, o ICMP e a varredura, e 8.9.1, os filtros de pacotes",
+      "item5": "Forouzan, 4ª ed.: seções 21.2, o ICMP, e 32.4, os firewalls",
+      "item6": "<link>RFC 1191</link>, a descoberta do tamanho que cabe no caminho",
+      "item7": "<link>RFC 2923</link>, seção 2.1: as conexões que travam sem o aviso",
+      "item8": "<link>RFC 4890</link>, como filtrar o ICMPv6"
+    },
+    "facts": {
+      "filterAdvice": [
+        ["3, código 4", "Deixar entrar. Sem ele, conexões travam com pacotes grandes"],
+        ["Outros do tipo 3", "Deixar entrar os que respondem ao que saiu. Eles evitam esperas inúteis"],
+        ["11", "Deixar entrar, se alguém precisa do traceroute"],
+        ["0", "Deixar entrar, para que o ping de dentro para fora funcione"],
+        ["8", "Limitar ou bloquear. Só este é um pedido que vem de fora"],
+        ["5", "Bloquear. Um redirecionamento falso desviaria o tráfego"]
+      ],
+      "tooBigSteps": [
+        ["1", "O servidor envia pacotes grandes, com o aviso de não dividir"],
+        ["2", "Um roteador não consegue passá-los adiante e os descarta"],
+        ["3", "Ele responde com o tipo 3, código 4, e o tamanho que cabe"],
+        ["4", "O servidor passa a usar esse tamanho"]
+      ]
+    }
+  },
+  "lab": {
+    "places": {
+      "outside": "De fora",
+      "transit": "Trânsito",
+      "provider": "Provedor",
+      "firewall": "Firewall",
+      "server": "Servidor",
+      "staff": "Funcionária"
+    },
+    "legend": {
+      "request": "Pedido de eco",
+      "reply": "Resposta de eco",
+      "warning": "Aviso da rede",
+      "page": "Página"
+    },
+    "rules": {
+      "legend": "Regras para o ICMP que chega de fora",
+      "request": "Pedido de eco (8)",
+      "reply": "Resposta de eco (0)",
+      "tooBig": "Pacote grande (3, cód. 4)",
+      "expired": "Tempo excedido (11)"
+    },
+    "actions": {
+      "allow": "Permitir",
+      "limit": "Limitar",
+      "block": "Bloquear"
+    },
+    "tests": {
+      "label": "Testes",
+      "sweep": "Varredura",
+      "flood": "Inundação",
+      "page": "Página pesada",
+      "route": "Traceroute"
+    },
+    "test": "Teste",
+    "results": {
+      "label": "Resultados",
+      "title": "Com estas regras",
+      "none": "Sem teste",
+      "good": "Bom",
+      "bad": "Ruim",
+      "note": "Mudar uma regra apaga os resultados.",
+      "hidden": "Ninguém apareceu",
+      "found": "{found} de {total} descobertos",
+      "entered": "{passed, number} de {total, number} entraram",
+      "delivered": "Chegou, em pacotes de {size}",
+      "stuck": "Abriu e travou"
+    },
+    "titles": {
+      "sweep": "Alguém pergunta a {count} endereços",
+      "found": "{count, plural, one {# computador respondeu} other {# computadores responderam}}",
+      "flood": "{count, number} pedidos em um segundo",
+      "answering": "O servidor responde a {count, number}",
+      "opens": "A conexão abre",
+      "sends": "A página sai em pacotes de {size} bytes",
+      "resends": "De novo, com {size} bytes",
+      "shrinks": "Agora com {size} bytes",
+      "tooBig": "Trânsito avisa: grande demais",
+      "probe": "Pedido com TTL {ttl}",
+      "arrived": "O destino responde",
+      "expired": "O roteador avisa: tempo excedido"
+    },
+    "details": {
+      "sweep": "Um pedido de eco para cada endereço da empresa. Quem responde mostra que existe.",
+      "found": "Agora quem está de fora sabe quais endereços vale a pena atacar.",
+      "flood": "Cada pedido que entra ocupa o servidor e cobra uma resposta.",
+      "answering": "Uma resposta do mesmo tamanho para cada pedido que passou.",
+      "opens": "Os pacotes de abertura do TCP são pequenos e cabem em qualquer enlace.",
+      "fits": "O servidor diminuiu os pacotes, e a página chega inteira.",
+      "dropped": "O enlace depois de Trânsito só leva {limit}. O pacote pede para não ser dividido, então é descartado.",
+      "warned": "A mensagem de tipo 3, código 4, chega ao servidor e diz o limite: {limit} bytes.",
+      "unwarned": "O firewall descarta o aviso. O servidor não sabe de nada e vai repetir o mesmo tamanho.",
+      "reaches": "Este tem fôlego para chegar ao destino.",
+      "dies": "O TTL zera neste roteador, que descarta o pedido.",
+      "listed": "A mensagem entra, e mais uma linha aparece na lista.",
+      "asterisk": "O firewall descarta a mensagem, e a lista ganha um asterisco."
+    },
+    "outcomes": {
+      "ready": {
+        "title": "Regras prontas para testar",
+        "detail": "Elas valem para o ICMP que chega de fora. O que sai da empresa passa sempre. Escolha um teste."
+      },
+      "balanced": {
+        "title": "Escondida e funcionando",
+        "detail": "O pedido de eco fica de fora, e os avisos entram. Filtrar por tipo resolve o que bloquear tudo estraga."
+      },
+      "hidden": {
+        "title": "A varredura não achou ninguém",
+        "detail": "Silêncio total. Mas quem testar a porta 443 ainda descobre o site."
+      },
+      "foundSome": {
+        "title": "A varredura achou {found}",
+        "detail": "Passaram os {burst} primeiros pedidos. Quem varrer devagar acha todos: limitar não esconde."
+      },
+      "foundAll": {
+        "title": "A varredura achou os {found}",
+        "detail": "Cada resposta de eco entregou um endereço em uso."
+      },
+      "floodBlocked": {
+        "title": "Nada entrou",
+        "detail": "O servidor está a salvo, mas também não responde a quem só queria testar a rede."
+      },
+      "floodLimited": {
+        "title": "Só {passed} entraram",
+        "detail": "São {burst} de uma vez e mais {perSecond} por segundo. Um ping comum manda 1 por segundo e nem percebe."
+      },
+      "flooded": {
+        "title": "O servidor ficou ocupado respondendo",
+        "detail": "Todos os pedidos entraram, e cada um cobrou dele uma resposta."
+      },
+      "delivered": {
+        "title": "A página chegou",
+        "detail": "O aviso de tipo 3, código 4, ensinou ao servidor o tamanho certo: {size} bytes."
+      },
+      "stuck": {
+        "title": "Abriu e travou",
+        "detail": "A conexão existe, mas pacotes de {packet} bytes somem no caminho. O aviso que explicaria isso foi barrado."
+      },
+      "asterisks": {
+        "title": "Traceroute com asteriscos",
+        "detail": "Os roteadores avisaram, e o firewall jogou fora. Quem procura um defeito fica sem o mapa."
+      },
+      "wholeRoute": {
+        "title": "O caminho apareceu inteiro",
+        "detail": "Os avisos de tempo excedido entraram, um para cada roteador, e depois a resposta de eco."
+      }
+    }
+  }
+}

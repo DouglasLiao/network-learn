@@ -1,19 +1,24 @@
+import { useTranslations } from "next-intl"
+
 import { FETCH_HISTORY } from "@/constants/video"
+import { useDecimal } from "@/hooks/useDecimal"
 import type { FetchRun } from "@/hooks/useFetching"
 
-import { distanceName, formatSeconds, modeName } from "./describe-fetch"
+const COLUMNS = ["mode", "server", "part", "total", "used"] as const
 
 /** Latest downloads, the newest first. Empty rows keep the panel from changing size. */
 export default function RunTable({ runs }: { runs: readonly FetchRun[] }) {
+  const t = useTranslations("video-fetch.lab")
+  const decimal = useDecimal()
   const latest = runs.slice(-FETCH_HISTORY).reverse()
   return (
     <table className="mt-3 w-full text-sm">
-      <caption className="sr-only">Últimos downloads</caption>
+      <caption className="sr-only">{t("runs.title")}</caption>
       <thead>
         <tr className="text-left text-xs text-ink-soft">
-          {["Pedidos", "Servidor", "Partes", "Tempo", "Uso"].map((name, i) => (
-            <th key={name} scope="col" className={`font-normal ${i > 2 ? "text-right" : ""}`}>
-              {name}
+          {COLUMNS.map((id, i) => (
+            <th key={id} scope="col" className={`font-normal ${i > 2 ? "text-right" : ""}`}>
+              {t(`runs.${id}`)}
             </th>
           ))}
         </tr>
@@ -23,10 +28,10 @@ export default function RunTable({ runs }: { runs: readonly FetchRun[] }) {
           const run = latest[i]
           return (
             <tr key={i} className="h-6 border-t border-ink/15 tabular-nums">
-              <td>{run && modeName(run.mode)}</td>
-              <td>{run && distanceName(run.distance)}</td>
+              <td>{run && t(`modes.${run.mode}`)}</td>
+              <td>{run && t(`shortDistances.${run.distance}`)}</td>
               <td>{run && `${run.part} s`}</td>
-              <td className="text-right">{run && formatSeconds(run.total)}</td>
+              <td className="text-right">{run && `${decimal(run.total)} s`}</td>
               <td className="text-right">{run && `${Math.round(run.used)}%`}</td>
             </tr>
           )

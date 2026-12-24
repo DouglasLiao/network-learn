@@ -58,7 +58,7 @@ describe("a TCP connection", () => {
 })
 
 describe("one TCP inside another", () => {
-  it.each(DOWNLOADS)("costs almost nothing without losses ($label)", ({ id: downloads }) => {
+  it.each(DOWNLOADS)("costs almost nothing without losses (downloads: %s)", (downloads) => {
     const udp = download({ carrier: "udp", loss: 0, downloads })
     const tcp = download({ carrier: "tcp", loss: 0, downloads })
     expect(tcp.total / udp.total).toBeLessThanOrEqual(STACK_RATIOS.tie)

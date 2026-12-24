@@ -1,0 +1,24 @@
+{
+  "tabs": {},
+  "lab": {
+    "places": {
+      "ana": "You",
+      "outbox": "Your server",
+      "dns": "DNS",
+      "inbox": "Bia’s server",
+      "near": "Provider",
+      "far": "Shop router"
+    },
+    "legend": {
+      "sender": "Sender",
+      "responder": "Responder",
+      "failure": "Failure",
+      "connection": "TCP connection",
+      "dropped": "Dropped packet"
+    },
+    "queued": "{place}: {count} in the queue",
+    "transcript": "Transcript",
+    "inMailbox": "In Bia’s mailbox",
+    "startOver": "Start over"
+  }
+}

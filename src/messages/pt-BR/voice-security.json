@@ -1,0 +1,278 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "Uma ligação tem dois problemas de segurança opostos: deixar entrar a voz de quem você chamou e não deixar que outros a ouçam.",
+      "title1": "A voz que não entra",
+      "text2": "Em casa, o telefone tem um endereço privado, e o roteador troca esse endereço na saída. É o <strong>NAT</strong>. Ele só deixa entrar resposta a algo que saiu. A voz do Beto chega sem ter sido pedida, e fica do lado de fora.",
+      "title2": "Abrir a porta por dentro",
+      "item1": "<strong>STUN:</strong> um servidor conta por qual endereço e porta o mundo enxerga você.",
+      "item2": "<strong>Falar primeiro:</strong> seu pacote pode ser barrado lá, mas abre a sua porta para a resposta.",
+      "item3": "<strong>TURN:</strong> se nada disso der certo, um servidor repassa a voz.",
+      "title3": "A voz que escapa",
+      "text3": "O RTP não esconde nada: quem copia os pacotes toca a conversa. O <strong>SRTP</strong> cifra o som. Endereços, número, hora e tamanho continuam à vista, e com taxa variável o tamanho acompanha o ritmo da fala.",
+      "title4": "O que o simulador simplifica",
+      "text4": "Cada telefone usa só o endereço do convite. O ICE testa vários ao mesmo tempo, e pode aproveitar o endereço de onde a voz chega. As portas não vencem. O servidor é um só para tudo. Na escuta, o som tem 8 amostras por pacote, a cifra usa HMAC-SHA1 no lugar do AES, e o ritmo das frases foi exagerado. Reconhecer uma fala livre é bem mais difícil."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "Dois jeitos de abrir portas",
+      "text1": "Nos dois, a resposta só entra se vier de um endereço para o qual o telefone já mandou algo. Outros NATs são menos rigorosos.",
+      "title2": "Ferramentas para se alcançar",
+      "title3": "O que o SRTP protege",
+      "title4": "De onde vem a chave",
+      "text2": "O SRTP não combina a chave. No <strong>DTLS-SRTP</strong>, usado pelas ligações no navegador, os dois lados a combinam pelo próprio caminho da voz. Outra saída é levá-la no convite, que então também precisa ir cifrado.",
+      "title5": "Esconder o ritmo",
+      "text3": "A RFC 6562 pede que mensagens gravadas e conversas muito sigilosas não usem taxa variável. Completar todos os pacotes até um tamanho igual também resolve, ao custo de mais banda."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "Perguntar ao STUN quem eu sou",
+      "text1": "O programa monta a pergunta de 20 bytes, faz o papel do servidor e lê a resposta. O endereço vai misturado com uma marca fixa (XOR), porque alguns roteadores trocavam qualquer endereço que achassem dentro do pacote:"
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Portas, tamanhos e prazos",
+      "title2": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 4.4.2 (NAT), 7.3.4 (repasse no Skype) e 8.2",
+      "item2": "Forouzan, 4ª ed.: seção 19.1 (NAT)",
+      "item3": "<link>RFC 3711</link>, o SRTP, e <link2>RFC 5764</link2>, o DTLS-SRTP",
+      "item4": "<link>RFC 4787</link>, como um NAT deve tratar o UDP",
+      "item5": "<link>RFC 6562</link>, taxa variável com SRTP",
+      "item6": "<link>RFC 8489</link>, o STUN; <link2>RFC 8656</link2>, o TURN; <link3>RFC 8445</link3>, o ICE"
+    },
+    "facts": {
+      "natKinds": [
+        ["Comum", "O telefone sai sempre pela mesma porta. O endereço visto pelo STUN serve para todos"],
+        ["Exigente", "Uma porta para cada destino. Muita gente ainda o chama de NAT simétrico"]
+      ],
+      "pathTools": [
+        ["STUN", "Um servidor de fora diz com que endereço e porta o seu pedido chegou"],
+        ["TURN", "Um servidor recebe a voz de um e repassa ao outro. É o último recurso"],
+        ["ICE", "Junta todos os endereços possíveis dos dois lados, testa os pares e fica com o melhor"]
+      ],
+      "securityNumbers": [
+        ["3478", "Porta do STUN e do TURN"],
+        ["20 bytes", "Pergunta STUN mais simples"],
+        ["10 bytes", "Selo que o SRTP põe em cada pacote, no padrão"],
+        ["5 min", "Tempo recomendado para o NAT guardar uma porta UDP sem uso. O mínimo são 2 min"]
+      ],
+      "srtpView": [
+        ["À vista", "Endereços, portas, número, hora, fonte e tamanho"],
+        ["Cifrado", "O som. O padrão é o AES em modo contador, que não muda o tamanho"],
+        ["Protegido", "Cabeçalho e som. O selo denuncia qualquer alteração"]
+      ]
+    }
+  },
+  "lab": {
+    "experiment": "Experimento",
+    "modes": {
+      "path": "Abrir caminho",
+      "spy": "Quem escuta"
+    },
+    "legend": {
+      "setup": "Preparação",
+      "voice": "Voz",
+      "blocked": "Barrado",
+      "open": "Porta aberta",
+      "plain": "Som legível",
+      "sealed": "Som cifrado"
+    },
+    "places": {
+      "routerA": "Seu roteador",
+      "server": "Servidor",
+      "routerB": "Roteador do Beto",
+      "beto": "Beto",
+      "eve": "Eva"
+    },
+    "servers": {
+      "own": "Servidor SIP",
+      "stun": "Servidor STUN",
+      "relay": "Repasse (TURN)"
+    },
+    "panels": {
+      "tap": "Escuta",
+      "doors": "Portas",
+      "path": "Caminho"
+    },
+    "network": "Rede do Beto",
+    "networks": {
+      "common": "NAT comum",
+      "strict": "NAT exigente",
+      "public": "IP público, sem barreira"
+    },
+    "offer": "Endereço no convite",
+    "offers": {
+      "own": "O do aparelho",
+      "stun": "Visto pelo STUN",
+      "relay": "Do repasse (TURN)"
+    },
+    "callGroup": "Chamada",
+    "call": "Ligar",
+    "speak": {
+      "ana": "Você fala",
+      "beto": "Beto fala"
+    },
+    "ways": {
+      "ana": "Você para o Beto:",
+      "beto": "Beto para você:",
+      "reached": "chega",
+      "missed": "não chega"
+    },
+    "doors": {
+      "told": "No convite: <code>{address}</code>",
+      "untold": "Convite ainda não enviado",
+      "open": "Porta aberta",
+      "guests": "Quem pode entrar",
+      "noBarrier": "Sem barreira: qualquer um entra",
+      "none": "Nenhuma"
+    },
+    "messages": {
+      "invite": "Convite",
+      "answer": "Resposta",
+      "askPlace": "Pede um lugar no repasse",
+      "placeKept": "Lugar reservado",
+      "askAddress": "Que endereço você vê?",
+      "addressSeen": "Vejo {source}",
+      "voiceTo": "Voz para {target}",
+      "nowhere": "Sem destino",
+      "toRelay": "Até o repasse",
+      "fromRelay": "Do repasse ao outro lado",
+      "entered": "Entrou",
+      "leavesFrom": "Sai de {source}",
+      "blocked": "Barrado"
+    },
+    "notes": {
+      "ownAddress": "Mande a voz para {target}. É o endereço que o seu aparelho conhece.",
+      "otherAddress": "O Beto espera a voz em {target}.",
+      "opensOutward": "A porta se abre de dentro para fora, como em qualquer pedido.",
+      "sameDoor": "O que chegar para você aqui, o servidor entrega por esta mesma porta.",
+      "lendsDoor": "O roteador empresta uma porta para o pedido sair.",
+      "seenByWorld": "É por essa porta que o mundo enxerga este telefone. Vai no convite.",
+      "asInvited": "É o endereço que veio no convite.",
+      "privateOnly": "Endereços 192.168 só valem dentro de casa. Na internet, ninguém sabe levar até lá.",
+      "leavesOpen": "Ao sair, o pacote deixa a porta aberta para quem responder deste endereço.",
+      "knowOnlyServer": "Os dois só falam com o servidor, e cada um abriu a sua porta para ele.",
+      "knownReply": "Para o roteador, é a resposta de alguém conhecido.",
+      "relayCost": "Funciona sempre, mas toda a voz dá essa volta e ocupa o servidor.",
+      "straightTo": "Vai direto, para {target}.",
+      "heardByAna": "Você ouviu.",
+      "heardByBeto": "O Beto ouviu.",
+      "strangerToAna": "A porta existe, mas você ainda não mandou nada para {source}.",
+      "strangerToBeto": "A porta existe, mas o Beto ainda não mandou nada para {source}.",
+      "doorClosed": "Essa porta não está aberta."
+    },
+    "path": {
+      "before": {
+        "title": "Antes da voz, os endereços",
+        "detail": "No convite, cada telefone diz para onde mandar a voz. Escolha o endereço que vai nele e ligue."
+      },
+      "relayed": {
+        "title": "Os dois se ouvem, pelo repasse",
+        "detail": "Sempre dá certo, mas toda a voz faz uma volta a mais e ocupa um servidor."
+      },
+      "direct": {
+        "title": "Os dois se ouvem, direto",
+        "detail": "Cada um falou, e com isso abriu a própria porta para a resposta do outro."
+      },
+      "oneSided": {
+        "title": "Voz de um lado só",
+        "detail": "O Beto ouve você, mas responde para um endereço que só existe dentro da sua casa."
+      },
+      "betoHears": {
+        "title": "O Beto já ouve você",
+        "detail": "Ao falar, você também abriu a sua porta para a resposta dele. É a vez dele."
+      },
+      "youHear": {
+        "title": "Você já ouve o Beto",
+        "detail": "E, ao falar, ele abriu a porta dele para você. Fale de novo."
+      },
+      "exchanged": {
+        "title": "Endereços trocados",
+        "detail": "Agora mande voz de cada lado e veja qual roteador deixa entrar."
+      },
+      "nobody": {
+        "title": "Ninguém se ouve",
+        "detail": "O convite levou um endereço de dentro de casa. Para o mundo, você é {address}."
+      },
+      "stunFailed": {
+        "title": "O STUN não bastou",
+        "detail": "Para cada destino, o NAT exigente usa outra porta. A que o STUN viu não é a que fala com você."
+      },
+      "blocked": {
+        "title": "Barrado, mas não à toa",
+        "detail": "O pacote não entrou, mas abriu a porta de quem o mandou. Agora é a vez de o outro lado falar."
+      }
+    },
+    "tap": {
+      "protection": "Proteção",
+      "coding": "Formato do som",
+      "ciphers": {
+        "plain": "RTP",
+        "sealed": "SRTP"
+      },
+      "codings": {
+        "fixed": "Taxa fixa",
+        "variable": "Taxa variável"
+      },
+      "listen": "Escutar",
+      "listenAgain": "Escutar outra",
+      "question": "Qual foi a frase?",
+      "sentences": {
+        "yes": "Sim.",
+        "busy": "Agora não posso.",
+        "come": "Pode vir."
+      },
+      "copied": "O que Eva copiou",
+      "caption": "Último pacote copiado, em {cipher}",
+      "fromTo": "De, para",
+      "numberTime": "Número, hora",
+      "size": "Tamanho",
+      "sizeValue": "{value} bytes",
+      "sound": "Som",
+      "heard": "Som, como ela o toca",
+      "noise": "Ruído do começo ao fim, sem pausas.",
+      "wave": "Onda da fala, com as pausas à vista.",
+      "sizes": "Tamanho de cada pacote",
+      "sizesList": "Tamanhos dos pacotes, em bytes: {sizes}."
+    },
+    "ear": {
+      "ready": {
+        "title": "Eva está no caminho",
+        "detail": "O Beto vai dizer uma de três frases. Escute a ligação como Eva a escuta."
+      },
+      "speaking": {
+        "title": "O Beto está falando",
+        "detail": "Eva copia cada pacote que passa. A voz chega a você do mesmo jeito."
+      },
+      "open": {
+        "title": "Eva ouviu: “{sentence}”",
+        "detail": "Bastou copiar os pacotes e tocar o som deles, na ordem dos números. Ninguém percebeu."
+      },
+      "sizesSeen": {
+        "title": "Eva só ouviu chiado, mas viu os tamanhos",
+        "detail": "Som forte dá pacote grande. Conte os morros na faixa dos tamanhos: cada um é uma sílaba. Qual foi a frase?"
+      },
+      "hiss": {
+        "title": "Eva só ouviu chiado",
+        "detail": "O som está cifrado, e todos os pacotes têm o mesmo tamanho. Resta chutar: qual foi a frase?"
+      },
+      "lucky": {
+        "title": "Acertou, por sorte",
+        "detail": "A frase era “{sentence}” Com tamanhos iguais, as três frases dão o mesmo desenho."
+      },
+      "unlucky": {
+        "title": "Errou, e não havia como saber",
+        "detail": "A frase era “{sentence}” Com tamanhos iguais, as três frases dão o mesmo desenho."
+      },
+      "right": {
+        "title": "Acertou sem quebrar a cifra",
+        "detail": "A frase era “{sentence}” O ritmo da fala escapou pelo tamanho dos pacotes."
+      },
+      "wrong": {
+        "title": "Errou desta vez",
+        "detail": "A frase era “{sentence}” Compare o número de morros com o número de sílabas e escute outra."
+      }
+    }
+  }
+}

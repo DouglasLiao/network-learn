@@ -1,0 +1,179 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "Num cabo, estar ligado já é estar na rede. No ar, qualquer um por perto alcança o roteador. Por isso o Wi-Fi tem uma etapa a mais: <strong>entrar</strong>.",
+      "title1": "Três momentos",
+      "item1": "<strong>Achar:</strong> o roteador anuncia a rede, e o computador também pode perguntar por ela.",
+      "item2": "<strong>Apresentar-se:</strong> o roteador anota o computador na lista de associados. A senha ainda não entrou na história.",
+      "item3": "<strong>Combinar a chave:</strong> quatro mensagens provam que os dois sabem a senha e criam a chave que cifra tudo depois.",
+      "title2": "Provar sem contar",
+      "text2": "Cada lado sorteia um número e o manda às claras. Com os dois números e a senha, ambos calculam a mesma chave, cada um no seu canto. O que viaja é uma <strong>assinatura</strong> feita com ela. Se a do computador bate com a conta do roteador, a senha é a mesma.",
+      "title3": "O que Eva consegue fazer",
+      "text3": "Ela grava os números e a assinatura, e isso basta para testar palpites em casa: refaz a conta com cada senha até a assinatura bater. Uma senha comum cai logo. Uma longa e fora de listas não cai na prática.",
+      "title4": "O que o simulador simplifica",
+      "text4": "As contas são as do WPA2, mas a assinatura cobre um texto curto, e não a mensagem inteira. As confirmações de cada quadro não aparecem. Um roteador real repete a 1 de 4 algumas vezes antes de desistir."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "De onde vem cada chave",
+      "title2": "O quadro do Wi-Fi",
+      "text1": "Ele tem três endereços, e não dois, porque quem transmite pelo ar pode não ser a origem. O roteador recebe o quadro, troca o formato e o repassa pela Ethernet.",
+      "title3": "Por que não dá para detectar colisão",
+      "text2": "O próprio sinal é tão mais forte que o dos outros que um rádio não ouve ninguém enquanto fala. Em vez de detectar, o Wi-Fi <strong>evita</strong>: escuta, espera um tempo sorteado, transmite e aguarda a confirmação. Sem ela, tenta de novo. É o CSMA/CA.",
+      "title4": "O terminal escondido",
+      "text3": "Dois computadores podem alcançar o roteador sem se ouvirem. Cada um acha o ar livre, e os quadros colidem no meio. Com RTS e CTS, o roteador avisa a todos de quem é a vez."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "A senha vira chave",
+      "text1": "A última linha depende do seu computador. As 4.096 voltas existem para esse número ser baixo, mas placas de vídeo testam centenas de milhares por segundo, ou mais. O que protege é a senha não ser previsível.",
+      "text2": "O nome da rede entra na conta, então uma lista calculada para “Casa” não serve para outra rede. É mais um motivo para trocar o nome de fábrica."
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "As gerações de proteção",
+      "title2": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 6.3, o Wi-Fi, e 8.8, a proteção dele",
+      "item2": "Forouzan, 4ª ed.: seção 14.1",
+      "item3": "IEEE 802.11, a norma",
+      "item4": "<link>RFC 8018</link>, o PBKDF2, que transforma a senha em chave"
+    },
+    "facts": {
+      "keyParts": [
+        ["Chave da rede (PMK)", "Sai da senha e do nome da rede, com 4.096 voltas de HMAC-SHA1"],
+        ["Chave da sessão (PTK)", "Junta a chave da rede, os dois números sorteados e os dois MACs"],
+        ["Assinatura (MIC)", "Prova que a mensagem veio de quem tem a chave da sessão"],
+        ["Chave do grupo (GTK)", "Vai cifrada na 3 de 4. Protege o que é para todos"]
+      ],
+      "securityVersions": [
+        ["WEP, 1997", "Quebrado. Descobre-se a chave em minutos"],
+        ["WPA, 2003", "Remendo do WEP. Abandonado"],
+        ["WPA2, 2004", "AES. Seguro com uma senha forte"],
+        ["WPA3, 2018", "Troca de chaves SAE: cada palpite exige falar com o roteador"]
+      ],
+      "wifiFrame": [
+        ["Controle e duração", "4 bytes. Tipo do quadro, e por quanto tempo o ar fica ocupado"],
+        ["Endereço 1", "6 bytes. Quem deve receber pelo ar"],
+        ["Endereço 2", "6 bytes. Quem está transmitindo"],
+        ["Endereço 3", "6 bytes. A rede, ou quem está do outro lado do roteador"],
+        ["Sequência", "2 bytes. Descarta repetições, já que o Wi-Fi reenvia"],
+        ["Conteúdo", "Até 2.304 bytes, cifrado depois do aperto de mão"],
+        ["FCS", "4 bytes. O mesmo CRC-32 da Ethernet"]
+      ],
+      "wifiSpecs": [
+        ["Família", "IEEE 802.11"],
+        ["Faixas", "2,4, 5 e 6 GHz"],
+        ["Anúncio da rede", "A cada 102,4 ms, por padrão"],
+        ["Nome da rede (SSID)", "Até 32 bytes"],
+        ["Senha do WPA2", "De 8 a 63 caracteres"],
+        ["Acesso ao meio", "CSMA/CA, com confirmação de cada quadro"]
+      ]
+    }
+  },
+  "lab": {
+    "ssid": "Casa",
+    "passwords": {
+      "weak": "sol12345",
+      "strong": "trilho-nuvem-7-girafa"
+    },
+    "strength": {
+      "weak": "{password} (fraca)",
+      "strong": "{password} (forte)"
+    },
+    "eve": "Eva, ouvindo",
+    "legend": {
+      "open": "Às claras",
+      "key": "Chave"
+    },
+    "phases": {
+      "find": "Achar a rede",
+      "introduce": "Apresentar-se",
+      "key": "Combinar a chave"
+    },
+    "steps": {
+      "probe-request": {
+        "name": "Procura",
+        "detail": "Para todos: alguma rede chamada Casa por aí?"
+      },
+      "probe-response": {
+        "name": "Resposta",
+        "detail": "Sou eu. Uso WPA2, e estas são as velocidades que aceito."
+      },
+      "auth-request": {
+        "name": "Autenticação",
+        "detail": "Quero entrar. Apesar do nome, nada é provado aqui."
+      },
+      "auth-response": {
+        "name": "Aceita",
+        "detail": "Aceito. No WPA2, este passo sempre dá certo."
+      },
+      "association-request": {
+        "name": "Associação",
+        "detail": "Quero ser um dos seus. Estas são as minhas capacidades."
+      },
+      "association-response": {
+        "name": "Associado",
+        "detail": "Você é o número 1 da minha lista. Falta provar que sabe a senha."
+      },
+      "key-1": {
+        "name": "1 de 4",
+        "detail": "O roteador manda um número sorteado, às claras."
+      },
+      "key-2": {
+        "name": "2 de 4",
+        "detail": "O notebook calcula a chave, manda o próprio número e uma assinatura feita com ela."
+      },
+      "key-3": {
+        "name": "3 de 4",
+        "detail": "A assinatura confere. O roteador assina também e envia a chave do grupo, já cifrada."
+      },
+      "key-4": {
+        "name": "4 de 4",
+        "detail": "Tudo certo. Daqui em diante, os dados vão cifrados."
+      }
+    },
+    "position": "{number} de {total}: {name}",
+    "events": {
+      "cracked": {
+        "title": "Eva descobriu: {password}",
+        "detail": "Ela refez a conta com senhas comuns até a assinatura bater. Ninguém na rede percebeu."
+      },
+      "resisted": {
+        "title": "A lista de Eva falhou",
+        "detail": "Nenhuma das {count} senhas explica a assinatura. Uma senha longa e só sua não está em lista nenhuma."
+      },
+      "joined": {
+        "title": "Conectado, com chave nova",
+        "detail": "Eva ouviu as dez mensagens. Será que elas bastam para descobrir a senha?"
+      },
+      "refused": {
+        "title": "Senha errada, percebida na 2 de 4",
+        "detail": "A assinatura não bateu com a do roteador. Ele se cala, e é por isso que a recusa demora a aparecer."
+      },
+      "outside": {
+        "title": "Fora da rede",
+        "detail": "O roteador anuncia a rede Casa. Digite a senha e conecte."
+      }
+    },
+    "panels": {
+      "keys": "Chaves",
+      "talk": "Conversa"
+    },
+    "networkPassword": "Senha da rede",
+    "typedPassword": "Senha que você digita",
+    "connect": "Conectar",
+    "tryList": "Testar a lista de Eva",
+    "tooShort": "No WPA2, a senha tem pelo menos {min} caracteres.",
+    "notSent": "(não enviada)",
+    "keys": {
+      "onAir": "Passou pelo ar",
+      "kept": "Nunca saiu do notebook",
+      "routerNonce": "Número do roteador",
+      "laptopNonce": "Número do notebook",
+      "proof": "Assinatura",
+      "master": "Chave da rede",
+      "session": "Chave da sessão"
+    }
+  }
+}

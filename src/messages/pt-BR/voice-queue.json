@@ -1,0 +1,142 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "A voz sai do telefone num ritmo certo: um pacote a cada 20 ms. Quem estraga o ritmo é a <strong>fila</strong> de cada roteador, porque ela muda de tamanho o tempo todo.",
+      "title1": "De onde vem a variação",
+      "text2": "O enlace leva um pacote por vez. Se um download enche a fila, a voz espera atrás dele. O pacote seguinte pode achar a fila vazia. A diferença entre as duas esperas é o <strong>jitter</strong>.",
+      "title2": "Três jeitos de organizar a saída",
+      "item1": "<strong>Fila única:</strong> quem chega antes sai antes. É justa com os pacotes e ruim para a voz.",
+      "item2": "<strong>Voz primeiro:</strong> ela passa à frente. Com voz demais, o download quase para.",
+      "item3": "<strong>Meio a meio:</strong> cada lado tem metade garantida. A voz só está segura enquanto couber na dela.",
+      "title3": "Nem a prioridade zera a espera",
+      "text3": "Um pacote que começou a sair não é interrompido. Num enlace lento, os 1500 bytes de um download tomam mais tempo que os 20 ms de som de um pacote de voz.",
+      "title4": "Fila curta ou comprida?",
+      "text4": "A comprida guarda tudo e faz esperar. A curta quase não faz esperar, mas enche logo, e quem chega é descartado, voz inclusive.",
+      "title5": "O que o simulador simplifica",
+      "text5": "O download chega em rajadas fixas; o TCP real diminuiria o ritmo ao perder pacotes. Só a fila de um roteador aparece, e cada enlace do caminho tem a sua. Os lugares contam pacotes, não bytes. Os cabeçalhos do enlace ficaram fora da conta."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "Quem sai agora?",
+      "text1": "Nos três casos, o enlace nunca fica parado se há alguém esperando. Muda só quem sai primeiro. Nenhuma regra faz caber mais do que ele leva.",
+      "title2": "Como o roteador sabe que é voz",
+      "text2": "O cabeçalho IP tem 6 bits para isso, o <strong>DSCP</strong>. O telefone, ou o primeiro roteador, marca o pacote:",
+      "title3": "Uma marca não é uma promessa",
+      "text3": "Cada rede decide o que fazer com a marca, e muitas a apagam na entrada. Se qualquer um pudesse passar à frente, todos marcariam tudo. Por isso a prioridade costuma valer dentro de uma empresa ou de um provedor, não na internet toda.",
+      "title4": "A conta da espera",
+      "text4": "O tempo para sair é o tamanho em bits dividido pela taxa do enlace. A espera é a soma dos tempos de quem está à frente."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "A mesma chegada, duas ordens de saída",
+      "text1": "Dez pacotes de download chegam juntos no meio de uma ligação. O programa mede a maior espera da voz na fila única e com prioridade. No fim, o tempo que um pacote grande ocupa cada enlace:"
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Tempo para sair",
+      "title2": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 7.3.1 e 7.5",
+      "item2": "Forouzan, 4ª ed.: seções 24.5, 24.6 e 24.8",
+      "item3": "<link>RFC 2474</link>, o campo DSCP",
+      "item4": "<link>RFC 3246</link>, o tratamento de pouca espera (EF)"
+    },
+    "facts": {
+      "packetMarks": [
+        ["DSCP 46 (EF)", "Voz: pouca espera, pouca variação e pouca perda"],
+        ["DSCP 0", "O comum: melhor esforço, sem tratamento especial"]
+      ],
+      "queueNumbers": [
+        ["23,4 ms", "1500 bytes saindo a 512 kb/s"],
+        ["12 ms", "1500 bytes saindo a 1 Mb/s"],
+        ["1,2 ms", "1500 bytes saindo a 10 Mb/s"],
+        ["1,6 ms", "Um pacote de voz G.711, com 200 bytes, a 1 Mb/s"],
+        ["480 ms", "40 pacotes de 1500 bytes à frente, a 1 Mb/s"]
+      ],
+      "queueRules": [
+        ["Fila única (FIFO)", "Sai quem chegou antes. Voz e download esperam juntos"],
+        ["Prioridade", "Sai sempre a voz, se houver. O download fica com o que sobra"],
+        ["Fila justa ponderada (WFQ)", "Cada fila tem uma parte garantida do enlace. Sobra de uma vai para a outra"]
+      ]
+    }
+  },
+  "lab": {
+    "legend": {
+      "mine": "Sua voz",
+      "others": "Outras ligações",
+      "download": "Download",
+      "dropped": "Descartado"
+    },
+    "stage": {
+      "callers": "{others, plural, =0 {Você} other {Você e mais #}}",
+      "download": "Download",
+      "single": "Fila única",
+      "voice": "Fila da voz",
+      "data": "Fila do download",
+      "exit": "Saída: {rate}",
+      "beto": "Outro lado"
+    },
+    "whoLeaves": "Quem sai primeiro",
+    "disciplines": {
+      "single": "Fila única",
+      "priority": "Voz primeiro",
+      "halves": "Meio a meio"
+    },
+    "link": "Enlace",
+    "calls": "Ligações",
+    "room": "Lugares por fila: <strong>{value}</strong>",
+    "queue": "Fila",
+    "longestWait": "Maior espera",
+    "variation": "Variação",
+    "lost": "Voz perdida",
+    "downloadRate": "kb/s do download",
+    "chart": {
+      "title": "Tempo da sua voz no roteador",
+      "description": "Milissegundos entre a chegada de cada pacote de voz ao roteador e a saída dele. O download dura de {from} a {to}.",
+      "note": "Em ms, pelo momento da chegada. A faixa clara é o tempo do download.",
+      "arrived": "Chegou aos {time} ms",
+      "dropped": "Descartado",
+      "left": "Saiu {time} ms depois",
+      "totalLeft": "Saíram",
+      "totalDropped": "Descartados"
+    },
+    "status": {
+      "ready": {
+        "title": "Pronto para tocar",
+        "detail": "São 2 s de ligação. Um download pesado começa aos 0,4 s e disputa a mesma saída."
+      },
+      "playing": {
+        "title": "Todos querem sair",
+        "detail": "Um pacote sai por vez. Quem chega antes da sua hora espera na fila."
+      },
+      "full": {
+        "title": "A fila encheu, e a voz ficou de fora",
+        "detail": "Quem chega com a fila cheia é descartado, seja voz ou download. A fila curta espera menos, mas enche antes."
+      },
+      "halfTooSmall": {
+        "title": "Metade foi pouco para tanta voz",
+        "detail": "As ligações pedem mais que a metade delas, e a fila da voz transborda. O download guardou {rate} kb/s."
+      },
+      "noRoom": {
+        "title": "Nem a frente da fila cria espaço",
+        "detail": "As ligações, sozinhas, pedem mais do que o enlace leva ou do que a fila guarda. Prioridade só muda quem perde."
+      },
+      "behind": {
+        "title": "A voz espera atrás do download",
+        "detail": "Antes dele, nenhum pacote esperava. Depois, cada um encontra uma fila de outro tamanho. Essa diferença é o jitter."
+      },
+      "firstButWaiting": {
+        "title": "Primeira da fila, e ainda espera",
+        "detail": "Um pacote que já começou a sair não é interrompido. No enlace lento, os 1500 bytes do download demoram a passar."
+      },
+      "fastLink": {
+        "title": "A voz passa quase sem esperar",
+        "detail": "Neste enlace, cada rajada do download escoa depressa, e a fila logo some."
+      },
+      "goesAhead": {
+        "title": "A voz passa quase sem esperar",
+        "detail": "Ela espera, no máximo, o fim do pacote que já estava saindo e um pouco de outra voz."
+      }
+    }
+  }
+}

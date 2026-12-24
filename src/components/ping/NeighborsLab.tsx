@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import dynamic from "next/dynamic"
+import { useTranslations } from "next-intl"
 import { Clock, Power, Send } from "lucide-react"
 
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
@@ -14,23 +15,26 @@ import {
   NEIGHBOR_LEGEND,
   NEIGHBOR_TARGET_IDS,
   NEIGHBOR_TARGETS,
-  type LanPlace,
   type NeighborTarget,
 } from "@/constants/ping"
 import type { Mission } from "@/content/lessons"
 import { findingsOf } from "@/engines/ping/neighbors"
 import { useNeighbors } from "@/hooks/useNeighbors"
+import { useNeighborName } from "@/hooks/useNeighborName"
 import { completeMission } from "@/lib/progress"
 
-import { describePing, NEIGHBORS_READY } from "./describe-neighbors"
+import NeighborEvent from "./NeighborEvent"
 import { FrameFields, NeighborTable } from "./NeighborPanels"
 
 const PingFlowStage = dynamic(() => import("@/scenes/lessons/PingFlowStage"), { ssr: false })
 
-const PLACES = Object.keys(LAN_PLACES) as LanPlace[]
 const TV_OFF = ["tv"]
 
 export default function NeighborsLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const t = useTranslations("ping-neighbor.lab")
+  const shared = useTranslations("ping-shared.lab")
+  const common = useTranslations("common.lesson")
+  const nameOf = useNeighborName()
   const { playback, playing, current, said, state, send, wait, toggleTv } = useNeighbors()
   const [target, setTarget] = useState<NeighborTarget>("tv")
   const { pings, tvOn } = state
@@ -42,25 +46,26 @@ export default function NeighborsLab({ missions, tabs }: { missions: readonly Mi
     if (bothSilences) completeMission("ping-arp-desligada")
   }, [pings])
 
-  const labels = PLACES.map((id) => ({
+  const labels = LAN_PLACES.map((id) => ({
     id,
-    text: id === "tv" && !tvOn ? "TV desligada" : LAN_PLACES[id],
+    text: id === "tv" && !tvOn ? t("tvOff") : nameOf(id),
     settled: id !== "tv" || tvOn,
   }))
-  const latest = pings.at(-1)
-  const { title, detail } = current ?? (latest ? describePing(latest) : NEIGHBORS_READY)
 
   return (
     <LabLayout
       missions={missions}
       tabs={tabs}
       details={
-        <Panel label="Tabela" className="p-4">
+        <Panel label={t("table")} className="p-4">
           <NeighborTable state={state} />
         </Panel>
       }
     >
-      <LessonStage missions={missions} legend={NEIGHBOR_LEGEND}>
+      <LessonStage
+        missions={missions}
+        legend={NEIGHBOR_LEGEND.map(({ color, id }) => ({ color, label: t(`legend.${id}`) }))}
+      >
         {(stage) => (
           <PingFlowStage
             layout="lan"
@@ -73,36 +78,35 @@ export default function NeighborsLab({ missions, tabs }: { missions: readonly Mi
         )}
       </LessonStage>
 
-      <Panel label="Controles" className="flex flex-wrap items-end gap-3 p-3">
+      <Panel label={common("controls")} className="flex flex-wrap items-end gap-3 p-3">
         <label className="control">
-          Alvo
+          {shared("target")}
           <select value={target} disabled={playing} onChange={(event) => setTarget(event.target.value as NeighborTarget)}>
             {NEIGHBOR_TARGET_IDS.map((id) => (
               <option key={id} value={id}>
-                {`${NEIGHBOR_TARGETS[id].name}, ${NEIGHBOR_TARGETS[id].address}`}
+                {`${nameOf(id)}, ${NEIGHBOR_TARGETS[id]}`}
               </option>
             ))}
           </select>
         </label>
         <button type="button" className="button button-primary" aria-disabled={playing} onClick={() => send(target)}>
           <Send aria-hidden="true" className="size-4" />
-          Enviar ping
+          {shared("sendPing")}
         </button>
         <button type="button" className="button" aria-disabled={playing} onClick={toggleTv}>
           <Power aria-hidden="true" className="size-4" />
-          {tvOn ? "Desligar a TV" : "Ligar a TV"}
+          {t(tvOn ? "turnOff" : "turnOn")}
         </button>
         <button type="button" className="button" aria-disabled={playing} onClick={() => wait(ARP_LIFETIME)}>
           <Clock aria-hidden="true" className="size-4" />
-          Esperar 1 minuto
+          {t("wait")}
         </button>
         <SpeedSelect />
       </Panel>
 
-      <Panel label="Conversa" className="grid gap-x-6 gap-y-2 p-3 xl:grid-cols-2">
+      <Panel label={shared("conversation")} className="grid gap-x-6 gap-y-2 p-3 xl:grid-cols-2">
         <div aria-live="polite" className="min-h-20">
-          <h2 className="font-display text-xl font-semibold">{title}</h2>
-          <p className="text-sm text-ink-soft">{detail}</p>
+          <NeighborEvent current={current} latest={pings.at(-1)} />
         </div>
         <FrameFields frame={said.at(-1)?.frame} />
       </Panel>

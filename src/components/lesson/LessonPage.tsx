@@ -37,7 +37,10 @@ export default async function LessonPage({ id, theme, children }: LessonPageProp
     goal: textOf(`missions.${mission}.goal`),
     hint: textOf(`missions.${mission}.hint`),
   }))
-  const sent = { common: messages.common, ...(theme && { [theme]: { lab: messages[theme].lab } }) }
+  // The lessons of a journey may also have texts in common, as in `ping-shared`.
+  const shared = `${theme?.split("-")[0]}-shared` as LessonTheme
+  const themes = theme ? [theme, shared].filter((name) => name in messages) : []
+  const sent = { common: messages.common, ...Object.fromEntries(themes.map((name) => [name, { lab: messages[name].lab }])) }
 
   return (
     <main className="flex min-h-svh flex-col lg:h-svh" style={{ "--ground": cssColor(journey.ground) } as CSSProperties}>

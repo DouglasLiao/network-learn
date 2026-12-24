@@ -1,33 +1,39 @@
-import { TRIP_PARTS, TRIPS_SHOWN, type TripPart } from "@/constants/ping"
+import { useTranslations } from "next-intl"
+
+import { TRIP_PARTS, TRIP_RATES, TRIPS_SHOWN } from "@/constants/ping"
 import type { Trip, TripRun } from "@/engines/ping/trip"
+import { useTripFormat } from "@/hooks/useTripFormat"
 import { cssColor } from "@/lib/colors"
 
-import { formatTime, groundName, mediumName, rateName } from "./describe-trip"
-
-const PARTS = Object.keys(TRIP_PARTS) as TripPart[]
+const COLUMNS = ["medium", "distance", "rate", "size", "roundTrip"] as const
 
 /** One way, split into its two parts. The way back is the same. */
 export function TripBar({ trip }: { trip: Trip }) {
+  const t = useTranslations("ping-trip.lab")
+  const format = useTripFormat()
   const oneWay = trip.roundTrip / 2
+  const share = (value: number) =>
+    value < 0.01 ? t("bar.little") : value > 0.99 ? t("bar.most") : `${Math.round(value * 100)}%`
+
   return (
     <>
-      <h2 className="mb-2 font-display text-lg font-semibold">Uma ida, por dentro</h2>
+      <h2 className="mb-2 font-display text-lg font-semibold">{t("bar.title")}</h2>
       <div aria-hidden="true" className="flex h-5 gap-0.5">
-        {PARTS.map((part) => (
+        {TRIP_PARTS.map(({ id, color }) => (
           <span
-            key={part}
+            key={id}
             className="min-w-0.5"
-            style={{ width: `${(trip[part] / oneWay) * 100}%`, backgroundColor: cssColor(TRIP_PARTS[part].color) }}
+            style={{ width: `${(trip[id] / oneWay) * 100}%`, backgroundColor: cssColor(color) }}
           />
         ))}
       </div>
       <dl className="mt-1.5 text-sm">
-        {PARTS.map((part) => (
-          <div key={part} className="flex items-center gap-2">
-            <span className="size-2.5" style={{ backgroundColor: cssColor(TRIP_PARTS[part].color) }} aria-hidden="true" />
-            <dt>{TRIP_PARTS[part].label}</dt>
+        {TRIP_PARTS.map(({ id, color }) => (
+          <div key={id} className="flex items-center gap-2">
+            <span className="size-2.5" style={{ backgroundColor: cssColor(color) }} aria-hidden="true" />
+            <dt>{t(`parts.${id}`)}</dt>
             <dd className="ml-auto tabular-nums">
-              <strong>{formatTime(trip[part])}</strong> <span className="text-ink-soft">{share(trip[part] / oneWay)}</span>
+              <strong>{format.time(trip[id])}</strong> <span className="text-ink-soft">{share(trip[id] / oneWay)}</span>
             </dd>
           </div>
         ))}
@@ -36,19 +42,19 @@ export function TripBar({ trip }: { trip: Trip }) {
   )
 }
 
-const share = (value: number) => (value < 0.01 ? "menos de 1%" : value > 0.99 ? "mais de 99%" : `${Math.round(value * 100)}%`)
-
 /** Latest pings, the newest first. Empty rows keep the panel from changing size. */
 export function TripTable({ runs }: { runs: readonly TripRun[] }) {
+  const t = useTranslations("ping-trip.lab")
+  const format = useTripFormat()
   const latest = runs.slice(-TRIPS_SHOWN).reverse()
   return (
     <table className="mt-3 w-full text-sm">
-      <caption className="sr-only">Últimos pings</caption>
+      <caption className="sr-only">{t("latest")}</caption>
       <thead>
         <tr className="text-left text-xs text-ink-soft">
-          {["Caminho", "Distância", "Taxa", "Bytes", "RTT"].map((name) => (
-            <th key={name} scope="col" className="font-normal last:text-right">
-              {name}
+          {COLUMNS.map((column) => (
+            <th key={column} scope="col" className="font-normal last:text-right">
+              {t(`table.${column}`)}
             </th>
           ))}
         </tr>
@@ -58,11 +64,11 @@ export function TripTable({ runs }: { runs: readonly TripRun[] }) {
           const run = latest[i]
           return (
             <tr key={i} className="h-6 border-t border-ink/15 tabular-nums">
-              <td>{run && mediumName(run.settings.medium)}</td>
-              <td>{run && groundName(run.settings.distance)}</td>
-              <td>{run && rateName(run.settings.rate)}</td>
+              <td>{run && t(`media.${run.settings.medium}`)}</td>
+              <td>{run && format.length(run.settings.distance)}</td>
+              <td>{run && TRIP_RATES.find(({ rate }) => rate === run.settings.rate)?.label}</td>
               <td>{run?.settings.size}</td>
-              <td className="text-right">{run && formatTime(run.trip.roundTrip)}</td>
+              <td className="text-right">{run && format.time(run.trip.roundTrip)}</td>
             </tr>
           )
         })}

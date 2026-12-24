@@ -2,6 +2,7 @@
 
 import { useEffect } from "react"
 import dynamic from "next/dynamic"
+import { useTranslations } from "next-intl"
 import { Download } from "lucide-react"
 
 import Figure from "@/components/lesson/Figure"
@@ -10,21 +11,22 @@ import LessonStage from "@/components/lesson/LessonStage"
 import ModeSwitch from "@/components/lesson/ModeSwitch"
 import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
-import { CARRIERS, DOWNLOADS, PIECES, REPEATED_SHARE, STACK_SIZE, TUNNEL_LOSS_RANGE } from "@/constants/vpn"
+import { CARRIERS, DOWNLOADS, PIECE_COLORS, PIECE_TONES, REPEATED_SHARE, STACK_SIZE, TUNNEL_LOSS_RANGE } from "@/constants/vpn"
 import type { Mission } from "@/content/lessons"
+import { TAGS } from "@/content/rich"
 import { deliveredAt, hasCollapse, hasTie, twinOf } from "@/engines/vpn/stacked"
 import { useStackedTcp } from "@/hooks/useStackedTcp"
 import { completeMission } from "@/lib/progress"
 
-import { describeRun, formatTime, WATCHING } from "./describe-stacked"
+import { describeRun, slowdownOf } from "./describe-stacked"
 import ProgressChart, { type Line } from "./ProgressChart"
 import StackTable from "./StackTable"
 
 const StackStage = dynamic(() => import("@/scenes/lessons/StackStage"), { ssr: false })
 
-const LEGEND = Object.values(PIECES)
-
 export default function StackLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const t = useTranslations("vpn-stack.lab")
+  const common = useTranslations("common.lesson")
   const { settings, clock, now, phase, run, records, start, configure } = useStackedTcp()
   const { carrier, loss, downloads } = settings
   const running = phase === "running"
@@ -45,29 +47,32 @@ export default function StackLab({ missions, tabs }: { missions: readonly Missio
   ]
 
   const labels = [
-    { id: "you", text: "Você", settled: true },
-    { id: "gateway", text: "Gateway", settled: true },
-    { id: "line", text: "Fila para entrar", settled: false },
-    { id: "held", text: "Esperando a vez", settled: false },
+    { id: "you", text: t("places.you"), settled: true },
+    { id: "gateway", text: t("places.gateway"), settled: true },
+    { id: "line", text: t("places.line"), settled: false },
+    { id: "held", text: t("places.held"), settled: false },
   ]
-  const { title, detail } = finished
-    ? describeRun(settings, run, twin)
-    : running
-      ? WATCHING[carrier]
-      : { title: "Pronto para baixar", detail: `São ${STACK_SIZE} partes no total, com um ou com quatro downloads.` }
+  const watching = carrier === "udp" ? "watchingUdp" : "watchingTcp"
+  const status = finished ? describeRun(settings, run, twin) : running ? watching : "ready"
+  const values = {
+    parts: STACK_SIZE,
+    time: run.total,
+    share: Math.round((run.repeated / STACK_SIZE) * 100),
+    ratio: twin ? slowdownOf(settings, run, twin) : 1,
+  }
 
   return (
     <LabLayout
       missions={missions}
       tabs={tabs}
       details={
-        <Panel label="Medições" className="p-4">
+        <Panel label={t("measurements")} className="p-4">
           <ProgressChart lines={lines} />
           <StackTable records={records} />
         </Panel>
       }
     >
-      <LessonStage missions={missions} legend={LEGEND}>
+      <LessonStage missions={missions} legend={PIECE_TONES.map((tone) => ({ color: PIECE_COLORS[tone], label: t(`legend.${tone}`) }))}>
         {(stage) => (
           <StackStage
             labels={labels}
@@ -81,20 +86,23 @@ export default function StackLab({ missions, tabs }: { missions: readonly Missio
         )}
       </LessonStage>
 
-      <Panel label="Controles" className="flex flex-wrap items-end gap-3 p-3">
+      <Panel label={common("controls")} className="flex flex-wrap items-end gap-3 p-3">
         {/* A download keeps the settings that it started with. */}
         <fieldset disabled={running} className="contents">
-          <ModeSwitch label="Túnel" options={CARRIERS} value={carrier} onChange={(id) => configure({ carrier: id })} />
           <ModeSwitch
-            label="Downloads ao mesmo tempo"
-            options={DOWNLOADS}
+            label={t("tunnel")}
+            options={CARRIERS.map((id) => ({ id, label: t(`carriers.${id}`) }))}
+            value={carrier}
+            onChange={(id) => configure({ carrier: id })}
+          />
+          <ModeSwitch
+            label={t("atOnce")}
+            options={DOWNLOADS.map((id) => ({ id, label: t("downloads", { count: Number(id) }) }))}
             value={downloads}
             onChange={(id) => configure({ downloads: id })}
           />
           <label className="control">
-            <span>
-              Perda: <strong>{loss}%</strong>
-            </span>
+            <span>{t.rich("loss", { ...TAGS, loss })}</span>
             <input
               type="range"
               {...TUNNEL_LOSS_RANGE}
@@ -105,21 +113,21 @@ export default function StackLab({ missions, tabs }: { missions: readonly Missio
         </fieldset>
         <button type="button" className="button button-primary" aria-disabled={running} onClick={start}>
           <Download aria-hidden="true" className="size-4" />
-          Baixar
+          {t("start")}
         </button>
         <SpeedSelect />
       </Panel>
 
-      <Panel label="Download">
+      <Panel label={t("download")}>
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
           <div aria-live="polite" className="min-h-17 min-w-60 flex-1">
-            <h2 className="font-display text-xl font-semibold">{title}</h2>
-            <p className="text-sm text-ink-soft">{detail}</p>
+            <h2 className="font-display text-xl font-semibold">{t(`status.${status}.title`, values)}</h2>
+            <p className="text-sm text-ink-soft">{t(`status.${status}.detail`, values)}</p>
           </div>
           <dl className="flex gap-6">
-            <Figure label="Entregue" value={`${Math.floor(deliveredAt(run, now))}%`} />
-            <Figure label="Tempo na rede" value={formatTime(now)} />
-            <Figure label="Partes em dobro" value={finished ? String(run.repeated) : "–"} />
+            <Figure label={t("delivered")} value={`${Math.floor(deliveredAt(run, now))}%`} />
+            <Figure label={t("networkTime")} value={t("seconds", { time: now })} />
+            <Figure label={t("repeated")} value={finished ? String(run.repeated) : "–"} />
           </dl>
         </div>
       </Panel>

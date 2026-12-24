@@ -1,0 +1,142 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "Uma rede rápida não basta. Entre um pedido e a resposta passa uma <strong>ida e volta</strong>, e nesse tempo nada chega. Com centenas de partes, essas esperas se somam.",
+      "title1": "Três custos",
+      "item1": "<strong>Abrir a conexão:</strong> uma ida e volta para o TCP e outra para o TLS.",
+      "item2": "<strong>Pedir:</strong> uma ida e volta até o primeiro byte.",
+      "item3": "<strong>Acelerar:</strong> o TCP começa com poucos segmentos e dobra a cada ida e volta.",
+      "title2": "Três remédios",
+      "item4": "<strong>Manter a conexão:</strong> ela já está aberta e já acelerou.",
+      "item5": "<strong>Pedir menos vezes:</strong> partes longas ou pedidos juntos.",
+      "item6": "<strong>Aproximar o servidor:</strong> todos os custos encolhem. É o que faz uma CDN.",
+      "title3": "Partes longas têm um preço",
+      "text2": "O tocador só muda de qualidade entre uma parte e outra. Quanto mais longas, mais ele demora a reagir.",
+      "title4": "O que o simulador simplifica",
+      "text3": "Não há perdas, e as partes são baixadas sem pausa. Num vídeo real, com a reserva cheia, a conexão descansa entre os pedidos, e o TCP pode voltar a começar devagar. A rede é a mesma para as três distâncias, para que só a ida e volta mude."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "O HTTP aprendeu a esperar menos",
+      "title2": "Por que TCP, e não UDP puro",
+      "text1": "Na ligação, um pacote atrasado não serve mais. Aqui há segundos guardados: dá tempo de reenviar. E um vídeo comprimido sofre com perdas, porque cada imagem depende das anteriores.",
+      "title3": "CDN, as cópias por perto"
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "Contar as conexões",
+      "text1": "O programa sobe um servidor no seu computador e pede cinco partes de duas formas. O servidor conta quantas conexões recebeu:"
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "O custo de começar",
+      "title2": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 2.2.2, 3.7 e 7.2.4",
+      "item2": "Forouzan, 4ª ed.: seções 24.4 e 27.3",
+      "item3": "<link>RFC 6928</link>, a primeira janela",
+      "item4": "<link>RFC 9112</link>, o HTTP/1.1",
+      "item5": "<link>RFC 9114</link>, o HTTP/3"
+    },
+    "facts": {
+      "cdnFacts": [
+        ["Cópias", "O conteúdo mais visto é enviado antes, em horas de pouco uso, ou guardado no primeiro pedido"],
+        ["Escolha", "O DNS da CDN responde com um servidor próximo e pouco ocupado"],
+        ["Dentro do provedor", "Algumas CDNs instalam servidores na rede do próprio provedor de acesso"]
+      ],
+      "httpVersions": [
+        ["HTTP/1.0", "Uma conexão por pedido, no uso comum"],
+        ["HTTP/1.1", "A conexão continua aberta. A norma deixa enfileirar pedidos, mas os navegadores fazem um de cada vez"],
+        ["HTTP/2", "Vários pedidos ao mesmo tempo na mesma conexão TCP"],
+        ["HTTP/3", "O mesmo sobre QUIC, que usa UDP: uma perda não prende os outros pedidos"]
+      ],
+      "openingCosts": [
+        ["TCP", "1 ida e volta"],
+        ["TLS 1.3", "Mais 1 ida e volta"],
+        ["QUIC", "1 ida e volta para os dois juntos"],
+        ["Primeira janela", "10 segmentos, cerca de 15 kB"]
+      ]
+    }
+  },
+  "lab": {
+    "requests": "Pedidos",
+    "download": "Download",
+    "partsOf": "Partes de",
+    "start": "Baixar",
+    "time": "Tempo",
+    "use": "Uso da rede",
+    "modes": {
+      "fresh": "Conexão nova",
+      "reused": "Mesma conexão",
+      "together": "Pedidos juntos"
+    },
+    "distances": {
+      "near": "Na sua cidade",
+      "country": "No seu país",
+      "far": "Além do oceano"
+    },
+    "shortDistances": {
+      "near": "Perto",
+      "country": "País",
+      "far": "Longe"
+    },
+    "place": "{distance}: {milliseconds} ms",
+    "phases": {
+      "open": {
+        "title": "Abrindo conexão",
+        "detail": "Uma ida e volta para o TCP e outra para o TLS. Nenhum vídeo ainda."
+      },
+      "ask": {
+        "title": "Esperando resposta",
+        "detail": "O pedido vai, e o primeiro byte leva uma ida e volta para aparecer."
+      },
+      "send": {
+        "title": "Vídeo chegando",
+        "detail": "A janela dobra a cada ida e volta, até encher a rede."
+      }
+    },
+    "status": {
+      "ready": {
+        "title": "Pronto para baixar",
+        "detail": "São {seconds} s de vídeo em 1080p, por uma rede de {rate} Mb/s."
+      },
+      "wasteOpening": {
+        "title": "Mais espera do que vídeo",
+        "detail": "A rede ficou {idle} s sem trazer vídeo nenhum. Cada conexão nova custa idas e voltas, e ainda começa devagar."
+      },
+      "wasteAsking": {
+        "title": "Mais espera do que vídeo",
+        "detail": "A rede ficou {idle} s sem trazer vídeo nenhum. Cada pedido espera uma ida e volta."
+      },
+      "fairOpening": {
+        "title": "Dá para aproveitar melhor",
+        "detail": "A rede ficou {idle} s sem trazer vídeo nenhum. Tente manter a mesma conexão."
+      },
+      "fairAsking": {
+        "title": "Dá para aproveitar melhor",
+        "detail": "A rede ficou {idle} s sem trazer vídeo nenhum. Partes mais longas pedem menos vezes."
+      },
+      "goodNear": {
+        "title": "Rede bem aproveitada",
+        "detail": "Com o servidor perto, cada ida e volta custa tão pouco que quase tudo funciona."
+      },
+      "goodFar": {
+        "title": "Rede bem aproveitada",
+        "detail": "Mesmo de longe, poucas esperas e uma conexão já aquecida mantêm a rede cheia."
+      }
+    },
+    "chart": {
+      "label": "Taxa ao longo de {total} segundos, em megabits por segundo, até o limite de {limit}.",
+      "moment": "Aos {time} s",
+      "caption": "Em Mb/s. A faixa sob o eixo mostra as esperas."
+    },
+    "runs": {
+      "title": "Últimos downloads",
+      "mode": "Pedidos",
+      "server": "Servidor",
+      "part": "Partes",
+      "total": "Tempo",
+      "used": "Uso"
+    }
+  }
+}

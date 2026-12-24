@@ -12,25 +12,24 @@ export type Choice = "back" | "onward" | null
 
 const SEED = 12
 
-const step = (from: WiretapStep["from"], to: WiretapStep["to"], tone: WiretapStep["tone"], text: string): WiretapStep => ({
-  from,
-  to,
-  tone,
-  text,
-  duration: 1,
-})
-const SECRET = step("laptop", "twin", "stolen", "Senha do site")
+const step = (
+  from: WiretapStep["from"],
+  to: WiretapStep["to"],
+  tone: WiretapStep["tone"],
+  message: WiretapStep["message"],
+): WiretapStep => ({ from, to, tone, message, duration: 1 })
+const SECRET = step("laptop", "twin", "stolen", "secret")
 
 /** The messages of a visit that ends in some way. */
 function stepsOf(outcome: TwinOutcome, impersonates: boolean): readonly WiretapStep[] {
-  const joining = [step("laptop", "twin", "key", "Pedido de entrada"), step("twin", "laptop", "key", "Resposta da rede")]
+  const joining = [step("laptop", "twin", "key", "joinRequest"), step("twin", "laptop", "key", "joinResponse")]
   if (outcome === "refused") return joining
   if (outcome === "warned") {
-    return [...joining, step("laptop", "twin", "data", "Pedido ao banco"), step("twin", "laptop", "data", "Certificado")]
+    return [...joining, step("laptop", "twin", "data", "bankRequest"), step("twin", "laptop", "data", "certificate")]
   }
-  const asking = outcome === "read" ? SECRET : step("laptop", "twin", "data", "Pedido cifrado")
-  const relay = [step("twin", "site", asking.tone, asking.text), step("site", "twin", "data", "Página")]
-  return [...joining, asking, ...(impersonates ? [] : relay), step("twin", "laptop", "data", "Página")]
+  const asking = outcome === "read" ? SECRET : step("laptop", "twin", "data", "encrypted")
+  const relay = [step("twin", "site", asking.tone, asking.message), step("site", "twin", "data", "page")]
+  return [...joining, asking, ...(impersonates ? [] : relay), step("twin", "laptop", "data", "page")]
 }
 
 /** Visits a site through a false network that has the name of the real one. */

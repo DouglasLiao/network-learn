@@ -1,8 +1,6 @@
 import {
-  ADDRESSES,
   COMPANY_DOMAIN,
   NAMES,
-  RESOLVER_ADDRESSES,
   type NamePlace,
   type NameTone,
   type ResolverChoice,
@@ -27,15 +25,37 @@ export type Visit = NameSettings &
 
 export type NamesState = Readonly<{ settings: NameSettings, visits: readonly Visit[], latest: Visit | null }>
 
-export type NameStep = Readonly<{
+/** What happens in a step. The lesson has a text for each. */
+export type NameEvent =
+  | "askCafe"
+  | "askCafeDespiteVpn"
+  | "cafeForwards"
+  | "publicReplies"
+  | "publicIgnores"
+  | "cafeReplies"
+  | "cafeFails"
+  | "askOffice"
+  | "gatewayDelivers"
+  | "officeForwards"
+  | "officeReplies"
+  | "officeRepeats"
+  | "gatewayReturns"
+  | "openInside"
+  | "internalOpens"
+  | "siteOpensForCompany"
+  | "openOutside"
+  | "siteOpens"
+
+type NameMove = Readonly<{
+  id: NameEvent
   from: NamePlace
   to: NamePlace
   tone: NameTone
   /** What can be read on the packet. */
-  caption: string
-  text: string
-  detail: string
+  caption: "question" | "answer" | "sealed" | "site"
 }>
+/** The answer is null when nobody knows the name. */
+export type NameStep = NameMove & Readonly<{ site: SiteName, answer: string | null }>
 export type NamesTurn = { state: NamesState, steps: readonly NameStep[] }
 
 export const START: NamesState = {
@@ -77,152 +97,53 @@ export function open(state: NamesState): NamesTurn {
     office: answeredBy === "office" ? "question" : inside ? "connection" : null,
     public: askedPublic ? "question" : null,
   }
-  const ask = answeredBy === "cafe" ? askCafe(settings, answer) : askOffice(site, answer, askedPublic)
-  const connect = answer === null ? [] : inside ? connectInside(site, answer) : connectOutside(site, answer)
-  return { state: { ...state, visits: [...state.visits, visit], latest: visit }, steps: [...ask, ...connect] }
+  const ask = answeredBy === "cafe" ? askCafe(route, answer !== null) : askOffice(askedPublic)
+  const connect = answer === null ? [] : inside ? connectInside(answer) : CONNECT_OUTSIDE
+  return {
+    state: { ...state, visits: [...state.visits, visit], latest: visit },
+    steps: [...ask, ...connect].map((move) => ({ ...move, site, answer })),
+  }
 }
 
-function askCafe({ site, route }: NameSettings, answer: string | null): readonly NameStep[] {
-  const reply = answer ?? "não existe"
-  const tone = answer === null ? "failed" : "plain"
+function askCafe(route: NameSettings["route"], known: boolean): readonly NameMove[] {
+  const tone = known ? "plain" : "failed"
   return [
-    {
-      from: "you",
-      to: "cafe",
-      tone: "plain",
-      caption: `${site}?`,
-      text: `Onde fica ${site}?`,
-      detail:
-        route === "all"
-          ? `Nem com tudo na VPN: ${RESOLVER_ADDRESSES.cafe} está na mesma rede que você, e a pergunta vai direto a ele.`
-          : "A pergunta sai por fora do túnel, sem cifra. O café lê o nome.",
-    },
-    {
-      from: "cafe",
-      to: "public",
-      tone: "plain",
-      caption: `${site}?`,
-      text: "Repassa a pergunta",
-      detail: "O DNS público também recebe o nome, mas não sabe que foi você quem perguntou.",
-    },
-    {
-      from: "public",
-      to: "cafe",
-      tone,
-      caption: reply,
-      text: reply,
-      detail:
-        answer === null
-          ? "Esse nome só existe no DNS da empresa. O público nunca ouviu falar dele."
-          : "É o endereço que qualquer pessoa receberia.",
-    },
-    {
-      from: "cafe",
-      to: "you",
-      tone,
-      caption: reply,
-      text: reply,
-      detail: answer === null ? "Sem endereço, o navegador não tem com quem falar." : "Agora o navegador sabe aonde ir.",
-    },
+    { id: route === "all" ? "askCafeDespiteVpn" : "askCafe", from: "you", to: "cafe", tone: "plain", caption: "question" },
+    { id: "cafeForwards", from: "cafe", to: "public", tone: "plain", caption: "question" },
+    { id: known ? "publicReplies" : "publicIgnores", from: "public", to: "cafe", tone, caption: "answer" },
+    { id: known ? "cafeReplies" : "cafeFails", from: "cafe", to: "you", tone, caption: "answer" },
   ]
 }
 
-function askOffice(site: SiteName, answer: string | null, askedPublic: boolean): readonly NameStep[] {
-  const reply = answer ?? "não existe"
-  return [
-    {
-      from: "you",
-      to: "gateway",
-      tone: "sealed",
-      caption: "cifrado",
-      text: `Onde fica ${site}?`,
-      detail: `O DNS da empresa é ${RESOLVER_ADDRESSES.office}, lá dentro. A pergunta vai pelo túnel, e o café não a lê.`,
-    },
-    {
-      from: "gateway",
-      to: "office",
-      tone: "plain",
-      caption: `${site}?`,
-      text: "Entrega a pergunta",
-      detail: "Fora do túnel, já dentro da empresa. Ela pode anotar cada nome que você procura.",
-    },
-    ...(askedPublic
-      ? ([
-          {
-            from: "office",
-            to: "public",
-            tone: "plain",
-            caption: `${site}?`,
-            text: "Repassa a pergunta",
-            detail: "Esse nome não é da empresa. O DNS dela pergunta ao público, em nome próprio.",
-          },
-          {
-            from: "public",
-            to: "office",
-            tone: "plain",
-            caption: reply,
-            text: reply,
-            detail: "É o endereço que qualquer pessoa receberia.",
-          },
-        ] as const)
-      : []),
-    {
-      from: "office",
-      to: "gateway",
-      tone: "plain",
-      caption: reply,
-      text: reply,
-      detail: askedPublic ? "A resposta volta pelo mesmo caminho." : "É um endereço de dentro. O DNS público não daria esse.",
-    },
-    {
-      from: "gateway",
-      to: "you",
-      tone: "sealed",
-      caption: "cifrado",
-      text: "Devolve a resposta",
-      detail: "Pelo túnel, como veio a pergunta.",
-    },
-  ]
-}
-
-const connectInside = (site: SiteName, answer: string): readonly NameStep[] => [
+const askOffice = (askedPublic: boolean): readonly NameMove[] => [
+  { id: "askOffice", from: "you", to: "gateway", tone: "sealed", caption: "sealed" },
+  { id: "gatewayDelivers", from: "gateway", to: "office", tone: "plain", caption: "question" },
+  ...(askedPublic
+    ? ([
+        { id: "officeForwards", from: "office", to: "public", tone: "plain", caption: "question" },
+        { id: "publicReplies", from: "public", to: "office", tone: "plain", caption: "answer" },
+      ] as const)
+    : []),
   {
-    from: "you",
+    id: askedPublic ? "officeRepeats" : "officeReplies",
+    from: "office",
     to: "gateway",
-    tone: "sealed",
-    caption: "cifrado",
-    text: `Abre ${answer}`,
-    detail: "O endereço está entre os que vão pela VPN. O café só vê o gateway.",
-  },
-  {
-    from: "gateway",
-    to: isPrivate(answer) ? "internal" : "site",
     tone: "plain",
-    caption: site,
-    text: "Página aberta",
-    detail: isPrivate(answer)
-      ? "O servidor interno responde."
-      : "O pedido sai pela empresa, que fica sabendo do site mesmo sem ter traduzido o nome.",
+    caption: "answer",
   },
+  { id: "gatewayReturns", from: "gateway", to: "you", tone: "sealed", caption: "sealed" },
 ]
 
-const connectOutside = (site: SiteName, answer: string): readonly NameStep[] => [
-  {
-    from: "you",
-    to: "cafe",
-    tone: "plain",
-    caption: site,
-    text: `Abre ${answer}`,
-    detail: `É um endereço público, e a VPN só leva os da empresa, como ${ADDRESSES.internal}. O HTTPS cifra a página, mas o começo da conexão costuma mostrar o nome.`,
-  },
-  {
-    from: "cafe",
-    to: "site",
-    tone: "plain",
-    caption: site,
-    text: "Página aberta",
-    detail: "O site responde direto. A empresa não participa.",
-  },
+const connectInside = (answer: string): readonly NameMove[] => [
+  { id: "openInside", from: "you", to: "gateway", tone: "sealed", caption: "sealed" },
+  isPrivate(answer)
+    ? { id: "internalOpens", from: "gateway", to: "internal", tone: "plain", caption: "site" }
+    : { id: "siteOpensForCompany", from: "gateway", to: "site", tone: "plain", caption: "site" },
+]
+
+const CONNECT_OUTSIDE: readonly NameMove[] = [
+  { id: "openOutside", from: "you", to: "cafe", tone: "plain", caption: "site" },
+  { id: "siteOpens", from: "cafe", to: "site", tone: "plain", caption: "site" },
 ]
 
 /** A name that got one address from outside and another from inside. */

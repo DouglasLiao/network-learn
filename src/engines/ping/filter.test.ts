@@ -37,6 +37,14 @@ describe("limit", () => {
 describe("warnings of the network", () => {
   it("make the server send smaller packets", () => {
     expect(run({ request: "block" }, "page").reports.page).toEqual({ delivered: true, size: 1400 })
+    const texts = (rules: Rules) => runTest(under(rules), "page").steps.map(({ title, detail }) => `${title}: ${detail}`)
+    expect(texts({})).toEqual(["opens: opens", "sends: dropped", "tooBig: warned", "shrinks: fits"])
+    expect(texts({ tooBig: "block" }).slice(3)).toEqual([
+      "resends: dropped",
+      "tooBig: unwarned",
+      "resends: dropped",
+      "tooBig: unwarned",
+    ])
     const { state, steps } = runTest(under({ tooBig: "block" }), "page")
     expect(state).toMatchObject({ reports: { page: { delivered: false, size: 1500 } }, stuck: true })
     expect(steps.filter(({ flights }) => flights[0].tone === "page" && flights[0].lost)).toHaveLength(3)

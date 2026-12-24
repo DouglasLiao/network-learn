@@ -1,8 +1,12 @@
 import { SENTENCES } from "@/constants/voice"
 import { journeyById } from "@/content/journeys"
 import { sentenceOf } from "@/engines/voice/wiretap"
+import texts from "@/messages/pt-BR/voice-security.json"
 
 import { button, expect, expectMissions, LAYER_NAMES, region, STOP_TEXTS, test } from "./fixtures"
+
+/** Text of one of the sentences that Beto may say. */
+const sentenceText = (index: number) => texts.lab.tap.sentences[SENTENCES[index].id]
 
 const { stops } = journeyById("voz")
 const lessons = stops.filter(({ explore }) => explore)
@@ -177,25 +181,25 @@ test("Voz na Segurança: as três missões podem ser cumpridas", async ({ page }
     await button(page, "Ir ao fim").click()
   }
   await listen("Escutar")
-  await expect(conversation).toContainText(`Eva ouviu: “${SENTENCES[sentenceOf(0)].text}”`)
+  await expect(conversation).toContainText(`Eva ouviu: “${sentenceText(sentenceOf(0))}”`)
 
   // Every change is another call. With packets of a single size, a right guess is luck and does not count.
   await button(page, "SRTP").click()
   await listen("Escutar")
   await expect(conversation).toContainText("Eva só ouviu chiado")
-  await button(page, SENTENCES[sentenceOf(1)].text).click()
+  await button(page, sentenceText(sentenceOf(1))).click()
   await expect(conversation).toContainText("Acertou, por sorte")
   await expectMissions(page, 2)
 
   await button(page, "Taxa variável").click()
   await listen("Escutar")
-  await button(page, SENTENCES[(sentenceOf(2) + 1) % SENTENCES.length].text).click()
+  await button(page, sentenceText((sentenceOf(2) + 1) % SENTENCES.length)).click()
   await expect(conversation).toContainText("Errou desta vez")
   // The first guess is the only one.
-  await button(page, SENTENCES[sentenceOf(2)].text).click({ force: true })
+  await button(page, sentenceText(sentenceOf(2))).click({ force: true })
   await expectMissions(page, 2)
   await listen("Escutar outra")
-  await button(page, SENTENCES[sentenceOf(3)].text).click()
+  await button(page, sentenceText(sentenceOf(3))).click()
   await expect(conversation).toContainText("Acertou sem quebrar a cifra")
   await expectMissions(page, 3)
 })

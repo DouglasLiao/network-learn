@@ -2,8 +2,10 @@
 
 import { useEffect } from "react"
 import dynamic from "next/dynamic"
+import { useTranslations } from "next-intl"
 import { Play, SkipForward } from "lucide-react"
 
+import EventText from "@/components/lesson/EventText"
 import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
@@ -11,11 +13,15 @@ import ModeSwitch from "@/components/lesson/ModeSwitch"
 import SpeedSelect from "@/components/lesson/SpeedSelect"
 import type { Tab } from "@/components/lesson/Tabs"
 import {
+  HIDDEN_LIMIT,
   LOSS_KINDS,
   MARGIN_RANGE,
   MEMORIES,
+  PACKET_TIME,
+  PENDING_COLOR,
+  TALK_FATE_IDS,
+  TALK_FATES,
   TALK_GOALS,
-  TALK_LEGEND,
   TALK_SHAPE,
   WAIT_MODES,
   WAIT_RANGE,
@@ -24,6 +30,7 @@ import {
   type WeatherId,
 } from "@/constants/voice"
 import type { Mission } from "@/content/lessons"
+import { TAGS } from "@/content/rich"
 import { useTalk } from "@/hooks/useTalk"
 import { completeMission } from "@/lib/progress"
 
@@ -33,16 +40,13 @@ import TalkRuns from "./TalkRuns"
 
 const TalkStage = dynamic(() => import("@/scenes/lessons/TalkStage"), { ssr: false })
 
-const LABELS = [
-  { id: "mark", text: "Sai da boca", settled: true },
-  { id: "ear", text: "Beto ouve", settled: true },
-]
-const GAPS = [
-  { id: "silence", label: "Silêncio" },
-  { id: "repeat", label: "Repetir o anterior" },
-] as const
+/** What is heard in the place of a missing piece. */
+const GAPS = ["silence", "repeat"] as const
 
 export default function TalkLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const t = useTranslations("voice-talk.lab")
+  const shared = useTranslations("voice-shared.lab")
+  const common = useTranslations("common.lesson")
   const { settings, clock, now, phase, playing, finished, result: talk, runs, play, finish, configure } = useTalk()
   const { waitMode, wait, memory, margin, weather, loss, conceal } = settings
   const { share, delay } = talk
@@ -62,54 +66,65 @@ export default function TalkLab({ missions, tabs }: { missions: readonly Mission
     }
   }, [runs])
 
-  const { title, detail } = finished
-    ? describeTalk(settings, talk)
-    : playing
-      ? { title: "Você está falando", detail: "Cada pedaço entra na esteira ao sair da boca. O pacote precisa cair no lugar dele antes do fim." }
-      : { title: "Pronto para falar", detail: `São ${TALK_SHAPE.phrases} frases curtas, com pausas. A rede pode mudar no meio.` }
+  const status = finished ? describeTalk(settings, talk) : playing ? "speaking" : "ready"
+  const title = status === "speaking" ? shared("speaking") : t(`status.${status}.title`)
+  const detail = t(`status.${status}.detail`, {
+    phrases: TALK_SHAPE.phrases,
+    limit: HIDDEN_LIMIT * PACKET_TIME,
+    average: String(Math.round(delay)),
+  })
+  const labels = [
+    { id: "mark", text: t("stage.mark"), settled: true },
+    { id: "ear", text: shared("betoHears"), settled: true },
+  ]
+  const legend = [
+    { color: PENDING_COLOR, label: t("legend.waiting") },
+    ...TALK_FATE_IDS.map((id) => ({ color: TALK_FATES[id], label: shared(`fates.${id}`) })),
+  ]
 
   return (
     <LabLayout
       missions={missions}
       tabs={tabs}
       details={
-        <Panel label="Medições" className="p-4">
+        <Panel label={shared("measurements")} className="p-4">
           <TalkChart talk={talk} weather={weather} now={phase === "ready" ? -1 : now} finished={finished} />
           <TalkRuns runs={runs} />
         </Panel>
       }
     >
-      <LessonStage missions={missions} legend={TALK_LEGEND}>
-        {(stage) => <TalkStage labels={LABELS} talk={talk} clock={clock} playing={playing} {...stage} />}
+      <LessonStage missions={missions} legend={legend}>
+        {(stage) => <TalkStage labels={labels} talk={talk} clock={clock} playing={playing} {...stage} />}
       </LessonStage>
 
-      <Panel label="Controles" className="flex flex-wrap items-end gap-3 p-3">
+      <Panel label={common("controls")} className="flex flex-wrap items-end gap-3 p-3">
         {/* A call keeps the settings that it started with. */}
         <fieldset disabled={playing} className="contents">
-          <ModeSwitch label="Espera" options={WAIT_MODES} value={waitMode} onChange={(id) => configure({ waitMode: id })} />
+          <ModeSwitch
+            label={t("wait")}
+            options={WAIT_MODES.map((id) => ({ id, label: t(`waitModes.${id}`) }))}
+            value={waitMode}
+            onChange={(id) => configure({ waitMode: id })}
+          />
           {waitMode === "fixed" ? (
             <label className="control">
-              <span>
-                Espera: <strong>{wait} ms</strong>
-              </span>
+              <span>{t.rich("waitValue", { ...TAGS, value: wait })}</span>
               <input type="range" {...WAIT_RANGE} value={wait} onChange={({ target }) => configure({ wait: target.valueAsNumber })} />
             </label>
           ) : (
             <>
               <label className="control">
-                <span>Memória</span>
+                <span>{t("memory")}</span>
                 <select value={memory} onChange={({ target }) => configure({ memory: Number(target.value) })}>
-                  {MEMORIES.map(({ weight, label }) => (
-                    <option key={weight} value={weight}>
-                      {label}
+                  {MEMORIES.map(({ id, weight }) => (
+                    <option key={id} value={weight}>
+                      {t(`memories.${id}`)}
                     </option>
                   ))}
                 </select>
               </label>
               <label className="control">
-                <span>
-                  Margem: <strong>{margin} desvios</strong>
-                </span>
+                <span>{t.rich("margin", { ...TAGS, value: margin })}</span>
                 <input
                   type="range"
                   {...MARGIN_RANGE}
@@ -120,62 +135,61 @@ export default function TalkLab({ missions, tabs }: { missions: readonly Mission
             </>
           )}
           <label className="control">
-            <span>Rede</span>
+            <span>{t("network")}</span>
             <select value={weather} onChange={({ target }) => configure({ weather: target.value as WeatherId })}>
-              {WEATHERS.map(({ id, label }) => (
+              {WEATHERS.map(({ id }) => (
                 <option key={id} value={id}>
-                  {label}
+                  {t(`weathers.${id}`)}
                 </option>
               ))}
             </select>
           </label>
           <label className="control">
-            <span>Perda</span>
+            <span>{t("loss")}</span>
             <select value={loss} onChange={({ target }) => configure({ loss: target.value as LossKind })}>
-              {LOSS_KINDS.map(({ id, label }) => (
+              {LOSS_KINDS.map((id) => (
                 <option key={id} value={id}>
-                  {label}
+                  {t(`losses.${id}`)}
                 </option>
               ))}
             </select>
           </label>
           <label className="control">
-            <span>Faltas</span>
+            <span>{t("gaps")}</span>
             <select
               value={conceal ? "repeat" : "silence"}
               onChange={({ target }) => configure({ conceal: target.value === "repeat" })}
             >
-              {GAPS.map(({ id, label }) => (
+              {GAPS.map((id) => (
                 <option key={id} value={id}>
-                  {label}
+                  {t(`gapModes.${id}`)}
                 </option>
               ))}
             </select>
           </label>
         </fieldset>
-        <div role="group" aria-label="Ligação" className="flex flex-wrap gap-1.5">
+        <div role="group" aria-label={shared("call")} className="flex flex-wrap gap-1.5">
           <button type="button" className="button button-primary" aria-disabled={playing} onClick={() => play()}>
             <Play aria-hidden="true" className="size-4" />
-            Falar
+            {t("speak")}
           </button>
           <button type="button" className="button" aria-disabled={!playing} onClick={finish}>
             <SkipForward aria-hidden="true" className="size-4" />
-            Ir ao fim
+            {shared("toEnd")}
           </button>
         </div>
         <SpeedSelect />
       </Panel>
 
-      <Panel label="Fala">
+      <Panel label={shared("speech")}>
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
           <div aria-live="polite" className="min-h-14 min-w-60 flex-1">
-            <h2 className="font-display text-xl font-semibold">{title}</h2>
-            <p className="text-sm text-ink-soft">{detail}</p>
+            <EventText name={title} detail={detail} />
           </div>
           <dl className="flex flex-wrap gap-x-6 gap-y-2">
-            <Figure label="Fala ouvida" value={finished ? `${Math.round(share.heard)}%` : "–"} />
-            <Figure label="Buracos" value={finished ? `${Math.round(share.late + share.lost)}%` : "–"} />
-            <Figure label="Demora média" value={finished ? `${Math.round(delay)} ms` : "–"} />
+            <Figure label={shared("heard")} value={finished ? `${Math.round(share.heard)}%` : "–"} />
+            <Figure label={t("holes")} value={finished ? `${Math.round(share.late + share.lost)}%` : "–"} />
+            <Figure label={t("averageDelay")} value={finished ? `${Math.round(delay)} ms` : "–"} />
           </dl>
         </div>
       </Panel>

@@ -1,0 +1,152 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "O símbolo do Wi-Fi só diz uma coisa: há rádio até o roteador. Para uma página abrir, faltam o endereço, a saída, o provedor, o DNS e o próprio site. Qualquer um deles pode falhar.",
+      "title1": "De perto para longe",
+      "title2": "Cada teste corta suspeitos",
+      "text2": "Um teste que <strong>passa</strong> ensina tanto quanto um que falha: tudo o que ele usou está bom. Se o ping para fora tem resposta, o rádio, o endereço, a saída e o provedor funcionam. Resta o DNS ou o site.",
+      "title3": "Sinais que enganam",
+      "item1": "Com a saída errada, os nomes ainda funcionam, porque o DNS da casa está na mesma rede.",
+      "item2": "Num portal de hotel, os nomes também funcionam, e a página que abre não é a que você pediu.",
+      "item3": "Sem resposta ao ping, o servidor pode estar bem. Alguns ignoram o ping de propósito.",
+      "title4": "O que o simulador simplifica",
+      "text3": "Há sempre um só defeito, e ele não muda durante os testes. O servidor de fora sempre responde ao ping, e nada fica guardado na memória do DNS. O portal barra o ping e deixa passar os nomes, o que é comum, mas não é regra. Os textos da tela são resumos do que cada sistema mostra."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "Três formas de não chegar",
+      "item1": "<strong>Rede inacessível:</strong> o computador não tem saída configurada. Nada foi enviado.",
+      "item2": "<strong>Destino inacessível:</strong> ele perguntou por ARP quem tem o endereço da saída, e ninguém respondeu.",
+      "item3": "<strong>Tempo esgotado:</strong> o pacote saiu, e não voltou nada. O defeito está mais longe, ou alguém o barrou.",
+      "title2": "O endereço 169.254",
+      "text1": "Sem resposta do DHCP, o aparelho escolhe um endereço sozinho nessa faixa. Ele só serve entre vizinhos: roteadores não repassam esses pacotes.",
+      "title3": "Como o portal aparece",
+      "text2": "O roteador responde no lugar do site e manda o navegador para a página de entrada. Com HTTPS isso não dá certo, porque o certificado não confere. Por isso o sistema testa sozinho um endereço sem HTTPS ao entrar na rede."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "À mão",
+      "title2": "Um programa que para no defeito",
+      "text1": "Ele faz os testes em ordem. O primeiro que falha diz onde procurar:",
+      "text2": "Ele não testa o roteador, porque o endereço dele muda de casa para casa. O ping também ficou de fora: em alguns sistemas, só o administrador pode enviá-lo."
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Comandos",
+      "title2": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 4.4.2, o DHCP, 4.4.3, o ICMP, e 5.7, um dia na vida de uma página",
+      "item2": "Forouzan, 4ª ed.: seções 21.1 e 21.2",
+      "item3": "<link>RFC 3927</link>, os endereços 169.254",
+      "item4": "<link>RFC 8952</link>, os portais de entrada",
+      "item5": "<link>RFC 6585</link>, o código 511"
+    },
+    "facts": {
+      "diagnosisCommands": [
+        ["Endereço e saída", "ipconfig no Windows. ip address e ip route no Linux"],
+        ["Ping", "ping. O Linux repete até Ctrl+C"],
+        ["Nome", "nslookup, em qualquer sistema"],
+        ["Página", "curl -I mostra só o cabeçalho da resposta"]
+      ],
+      "diagnosisTests": [
+        ["Endereço", "O DHCP respondeu? A saída é o roteador?"],
+        ["Ping no roteador", "O rádio e a rede de casa funcionam?"],
+        ["Ping para fora", "Há caminho até a internet?"],
+        ["Nome", "O DNS traduz?"],
+        ["Página", "O site responde, e é ele mesmo?"]
+      ],
+      "portalAnswers": [
+        ["302", "Vá para outro endereço. É o truque mais comum dos portais"],
+        ["511", "Código criado para portais: falta se identificar na rede"],
+        ["503", "O site está no ar, mas não consegue atender agora"]
+      ]
+    }
+  },
+  "lab": {
+    "places": {
+      "provider": "Provedor",
+      "outside": "Servidor de fora"
+    },
+    "routerAt": "Roteador, {address}",
+    "legend": {
+      "question": "Pergunta",
+      "answer": "Resposta",
+      "lost": "Perdido"
+    },
+    "tests": {
+      "address": "Ver o endereço",
+      "router": "Ping no roteador",
+      "outside": "Ping para fora",
+      "name": "Perguntar o nome",
+      "page": "Abrir a página"
+    },
+    "faults": {
+      "dhcp": "Sem endereço do DHCP",
+      "gateway": "Saída errada",
+      "dns": "DNS fora do ar",
+      "portal": "Portal de entrada",
+      "provider": "Provedor fora do ar",
+      "site": "Defeito no site"
+    },
+    "output": {
+      "setup": "endereço {address}, saída {gateway}",
+      "setupAlone": "endereço {address}, saída nenhuma",
+      "resolved": "{name} é {address}",
+      "noResolver": "nenhum servidor DNS configurado",
+      "resolverSilent": "o servidor DNS não respondeu",
+      "offline": "você está sem rede",
+      "noConnection": "sem conexão com {address}",
+      "notFound": "não achei o endereço de {name}",
+      "redirected": "302, vá para http://{router}/termos",
+      "siteError": "503, serviço indisponível",
+      "pageOk": "200 OK",
+      "reply": "resposta de {address}",
+      "noRoute": "rede inacessível",
+      "noNeighbor": "resposta de {address}: destino inacessível",
+      "timeout": "tempo esgotado, sem resposta"
+    },
+    "readings": {
+      "address": "Compare com o normal desta casa: um endereço 192.168.0.x, com a saída em {router}.",
+      "routerOk": "O ar e o roteador estão bem. O defeito está depois deles, ou na configuração do notebook.",
+      "routerFailed": "O notebook nem tentou: ele não sabe chegar à rede do roteador.",
+      "outsideOk": "Há caminho até a internet. Se a página não abre, a causa é outra.",
+      "outsideSilent": "O pacote passou do notebook para o roteador e não voltou.",
+      "outsideFailed": "O pacote nem saiu do notebook, ou ninguém o recebeu.",
+      "nameOk": "O nome virou endereço. O DNS desta casa é o próprio roteador, que pergunta ao provedor.",
+      "nameFailed": "Sem o endereço do site, o navegador não tem para onde ir.",
+      "pageAnswered": "Alguém respondeu. Veja quem foi e o que disse.",
+      "pageOther": "A página depende de tudo o que vem antes. Sozinha, diz pouco sobre a causa."
+    },
+    "fixes": {
+      "dhcp": "O 169.254 foi escolhido pelo próprio notebook, porque o DHCP não respondeu. Reconecte ou reinicie o roteador.",
+      "gateway": "O notebook mandava tudo para um endereço sem dono. Apague a configuração feita à mão e deixe o DHCP cuidar disso.",
+      "dns": "A internet funcionava, mas ninguém traduzia nomes. Use outro servidor DNS, ou espere este voltar.",
+      "portal": "O roteador segura quem ainda não aceitou os termos. Abra uma página sem HTTPS, e o portal aparece.",
+      "provider": "Dentro de casa está tudo certo. Só resta avisar o provedor, ou usar a rede do celular.",
+      "site": "O defeito não era seu. A internet estava boa, e o servidor da loja respondeu com um erro."
+    },
+    "events": {
+      "proven": "Provado: {fault}",
+      "guessed": "Certo, mas no chute: {fault}",
+      "guessedDetail": "Os testes feitos ainda deixavam outros suspeitos. No próximo, junte provas antes de acusar.",
+      "wrong": "Não é isso: {fault}",
+      "wrongSeen": "Se fosse, o teste “{test}” teria outro resultado. Releia o que ele mostrou.",
+      "wrongUnseen": "O teste “{test}” separa esse suspeito do verdadeiro, e ainda não foi feito.",
+      "question": "A pergunta está a caminho",
+      "answer": "A resposta está voltando",
+      "lost": "O pacote se perdeu",
+      "underway": "Siga o pacote e veja até onde ele chega.",
+      "start": "Conectado, sem internet",
+      "startDetail": "O Wi-Fi está ligado, e a página não abre. Teste de perto para longe e descubra a causa."
+    },
+    "suspects": "Suspeitos",
+    "which": "Qual é o defeito?",
+    "testsRun": "Testes feitos",
+    "faultsProven": "Defeitos provados",
+    "ofTotal": "{done} de {total}",
+    "next": "Outro defeito",
+    "diagnosis": "Diagnóstico",
+    "results": "Resultados dos testes",
+    "none": "Nenhum teste ainda."
+  }
+}

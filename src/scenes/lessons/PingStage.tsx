@@ -1,9 +1,10 @@
 "use client"
 
 import { useRef } from "react"
+import { useTranslations } from "next-intl"
 import { Color } from "three"
 
-import { MESSAGES, PLACE_IDS, PLACES, type MessageKind } from "@/constants/ping"
+import { MESSAGES, PLACE_IDS, type MessageKind } from "@/constants/ping"
 import type { Playback } from "@/engines/application/playback"
 import type { Leg } from "@/engines/ping/probe"
 import { readColor } from "@/lib/colors"
@@ -61,12 +62,13 @@ type PingStageProps = StageProps & {
 
 /** The way from the reader's computer to the target, router by router, with the message that is crossing it. */
 export default function PingStage({ playback, current, target, empty = false, ...stage }: PingStageProps) {
+  const t = useTranslations("ping-shared.lab.places")
   const elementsRef = useRef<AnchoredElements>({})
   const messageLabelsRef = useRef<HTMLDivElement>(null)
 
   const labels = PLACE_IDS.map((id) => ({
     id,
-    text: (id === "server" && target) || PLACES[id].name,
+    text: (id === "server" && target) || t(id),
     settled: !current || id === current.from || id === current.to,
   }))
   const present = PLACE_IDS.filter((id) => id !== "server" || !empty)

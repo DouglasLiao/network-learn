@@ -1,0 +1,116 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "Wi-Fi speed is not fixed. The radio measures what arrives and picks the <strong>modulation</strong>: how many bits each symbol carries. With a clean signal, eight. At the edge of the range, just one.",
+      "title1": "What weakens the signal",
+      "item1": "<strong>Distance:</strong> the wave spreads out, and each antenna catches a smaller part.",
+      "item2": "<strong>Walls:</strong> each one keeps a piece, and takes more from the high bands.",
+      "item3": "<strong>Noise:</strong> it is always there. What matters is how far the signal stands above it.",
+      "title2": "High band or low band?",
+      "text2": "In 5 and 6 GHz the channels are wider: more fits at once, and the speed up close is much higher. Far from the router, the 2.4 GHz band wins, because it gets through walls better.",
+      "title3": "The neighbor",
+      "text3": "On the <strong>same channel</strong>, the radios understand each other and take turns. On a <strong>nearby</strong> channel, each one hears the other only as hiss, and both get in each other’s way. That is why, in 2.4 GHz, people use channels 1, 6 and 11.",
+      "title4": "What the simulator simplifies",
+      "text4": "The signal drops with distance and with walls, all of them alike, with no reflections, furniture or doors. The neighbor talks all the time, which is the worst case. All three bands use the calculation of Wi-Fi 5, with one antenna on each side and the same power. The rate shown is the one in the air: in practice, a little more than half is left for your data."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "How the radio picks the rate",
+      "text1": "Every frame asks for an acknowledgment. If some do not come, the radio goes down one step: fewer bits per symbol, or more correction bits. If everything gets through, it tries to go up. The standard defines the steps, and each manufacturer decides when to change.",
+      "title2": "What 64-QAM 3/4 means",
+      "text2": "There are 64 different waveforms, so each one is worth 6 bits. Out of every 4 bits sent, 3 are data, and the rest is there to fix errors.",
+      "title3": "The math in decibels",
+      "text3": "A decibel compares two powers. Losses in a row simply add up:",
+      "title4": "Channels that overlap",
+      "text4": "In 2.4 GHz, the numbers are 5 MHz apart, but each network takes up 20. Two networks that do not touch are at least four numbers apart."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "The simulator’s calculation",
+      "text1": "The program retraces the way from the signal to the speed. Change the distance and the walls:",
+      "text2": "With 12 meters and four walls, it shows 58 Mb/s in 2.4 GHz and zero in 5 GHz. At 3 meters, 5 GHz wins by 351 to 78."
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "The bands",
+      "title2": "How much signal is good",
+      "text1": "Approximate values. The closer to zero, the stronger:",
+      "title3": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 6.2, 6.3.1, the channels, and 6.3.5, rate adaptation",
+      "item2": "Forouzan, 4th ed.: sections 3.4, decibels, 5.1, modulation, and 14.1",
+      "item3": "IEEE 802.11, the standard"
+    },
+    "facts": {
+      "decibelSteps": [
+        ["+3 dB", "Twice the power"],
+        ["+10 dB", "Ten times"],
+        ["−10 dB", "One tenth"],
+        ["−30 dB", "One thousandth"]
+      ],
+      "radioBands": [
+        ["2.4 GHz", "Reaches farther. Three channels that do not overlap: 1, 6 and 11"],
+        ["5 GHz", "More channels, and wider ones. Loses more at each wall"],
+        ["6 GHz", "Since Wi-Fi 6E. Channels of 160 MHz, for short range"]
+      ],
+      "signalLevels": [
+        ["−30 dBm", "Right next to the router"],
+        ["−60 dBm", "Good for almost everything"],
+        ["−75 dBm", "Works, slowly"],
+        ["−90 dBm", "Almost the same as the noise"]
+      ]
+    }
+  },
+  "lab": {
+    "rooms": {
+      "living": "Living room",
+      "kitchen": "Kitchen",
+      "bedroom": "Bedroom",
+      "bathroom": "Bathroom",
+      "office": "Office",
+      "yard": "Yard"
+    },
+    "stage": {
+      "neighbor": "Neighbor, channel {channel}",
+      "rate": "You: {rate} Mb/s",
+      "off": "You: no connection"
+    },
+    "off": "No connection",
+    "title": "{room}, {walls, plural, =0 {no walls in the way} one {with one wall in the way} other {with # walls in the way}}: {modulation}, {bits, plural, one {# bit} other {# bits}} per symbol",
+    "titleOff": "{room}, {walls, plural, =0 {no walls in the way} one {with one wall in the way} other {with # walls in the way}}: no connection",
+    "details": {
+      "drowned": "The neighbor talks on a channel that covers part of yours. Here, it drowns out your router.",
+      "weak": "The signal arrives too weak even for the simplest modulation. A lower band gets through better.",
+      "turns": "The neighbor uses the same channel. The radios hear each other and talk one at a time: half of the time is left.",
+      "noise": "The channels overlap in part. The radios do not understand each other, both talk at once, and the neighbor becomes noise.",
+      "faint": "The neighbor talks over your channel, but arrives so weak next to your signal that it does no harm.",
+      "away": "The neighbor is far from your channel. Only distance, walls and the band count."
+    },
+    "comparison": "Comparison",
+    "band": "Band",
+    "signal": "Signal",
+    "channel": "Channel: <strong>{channel}</strong>",
+    "freeChannel": "free",
+    "moves": {
+      "column": "From living room to yard: <strong>{meters} m</strong>",
+      "row": "From back to front: <strong>{meters} m</strong>"
+    },
+    "figures": {
+      "snr": "Above the noise, in dB",
+      "rate": "For you, in Mb/s"
+    },
+    "ladder": "Modulations, from slowest to fastest",
+    "table": {
+      "caption": "In this spot, on each band",
+      "snr": "Above the noise",
+      "rate": "For you"
+    },
+    "spectrum": {
+      "captionAway": "Channels in 2.4 GHz. You are on another band.",
+      "caption": "Channels in 2.4 GHz. Each network covers four numbers.",
+      "altAway": "The neighbor is on channel {neighbor}.",
+      "alt": "The neighbor is on channel {neighbor}, and you are on channel {channel}.",
+      "neighbor": "Neighbor"
+    }
+  }
+}

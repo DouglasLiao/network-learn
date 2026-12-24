@@ -2,8 +2,10 @@
 
 import { useEffect } from "react"
 import dynamic from "next/dynamic"
+import { useTranslations } from "next-intl"
 import { Play, SkipForward } from "lucide-react"
 
+import EventText from "@/components/lesson/EventText"
 import Figure from "@/components/lesson/Figure"
 import LabLayout, { Panel } from "@/components/lesson/LabLayout"
 import LessonStage from "@/components/lesson/LessonStage"
@@ -19,6 +21,7 @@ import {
   ROOM_RANGE,
 } from "@/constants/voice"
 import type { Mission } from "@/content/lessons"
+import { TAGS } from "@/content/rich"
 import type { QueueSettings } from "@/engines/voice/queue"
 import { useQueue } from "@/hooks/useQueue"
 import { completeMission } from "@/lib/progress"
@@ -29,6 +32,9 @@ import QueueChart from "./QueueChart"
 const QueueStage = dynamic(() => import("@/scenes/lessons/QueueStage"), { ssr: false })
 
 export default function QueueLab({ missions, tabs }: { missions: readonly Mission[], tabs: readonly Tab[] }) {
+  const t = useTranslations("voice-queue.lab")
+  const shared = useTranslations("voice-shared.lab")
+  const common = useTranslations("common.lesson")
   const { settings, clock, now, phase, playing, finished, packets, summary, play, finish, configure } = useQueue()
   const { discipline, rate, calls, room } = settings
   const { mine, wait, variation, lost, download } = summary
@@ -41,31 +47,29 @@ export default function QueueLab({ missions, tabs }: { missions: readonly Missio
   }, [finished, discipline, calls, wait, variation, lost])
 
   const labels = [
-    { id: "ana", text: calls === 1 ? "Você" : `Você e mais ${calls - 1}`, settled: true },
-    { id: "download", text: "Download", settled: true },
-    { id: "single", text: "Fila única", settled: true, visible: discipline === "single" },
-    { id: "voice", text: "Fila da voz", settled: true, visible: discipline !== "single" },
-    { id: "data", text: "Fila do download", settled: true, visible: discipline !== "single" },
-    { id: "exit", text: `Saída: ${rateName(rate)}`, settled: true },
-    { id: "beto", text: "Outro lado", settled: true },
+    { id: "ana", text: t("stage.callers", { others: calls - 1 }), settled: true },
+    { id: "download", text: t("stage.download"), settled: true },
+    { id: "single", text: t("stage.single"), settled: true, visible: discipline === "single" },
+    { id: "voice", text: t("stage.voice"), settled: true, visible: discipline !== "single" },
+    { id: "data", text: t("stage.data"), settled: true, visible: discipline !== "single" },
+    { id: "exit", text: t("stage.exit", { rate: rateName(rate) }), settled: true },
+    { id: "beto", text: t("stage.beto"), settled: true },
   ]
-  const { title, detail } = finished
-    ? describeQueue(settings, summary)
-    : playing
-      ? { title: "Todos querem sair", detail: "Um pacote sai por vez. Quem chega antes da sua hora espera na fila." }
-      : { title: "Pronto para tocar", detail: "São 2 s de ligação. Um download pesado começa aos 0,4 s e disputa a mesma saída." }
+  const status = finished ? describeQueue(settings, summary) : playing ? "playing" : "ready"
+  const title = t(`status.${status}.title`)
+  const detail = t(`status.${status}.detail`, { rate: String(Math.round(download)) })
 
   return (
     <LabLayout
       missions={missions}
       tabs={tabs}
       details={
-        <Panel label="Medições" className="p-4">
+        <Panel label={shared("measurements")} className="p-4">
           <QueueChart mine={mine} now={phase === "ready" ? -1 : now} finished={finished} />
         </Panel>
       }
     >
-      <LessonStage missions={missions} legend={QUEUE_LEGEND}>
+      <LessonStage missions={missions} legend={QUEUE_LEGEND.map(({ id, color }) => ({ color, label: t(`legend.${id}`) }))}>
         {(stage) => (
           <QueueStage
             labels={labels}
@@ -78,17 +82,17 @@ export default function QueueLab({ missions, tabs }: { missions: readonly Missio
         )}
       </LessonStage>
 
-      <Panel label="Controles" className="flex flex-wrap items-end gap-3 p-3">
+      <Panel label={common("controls")} className="flex flex-wrap items-end gap-3 p-3">
         {/* A run keeps the settings that it started with. */}
         <fieldset disabled={playing} className="contents">
           <ModeSwitch
-            label="Quem sai primeiro"
-            options={DISCIPLINES}
+            label={t("whoLeaves")}
+            options={DISCIPLINES.map((id) => ({ id, label: t(`disciplines.${id}`) }))}
             value={discipline}
             onChange={(id) => configure({ discipline: id })}
           />
           <label className="control">
-            <span>Enlace</span>
+            <span>{t("link")}</span>
             <select value={rate} onChange={({ target }) => configure({ rate: Number(target.value) as QueueSettings["rate"] })}>
               {LINK_RATES.map(({ rate, label }) => (
                 <option key={rate} value={rate}>
@@ -98,7 +102,7 @@ export default function QueueLab({ missions, tabs }: { missions: readonly Missio
             </select>
           </label>
           <label className="control">
-            <span>Ligações</span>
+            <span>{t("calls")}</span>
             <select value={calls} onChange={({ target }) => configure({ calls: Number(target.value) as QueueSettings["calls"] })}>
               {CALL_COUNTS.map((count) => (
                 <option key={count} value={count}>
@@ -108,9 +112,7 @@ export default function QueueLab({ missions, tabs }: { missions: readonly Missio
             </select>
           </label>
           <label className="control">
-            <span>
-              Lugares por fila: <strong>{room}</strong>
-            </span>
+            <span>{t.rich("room", { ...TAGS, value: room })}</span>
             <input
               type="range"
               {...ROOM_RANGE}
@@ -121,26 +123,25 @@ export default function QueueLab({ missions, tabs }: { missions: readonly Missio
         </fieldset>
         <button type="button" className="button button-primary" aria-disabled={playing} onClick={() => play()}>
           <Play aria-hidden="true" className="size-4" />
-          Tocar
+          {shared("play")}
         </button>
         <button type="button" className="button" aria-disabled={!playing} onClick={finish}>
           <SkipForward aria-hidden="true" className="size-4" />
-          Ir ao fim
+          {shared("toEnd")}
         </button>
         <SpeedSelect />
       </Panel>
 
-      <Panel label="Fila">
+      <Panel label={t("queue")}>
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
           <div aria-live="polite" className="min-h-14 min-w-60 flex-1">
-            <h2 className="font-display text-xl font-semibold">{title}</h2>
-            <p className="text-sm text-ink-soft">{detail}</p>
+            <EventText name={title} detail={detail} />
           </div>
           <dl className="flex flex-wrap gap-x-6 gap-y-2">
-            <Figure label="Maior espera" value={finished ? `${Math.round(wait)} ms` : "–"} />
-            <Figure label="Variação" value={finished ? `${Math.round(variation)} ms` : "–"} />
-            <Figure label="Voz perdida" value={finished ? `${Math.round(lost)}%` : "–"} />
-            <Figure label="kb/s do download" value={finished ? String(Math.round(download)) : "–"} />
+            <Figure label={t("longestWait")} value={finished ? `${Math.round(wait)} ms` : "–"} />
+            <Figure label={t("variation")} value={finished ? `${Math.round(variation)} ms` : "–"} />
+            <Figure label={t("lost")} value={finished ? `${Math.round(lost)}%` : "–"} />
+            <Figure label={t("downloadRate")} value={finished ? String(Math.round(download)) : "–"} />
           </dl>
         </div>
       </Panel>

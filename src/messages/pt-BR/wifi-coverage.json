@@ -1,0 +1,116 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "A velocidade do Wi-Fi não é fixa. O rádio mede o que chega e escolhe a <strong>modulação</strong>: quantos bits cada símbolo leva. Com sinal limpo, são oito. No limite do alcance, só um.",
+      "title1": "O que enfraquece o sinal",
+      "item1": "<strong>Distância:</strong> a onda se espalha, e cada antena pega uma parte menor.",
+      "item2": "<strong>Paredes:</strong> cada uma fica com um pedaço, e cobra mais das faixas altas.",
+      "item3": "<strong>Ruído:</strong> existe sempre. O que importa é quanto o sinal sobra acima dele.",
+      "title2": "Faixa alta ou baixa?",
+      "text2": "Em 5 e 6 GHz os canais são mais largos: cabe mais de uma vez só, e a velocidade de perto é bem maior. Longe do roteador, a faixa de 2,4 GHz ganha, porque atravessa melhor as paredes.",
+      "title3": "O vizinho",
+      "text3": "No <strong>mesmo canal</strong>, os rádios se entendem e se revezam. Num canal <strong>vizinho</strong>, um só ouve chiado do outro, e os dois se atrapalham. Por isso, em 2,4 GHz, usam-se os canais 1, 6 e 11.",
+      "title4": "O que o simulador simplifica",
+      "text4": "O sinal cai com a distância e com as paredes, todas iguais, sem reflexos, móveis nem portas. O vizinho fala o tempo todo, o que é o pior caso. As três faixas usam a conta do Wi-Fi 5, com uma antena de cada lado e a mesma potência. A taxa é a do ar: na prática, sobra pouco mais da metade para os seus dados."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "Como o rádio escolhe a taxa",
+      "text1": "Cada quadro pede uma confirmação. Se algumas não vêm, o rádio desce um degrau: menos bits por símbolo, ou mais bits de correção. Se tudo chega, ele tenta subir. A norma define os degraus, e cada fabricante decide quando mudar.",
+      "title2": "O que quer dizer 64-QAM 3/4",
+      "text2": "São 64 formas de onda diferentes, então cada uma vale 6 bits. De cada 4 bits enviados, 3 são dados, e o resto serve para consertar erros.",
+      "title3": "A conta em decibéis",
+      "text3": "O decibel compara duas potências. Perdas em sequência só se somam:",
+      "title4": "Canais que se cobrem",
+      "text4": "Em 2,4 GHz, os números andam de 5 em 5 MHz, mas cada rede ocupa 20. Entre duas redes que não se tocam há uma diferença de pelo menos quatro números."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "A conta do simulador",
+      "text1": "O programa refaz o caminho do sinal até a velocidade. Mude a distância e as paredes:",
+      "text2": "Com 12 metros e quatro paredes, ele mostra 58 Mb/s em 2,4 GHz e zero em 5 GHz. A 3 metros, 5 GHz ganha por 351 a 78."
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "As faixas",
+      "title2": "Quanto sinal é bom",
+      "text1": "Valores aproximados. Quanto mais perto de zero, mais forte:",
+      "title3": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seções 6.2, 6.3.1, os canais, e 6.3.5, a adaptação da taxa",
+      "item2": "Forouzan, 4ª ed.: seções 3.4, os decibéis, 5.1, a modulação, e 14.1",
+      "item3": "IEEE 802.11, a norma"
+    },
+    "facts": {
+      "decibelSteps": [
+        ["+3 dB", "O dobro da potência"],
+        ["+10 dB", "Dez vezes"],
+        ["−10 dB", "Um décimo"],
+        ["−30 dB", "Um milésimo"]
+      ],
+      "radioBands": [
+        ["2,4 GHz", "Vai mais longe. Três canais que não se cobrem: 1, 6 e 11"],
+        ["5 GHz", "Mais canais, e mais largos. Perde mais em cada parede"],
+        ["6 GHz", "Desde o Wi-Fi 6E. Canais de 160 MHz, para perto"]
+      ],
+      "signalLevels": [
+        ["−30 dBm", "Ao lado do roteador"],
+        ["−60 dBm", "Bom para quase tudo"],
+        ["−75 dBm", "Funciona, devagar"],
+        ["−90 dBm", "Quase igual ao ruído"]
+      ]
+    }
+  },
+  "lab": {
+    "rooms": {
+      "living": "Sala",
+      "kitchen": "Cozinha",
+      "bedroom": "Quarto",
+      "bathroom": "Banheiro",
+      "office": "Escritório",
+      "yard": "Quintal"
+    },
+    "stage": {
+      "neighbor": "Vizinho, canal {channel}",
+      "rate": "Você: {rate} Mb/s",
+      "off": "Você: sem ligação"
+    },
+    "off": "Sem ligação",
+    "title": "{room}, {walls, plural, =0 {sem parede no caminho} one {com uma parede no caminho} other {com # paredes no caminho}}: {modulation}, {bits, plural, one {# bit} other {# bits}} por símbolo",
+    "titleOff": "{room}, {walls, plural, =0 {sem parede no caminho} one {com uma parede no caminho} other {com # paredes no caminho}}: sem ligação",
+    "details": {
+      "drowned": "O vizinho fala num canal que cobre parte do seu. Aqui, a voz dele abafa a do seu roteador.",
+      "weak": "O sinal chega fraco demais até para a modulação mais simples. Uma faixa mais baixa atravessa melhor.",
+      "turns": "O vizinho usa o mesmo canal. Os rádios se ouvem e falam um de cada vez: sobra metade do tempo.",
+      "noise": "Os canais se cobrem em parte. Um não entende o outro, os dois falam juntos, e o vizinho vira ruído.",
+      "faint": "O vizinho fala em cima do seu canal, mas chega tão fraco perto do seu sinal que não atrapalha.",
+      "away": "O vizinho está longe do seu canal. Só contam a distância, as paredes e a faixa."
+    },
+    "comparison": "Comparação",
+    "band": "Faixa",
+    "signal": "Sinal",
+    "channel": "Canal: <strong>{channel}</strong>",
+    "freeChannel": "livre",
+    "moves": {
+      "column": "Da sala ao quintal: <strong>{meters} m</strong>",
+      "row": "Do fundo à frente: <strong>{meters} m</strong>"
+    },
+    "figures": {
+      "snr": "Sobra do ruído, em dB",
+      "rate": "Para você, em Mb/s"
+    },
+    "ladder": "Modulações, da mais lenta à mais rápida",
+    "table": {
+      "caption": "Neste lugar, em cada faixa",
+      "snr": "Sobra do ruído",
+      "rate": "Para você"
+    },
+    "spectrum": {
+      "captionAway": "Canais de 2,4 GHz. Você está em outra faixa.",
+      "caption": "Canais de 2,4 GHz. Cada rede cobre quatro números.",
+      "altAway": "O vizinho está no canal {neighbor}.",
+      "alt": "O vizinho está no canal {neighbor}, e você, no canal {channel}.",
+      "neighbor": "Vizinho"
+    }
+  }
+}

@@ -127,7 +127,7 @@ test("Vídeo na Segurança: as três missões podem ser cumpridas", async ({ pag
   const result = region(page, "Observação")
   const catalog = page.getByRole("group", { name: "Comparar com" }).getByRole("button")
   const seen = (count: number) =>
-    expect(page.getByRole("img", { name: new RegExp(`Tamanhos de ${count} partes`) })).toBeVisible({ timeout: 20_000 })
+    expect(page.getByRole("img", { name: new RegExp(`Tamanhos de ${count} partes?`) })).toBeVisible({ timeout: 20_000 })
   /** Goes through the catalog until a film explains what was seen, and accuses it. */
   const accuse = async () => {
     for (const film of await catalog.all()) {

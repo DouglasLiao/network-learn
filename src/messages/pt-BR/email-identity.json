@@ -1,0 +1,224 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "Numa carta de papel, qualquer um escreve qualquer remetente. No e-mail também. O SMTP nasceu sem conferir nada, e as provas vieram depois, publicadas no <strong>DNS</strong> por quem é dono do domínio.",
+      "title1": "Dois remetentes",
+      "text2": "O do <strong>envelope</strong> serve aos servidores e às devoluções. O <strong>De</strong>, dentro da carta, é o que a Bia lê. Nada no SMTP obriga os dois a combinar.",
+      "title2": "Três peças",
+      "item1": "<strong>SPF:</strong> que endereços IP podem enviar pelo domínio do envelope.",
+      "item2": "<strong>DKIM:</strong> uma assinatura que viaja com a mensagem.",
+      "item3": "<strong>DMARC:</strong> exige que uma das duas valha para o domínio do De, e diz o que fazer se não valer.",
+      "title3": "O que elas não provam",
+      "text3": "Elas dizem de que <em>domínio</em> a mensagem veio, não se ela é honesta. Um domínio parecido, registrado por Eva, passa em tudo. Ler o endereço com calma ainda é com você.",
+      "title4": "O que o simulador simplifica",
+      "text4": "Os domínios têm de ser iguais; na regra usual, <code>news.casa.example</code> também valeria por <code>casa.example</code>. A assinatura cobre só o texto, quando a real cobre também cabeçalhos. O domínio da Eva sempre pede <code>none</code>. O servidor da Bia segue a política ao pé da letra; os reais pesam muitos outros sinais."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "O que cada um pergunta",
+      "title2": "O que fica no DNS",
+      "text1": "O <code>s1</code> é o seletor. A assinatura diz qual usar, e assim o domínio pode ter várias chaves.",
+      "title3": "O que quebra as provas",
+      "title4": "Políticas",
+      "text2": "O caminho seguro é começar por <code>none</code>, ler os relatórios até achar todos os servidores que enviam em seu nome, e só então apertar."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "As contas de quem confere",
+      "text1": "Primeiro, Eva passa no SPF com o próprio domínio, e o DMARC percebe. Depois, uma linha a mais no texto muda o resumo que o DKIM assina:",
+      "title2": "Nas suas mensagens",
+      "text2": "Procure “mostrar original” ou “ver cabeçalhos” no seu programa. A linha <code>Authentication-Results</code> traz o que o servidor concluiu."
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Para aprofundar",
+      "text1": "As três peças são mais novas que os livros. A base delas, a assinatura digital, está neles.",
+      "item1": "Kurose e Ross, 6ª ed.: seções 8.3 e 8.5",
+      "item2": "Forouzan, 4ª ed.: seções 26.2 e 31.5",
+      "item3": "<link>RFC 7208</link>, o SPF",
+      "item4": "<link>RFC 6376</link>, o DKIM",
+      "item5": "<link>RFC 9989</link>, o DMARC. Em 2026, tomou o lugar da RFC 7489",
+      "title2": "Outras proteções",
+      "text2": "O TLS cifra cada trecho, mas os servidores do caminho leem a mensagem. Para que só a Bia a leia, é preciso cifrar de ponta a ponta, com PGP ou S/MIME."
+    },
+    "facts": {
+      "dmarcPolicies": [
+        ["none", "Não muda nada. O dono só quer receber relatórios"],
+        ["quarantine", "Tratar como suspeita. Em geral, vai para o spam"],
+        ["reject", "Recusar"]
+      ],
+      "identityRecords": [
+        ["casa.example", "TXT \"v=spf1 ip4:192.0.2.25 -all\""],
+        ["s1._domainkey.casa.example", "TXT \"v=DKIM1; p=…\", com a chave pública"],
+        ["_dmarc.casa.example", "TXT \"v=DMARC1; p=reject\""]
+      ],
+      "proofs": [
+        ["SPF", "O IP de quem entrega está na lista do domínio do envelope?"],
+        ["DKIM", "A assinatura vale, com a chave pública do domínio que assina?"],
+        ["DMARC", "Uma das duas passou, e para o mesmo domínio do From?"]
+      ],
+      "whatBreaks": [
+        ["Encaminhar", "Muda o IP de quem entrega. O SPF falha, o DKIM continua valendo"],
+        ["Mudar o texto", "O resumo assinado não bate mais. O DKIM falha, o SPF continua valendo"],
+        ["As duas coisas", "É o que muitas listas de discussão fazem. Nada sobra para o DMARC"]
+      ]
+    }
+  },
+  "lab": {
+    "places": {
+      "ana": "Servidor da Ana",
+      "eva": "Eva",
+      "forwarder": "Faculdade",
+      "inbox": "Entrada",
+      "spam": "Spam"
+    },
+    "received": "Mensagem recebida",
+    "tally": {
+      "inbox": "Entrada",
+      "spam": "Spam",
+      "rejected": "Recusadas"
+    },
+    "sentBy": "Quem envia",
+    "senders": {
+      "ana": "Ana",
+      "eva": "Eva"
+    },
+    "author": "De (a Bia lê)",
+    "envelope": "Envelope",
+    "signature": "Assinatura",
+    "noSignature": "nenhuma",
+    "onTheWay": "No caminho",
+    "forward": "Encaminhar",
+    "footer": "Pôr um rodapé",
+    "policy": "Política de {domain}",
+    "policies": {
+      "none": "none (só observar)",
+      "quarantine": "quarantine (spam)",
+      "reject": "reject (recusar)"
+    },
+    "checks": "Conferência",
+    "headers": {
+      "title": "Cabeçalhos da última",
+      "empty": "Envie uma mensagem para ver como ela chega.",
+      "from": "de [{ip}]",
+      "none": "(não há)"
+    },
+    "table": {
+      "caption": "Conferência do remetente",
+      "columns": {
+        "proof": "Prova",
+        "domain": "Domínio",
+        "result": "Resultado",
+        "aligned": "É o do De?"
+      },
+      "looksAt": {
+        "spf": "IP e envelope",
+        "dkim": "assinatura"
+      },
+      "results": {
+        "pass": "Passou",
+        "fail": "Falhou",
+        "none": "Não há"
+      },
+      "outcomes": {
+        "inbox": "entrada",
+        "spam": "spam",
+        "rejected": "recusada"
+      },
+      "yes": "Sim",
+      "no": "Não",
+      "dmarc": {
+        "waiting": "<strong>DMARC:</strong> à espera das provas.",
+        "passed": "<strong>DMARC:</strong> passou. Destino: {outcome}.",
+        "failed": "<strong>DMARC:</strong> falhou, com política {policy}. Destino: {outcome}."
+      }
+    },
+    "titles": {
+      "evaWrites": "Eva escreve à Bia",
+      "anaWrites": "Ana escreve à Bia",
+      "forgedInbox": "A falsa entrou",
+      "forgedSpam": "A falsa foi para o spam",
+      "forgedRejected": "A falsa foi recusada",
+      "honestInbox": "Entrou, mas sem provas",
+      "honestSpam": "Honesta, e no spam",
+      "honestRejected": "Honesta, e recusada",
+      "forwarded": "O DKIM salvou a encaminhada",
+      "footer": "O SPF salvou a mensagem mudada",
+      "allGood": "Tudo confere",
+      "lookalike": "Entrou, e com razão",
+      "lookalikeUnproven": "Entrou sem provas"
+    },
+    "details": {
+      "evaWrites": "Ela escolhe o que vai no De, no envelope e na assinatura. Envie e veja o que o servidor da Bia conclui.",
+      "anaWrites": "Mude o caminho ou o texto e veja que provas sobrevivem.",
+      "onlyWatching": "As provas falharam, mas o domínio da Ana só pede para observar. Publique uma política mais firme.",
+      "ownDomain": "Eva provou que é dona do próprio domínio, e não do que a Bia leria. O DMARC notou a diferença.",
+      "nothingToShow": "Eva não tem o endereço nem a chave do domínio da Ana.",
+      "bothBroken": "O repasse derrubou o SPF, e o rodapé, o DKIM. Uma política firme também atinge quem não fez nada de errado.",
+      "forwarded": "O IP é o da faculdade, então o SPF falha. A assinatura viaja com a mensagem e continua valendo.",
+      "footer": "O texto não é mais o que foi assinado, mas ela veio do servidor certo.",
+      "allGood": "O IP está na lista, a assinatura vale e o domínio é o que a Bia lê.",
+      "lookalike": "O domínio parecido é mesmo da Eva. O DMARC não lê por você: confira cada letra do endereço.",
+      "lookalikeUnproven": "O domínio parecido é da Eva, e ela não pede que ninguém o proteja."
+    },
+    "lines": {
+      "toForwarder": {
+        "text": "Para {address}",
+        "detail": "A Bia pediu à faculdade que repasse tudo para a caixa atual dela."
+      },
+      "mailFrom": {
+        "text": "MAIL FROM:'<'ana@{envelope}'>'",
+        "detail": "O IP de quem entrega é {ip}. Na carta, a Bia vai ler: De ana@{author}."
+      },
+      "askSpf": {
+        "text": "SPF de {domain}?",
+        "detail": "Que endereços podem enviar por este domínio, o do envelope?"
+      },
+      "listed": {
+        "text": "Só {allowed}",
+        "detail": "Quem bateu à porta foi {ip}. Está na lista."
+      },
+      "unlisted": {
+        "text": "Só {allowed}",
+        "detail": "Quem bateu à porta foi {ip}. Não está na lista."
+      },
+      "askKey": {
+        "text": "Chave de {domain}?",
+        "detail": "É o domínio que a assinatura DKIM diz ter. A chave pública dele está no DNS."
+      },
+      "signed": {
+        "text": "Chave pública",
+        "detail": "A assinatura confere, e o texto é o mesmo que foi assinado."
+      },
+      "unsigned": {
+        "text": "Chave pública",
+        "detail": "A assinatura não confere: ou a chave é outra, ou o texto mudou."
+      },
+      "askDmarc": {
+        "text": "DMARC de {domain}?",
+        "detail": "Agora vale o domínio que a Bia vai ler. Uma das provas tem de ser dele."
+      },
+      "proven": {
+        "text": "p={policy}",
+        "detail": "Uma das provas vale para esse domínio. A política nem é usada."
+      },
+      "unproven": {
+        "text": "p={policy}",
+        "detail": "Nenhuma prova vale para esse domínio. O dono dele diz o que fazer."
+      },
+      "inbox": {
+        "text": "250 Aceita, na entrada",
+        "detail": "A Bia vai ver esta mensagem entre as outras."
+      },
+      "spam": {
+        "text": "250 Aceita, no spam",
+        "detail": "Ela entra, mas fica separada, sob suspeita."
+      },
+      "rejected": {
+        "text": "550 Recusada",
+        "detail": "Ela nem entra. Quem tentou entregar recebe o aviso."
+      }
+    }
+  }
+}

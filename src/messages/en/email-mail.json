@@ -1,0 +1,226 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "With a page, both sides have to be connected at the same time. With email, they do not. The message is <strong>stored and forwarded</strong>: each server only forgets it once the next one says it has received it.",
+      "title1": "Three roles",
+      "item1": "<strong>Mail program:</strong> where you write and read. It can be a website.",
+      "item2": "<strong>Server:</strong> keeps the inboxes and the outgoing queue.",
+      "item3": "<strong>SMTP:</strong> the conversation that moves the message forward.",
+      "title2": "The queue",
+      "text2": "If the other server does not answer, the message stays in the queue and yours tries again, in less and less of a hurry. After a few days, it gives up and tells you.",
+      "title3": "Two kinds of no",
+      "text3": "A code that starts with <strong>4</strong> is temporary: it is worth trying later. One that starts with <strong>5</strong> is final, and the message comes back right away.",
+      "title4": "What the simulator simplifies",
+      "text4": "Bia’s server is either up or down, with no temporary refusals. The conversation does not show STARTTLS or the checks against spam. The intervals double from 30 minutes, up to 4 hours; each real server picks its own."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "Commands",
+      "title2": "Replies",
+      "title3": "Envelope and letter",
+      "text1": "The sender in <code>MAIL FROM</code> is the one on the envelope. The <code>From</code> that you read is inside the message, and SMTP does not compare the two. That is the gap that forged senders slip through.",
+      "title4": "Who may use this domain",
+      "title5": "Push and pull",
+      "text2": "SMTP pushes: whoever has the message opens the connection. HTTP and IMAP pull: whoever wants the information asks for it. That is why the last stretch, to the phone, is not SMTP."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "A server in a few lines",
+      "text1": "The program plays both roles, and nothing leaves your computer. Change <code>bia</code> to <code>bai</code> to see the refusal:",
+      "title2": "Inside the message",
+      "text2": "SMTP was born for text. An attachment travels as letters, in Base64, and the MIME standard says where each part starts:"
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "Ports",
+      "title2": "Limits and deadlines",
+      "title3": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 2.4 and 8.5",
+      "item2": "Forouzan, 4th ed.: section 26.2",
+      "item3": "<link>RFC 5321</link>, SMTP",
+      "item4": "<link>RFC 5322</link>, the message format",
+      "item5": "<link>RFC 9051</link>, IMAP"
+    },
+    "facts": {
+      "mailLimits": [
+        ["Line", "Up to 998 characters, plus the end of line"],
+        ["First new attempt", "After at least 30 minutes, as recommended"],
+        ["Giving up", "After 4 to 5 days"],
+        ["Attachments in Base64", "Every 3 bytes become 4: a third more"]
+      ],
+      "mailPorts": [
+        ["25", "SMTP between servers"],
+        ["587 and 465", "From your program to your server, with a password"],
+        ["993", "IMAP with TLS, for reading"],
+        ["995", "POP3 with TLS, for downloading"]
+      ],
+      "senderChecks": [
+        ["SPF", "Which servers may send for the domain"],
+        ["DKIM", "Signature of the message, with the public key in DNS"],
+        ["DMARC", "Requires one of the two to hold for the domain in From, and says what to do if neither does"]
+      ],
+      "smtpCodes": [
+        ["2xx", "Yes. 250 is the most common"],
+        ["354", "Go on: you can send the text"],
+        ["4xx", "Not now. It stays in the queue, to be tried later"],
+        ["5xx", "No, and there is no point in insisting. It goes back to the sender"]
+      ],
+      "smtpCommands": [
+        ["EHLO", "Introduces the sender and asks which extensions the other side accepts"],
+        ["MAIL FROM", "Sender on the envelope, where returned messages go"],
+        ["RCPT TO", "Recipient on the envelope. Repeated for each one"],
+        ["DATA", "Starts the message, which ends with a line holding only a dot"],
+        ["STARTTLS", "Starts encrypting the connection that is already open"],
+        ["QUIT", "Ends it"]
+      ]
+    }
+  },
+  "lab": {
+    "clock": "Clock",
+    "returned": "Returned",
+    "serverDown": "{place}: down",
+    "to": "To",
+    "typo": "{address} (misspelled)",
+    "takeDown": "Take server down",
+    "bringUp": "Bring server back up",
+    "time": "Time",
+    "wait": {
+      "halfHour": "Wait 30 min",
+      "day": "Wait 1 day"
+    },
+    "conversation": "Conversation",
+    "table": {
+      "caption": "Queue of your server",
+      "to": "In the queue, to",
+      "attempts": "Attempts",
+      "next": "Next in",
+      "free": "free"
+    },
+    "cameBack": "The message came back",
+    "status": {
+      "full": {
+        "title": "The queue is full",
+        "detail": "There are {count} messages waiting. Bring Bia’s server back up and let the time pass."
+      },
+      "unaware": {
+        "title": "The server is back, but yours does not know",
+        "detail": "It only finds out at the next attempt. Let the time pass."
+      },
+      "waiting": {
+        "title": "The message waits in the queue",
+        "detail": "Your server tries again on its own, at longer and longer intervals."
+      },
+      "late": {
+        "title": "It arrived, late",
+        "detail": "It waited {time}, and you did not have to do anything."
+      },
+      "arrived": {
+        "title": "It reached Bia’s mailbox",
+        "detail": "She can read it whenever she wants. SMTP ends here; it is IMAP that fetches the message."
+      },
+      "ready": {
+        "title": "Everything is up",
+        "detail": "Send a message and read the conversation between the servers."
+      },
+      "down": {
+        "title": "Bia’s server is down",
+        "detail": "Send a message anyway and see where it stops."
+      }
+    },
+    "lines": {
+      "handOver": {
+        "text": "To {address}",
+        "detail": "Your program hands the message to your server, also in SMTP, after giving the password."
+      },
+      "queued": {
+        "text": "250 Queued",
+        "detail": "You can close your computer now. The rest is up to the server."
+      },
+      "askMx": {
+        "text": "MX for {domain}?",
+        "detail": "The MX record says which server receives the email of a domain."
+      },
+      "mx": {
+        "text": "10 {server}",
+        "detail": "The 10 is the priority. With several servers, the one with the lowest number is tried first."
+      },
+      "noAnswer": {
+        "text": "Connect to port 25",
+        "detail": "Nobody answers. The message stays in the queue, and the server will try again."
+      },
+      "greeting": {
+        "text": "220 {server}",
+        "detail": "In SMTP, the server speaks first. The 220 means: you can start."
+      },
+      "ehlo": {
+        "text": "EHLO {server}",
+        "detail": "The sender introduces itself."
+      },
+      "ehloOk": {
+        "text": "250 OK",
+        "detail": "Every code that starts with 2 is a yes."
+      },
+      "mailFrom": {
+        "text": "MAIL FROM:'<'{sender}'>'",
+        "detail": "The sender on the envelope. A returned message would go to it."
+      },
+      "mailFromOk": {
+        "text": "250 OK",
+        "detail": "Accepted. SMTP, on its own, does not check whether it is true."
+      },
+      "rcptTo": {
+        "text": "RCPT TO:'<'{address}'>'",
+        "detail": "The recipient on the envelope."
+      },
+      "rcptToOk": {
+        "text": "250 OK",
+        "detail": "That mailbox exists here."
+      },
+      "noMailbox": {
+        "text": "550 No such mailbox",
+        "detail": "The 5 at the start is a final no."
+      },
+      "reset": {
+        "text": "RSET",
+        "detail": "Forget this one. The envelope starts over, blank."
+      },
+      "resetOk": {
+        "text": "250 OK",
+        "detail": "Forgotten."
+      },
+      "data": {
+        "text": "DATA",
+        "detail": "Now comes the message."
+      },
+      "goAhead": {
+        "text": "354 Go ahead",
+        "detail": "The 3 asks you to go on. The end will be a line holding only a dot."
+      },
+      "message": {
+        "text": "Subject: Hi! … .",
+        "detail": "Headers, an empty line, the text and the final dot."
+      },
+      "stored": {
+        "text": "250 Stored",
+        "detail": "From here on, Bia’s server is responsible."
+      },
+      "quit": {
+        "text": "QUIT",
+        "detail": "That was all."
+      },
+      "bye": {
+        "text": "221 Goodbye",
+        "detail": "The TCP connection closes."
+      },
+      "unknown": {
+        "text": "Message not delivered",
+        "detail": "Your server tells you: {address} does not exist. Trying again would not help."
+      },
+      "expired": {
+        "text": "Message not delivered",
+        "detail": "Your server tells you: it tried {address} for five days. It has given up."
+      }
+    }
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Overview",
+      "text1": "IP only tries to deliver. When it cannot, someone has to say so, and that is the job of <strong>ICMP</strong>. Ping uses the same protocol to ask a simple question: are you there?",
+      "title1": "A shorter packet",
+      "text2": "ICMP goes straight inside IP. There is no TCP or UDP, so there is no port, no connection and no retransmission. If a ping gets lost, it is lost.",
+      "title2": "Who may answer",
+      "item1": "<strong>The destination:</strong> it received the request and returns the echo.",
+      "item2": "<strong>A router, because the TTL reached zero:</strong> each one subtracts 1 before forwarding.",
+      "item3": "<strong>A router, because there is no way to deliver:</strong> there is no route, or nobody has the address.",
+      "item4": "<strong>Nobody:</strong> loss, a firewall or a router that does not report. From outside, all three look the same.",
+      "title3": "From ping to traceroute",
+      "text3": "Traceroute turns the error into a tool. With TTL 1, the first router answers. With TTL 2, the second one does. And so on until the destination, each one introducing itself as it drops the request.",
+      "title4": "What the simulator simplifies",
+      "text4": "The path is fixed, and the way back is the same as the way there. On the internet, the two are usually different. This traceroute sends one request per TTL, and the real one sends three. The wait for those who do not answer is not shown."
+    },
+    "protocolo": {
+      "label": "Protocol",
+      "title1": "The types of message",
+      "text1": "Every ICMP message starts with a type and a code. The most common ones in IPv4:",
+      "title2": "Why it is unreachable",
+      "text2": "In type 3, the code explains:",
+      "title3": "The error carries a piece of the culprit",
+      "text3": "An error message carries the IP header of the dropped packet and at least the next 8 bytes. That is how the source finds out which program the packet belonged to.",
+      "text4": "An ICMP error never causes another ICMP error. Without this rule, two computers could exchange error messages forever.",
+      "title4": "Blocking everything has a cost",
+      "text5": "Code 4 of type 3 warns that the packet is too big. If the firewall drops it, the connection opens and then freezes: small packets get through, large ones vanish. The safest choice is to filter by type."
+    },
+    "exemplo": {
+      "label": "Example",
+      "title1": "In your terminal",
+      "text1": "The second command should bring a line from a router of your provider. If nothing comes back, it is one of those that do not report.",
+      "title2": "The TTL counts the routers",
+      "text2": "The reply shows the TTL that is left. Systems start at known values, so you can tell how many routers the reply went through:",
+      "text3": "It is an estimate of the way <strong>back</strong>. Traceroute shows the way there."
+    },
+    "especificacoes": {
+      "label": "Data",
+      "title1": "What the RTT is made of",
+      "text1": "Over fiber, a server 5,000 km away never answers in less than 50 ms, however good the network is.",
+      "title2": "Most common initial TTL",
+      "title3": "One traceroute for each system",
+      "title4": "Further reading",
+      "item1": "Kurose and Ross, 6th ed.: sections 4.4.3, ICMP, and 1.4, the delays",
+      "item2": "Forouzan, 4th ed.: section 21.2",
+      "item3": "<link>RFC 792</link>, ICMP",
+      "item4": "<link>RFC 4443</link>, ICMP for IPv6"
+    },
+    "facts": {
+      "icmpTypes": [
+        ["0", "Echo reply"],
+        ["3", "Destination unreachable. The code gives the reason"],
+        ["5", "Redirect: there is a better router"],
+        ["8", "Echo request"],
+        ["11", "Time exceeded: the TTL reached zero"],
+        ["12", "Problem in a field of the IP header"]
+      ],
+      "initialTtls": [
+        ["Linux and macOS", "64"],
+        ["Windows", "128"],
+        ["Maximum", "255, because the field has 8 bits"]
+      ],
+      "traceVariants": [
+        ["Windows", "tracert sends ICMP echo requests"],
+        ["Linux and macOS", "traceroute sends UDP to high ports. With -I, it uses ICMP"]
+      ],
+      "unreachableCodes": [
+        ["0", "There is no route to the network"],
+        ["1", "The computer did not answer ARP"],
+        ["3", "The UDP port is closed"],
+        ["4", "The packet is larger than the MTU and cannot be split"],
+        ["13", "A filter forbade it"]
+      ]
+    }
+  },
+  "lab": {
+    "modes": {
+      "ping": "Ping",
+      "trace": "Traceroute"
+    },
+    "targets": {
+      "shop": "loja.example",
+      "quiet": "banco.example"
+    },
+    "legend": {
+      "request": "Request",
+      "reply": "Reply",
+      "error": "Error message"
+    },
+    "experiment": "Experiment",
+    "result": "Result",
+    "ttl": "TTL: <strong>{ttl}</strong>",
+    "loss": "Loss at the provider: <strong>{loss}%</strong>",
+    "trace": "Trace route",
+    "testPort": "Test port 443",
+    "stack": {
+      "label": "What goes on the cable",
+      "noTransport": "no TCP or UDP",
+      "inside": {
+        "echo": "ICMP type 8",
+        "reply": "ICMP type 0",
+        "exceeded": "ICMP type 11",
+        "unreachable": "ICMP type 3",
+        "syn": "TCP SYN",
+        "syn-ack": "TCP SYN-ACK"
+      }
+    },
+    "events": {
+      "ready": {
+        "title": "Ready to send",
+        "detail": "Send a ping and follow the TTL, which loses 1 at each router."
+      },
+      "readyToTrace": {
+        "title": "One question per router",
+        "detail": "Traceroute sends pings with TTL 1, 2, 3… and notes who complains."
+      },
+      "silence": {
+        "title": "Nobody answered",
+        "detail": "It may be loss, a router that does not report or a firewall that drops the ping. Silence does not say which."
+      },
+      "portSilence": {
+        "title": "Nobody answered",
+        "detail": "Not even port 443 answered this time. The packet may have been lost. Try again."
+      },
+      "exceeded": {
+        "title": "{place} answered",
+        "detail": "TTL {ttl} reached zero there. The router dropped the request and said so, with its own address."
+      },
+      "unreachable": {
+        "title": "Destination unreachable",
+        "detail": "The last router used ARP to look for the owner of {address}, and nobody answered."
+      },
+      "open": {
+        "title": "Port 443 is open",
+        "detail": "{target} is up, whether it answers ping or not."
+      },
+      "answered": {
+        "title": "{target} answered",
+        "detail": "The reply left with TTL 64 and arrived with {ttl}. {routers, plural, one {There is # router} other {There are # routers}} on the path."
+      }
+    },
+    "results": {
+      "sent": "Sent",
+      "received": "Answered",
+      "loss": "Loss",
+      "average": "Average RTT, in ms",
+      "empty": "Nothing sent to this target yet.",
+      "exceeded": "From {address}: TTL exceeded",
+      "unreachable": "From {address}: destination unreachable",
+      "open": "Port 443 open, {time} ms",
+      "answered": "Reply: ttl={ttl} time={time} ms"
+    },
+    "hops": {
+      "empty": "Trace the route to see who answers each TTL.",
+      "who": "Who",
+      "answer": "Answer",
+      "silence": "no answer",
+      "destination": "The destination",
+      "arrived": "arrived",
+      "unreachable": "destination unreachable",
+      "asterisk": "The asterisk stands for {router}: it forwards packets, but does not say when it drops one.",
+      "onlySilence": "After Border, only silence: the server drops the request, and traceroute insists until the limit."
+    }
+  }
+}

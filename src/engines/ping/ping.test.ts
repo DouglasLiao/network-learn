@@ -59,8 +59,7 @@ describe("echo reply", () => {
   const judge = (...fields: readonly EchoFieldId[]) => judgeReply(new Set(fields))
 
   it("is accepted with exactly the three needed changes", () => {
-    const fields = ECHO_FIELDS.map(({ id }) => id)
-    const accepted = Array.from({ length: 2 ** fields.length }, (_, mask) => fields.filter((_, i) => mask & (1 << i)))
+    const accepted = Array.from({ length: 2 ** ECHO_FIELDS.length }, (_, mask) => ECHO_FIELDS.filter((_, i) => mask & (1 << i)))
       .filter((changes) => judge(...changes) === "accepted")
     expect(accepted).toEqual([right])
   })

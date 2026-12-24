@@ -1,6 +1,5 @@
 import {
   BURST,
-  ORDER,
   REPLAY_WINDOW,
   type EveAction,
   type Protection,
@@ -8,8 +7,8 @@ import {
   type SpyTone,
 } from "@/constants/vpn"
 
-/** One packet on the way. The number only exists with AH or ESP. */
-export type SpyPacket = Readonly<{ number: number, text: string, altered: boolean }>
+/** One packet on the way, with an order to the server that Eva may alter. The number only exists with AH or ESP. */
+export type SpyPacket = Readonly<{ number: number, altered: boolean }>
 
 export type Refusal = "altered" | "repeated" | "late"
 
@@ -33,7 +32,26 @@ export type GatewayState = Readonly<{
   refusals: readonly Refusal[]
 }>
 
-export type SpyStep = Readonly<{ from: SpyPlace, to: SpyPlace, tone: SpyTone, text: string, detail: string }>
+/** What happens in a step. The lesson has a text for each. */
+export type SpyEvent =
+  | Refusal
+  | "accepted"
+  | "obeyed"
+  | "readAnonymous"
+  | "readNumbered"
+  | "copiedSealed"
+  | "heldAnonymous"
+  | "heldNumbered"
+  | "letThrough"
+  | "alteredBlindly"
+  | "alteredOrder"
+  /** Several at once. The packet is the last one. */
+  | "burstAnonymous"
+  | "burstNumbered"
+  | "replayed"
+  | "released"
+
+export type SpyStep = Readonly<{ id: SpyEvent, from: SpyPlace, to: SpyPlace, tone: SpyTone, packet: SpyPacket }>
 export type GatewayTurn = { state: GatewayState, steps: readonly SpyStep[] }
 
 export const START: GatewayState = {
@@ -62,21 +80,6 @@ export function check(state: GatewayState, { number, altered }: SpyPacket): Refu
   return altered ? "altered" : null
 }
 
-const REASONS: Record<Refusal, { text: string, detail: string }> = {
-  altered: {
-    text: "Recusado: foi mexido",
-    detail: "A conta de integridade não bate. Sem a chave, Eva não consegue refazê-la.",
-  },
-  repeated: { text: "Recusado: repetido", detail: "Este número já chegou uma vez. A cópia é perfeita, e não adianta." },
-  late: {
-    text: "Recusado: velho demais",
-    detail: `O número ficou ${REPLAY_WINDOW} ou mais atrás do maior já recebido. O gateway não sabe mais se é repetido.`,
-  },
-}
-
-const nameOf = ({ protection }: GatewayState, { number }: SpyPacket) =>
-  protection === "none" ? "Pacote sem número" : `Pacote ${number}`
-
 const toneOf = ({ protection }: GatewayState): SpyTone => (protection === "esp" ? "sealed" : "readable")
 
 /** The packet reaches the gateway, which lets it in or not. */
@@ -85,7 +88,7 @@ function arrive(state: GatewayState, packet: SpyPacket, isAttack: boolean): Gate
   if (refusal) {
     return {
       state: { ...state, refusal, refused: state.refused + 1, refusals: [...state.refusals, refusal] },
-      steps: [{ from: "gateway", to: "gateway", tone: "lost", ...REASONS[refusal] }],
+      steps: [{ id: refusal, from: "gateway", to: "gateway", tone: "lost", packet }],
     }
   }
   return {
@@ -98,66 +101,44 @@ function arrive(state: GatewayState, packet: SpyPacket, isAttack: boolean): Gate
     },
     steps: [
       {
+        id: isAttack ? "obeyed" : "accepted",
         from: "gateway",
         to: "internal",
         tone: isAttack ? "attack" : "readable",
-        text: `“${packet.text}”`,
-        detail: isAttack ? "O servidor obedece. Nada no pacote dizia que não era para obedecer." : "O pacote passou em tudo o que o gateway confere.",
+        packet,
       },
     ],
   }
 }
 
-const READS: Record<Protection, string> = {
-  none: "Eva lê tudo. O túnel sozinho só embrulha, não esconde.",
-  ah: "Eva lê tudo. O AH garante quem enviou, mas não esconde nada.",
-  esp: "Eva copia, mas só enxerga os endereços de fora, o número e bytes sem sentido.",
-}
+const PASSING = { none: "readAnonymous", ah: "readNumbered", esp: "copiedSealed" } as const satisfies Record<Protection, SpyEvent>
 
 /** Sends one packet through the network where Eva is. */
 export function send(state: GatewayState, action: EveAction): GatewayTurn {
-  const packet: SpyPacket = { number: state.next, text: ORDER.original, altered: false }
+  const packet: SpyPacket = { number: state.next, altered: false }
   const sent = { ...state, next: state.next + 1, copied: packet, refusal: null }
-  const passing: SpyStep = {
-    from: "you",
-    to: "eve",
-    tone: toneOf(state),
-    text: nameOf(state, packet),
-    detail: READS[state.protection],
-  }
+  const passing: SpyStep = { id: PASSING[state.protection], from: "you", to: "eve", tone: toneOf(state), packet }
   if (action === "hold" && !state.held) {
+    const id = state.protection === "none" ? "heldAnonymous" : "heldNumbered"
     return {
       state: { ...sent, held: packet },
-      steps: [
-        passing,
-        {
-          from: "eve",
-          to: "eve",
-          tone: "attack",
-          text: `Segurou: ${nameOf(state, packet).toLowerCase()}`,
-          detail: "O gateway nem fica sabendo. Só vai notar que falta um número.",
-        },
-      ],
+      steps: [passing, { id, from: "eve", to: "eve", tone: "attack", packet }],
     }
   }
 
   const alters = action === "alter"
-  const arriving = alters ? { ...packet, altered: true, text: ORDER.altered } : packet
+  const arriving = { ...packet, altered: alters }
   const { state: after, steps } = arrive(sent, arriving, alters)
   return {
     state: after,
     steps: [
       passing,
       {
+        id: !alters ? "letThrough" : state.protection === "esp" ? "alteredBlindly" : "alteredOrder",
         from: "eve",
         to: "gateway",
         tone: alters ? "attack" : toneOf(state),
-        text: alters ? "Mexeu no pacote" : "Segue adiante",
-        detail: alters
-          ? state.protection === "esp"
-            ? "Sem conseguir ler, ela troca um byte às cegas."
-            : "Ela troca 100 por 900."
-          : "Eva só ficou com uma cópia.",
+        packet: arriving,
       },
       ...steps,
     ],
@@ -167,23 +148,23 @@ export function send(state: GatewayState, action: EveAction): GatewayTurn {
 /** Sends several packets that Eva does not touch, shown as one. */
 export function sendBurst(state: GatewayState): GatewayTurn {
   const numbers = Array.from({ length: BURST }, (_, i) => state.next + i)
-  const last = state.next + BURST - 1
+  const last: SpyPacket = { number: state.next + BURST - 1, altered: false }
   return {
     state: {
       ...state,
-      next: last + 1,
+      next: last.number + 1,
       accepted: [...state.accepted, ...numbers],
-      copied: { number: last, text: ORDER.original, altered: false },
+      copied: last,
       delivered: state.delivered + BURST,
       refusal: null,
     },
     steps: [
       {
+        id: state.protection === "none" ? "burstAnonymous" : "burstNumbered",
         from: "you",
         to: "gateway",
         tone: toneOf(state),
-        text: state.protection === "none" ? `${BURST} pacotes` : `Pacotes ${state.next} a ${last}`,
-        detail: `Mais ${BURST} pacotes comuns. Todos entram, e a janela anda para a frente.`,
+        packet: last,
       },
     ],
   }
@@ -192,29 +173,17 @@ export function sendBurst(state: GatewayState): GatewayTurn {
 /** Eva sends the copy that she made of the latest packet. */
 export function replay(state: GatewayState): GatewayTurn {
   if (!state.copied || state.copied === state.held) return { state, steps: [] }
-  return sendFromEve(
-    state,
-    state.copied,
-    "Repete a cópia",
-    "Ela não precisa entender o pacote para mandá-lo de novo.",
-    // Where numbers are checked, a copy only gets in if the original never did, and then it does no harm.
-    state.protection === "none",
-  )
+  // Where numbers are checked, a copy only gets in if the original never did, and then it does no harm.
+  return sendFromEve(state, state.copied, "replayed", state.protection === "none")
 }
 
 /** Eva lets go of the packet that she was keeping. */
 export function release(state: GatewayState): GatewayTurn {
   if (!state.held) return { state, steps: [] }
-  return sendFromEve(
-    { ...state, held: null },
-    state.held,
-    "Solta o pacote",
-    "É o pacote original, sem nenhuma mudança. Só está atrasado.",
-    false,
-  )
+  return sendFromEve({ ...state, held: null }, state.held, "released", false)
 }
 
-function sendFromEve(state: GatewayState, packet: SpyPacket, text: string, detail: string, isAttack: boolean): GatewayTurn {
+function sendFromEve(state: GatewayState, packet: SpyPacket, id: SpyEvent, isAttack: boolean): GatewayTurn {
   const { state: after, steps } = arrive(state, packet, isAttack)
-  return { state: after, steps: [{ from: "eve", to: "gateway", tone: "attack", text, detail }, ...steps] }
+  return { state: after, steps: [{ id, from: "eve", to: "gateway", tone: "attack", packet }, ...steps] }
 }

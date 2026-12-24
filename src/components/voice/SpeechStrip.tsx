@@ -14,7 +14,7 @@ export default function SpeechStrip({ packets, now }: SpeechStripProps) {
           <span
             key={index}
             className={`flex-1 ${now >= plays ? (sounded ? "h-full" : "h-1/4") : "h-px bg-ink/25"}`}
-            style={now >= plays ? { backgroundColor: cssColor(FATES[fate].color) } : undefined}
+            style={now >= plays ? { backgroundColor: cssColor(FATES[fate]) } : undefined}
           />
         )
       })}

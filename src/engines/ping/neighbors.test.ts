@@ -28,6 +28,7 @@ describe("ARP", () => {
   it("does not ask again while it remembers", () => {
     const first = pingAll(START, "tv")
     const second = ping(first, "tv")
+    expect(second.steps[0]).toMatchObject({ title: "known", detail: "neighbor" })
     expect(second.steps.map(({ frame }) => frame.type)).toEqual(["IPv4", "IPv4"])
     expect(lastOf(second.state)).toMatchObject({ asked: false, time: 0.6 })
     // The first ping took one second, and using an entry does not renew it.
@@ -38,13 +39,17 @@ describe("ARP", () => {
   it("puts the MAC of the router and the IP of the site in what goes outside", () => {
     const { steps, state } = ping(START, "shop")
     const leaving = steps.find(({ frame }) => frame.type === "IPv4")?.frame
-    expect(leaving).toMatchObject({ to: LAN_HOSTS.router.mac, content: "Eco: 192.168.0.10 → 192.0.2.10" })
+    expect(leaving).toMatchObject({
+      to: LAN_HOSTS.router.mac,
+      content: { id: "echo", from: "192.168.0.10", to: "192.0.2.10" },
+    })
     expect(knownNeighbors(state).map(({ address }) => address)).toEqual([LAN_HOSTS.router.address])
     expect(lastOf(pingAll(state, "blog"))).toMatchObject({ asked: false, result: "answered" })
   })
 
   it("never sends the ping to an address without owner", () => {
     const { steps, state } = ping(START, "nobody")
+    expect(steps.map(({ title }) => title)).toEqual(["question", "insists", "insists", "nobody"])
     expect(steps.every(({ frame }) => frame.type === "ARP")).toBe(true)
     expect(lastOf(state)).toMatchObject({ result: "unreachable", time: null })
     expect(knownNeighbors(state)).toEqual([])

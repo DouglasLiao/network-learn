@@ -1,0 +1,206 @@
+{
+  "tabs": {
+    "resumo": {
+      "label": "Resumo",
+      "text1": "Antes de abrir qualquer site, o computador pergunta a um <strong>DNS</strong> qual é o endereço daquele nome. Com a VPN ligada, há dois a quem perguntar, e a escolha muda a resposta e quem fica sabendo.",
+      "title1": "Quem pode responder",
+      "title2": "Um nome, dois endereços",
+      "text2": "A empresa pode dar um endereço a quem está dentro e outro a quem está fora. O nome é o mesmo, e quem decide é o DNS que você consultou.",
+      "title3": "O vazamento",
+      "text3": "Mesmo com tudo na VPN, a pergunta pode escapar: o DNS do café fica na mesma rede que você, e o computador fala direto com os vizinhos. A página vai escondida, mas o nome dela não.",
+      "title4": "O que o simulador simplifica",
+      "text4": "Ninguém guarda respostas, então toda visita pergunta de novo. O DNS público aparece como um só, mas é uma cadeia de servidores. A VPN não bloqueia o DNS do café, e muitos programas de VPN fazem isso. Toda conexão direta mostra o nome do site."
+    },
+    "protocolo": {
+      "label": "Protocolo",
+      "title1": "Como o computador aprende a dividir",
+      "text1": "Ao montar o túnel, o gateway entrega duas coisas: o endereço do DNS interno e a lista dos domínios que são dele. O IKE tem um campo para cada uma. O que termina com um desses domínios só pode ser perguntado lá dentro.",
+      "title2": "O que entrega o nome de um site",
+      "title3": "DNS cifrado",
+      "text2": "O DNS sobre HTTPS ou TLS esconde a pergunta do café. Mas quem responde é um servidor público, que não conhece os nomes internos. Para esses, continua valendo o DNS da empresa.",
+      "title4": "Quando a VPN cai",
+      "text3": "O computador deve esquecer as respostas internas e voltar ao DNS de antes. Senão, procura endereços que não alcança."
+    },
+    "exemplo": {
+      "label": "Exemplo",
+      "title1": "Um DNS dividido",
+      "text1": "O programa escolhe quem responde pelo final do nome e depois decide se a conexão vai pelo túnel. Compare o endereço de <code>www</code> nos dois casos:"
+    },
+    "especificacoes": {
+      "label": "Dados",
+      "title1": "Números e nomes",
+      "title2": "Para aprofundar",
+      "item1": "Kurose e Ross, 6ª ed.: seção 2.5",
+      "item2": "Forouzan, 4ª ed.: capítulo 25",
+      "item3": "<link>RFC 8598</link>, o DNS dividido no IKEv2",
+      "item4": "<link>RFC 8484</link>, o DNS sobre HTTPS",
+      "item5": "<link>RFC 7858</link>, o DNS sobre TLS"
+    },
+    "facts": {
+      "nameChoices": [
+        ["DNS do café", "Vem com o Wi-Fi. Não conhece nomes internos e lê todas as perguntas"],
+        ["DNS da empresa", "Vem com a VPN. Conhece tudo e anota tudo, até o que não é do trabalho"],
+        ["Dividido", "Nomes da empresa vão para ela. Os outros seguem para o DNS de sempre"]
+      ],
+      "nameClues": [
+        ["A pergunta", "No DNS comum, vai sem cifra. Quem está no caminho lê o nome"],
+        ["O começo do HTTPS", "O navegador costuma dizer o nome do site antes de a cifra começar"],
+        ["O endereço", "Sempre visível. Às vezes basta para saber que site é"]
+      ],
+      "nameNumbers": [
+        ["53", "Porta do DNS comum, sem cifra"],
+        ["853", "Porta do DNS sobre TLS"],
+        ["443", "Porta do DNS sobre HTTPS, a mesma dos sites"],
+        [".example", "Final reservado para exemplos. Nenhum site de verdade o usa"]
+      ]
+    }
+  },
+  "lab": {
+    "places": {
+      "you": "Você",
+      "cafe": "Café",
+      "gateway": "Gateway",
+      "office": "DNS da empresa",
+      "public": "DNS público",
+      "internal": "Servidor interno",
+      "site": "Site público"
+    },
+    "legend": {
+      "plain": "Nome à vista",
+      "sealed": "Dentro do túnel",
+      "failed": "Nome desconhecido"
+    },
+    "site": "Site",
+    "resolver": "Quem traduz",
+    "resolvers": {
+      "cafe": "DNS do café",
+      "office": "DNS da empresa",
+      "split": "Dividido"
+    },
+    "open": "Abrir",
+    "names": "Nomes",
+    "witnesses": {
+      "caption": "Quem ficou sabendo, na última visita",
+      "cafe": "Café",
+      "office": "Empresa",
+      "public": "DNS público",
+      "question": "Sabe o nome, pela pergunta",
+      "connection": "Sabe o nome, pela conexão",
+      "nothing": "Não ficou sabendo"
+    },
+    "unknownName": "não existe",
+    "sealed": "cifrado",
+    "steps": {
+      "askCafe": {
+        "text": "Onde fica {site}?",
+        "detail": "A pergunta sai por fora do túnel, sem cifra. O café lê o nome."
+      },
+      "askCafeDespiteVpn": {
+        "text": "Onde fica {site}?",
+        "detail": "Nem com tudo na VPN: {cafeDns} está na mesma rede que você, e a pergunta vai direto a ele."
+      },
+      "cafeForwards": {
+        "text": "Repassa a pergunta",
+        "detail": "O DNS público também recebe o nome, mas não sabe que foi você quem perguntou."
+      },
+      "publicReplies": {
+        "text": "{answer}",
+        "detail": "É o endereço que qualquer pessoa receberia."
+      },
+      "publicIgnores": {
+        "text": "{answer}",
+        "detail": "Esse nome só existe no DNS da empresa. O público nunca ouviu falar dele."
+      },
+      "cafeReplies": {
+        "text": "{answer}",
+        "detail": "Agora o navegador sabe aonde ir."
+      },
+      "cafeFails": {
+        "text": "{answer}",
+        "detail": "Sem endereço, o navegador não tem com quem falar."
+      },
+      "askOffice": {
+        "text": "Onde fica {site}?",
+        "detail": "O DNS da empresa é {officeDns}, lá dentro. A pergunta vai pelo túnel, e o café não a lê."
+      },
+      "gatewayDelivers": {
+        "text": "Entrega a pergunta",
+        "detail": "Fora do túnel, já dentro da empresa. Ela pode anotar cada nome que você procura."
+      },
+      "officeForwards": {
+        "text": "Repassa a pergunta",
+        "detail": "Esse nome não é da empresa. O DNS dela pergunta ao público, em nome próprio."
+      },
+      "officeReplies": {
+        "text": "{answer}",
+        "detail": "É um endereço de dentro. O DNS público não daria esse."
+      },
+      "officeRepeats": {
+        "text": "{answer}",
+        "detail": "A resposta volta pelo mesmo caminho."
+      },
+      "gatewayReturns": {
+        "text": "Devolve a resposta",
+        "detail": "Pelo túnel, como veio a pergunta."
+      },
+      "openInside": {
+        "text": "Abre {answer}",
+        "detail": "O endereço está entre os que vão pela VPN. O café só vê o gateway."
+      },
+      "internalOpens": {
+        "text": "Página aberta",
+        "detail": "O servidor interno responde."
+      },
+      "siteOpensForCompany": {
+        "text": "Página aberta",
+        "detail": "O pedido sai pela empresa, que fica sabendo do site mesmo sem ter traduzido o nome."
+      },
+      "openOutside": {
+        "text": "Abre {answer}",
+        "detail": "É um endereço público, e a VPN só leva os da empresa, como {internal}. O HTTPS cifra a página, mas o começo da conexão costuma mostrar o nome."
+      },
+      "siteOpens": {
+        "text": "Página aberta",
+        "detail": "O site responde direto. A empresa não participa."
+      }
+    },
+    "status": {
+      "readyOffice": {
+        "title": "Pronto para abrir {site}",
+        "detail": "O DNS da empresa vai traduzir esse nome. Veja no pacote quem consegue lê-lo pelo caminho."
+      },
+      "readyCafe": {
+        "title": "Pronto para abrir {site}",
+        "detail": "O DNS do café vai traduzir esse nome. Veja no pacote quem consegue lê-lo pelo caminho."
+      },
+      "notFound": {
+        "title": "O nome não foi encontrado",
+        "detail": "Só o DNS da empresa conhece este nome. E o café ficou sabendo que você o procurou."
+      },
+      "internal": {
+        "title": "Abriu o servidor interno",
+        "detail": "O DNS da empresa deu um endereço de dentro, e o café não viu nome nenhum."
+      },
+      "publicVersion": {
+        "title": "Abriu a versão pública",
+        "detail": "O DNS do café só conhece o endereço de fora. Quem pergunta à empresa recebe outro."
+      },
+      "leaked": {
+        "title": "O nome vazou",
+        "detail": "A página foi pelo túnel, mas a pergunta não. O café e a empresa sabem que site é."
+      },
+      "direct": {
+        "title": "Abriu sem passar pela empresa",
+        "detail": "A empresa não soube. O café soube, como em qualquer visita sem VPN."
+      },
+      "halfHidden": {
+        "title": "Escondeu só a pergunta",
+        "detail": "O café não leu a pergunta, mas viu a conexão abrir. E a empresa anotou um site que não é dela."
+      },
+      "hidden": {
+        "title": "O café não viu nome nenhum",
+        "detail": "A empresa viu tudo: traduziu o nome e levou a página."
+      }
+    }
+  }
+}

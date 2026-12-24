@@ -58,11 +58,11 @@ export default function CopiesStage({ labels, resolverAt, copies, delivery, cloc
     resolver: atHeight(resolver, -0.9),
     dns: atHeight(CDN_DNS, -0.9),
     ...Object.fromEntries(Object.entries(COPY_PLACES).map(([id, position]) => [id, atHeight(position, 3)])),
-    ...Object.fromEntries(COPY_SERVERS.map(({ id }) => [`${id}-health`, atHeight(COPY_PLACES[id], 1.2)])),
+    ...Object.fromEntries(COPY_SERVERS.map((id) => [`${id}-health`, atHeight(COPY_PLACES[id], 1.2)])),
   }
 
   const draw = (place: PlaceCube) => {
-    for (const { id } of COPY_SERVERS) {
+    for (const id of COPY_SERVERS) {
       copies.stored[id].forEach((film, slot) => place(slotAt(id, slot), COPY_SHELF.size, COLORS[film]))
     }
     const current = running && delivery ? stepAt(delivery, clock.now) : null

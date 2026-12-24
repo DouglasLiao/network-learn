@@ -1,0 +1,15 @@
+{
+  "tabs": {},
+  "lab": {
+    "tv": "Your TV",
+    "server": "Server",
+    "measurements": "Measurements",
+    "startOver": "Start over",
+    "films": {
+      "farol": "Paper Lighthouse",
+      "trem": "Glass Train",
+      "gato": "The Square Cat",
+      "ilha": "Inside-Out Island"
+    }
+  }
+}

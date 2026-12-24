@@ -21,7 +21,7 @@ describe("who gets the question", () => {
     const outside = visit({ site: INTRANET, resolver: "cafe", route: "company" })
     expect(outside.state.latest).toMatchObject({ answer: null, cafe: "question", public: "question", office: null })
     // Without an address there is no connection.
-    expect(outside.steps.at(-1)).toMatchObject({ to: "you", tone: "failed" })
+    expect(outside.steps.at(-1)).toMatchObject({ id: "cafeFails", to: "you", tone: "failed", answer: null })
     expect(latestOf({ site: INTRANET, resolver: "office", route: "company" })).toMatchObject({
       answer: ADDRESSES.internal,
       cafe: null,
@@ -52,10 +52,10 @@ describe("who learns the name", () => {
 
   it("never shows a name on a packet inside the tunnel", () => {
     for (const site of SITE_NAMES)
-      for (const { id: resolver } of RESOLVERS)
+      for (const resolver of RESOLVERS)
         for (const route of ["company", "all"] as const) {
           const { steps } = visit({ site, resolver, route })
-          for (const { tone, caption } of steps) if (tone === "sealed") expect(caption).toBe("cifrado")
+          for (const { tone, caption } of steps) if (tone === "sealed") expect(caption).toBe("sealed")
           steps.slice(1).forEach(({ from }, i) => {
             // Each step leaves from where the previous one ended, or from the computer when the connection starts.
             expect([steps[i].to, "you"]).toContain(from)
@@ -74,7 +74,7 @@ it("gives two addresses to the same name", () => {
 })
 
 it("only keeps the two worlds apart with divided names and a divided VPN", () => {
-  const apart = RESOLVERS.flatMap(({ id: resolver }) =>
+  const apart = RESOLVERS.flatMap((resolver) =>
     (["company", "all"] as const).flatMap((route) => {
       const first = visit({ site: INTRANET, resolver, route }).state
       return isDivided(visit({ site: PAPER, resolver, route }, first).state.visits) ? [`${resolver} ${route}`] : []

@@ -13,7 +13,34 @@ import {
 import type { Step } from "./flight"
 
 export type Policy = Readonly<Record<FilterMessage, RuleAction>>
-export type FilterStep = Step<FilterPlace>
+export type FilterStep = Step<
+  FilterPlace,
+  | "sweep"
+  | "found"
+  | "flood"
+  | "answering"
+  | "opens"
+  | "sends"
+  | "resends"
+  | "shrinks"
+  | "tooBig"
+  | "probe"
+  | "arrived"
+  | "expired",
+  | "sweep"
+  | "found"
+  | "flood"
+  | "answering"
+  | "opens"
+  | "fits"
+  | "dropped"
+  | "warned"
+  | "unwarned"
+  | "reaches"
+  | "dies"
+  | "listed"
+  | "asterisk"
+>
 
 export type Reports = Readonly<{
   /** Computers that the sweep found. */
@@ -84,8 +111,9 @@ function sweep(policy: Policy): { report: Reports["sweep"], steps: readonly Filt
   const found = inUse.filter((address) => entered[address - 1])
   const steps: FilterStep[] = [
     {
-      title: `Alguém pergunta a ${addresses} endereços`,
-      detail: "Um pedido de eco para cada endereço da empresa. Quem responde mostra que existe.",
+      title: "sweep",
+      detail: "sweep",
+      values: { count: addresses },
       flights: entered.map((passes, i) => ({
         path: passes ? [...FROM_OUTSIDE, "server"] : FROM_OUTSIDE,
         tone: "request",
@@ -96,8 +124,9 @@ function sweep(policy: Policy): { report: Reports["sweep"], steps: readonly Filt
   ]
   if (found.length > 0) {
     steps.push({
-      title: `${found.length} computadores responderam`,
-      detail: "Agora quem está de fora sabe quais endereços vale a pena atacar.",
+      title: "found",
+      detail: "found",
+      values: { count: found.length },
       flights: found.map((_, i) => ({ path: ["server", ...TO_OUTSIDE], tone: "reply", start: startOf(i, found.length) })),
     })
   }
@@ -112,8 +141,9 @@ function flood(policy: Policy): { report: Reports["flood"], steps: readonly Filt
   const drawn = Math.ceil((passed / requests) * cubes)
   const steps: FilterStep[] = [
     {
-      title: `${requests.toLocaleString("pt-BR")} pedidos em um segundo`,
-      detail: "Cada pedido que entra ocupa o servidor e cobra uma resposta.",
+      title: "flood",
+      detail: "flood",
+      values: { count: requests },
       flights: Array.from({ length: cubes }, (_, i) => ({
         path: i < drawn ? [...FROM_OUTSIDE, "server"] : FROM_OUTSIDE,
         tone: "request",
@@ -124,8 +154,9 @@ function flood(policy: Policy): { report: Reports["flood"], steps: readonly Filt
   ]
   if (passed > 0) {
     steps.push({
-      title: `O servidor responde a ${passed.toLocaleString("pt-BR")}`,
-      detail: "Uma resposta do mesmo tamanho para cada pedido que passou.",
+      title: "answering",
+      detail: "answering",
+      values: { count: passed },
       flights: Array.from({ length: drawn }, (_, i) => ({
         path: ["server", ...TO_OUTSIDE],
         tone: "reply",
@@ -142,8 +173,8 @@ function page(policy: Policy): { report: Reports["page"], steps: readonly Filter
   const warned = policy.tooBig === "allow"
   const steps: FilterStep[] = [
     {
-      title: "A conexão abre",
-      detail: "Os pacotes de abertura do TCP são pequenos e cabem em qualquer enlace.",
+      title: "opens",
+      detail: "opens",
       flights: [
         { path: [...FROM_OUTSIDE, "server"], tone: "page" },
         { path: ["server", ...TO_OUTSIDE], tone: "page", start: ROW_SHARE },
@@ -154,10 +185,9 @@ function page(policy: Policy): { report: Reports["page"], steps: readonly Filter
   for (let attempt = 1; attempt <= attempts; attempt++) {
     const fits = size <= narrowLink
     steps.push({
-      title: attempt === 1 ? `A página sai em pacotes de ${size} bytes` : fits ? `Agora com ${size} bytes` : `De novo, com ${size} bytes`,
-      detail: fits
-        ? "O servidor diminuiu os pacotes, e a página chega inteira."
-        : `O enlace depois de Trânsito só leva ${narrowLink}. O pacote pede para não ser dividido, então é descartado.`,
+      title: attempt === 1 ? "sends" : fits ? "shrinks" : "resends",
+      detail: fits ? "fits" : "dropped",
+      values: { size, limit: narrowLink },
       flights: [
         fits
           ? { path: ["server", ...TO_OUTSIDE], tone: "page" }
@@ -166,10 +196,9 @@ function page(policy: Policy): { report: Reports["page"], steps: readonly Filter
     })
     if (fits) return { report: { delivered: true, size }, steps }
     steps.push({
-      title: "Trânsito avisa: grande demais",
-      detail: warned
-        ? `A mensagem de tipo 3, código 4, chega ao servidor e diz o limite: ${narrowLink} bytes.`
-        : "O firewall descarta o aviso. O servidor não sabe de nada e vai repetir o mesmo tamanho.",
+      title: "tooBig",
+      detail: warned ? "warned" : "unwarned",
+      values: { limit: narrowLink },
       flights: [
         {
           path: warned ? ["transit", "provider", "firewall", "server"] : ["transit", "provider", "firewall"],
@@ -191,15 +220,14 @@ function route(policy: Policy): { report: Reports["route"], steps: readonly Filt
     const way = TO_OUTSIDE.slice(0, TO_OUTSIDE.indexOf(place) + 1)
     const steps: FilterStep[] = [
       {
-        title: `Pedido com TTL ${i + 1}`,
-        detail: arrived ? "Este tem fôlego para chegar ao destino." : "O TTL zera neste roteador, que descarta o pedido.",
+        title: "probe",
+        detail: arrived ? "reaches" : "dies",
+        values: { ttl: i + 1 },
         flights: [{ path: ["staff", ...way], tone: "request", lost: !arrived }],
       },
       {
-        title: arrived ? "O destino responde" : "O roteador avisa: tempo excedido",
-        detail: allowed
-          ? "A mensagem entra, e mais uma linha aparece na lista."
-          : "O firewall descarta a mensagem, e a lista ganha um asterisco.",
+        title: arrived ? "arrived" : "expired",
+        detail: allowed ? "listed" : "asterisk",
         flights: [
           {
             path: allowed ? [...way.toReversed(), "staff"] : way.toReversed(),
