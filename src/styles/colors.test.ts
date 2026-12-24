@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs"
+import { readFile } from "node:fs/promises"
 import { extname, join } from "node:path"
 
 import { describe, expect, it } from "vitest"
@@ -33,12 +34,14 @@ describe("palette", () => {
 })
 
 describe("the rest of the site", () => {
-  it("only writes color values in the palette", () => {
-    const strays = readdirSync("src", { recursive: true, encoding: "utf8" })
+  it("only writes color values in the palette", async () => {
+    const paths = readdirSync("src", { recursive: true, encoding: "utf8" })
       .map((path) => join("src", path))
       .filter((path) => [".css", ".ts", ".tsx"].includes(extname(path)) && path !== PALETTE_FILE)
-      .flatMap((path) => (readFileSync(path, "utf8").match(COLOR_VALUE) ?? []).map((value) => ({ path, value })))
-    expect(strays).toEqual([{ path: join("src", "constants", "site.ts"), value: THEME_COLOR }])
+    const strays = await Promise.all(
+      paths.map(async (path) => ((await readFile(path, "utf8")).match(COLOR_VALUE) ?? []).map((value) => ({ path, value }))),
+    )
+    expect(strays.flat()).toEqual([{ path: join("src", "constants", "site.ts"), value: THEME_COLOR }])
   })
 
   it("keeps the color of the browser chrome equal to the page", () => {

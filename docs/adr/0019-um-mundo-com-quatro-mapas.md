@@ -11,7 +11,7 @@ cena que nasce e morre com a página não consegue atravessar de uma para outra.
 
 ## Decisão
 
-A cena fica num layout comum, em `src/app/(jornadas)`, que sobrevive à troca de página. Os mapas estão todos nela, lado
+A cena fica num layout comum, em `src/app/(mapa)`, que sobrevive à troca de página. Os mapas estão todos nela, lado
 a lado, na ordem do menu. Cada página avisa qual parada mostrar.
 
 Entre duas jornadas, a câmera se afasta, gira e segue para o lado. Quem anda, na verdade, é o mundo: a câmera, a luz e as

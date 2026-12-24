@@ -25,4 +25,6 @@ Next.js tem dois observadores: o Watchpack, para rotas e configuração, e o Tur
   núcleo com o servidor parado.
 - O guia do Next.js desaconselha essa verificação em projetos grandes, pelo custo. Se o projeto crescer e pesar,
   aumente o intervalo ou guarde o código dentro do WSL.
+- Raramente, o Watchpack deixa de notar uma pasta de rota criada com o servidor no ar, e a página dá 404. A causa não foi
+  encontrada. Reiniciar o serviço resolve.
 - Dependências novas ainda pedem reconstruir a imagem. O `make dev` faz isso sozinho, com `--watch`.

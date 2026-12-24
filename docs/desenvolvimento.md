@@ -19,6 +19,10 @@ Edições em `src`, `public` e `next.config.ts` chegam sozinhas ao servidor de d
 segundo. O container verifica os arquivos a cada 500 ms; `WATCHPACK_POLLING` muda esse intervalo, em milissegundos.
 O `make dev` também reconstrói a imagem quando o `package-lock.json` muda.
 
+**Uma página que existe dá 404?** O servidor de desenvolvimento às vezes não percebe uma pasta de rota nova, sobretudo depois
+de criar várias ou de trocar de branch. Reinicie-o, para que releia todas: `docker compose restart dev`. O build de
+produção não tem esse problema.
+
 Se as portas estiverem ocupadas, defina `DEV_PORT` ou `WEB_PORT`.
 
 Depois de mudar dependências, reconstrua a imagem de ferramentas: `docker compose --profile tools build tools`.
@@ -94,7 +98,8 @@ O botão da jornada, a contagem de lições e o link da próxima lição saem de
    esses ids a `StopId`, em `lessons.ts`.
 2. Registre a jornada em `src/content/journeys.ts`. O seletor, o menu e os links entre camadas saem dali.
 3. Desenhe o mapa em `src/scenes/journey/maps/<jornada>.ts`, com uma tomada por parada, e junte-o aos outros em `world.ts`.
-   As cores dele entram em `colors.css`. A página da jornada fica em `src/app/(jornadas)`.
+   As cores dele entram em `colors.css`. A página da jornada fica em `src/app/(mapa)`, o grupo das páginas que dividem a cena
+   do mapa. Os parênteses não entram no endereço.
 4. Crie as rotas em `src/app/<jornada>`. Cada parada tem o próprio simulador; a que não tiver assunto para
    um experimento fica sem `explore`, como Pilha, no ping.
 
